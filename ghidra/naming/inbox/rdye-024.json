@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-024",
+  "functions": [
+    {
+      "addr": "0x0066d950",
+      "size": 316,
+      "name": "Slot16Array_HeapSortThenValidate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Heap-orders the 16-byte records by the first dword using SwapFourDwordsBetweenPtrs when the count is at least two, then returns 0 if Slot16_ZeroFlagThenReadViaInner8 or the vtable call at offset 0xc fails and 1 when every slot passes.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066d950",
+          "detail": "SwapFourDwordsBetweenPtrs and Slot16_ZeroFlagThenReadViaInner8; returns 0 or 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066dc80",
+      "size": 89,
+      "name": "Slot16Array_RotateIndexToFront",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the index is nonzero, saves that 16-byte record, shifts the prefix forward with Crt_Memmove_Alt, stores the saved record at the front, and returns void; a zero index does nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066dc80",
+          "detail": "Crt_Memmove_Alt of index*0x10 bytes then four stores at the base"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066dce0",
+      "size": 127,
+      "name": "Slot16Array_RotateIndexToEnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unless the index is already the last slot, saves that 16-byte record, closes the gap with Crt_Memmove_Alt, stores the record at the end, and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066dce0",
+          "detail": "Crt_Memmove_Alt then four stores at count*0x10-0x10"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066e9f0",
+      "size": 169,
+      "name": "Sha1_AbsorbLenAndFoldBlocks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the input length in bits to the two length words, folds each full 64-byte block through Sha1_FoldBlockIntoState, stores any leftover tail at offset 0x1c, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066e9f0",
+          "detail": "Sha1_FoldBlockIntoState after length add and 0x40-byte copies"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ec20",
+      "size": 129,
+      "name": "Sbox256_IdentityThenSwapByKeyLen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the first argument is zero it returns SErr_SetCachedError(0x57); otherwise it writes a 256-byte identity table, swaps entries through SwapTwoBytes using the key length, and returns the final quotient.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066ec20",
+          "detail": "SErr_SetCachedError(0x57) or SwapTwoBytes over 0x100"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ecc0",
+      "size": 395,
+      "name": "Sbox258_CopyThenXorSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the two state pointers differ it copies 258 bytes, then XORs each byte of the span with a looked-up state byte after SwapTwoBytes, and returns void with no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066ecc0",
+          "detail": "SwapTwoBytes then XOR into the output span"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066fbe0",
+      "size": 72,
+      "name": "CopyMapExtentGlobalsThenLoadMap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Vec3_WritePaddedAabbsAndClamp1024, copies four extent globals into the map globals, then calls CMap_LoadMap and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066fbe0",
+          "detail": "Vec3_WritePaddedAabbsAndClamp1024 then four global stores then CMap_LoadMap"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006716f0",
+      "size": 75,
+      "name": "ModelSlot88_ReleaseThenStoreIncRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Releases the model at field 0x88 through WEntity_StorePair3bc and M2Model_Release when it is set, stores the new pointer, and on a non-null pointer registers the callback and returns after CModelRecord_IncRef.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006716f0",
+          "detail": "store at +0x88 between M2Model_Release and CModelRecord_IncRef"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00674130",
+      "size": 98,
+      "name": "Float13_ZeroAxesThenFillScales",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the axis slots and writes 1.0 at the third dword, then calls Float13_FillScalesAndSlot3 with the second argument and returns the object pointer.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00674130",
+          "detail": "stores 0 and 0x3f800000 then Float13_FillScalesAndSlot3"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c770",
+      "size": 50,
+      "name": "Grid32_ClearCountsThenFillD8F1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the counters at offsets 0x1000 and 0x1004, passes the pair 0xffffd8f1 to Grid32_StorePairThenFillConstant, and returns the object.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0067c770",
+          "detail": "zero stores at +0x1000/+0x1004 then Grid32_StorePairThenFillConstant"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006816f0",
+      "size": 198,
+      "name": "DepthBucket31_RelinkOff16c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps a rounded depth score into a 0..31 bucket, returns immediately when the score exceeds 31, otherwise unlinks a live node with RelLinkNext_Off16c and inserts the object into that global bucket.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006816f0",
+          "detail": "RelLinkNext_Off16c then stores into DAT_00c7bd58 buckets"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068cd50",
+      "size": 335,
+      "name": "CGxBuf_PushTwoDwordsIfEpoch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after zeroing both outputs when ReturnDwordAtField8 does not match the cached epoch; otherwise appends both dwords, growing the buffer with CGxBufPtr_SetCapacity, then zeros the inputs.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0068cd50",
+          "detail": "ReturnDwordAtField8 mismatch zeros outs; else CGxBufPtr_SetCapacity"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00692da0",
+      "size": 35,
+      "name": "AaBsp_ZeroBoundsThenResetHeader",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros seven dwords from offset 0x4c through 0x64, calls AaBsp_ResetHeaderFields, and returns the object with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00692da0",
+          "detail": "seven zero stores then AaBsp_ResetHeaderFields"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00693ce0",
+      "size": 50,
+      "name": "BspCache_ZeroThenRelease400",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls bspcache_ZeroTables, then ArrayRelease_CallFnN on each of 0x400 backward records, and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00693ce0",
+          "detail": "bspcache_ZeroTables then ArrayRelease_CallFnN times 0x400"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00693e80",
+      "size": 481,
+      "name": "BspTriHash_FillOrFlagOverflow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the output record, and if the source count is at least 0x12d stores flag 1 and returns; otherwise it hashes three indices per entry and returns after storing flag 2 when the used-slot count exceeds 0x1c1, with Crt_chkstk_Probe only probing the stack.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00693e80",
+          "detail": "flag byte at +4 set to 1 or 2; Crt_chkstk_Probe is the only callee"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006962e0",
+      "size": 339,
+      "name": "CMapDoodadDef_ResetFourBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the depth field to 3 and resizes the doodad bucket array to four entries through Pow2_HighestBitUnder15ElseStoreC, AlignUpModulo_AfterCap15, and TSExplicitList_CMapDoodadDef_Realloc, destroying extras with CMapDoodadDef_NodeUnlinkDeletingDtor, then resets each head that is not 0xb8.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006962e0",
+          "detail": "store 3 at +0x24 and 4 at +0x18 via TSExplicitList_CMapDoodadDef_Realloc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006964f0",
+      "size": 539,
+      "name": "CMapDoodadDef_RehashIfDepthOver13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the bucket count is already 0x1fff or the walked chain never pushes the depth past 13; otherwise it doubles the table through TSExplicitList_CMapDoodadDef_Grow, relinks nodes, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006964f0",
+          "detail": "TSExplicitList_CMapDoodadDef_Grow when field +0x10 exceeds 0xd"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00696860",
+      "size": 495,
+      "name": "CMapDoodadDef_RebuildBucketsToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Detaches every doodad node, resizes the bucket array to the requested count with TSExplicitList_CMapDoodadDef_Grow or CMapDoodadDef_NodeUnlinkDeletingDtor, resets heads to 0xb8, stores count minus one, and finishes with TSExplicitList_CMapDoodadDef_UnlinkHead.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00696860",
+          "detail": "TSExplicitList_CMapDoodadDef_Grow and store of param-1 at +0x24"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00696ac0",
+      "size": 316,
+      "name": "CMapDoodadDef_ResizeListToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the doodad list with TSExplicitList_CMapDoodadDef_Realloc and sentinel stores when the count rises, or unlinks dropped slots through CMapDoodadDef_UnlinkNodeIfLinked and RelLinkNext_Off16c when it shrinks, then stores the new count.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00696ac0",
+          "detail": "TSExplicitList_CMapDoodadDef_Realloc or CMapDoodadDef_UnlinkNodeIfLinked then count store"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00696f30",
+      "size": 316,
+      "name": "CMapObjDef_ResizeListToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the object list with TSExplicitList_CMapObjDef_Realloc and sentinel stores when the count rises, or unlinks dropped slots through CMapObjDef_UnlinkNodeIfLinked and RelLinkNext_SlotHead80 when it shrinks, then stores the new count.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00696f30",
+          "detail": "TSExplicitList_CMapObjDef_Realloc or CMapObjDef_UnlinkNodeIfLinked then count store"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006989e0",
+      "size": 76,
+      "name": "MapNode_SetFlag94AndLinkBucket",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the argument is zero; otherwise walks the global chain, stores 1 at offset 0x94, and calls Store78_LinkBucket_c7bda0_OrReturnPast31 when flag 0x90 has bit 1 or bit 0x200.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006989e0",
+          "detail": "store 1 at +0x94 then Store78_LinkBucket_c7bda0_OrReturnPast31"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00698b70",
+      "size": 215,
+      "name": "Aabb_RaiseZOrCopyMinMaxPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 2 is set it copies the larger Z at offset 0x58 into the destination and returns; if bit 4 is set it writes the min and max through Vec3_StoreMin and Vec3_StoreMax and copies both six-float pairs with Vec3Pair_CopySix, otherwise it returns without writing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00698b70",
+          "detail": "Vec3_StoreMax, Vec3_StoreMin, and Vec3Pair_CopySix on flag 0x10"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00699d50",
+      "size": 145,
+      "name": "Ca0620_Release240RecordsAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks 0x240 global records, releases each occupied sub-array through ArrayRelease_CallFnN, zeros the count, unlinks the intrusive pair, and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00699d50",
+          "detail": "ArrayRelease_CallFnN then count zero and link clear over 0x240"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069cdb0",
+      "size": 215,
+      "name": "DllHead_RelinkFlaggedIfStampDiffers",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the intrusive list and, for objects whose flags and stamp match, calls DllHead130_RelinkByFlag with a mode taken from the mask, then stores the global stamp; it returns when the link ends.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0069cdb0",
+          "detail": "DllHead130_RelinkByFlag then store of DAT_00c89f20 at +0x8c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069ce90",
+      "size": 233,
+      "name": "DllHead_CallbackThenRelinkIfHit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns at once when the global callback is null; otherwise for flagged objects it calls SegmentCount_Splat3 and IdentityForA, invokes the callback, and on a hit calls DllHead130_RelinkByFlag and stores the stamp.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0069ce90",
+          "detail": "SegmentCount_Splat3, IdentityForA, then DllHead130_RelinkByFlag"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

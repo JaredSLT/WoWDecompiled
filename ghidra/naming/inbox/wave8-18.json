@@ -1,0 +1,322 @@
+{
+  "batch": "wave8-18",
+  "functions": [
+    {
+      "addr": "0x004e6990",
+      "size": 184,
+      "name": "ActionBar_EquippedItemIconPath",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Formats a \"%s%s%s\" icon path into the 0x104 buffer from the equipment guid at slot 0x11 when 0x005d9f90 is not 0x10, using 0x0053f810 and 0x005d8af0, and returns that buffer; a missing player, a missing item, or a 0x10 result returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e6990", "detail": "The ranged-slot guid is looked up as type 0x355 and rejected when 0x005d9f90 returns 0x10; otherwise 0x0064a7f0 writes the path."},
+        {"kind": "assert", "at": "%s%s%s", "detail": "The formatted path is the three pieces from 0x0053f810, the empty-string fallback, and 0x005d8af0."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x004b3f50 calls 0x004e6990 when spell byte +0x18 bit 1 and byte +0x20 bit 5 are both set, and returns that path when it is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e6d20",
+      "size": 175,
+      "name": "Player_C_ItemActionCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the count from 0x00622180 when the 0x0055ba30 record at +0x144 is neither -1 nor 0, and the count from 0x00622130 otherwise, after the player vfunc at +0x10; a missing player returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e6d20", "detail": "Record +0x144 selects 0x00622180; every other record, including a null record, selects 0x00622130."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the item record is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7660",
+      "size": 116,
+      "name": "GetActionBarToggles",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads player-cache byte +0x102a, byte 2 of PLAYER_FIELD_BYTES, and pushes 1 through 0x006f3810 or nil through 0x006f37f0 for each of four bits, returning 4; a missing player uses 0 so all four pushes are nil.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e7660", "detail": "The loop runs while the bit index is below 4 and pushes 1.0 only when that bit of cache +0x102a is set."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_BYTES is update index 0x4C6, and byte 2 of that field is the cache byte this function tests."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7fc0",
+      "size": 210,
+      "name": "Player_C_PartyRelatedGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the guid matches the active player's +0x110 unit or a party slot looked up as type 0xaa, including the 0x00bc7130 guid when that lookup misses and the flag bit is set; a zero guid or no match returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e7fc0", "detail": "The party walk uses type 0xaa and compares the related guid at object +0x110, falling back to 0x00bc7130."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before +0x110 is compared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e80a0",
+      "size": 243,
+      "name": "Player_C_SelfPartyOrRelated",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the guid is the active player, that player's +0x110 unit, a party-member guid, or a party slot looked up as type 0xcb; a zero guid or no match returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e80a0", "detail": "The active-player guid returns 1 immediately, and each party guid returns 1 before the type 0xcb related-guid test."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before +0x110 is compared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e89c0",
+      "size": 346,
+      "name": "Player_C_RecountLfgTypes",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Counts level-and-class matching rows into the five groups at 0x00bc6f18, sorts each group with 0x0073f727, and calls 0x00703e50; a missing player returns before those counts are written.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e89c0", "detail": "Each kept row increments the group at 0x00bc6f18, then 0x0073f727 sorts that group."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "GetLFGTypeEntries reads the dword at the type times 4 plus 0x00bc6f18, which this function fills."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8be0",
+      "size": 150,
+      "name": "Player_C_CompactQuestLog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies nonzero ids from the 0xc-byte quest records at cache +0x28 into 0x00bc6fbc, sorts them with 0x0073f727, and calls 0x00703e50; a missing player returns before the list is cleared.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e8be0", "detail": "The walk steps 0xc from cache +0x28, stops past index 0xf0, and keeps only a nonzero first dword."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_QUEST_LOG_1_1 is update index 0x0C6, which is cache +0x28 under the same cache base as PLAYER_BYTES_2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e9180",
+      "size": 41,
+      "name": "Player_C_SendOpcode7b",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the active player exists, calls 0x005e9780, which sends opcode 0x7b with no payload, and returns 0; a missing player skips that call and still returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e9180", "detail": "The only side effect is the call to 0x005e9780, and both paths return 0."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ee330",
+      "size": 364,
+      "name": "Player_C_FireMinimapPing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the point, formats player, party%d, or raid%d, scales the offset from the player position with zoom_to_scale, and fires event 0x165 through 0x00703f50 using \"%s%f%f\"; a missing player returns before the event.",
+      "evidence": [
+        {"kind": "assert", "at": "%s%f%f", "detail": "0x00703f50 is called with event 0x165 and this format after the unit token is chosen."},
+        {"kind": "assert", "at": "party%d", "detail": "A party-guid match replaces the default player token with party%d, and a raid match uses raid%d."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x165 is MINIMAP_PING."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eeca0",
+      "size": 805,
+      "name": "Player_C_MinimapPingClick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Turns the frame click into a world point and, unless IsTargeting and 0x00672170 hit so 0x006e60f0 returns 0, sends opcode 0x1d5 when grouped and then calls 0x004ee330, returning 0; a missing player or a rejected this also returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004eeca0", "detail": "Opcode 0x1d5 carries the two floats only when a party guid or the raid count is set, and 0x004ee330 runs on that same non-targeting path."},
+        {"kind": "assert", "at": "Wrong object type for member function", "detail": "A frame whose vfunc +0x10 rejects the id prints this and clears the frame before the click is dropped."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "MSG_MINIMAP_PING is opcode 0x01D5 and carries two floats."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eefd0",
+      "size": 181,
+      "name": "Player_C_MinimapPingOffset",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes the stored ping point minus the player position, scaled by zoom_to_scale, as two numbers through 0x006f3810 and returns 2; a missing player pushes two numbers and still returns 2.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004eefd0", "detail": "The deltas use 0x00bc787c and 0x00bc7880, the point stored by the minimap ping, and both paths return 2."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the position vfunc at +0x14."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2c00",
+      "size": 580,
+      "name": "TalentInfo_Alloc16Tabs",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "On the first call, keeps talent-tab rows that pass 0x004f2e50, allocates each match as 0x10 bytes through 0x006462e0, attaches its talent rows, and calls 0x004f2f10; a later call or a missing player leaves the tables unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f2c00", "detail": "0x006462e0 is called with size 0x10 and the once-flag at 0x00bdcd88 blocks every later call."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TalentInfo.cpp", "detail": "The 0x10-byte tab nodes are allocated with the TalentInfo.cpp path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2f10",
+      "size": 249,
+      "name": "Player_C_TalentPointsSpent",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For each built tab, stores at node +4 the highest rank whose spell 0x0060c740 or 0x0060c8d0 reports as known; a missing player or an empty tab list returns without writing points.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f2f10", "detail": "A known spell adds the rank index plus one into the dword at the tab node +4 and stops that talent."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the tab list is walked."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f45e0",
+      "size": 225,
+      "name": "CanSignPetition",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1 through 0x006f3810 when the player may sign, and nil through 0x006f37f0 when the player owns the petition, is already a signer, has a guild id, or the signer list is full, returning 1 either way.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f45e0", "detail": "Owner guid, cache +0xc, petition +0x1118 versus the signer count, and the 0x10-byte signer guids all take the nil path."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is update index 0x0BF, the dword at cache +0xc that blocks signing."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4790",
+      "size": 411,
+      "name": "OfferPetition",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Sends opcode 0x1c3 with the open petition guid and the target unit guid after 0x00606ba0 accepts the unit, reports 0x141, and returns 0; a missing unit, self, a failed check, or a guild id reports 0x7d, 0x147, 0x6d, or 0x50 and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f4790", "detail": "Opcode 0x1c3 is written with the petition guid and the unit guid, and the four error ids return before that send."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PetitionInfo.cpp", "detail": "The offer path asserts through PetitionInfo.cpp."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_OFFER_PETITION is 0x01C3 on 1.12 and carries the petition guid and the target guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5050",
+      "size": 270,
+      "name": "Player_C_BuyGuildCharterBody",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies the charter name with 0x0064a5a0 and calls 0x005eec70 when cache +0xc is 0 and money at cache +0xf70 covers 0x00bdce50; an empty name returns immediately, and a guild id or too little money returns through 0x00496720.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f5050", "detail": "The guild-id and money tests call 0x00496720, and only the passing path reaches 0x005eec70 with 0x00bdceb0."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the guild id and money are read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f52d0",
+      "size": 41,
+      "name": "TurnInPetition",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When a player exists, calls 0x005ef2b0, which sends opcode 0x1c4 with the petition guid found in the bags or reports string 0x7c, and returns 0; a missing player skips the call and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f52d0", "detail": "The body is the player gate around 0x005ef2b0 and a return of 0."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_TURN_IN_PETITION is 0x01C4 and carries the petition guid, which 0x005ef2b0 writes after the bag scan."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5300",
+      "size": 99,
+      "name": "Player_C_SendCharterGuid1f2",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Passes the charter guid at 0x00bdceb0 to 0x005e00e0, which sends opcode 0x1f2, then 0x004f5010 clears that guid, and returns 0; a missing player skips the send and still calls 0x004f5010.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f5300", "detail": "The guid copy is 0x00bdceb0 and 0x00bdceb4, and 0x004f5010 runs on both paths."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005e00e0 sends opcode 0x01f2 as two uint32s from its pointer argument."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5840",
+      "size": 82,
+      "name": "Player_C_StoreOpcode1f2Guid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the incoming qword at 0x00bdcee8, calls 0x005e07d0 when the player exists, then retargets through 0x004930d0 and signals 0x00703e50; a missing player skips 0x005e07d0 and still retargets.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f5840", "detail": "The qword is stored before 0x005e07d0, and 0x004930d0 plus 0x00703e50 run either way."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "The opcode 0x1f2 handler 0x005e70c0 reads one qword and passes it to 0x004f5840."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f58a0",
+      "size": 94,
+      "name": "Player_C_ClearOpcode1f2Guid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the stored guid is set, calls 0x005e0830 for a live player, clears the target through 0x004931c0, zeros 0x00bdcee8, and calls 0x00703e50; a zero guid returns without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f58a0", "detail": "The nonzero test of 0x00bdcee8 gates 0x004931c0, the clear, and 0x00703e50."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before 0x005e0830."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f60c0",
+      "size": 1381,
+      "name": "CraftInfo_RebuildAlloc16",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears the craft counts, allocates 0x10-byte recipe and header nodes with 0x006462e0, stores reagent counts from 0x00622130 and skill colors from 0x005ea520, then calls 0x004f6630 and 0x00703e50; a missing player or craft record leaves the counts cleared.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f60c0", "detail": "Both 0x006462e0 calls pass size 0x10, and a missing 0x005ea330 record skips the growth."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\CraftInfo.cpp", "detail": "The recipe and header nodes are allocated with the CraftInfo.cpp path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f6c10",
+      "size": 114,
+      "name": "Player_C_PushCraftSpellString",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "After 0x005ea360 returns a live spell-table row for the open craft type, pushes one string through 0x006f3890 and returns 1; a missing player or a bad index pushes nil through 0x006f37f0 and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f6c10", "detail": "0x006f3890 runs only when the spell index from 0x005ea360 is inside the spell table and the row is nonzero."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the craft-type spell is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f6cb0",
+      "size": 441,
+      "name": "GetCraftDisplaySkillLine",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For craft type 3, pushes the skill-line string through 0x006f3890 and the current and max ranks from the player skill cache through 0x006f3810, returning 3; any failed check pushes nil and two zeros and still returns 3.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f6cb0", "detail": "The type must be 3, the id at the skill row +4 must index 0x00c0d92c, and the rank words are the same cache slots 0x005ea520 uses."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f85b0",
+      "size": 118,
+      "name": "GetNumBankSlots",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the bank-bag count from cache byte +0x1a through 0x006f3810 and pushes 1 when that byte is above 5, otherwise nil through 0x006f37f0, returning 2; a missing player pushes 0 and nil.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004f85b0", "detail": "The byte at cache +0x1a is pushed first, and the second push is 1.0 only when the byte is greater than 5."},
+        {"kind": "wiki", "at": "re5-bytes.md", "detail": "0x004f85b0 zero-extends cache +0x1a and compares it with 6."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_BYTES_2 byte 2 is the bank bag slot count, and cache +0x1a is that byte."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

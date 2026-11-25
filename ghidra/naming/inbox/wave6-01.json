@@ -1,0 +1,447 @@
+{
+  "batch": "wave6-01",
+  "functions": [
+    {
+      "addr": "0x005561c0",
+      "size": 59,
+      "name": "CreatureStats_FreeStrings",
+      "module": "..\\..\\Object",
+      "confidence": "evidenced",
+      "summary": "Frees each nonzero string among the four pointers at the start of the record and the pointer at +0x10 through 0x00646430 and returns nothing; a null pointer is skipped and the record itself is not freed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\Object/CreatureStats.h",
+          "detail": "The four leading pointers are freed with this file at line 0x14, and the pointer at +0x10 is freed at line 0x15."
+        },
+        {
+          "kind": "call",
+          "at": "0x005561c0",
+          "detail": "0x00646430 is the only callee, and each call is guarded by a nonzero pointer test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00557d30",
+      "size": 69,
+      "name": "GameObjectStats_FreeStrings",
+      "module": "..\\..\\Object",
+      "confidence": "evidenced",
+      "summary": "Frees each nonzero string among the four pointers at +8 and the pointer at +0x18 through 0x00646430 and returns nothing; a null pointer is skipped and the record itself is not freed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\Object/GameObjectStats.h",
+          "detail": "The four pointers at +8 are freed with this file at line 0x17, and the pointer at +0x18 is freed at line 0x19."
+        },
+        {
+          "kind": "call",
+          "at": "0x00557d30",
+          "detail": "0x00646430 is the only callee, and each call is guarded by a nonzero pointer test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00559820",
+      "size": 22,
+      "name": "ItemName_FreeString",
+      "module": "..\\..\\Object",
+      "confidence": "evidenced",
+      "summary": "Frees the string in the first dword through 0x00646430 when that pointer is nonzero and returns nothing; a null pointer skips the free and the record itself is not freed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\Object/ItemName.h",
+          "detail": "The only free passes this file and line 0x11 to 0x00646430."
+        },
+        {
+          "kind": "call",
+          "at": "0x00559820",
+          "detail": "The function returns immediately when the first dword is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055b200",
+      "size": 72,
+      "name": "ItemStats_FreeStrings",
+      "module": "..\\..\\Object",
+      "confidence": "evidenced",
+      "summary": "Frees each nonzero string among the four pointers at +8 and the pointer at +0x198 through 0x00646430 and returns nothing; a null pointer is skipped and the record itself is not freed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\Object/ItemStats.h",
+          "detail": "The four pointers at +8 are freed with this file at line 0x15, and the pointer at +0x198 is freed at line 0x16."
+        },
+        {
+          "kind": "call",
+          "at": "0x0055b200",
+          "detail": "0x00646430 is the only callee, and each call is guarded by a nonzero pointer test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055cd00",
+      "size": 68,
+      "name": "NPCText_FreeStrings",
+      "module": "..\\..\\Object",
+      "confidence": "evidenced",
+      "summary": "Frees up to sixteen string pointers, two per pass across eight slots starting at +0x20, through 0x00646430 and returns nothing; a null pointer is skipped and the record itself is not freed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\Object/NPCText.h",
+          "detail": "Each pair is freed with this file at lines 0xf and 0x10, and the pointer walks eight times."
+        },
+        {
+          "kind": "call",
+          "at": "0x0055cd00",
+          "detail": "0x00646430 is the only callee, and each of the two pointers in a slot is tested before the free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00638e90",
+      "size": 88,
+      "name": "ConsoleClient_GrowLine",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Grows the buffer at +8 in steps of 0x10 until the capacity at +0x10 exceeds the length at +0xc plus the added count, copies the old bytes through 0x0064a5a0, frees the old buffer through 0x00646430, and returns nothing; a capacity that already fits allocates nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleClient.cpp",
+          "detail": "The new buffer is allocated with this file at line 0x270 and the old buffer is freed at line 0x272."
+        },
+        {
+          "kind": "call",
+          "at": "0x00638e90",
+          "detail": "0x006462e0 allocates the grown size, 0x0064a5a0 copies the old buffer, and 0x00646430 frees it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00638f40",
+      "size": 138,
+      "name": "CONSOLELINE_FreeAll",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Sets the line count at 0x00c4ec24 to 0, then frees every live CONSOLELINE on the head list, including its text and a nonzero object at +0x20, and returns 1; a null or odd link ends the walk.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCONSOLELINE@@",
+          "detail": "Each unlinked node is freed with this type tag and line 0xfffffffe."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleClient.cpp",
+          "detail": "The text pointer at +8 is freed with this file at line 0x6f before the node is unlinked and freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063baa0",
+      "size": 296,
+      "name": "CONSOLELINE_GetOrCreate",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Returns the head line when it is live and the cursor at +0x14 is nonzero; otherwise allocates a CONSOLELINE, links it at the head, copies the seed at 0x00865100 into a 16-byte buffer, increments the line count, trims through 0x0063bbd0, and returns that line, using the sentinel when allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCONSOLELINE@@",
+          "detail": "The new node is a 0x24-byte allocation tagged with this type, line 0xfffffffe, and flag 8."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleClient.cpp",
+          "detail": "The 16-byte text buffer is allocated with this file at line 0x1f5, then the line count is incremented and 0x0063bbd0 runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063bbd0",
+      "size": 187,
+      "name": "CONSOLELINE_EvictOver256",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "When the line count is above 256, unlinks the oldest line, frees its text and the node, releases a nonzero object at +0x20, clears the view pointer at 0x00c4e9b4 if it was that line, decrements the count, and returns; at 256 or below it returns without freeing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCONSOLELINE@@",
+          "detail": "The removed node is freed with this type tag and line 0xfffffffe after its text is freed."
+        },
+        {
+          "kind": "call",
+          "at": "0x0063bbd0",
+          "detail": "The walk starts only when the dword at 0x00c4ec24 is greater than 0x100, and that dword is then decremented by 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063bee0",
+      "size": 397,
+      "name": "ConsoleClient_InsertText",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Inserts the argument into the current console line at the cursor after 0x0063baa0 and 0x00638e90, appending when the cursor is at the end and shifting the tail otherwise, then refreshes the caret through 0x00638d10; a zero length from 0x0064a6f0 returns without writing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleClient.cpp",
+          "detail": "A multi-byte insert allocates two temporaries with this file at lines 0x2a4 and 0x2a7 and frees them at lines 0x2b3 and 0x2b4."
+        },
+        {
+          "kind": "call",
+          "at": "0x0063bee0",
+          "detail": "0x0064a6f0 supplies the length, and a zero length returns before 0x0063baa0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063c480",
+      "size": 788,
+      "name": "ConsoleClient_OnKeyDown",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Handles console key-down: the key at 0x00864554 toggles the open flag at 0x00c4eac8 when 0x00c4ec20 is set, a nonzero 0x0041f8f0 or a closed console returns 1, and otherwise the line is edited, including paste through 0x0063bee0 and submit through 0x0063ce00, then the function returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-bus.md",
+          "detail": "Category 8 key down is registered to this function at priority 7.0."
+        },
+        {
+          "kind": "call",
+          "at": "0x0063c480",
+          "detail": "Key 0x56 with the second dword equal to 2 pastes OsClipboard_GetText through 0x0063bee0, and key 0x201 submits through 0x0063ce00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063c9b0",
+      "size": 203,
+      "name": "ConsoleClient_Shutdown",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Releases the console screen by calling 0x0041fe40 and 0x0063ca80, dropping three references through 0x0041aed0, freeing every live CONSOLELINE, and releasing the objects at 0x00c4ec18 and 0x00c4eaac; it returns nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCONSOLELINE@@",
+          "detail": "The same head-list walk frees each node with this type tag after freeing its text."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleClient.cpp",
+          "detail": "Each line's text is freed with this file at line 0x6f, and the two globals are cleared after their release calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063cb50",
+      "size": 422,
+      "name": "ConsoleClient_WriteLine",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "When the text is nonempty and the dwords at 0x00c4ec1c and 0x00c4ec34 are nonzero, allocates a CONSOLELINE under the critical section, copies the text, stores the second argument at +0x1c, draws it, increments the count, and trims through 0x0063bbd0; any failed gate returns without allocating.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re8-transfer.md",
+          "detail": "This function stores a console line only when the text, 0x00c4ec1c, and 0x00c4ec34 are all live, and it keeps the second argument at +0x1c."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUCONSOLELINE@@",
+          "detail": "The node is a 0x24-byte allocation tagged with this type before the text is copied and the count is incremented."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063df50",
+      "size": 158,
+      "name": "ConsoleVar_Set",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Sets a console variable and returns 1: a nonzero flag calls the callback at +0xbc when that pointer is set and returns without storing when the callback returns 0, then either latches the text at +0x38 when bit 1 of +0x1c is set or passes the text to 0x0063e0b0; a zero flag skips the callback and calls 0x0063e0b0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "This is the cvar value setter: bit 1 latches the text at +0x38 and sets the dirty byte, and otherwise 0x0063e0b0 stores it."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleVar.cpp",
+          "detail": "The previous latched string is freed with this file at line 0x1be and the new text is duplicated at line 0x1bf."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063e060",
+      "size": 72,
+      "name": "ConsoleVar_ApplyLatched",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when bit 1 of +0x1c is clear or the latched string at +0x38 is null; otherwise passes that string to 0x0063e0b0 with the dirty flag set, frees it through 0x00646430, clears +0x38, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "This 72-byte function applies a latched string."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleVar.cpp",
+          "detail": "After 0x0063e0b0, the string at +0x38 is freed with this file at line 0x1f6 and the field is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063e0b0",
+      "size": 238,
+      "name": "ConsoleVar_Store",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when bit 2 of +0x1c is set or the text is null; otherwise replaces the value string, int, and float when the set-current flag is set and the current string is missing or different, fills an empty reset string at +0x34 or an empty default string at +0x30 when that flag is set, and sets the dirty byte at 0x00c4edd8 only after a store whose dirty flag is set.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "Bit 2 of +0x1c makes this call return without storing, and the dirty byte is set only when the last argument is nonzero after a store."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Console\\ConsoleVar.cpp",
+          "detail": "A changed value frees +0x20 at line 0x20c and duplicates the new text at line 0x20d; an empty +0x34 is filled at line 0x215 and an empty +0x30 at line 0x21a."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c8120",
+      "size": 265,
+      "name": "CreatureStats_Read",
+      "module": "WoW\\Source\\Object",
+      "confidence": "evidenced",
+      "summary": "Reads four strings, one more string, seven dwords, and two bytes from the packet into this record, duplicating each string through 0x0064a620, and returns nothing; an empty string after the first duplicates the previous slot, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\CreatureStats.cpp",
+          "detail": "The four strings are duplicated with this file at line 0x1f, or line 0x21 when a later string is empty, and the fifth string uses line 0x24."
+        },
+        {
+          "kind": "wiki",
+          "at": "re2-data.md",
+          "detail": "This is the creature record decoder, and the path string is not a field name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c87c0",
+      "size": 205,
+      "name": "GameObjectStats_Read",
+      "module": "WoW\\Source\\Object",
+      "confidence": "evidenced",
+      "summary": "Reads two dwords, four strings, one more string, and twenty-four dwords from the packet into this record, duplicating the strings through 0x0064a620, and returns nothing; an empty string after the first of the four duplicates the previous slot, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\GameObjectStats.cpp",
+          "detail": "The four strings use this file at line 0x20, or line 0x22 when a later string is empty, and the fifth string uses line 0x25."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "This is the game-object cache fill: two dwords, five strings, then twenty-four dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c8dc0",
+      "size": 60,
+      "name": "ItemName_Read",
+      "module": "WoW\\Source\\Object",
+      "confidence": "evidenced",
+      "summary": "Reads one string of at most 256 bytes through GetString, duplicates it through 0x0064a620, stores the pointer in the first dword, and returns nothing; the duplicate is not checked and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ItemName.cpp",
+          "detail": "The duplicated string is stored with this file at line 0x10."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "This fill reads one C string capped at 0x100 and stores the duplicate as the record body."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c9640",
+      "size": 897,
+      "name": "ItemStats_Read",
+      "module": "WoW\\Source\\Object",
+      "confidence": "evidenced",
+      "summary": "Reads the item-stat cache body from the packet into this record, duplicating four strings and, when nonempty, one string at +0x198 through 0x0064a620, and returns nothing; an empty string after the first duplicates the previous slot, an empty final string leaves +0x198 unchanged, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ItemStats.cpp",
+          "detail": "The four strings use this file at line 0x63, or line 0x65 when a later string is empty, and the optional string uses line 0x9d."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "This is the item cache fill for opcodes 0x0058 and 0x0059, and an empty final string leaves the last string pointer unwritten."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c9fa0",
+      "size": 308,
+      "name": "NPCText_Read",
+      "module": "WoW\\Source\\Object",
+      "confidence": "evidenced",
+      "summary": "Eight times, reads a float through GetFloat, replaces two strings by freeing the old pointer through 0x00646430 and storing null or a 0x0064a620 duplicate, then reads one dword and three dword pairs, and returns nothing; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\NPCText.cpp",
+          "detail": "Each pass frees the old strings with this file at lines 0x21 and 0x28 and duplicates nonempty replacements at lines 0x23 and 0x2a."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "This is the NPC-text cache fill, and an empty string stores a null pointer."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

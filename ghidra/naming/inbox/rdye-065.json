@@ -1,0 +1,411 @@
+{
+  "batch": "rdye-065",
+  "functions": [
+    {
+      "addr": "0x006f2860",
+      "size": 20,
+      "name": "Freelist_PushNodeDecLive_IfArgNonNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument is non-null, passes it to Freelist_PushNodeDecLive with two zero arguments and returns; a null argument skips that callee and returns without freeing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f2860",
+          "detail": "The only callee is Freelist_PushNodeDecLive(param_1, 0, 0), gated by param_1 != 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f2880",
+      "size": 20,
+      "name": "Freelist_PushNodeDecLive_IfArgNonNull_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument is non-null, passes it to Freelist_PushNodeDecLive with two zero arguments and returns; a null argument skips that callee and returns without freeing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f2880",
+          "detail": "The only callee is Freelist_PushNodeDecLive(param_1, 0, 0), gated by param_1 != 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f34a0",
+      "size": 33,
+      "name": "Lua_IsCFunction_Tag6Flag6",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves a stack slot with Lua_index2adr and returns 1 when the tag is 6 and the byte at the closure plus 6 is non-zero; a null slot, another tag, or a clear flag returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f34a0",
+          "detail": "Lua_index2adr supplies the TValue; success requires tag 6 and a non-zero byte at value+6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3530",
+      "size": 30,
+      "name": "Lua_IsUserdata_Tag7Or2",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves a stack slot with Lua_index2adr and returns 1 when the tag is 7 or 2; a null slot or any other tag returns 0, and no other callee changes the result.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f3530",
+          "detail": "Lua_index2adr is the only callee; the return is 1 only for tag 7 or tag 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3550",
+      "size": 55,
+      "name": "Lua_EqualIfBothSlots",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves two stack slots with Lua_index2adr and, when both are non-null, returns the result of Lua_TValue_EqualTagAndValue; if either slot is null it returns 0 without calling the compare.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f3550",
+          "detail": "Two Lua_index2adr calls must both be non-null before Lua_TValue_EqualTagAndValue supplies the return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3720",
+      "size": 31,
+      "name": "Lua_ToCFunction_Tag6",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves a stack slot with Lua_index2adr and, when the tag is 6 and the byte at the closure plus 6 is non-zero, returns the dword at closure plus 0xc; otherwise it returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f3720",
+          "detail": "Lua_index2adr is the only callee; the returned dword is at value+0xc only for a tag-6 value with a set byte at +6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3770",
+      "size": 21,
+      "name": "Lua_ToThread_Tag8",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves a stack slot with Lua_index2adr and returns the value pointer when the tag is 8; a null slot or any other tag returns 0, and no other callee changes the result.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f3770",
+          "detail": "Lua_index2adr is the only callee; tag 8 returns the third dword and every other case returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3cf0",
+      "size": 86,
+      "name": "Lua_PushMetatable_Tag5Or7",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves a slot with Lua_index2adr and, for tag 5 or 7, pushes that object's metatable as tag 5 and advances the top by 0x10 when the metatable is non-null and not the table at global state plus 0x48, returning 1; every other case returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f3cf0",
+          "detail": "Lua_index2adr selects the object; the push stores tag 5, DAT_00ceeac0, and the metatable at object+8, then adds 0x10 to the top."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6b10",
+      "size": 101,
+      "name": "Lua_NewThread_CopyStateFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates a state with lstate_mallocstate, links it as tag 8 through luaC_link, clears saved fields, copies the parent dword at plus 0x10, initializes the stack with lstate_stack_init, copies the four dwords at plus 0x40 through plus 0x4c, and returns the new state; a live parent field at plus 0x44 may also store DAT_00ceeac0, and the listing has no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f6b10",
+          "detail": "lstate_mallocstate creates the object, luaC_link(8) links it, Lua_Thread_ClearSavedFields and lstate_stack_init prepare it, and the parent fields +0x10 and +0x40..+0x4c are copied before the return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb520",
+      "size": 146,
+      "name": "luaZ_read",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the requested byte count from a ZIO buffer into the destination, calling luaZ_fill when the buffered count is zero, and returns 0 once the request is consumed; a zero request returns 0 immediately, and luaZ_fill returning -1 returns the still-unread count.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fb520",
+          "detail": "luaZ_fill is the only callee and runs only when the ZIO count is 0; its -1 result returns the remaining length, otherwise the copy loop returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbb20",
+      "size": 102,
+      "name": "Lua_GetLocalNameAndPush",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Asks luaG_ciProto for the current prototype and, when that is non-null, uses ldebug_currentpc and luaF_getlocalname, then luaD_CopySlotGrowIncrTop if the name is non-null, and returns that name; a null prototype or a null name returns 0 and skips the push.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fbb20",
+          "detail": "luaG_ciProto gates the call; luaF_getlocalname supplies the returned pointer and luaD_CopySlotGrowIncrTop runs only when that pointer is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbbb0",
+      "size": 190,
+      "name": "Lua_SetLocalFromTop",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Drops the stack top by 0x10, then if luaG_ciProto is non-null looks up the local with ldebug_currentpc and luaF_getlocalname and, unless the name is null or begins with '(', copies the four top dwords into the indexed local slot, fixing a zero second dword from DAT_00ceeac0, and returns the name; a missing prototype, a missing name, or a '(' name returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fbbb0",
+          "detail": "luaF_getlocalname supplies the returned name after luaG_ciProto and ldebug_currentpc; a leading '(' or a null name returns 0 before the four-dword store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd400",
+      "size": 35,
+      "name": "lparser_InitExp_AddkTag4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the result of luaK_addk_tag4 to lparser_init_exp and returns; there is no separate failure path, and lparser_init_exp is the callee that consumes the constant index.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fd400",
+          "detail": "luaK_addk_tag4's return is the only argument stored into lparser_init_exp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd850",
+      "size": 23,
+      "name": "lparser_NewLocalStr0_Adjust",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls lparser_new_localvarstr with 0 and then lparser_adjustlocalvars, and returns; neither call is checked, so there is no failure path in this function.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fd850",
+          "detail": "lparser_new_localvarstr(0) runs first and lparser_adjustlocalvars is the following callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fed20",
+      "size": 60,
+      "name": "luaU_LoadByte_OrEOZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes the next ZIO byte, using luaZ_fill when the buffered count is already zero and otherwise advancing the buffer pointer, and returns that byte; when the byte is 0xffffffff it calls luaU_unexpectedEOZ before returning it.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fed20",
+          "detail": "luaZ_fill supplies the byte only when the pre-decremented count was zero; luaU_unexpectedEOZ runs only for 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff4d0",
+      "size": 88,
+      "name": "LuaLex_ErrorForCurrentToken",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reports the lexer token at plus 0x10 through LuaLex_SyntaxError_Field4, using the string at seminfo plus 0x10 when the token is 0x116, the string at the pointer stored at this plus 0x3c when the token is 0x11d or 0x11e, and otherwise the text from luaX_token2str, then returns on each path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006ff4d0",
+          "detail": "Token 0x116, tokens 0x11d and 0x11e, and every other token each call LuaLex_SyntaxError_Field4; only the last path calls luaX_token2str."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff580",
+      "size": 135,
+      "name": "LuaLex_SetInput_SkipHashLine",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores line numbers 1, lookahead token 0x11f, the ZIO, and the source argument, reads the first byte from the buffer or from luaZ_fill, and if that byte is '#' keeps reading until a newline or 0xffffffff, then returns; a non-hash first byte does not enter the skip loop.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006ff580",
+          "detail": "luaZ_fill is the only callee and runs when a ZIO count is zero; the stores set fields +4, +8, +0x20, +0x34, +0x38, and +0x40 before the read."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fffd0",
+      "size": 63,
+      "name": "LuaLex_SyntaxError_EosOrField3c",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the token argument is 0x11f, calls LuaLex_SyntaxError_Field4 with the text from luaX_token2str and returns; for every other token it calls that same error callee with the string at the pointer stored at this plus 0x3c and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fffd0",
+          "detail": "Token 0x11f selects luaX_token2str; every other token selects **(this+0x3c), and both paths call LuaLex_SyntaxError_Field4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00700e90",
+      "size": 31,
+      "name": "luaK_CodeAfterGetLabel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls luaK_getlabel and then luaK_code_LsField8 with the two arguments and returns; the listing has no failure branch, and luaK_code_LsField8 is the callee that emits the instruction.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00700e90",
+          "detail": "luaK_getlabel runs first and luaK_code_LsField8 receives both original arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00702840",
+      "size": 19,
+      "name": "Store_ServerLinkReadTsc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ServerLink_ReadTsc, stores the low half at DAT_00ceeb58 and the high half at DAT_00ceeb5c, and returns 0; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00702840",
+          "detail": "ServerLink_ReadTsc is the only callee and its 64-bit result is split into DAT_00ceeb58 and DAT_00ceeb5c before returning 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00702ac0",
+      "size": 38,
+      "name": "luaB_GetFunc_SetTopIfNoFenv",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls luaB_getfunc and then luaB_has_fenv, and when that second callee returns 0 it calls Lua_lua_settop; the function always returns 1, including when the environment check is non-zero and settop is skipped.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00702ac0",
+          "detail": "luaB_has_fenv's zero result is the only gate for Lua_lua_settop; the return is 1 on both paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00705f00",
+      "size": 91,
+      "name": "Lua_PushCountUntilBit0_ScreenCc4",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Counts steps from the dword at DAT_00cf0bd8 plus 0xcc4 along the links at DAT_00cf0bd8 plus 0xcbc until the value is zero or has bit 0 set, pushes that count with lua_pushnumber, and returns 1; a zero or already-odd start pushes 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00705f00",
+          "detail": "lua_pushnumber is the only callee and receives the walk count; the walk reads DAT_00cf0bd8+0xcc4 and follows +0xcbc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070aa30",
+      "size": 977,
+      "name": "Cmp_IndexedStride40_ByModelFields",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Compares two 0x40-byte records from the array at the third argument plus 0x34 and returns -1, 1, or 0 from the first differing key, using CountDwordsBetweenPointers for the inner runs of type below 2 and type 3; equal keys return 0, and type values other than those cases or 4 return 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0070aa30",
+          "detail": "CountDwordsBetweenPointers is the only callee and its negative or positive result returns -1 or 1; earlier field compares return before that call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00712bf0",
+      "size": 185,
+      "name": "M2Model_SetBoneFromXform",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an identity matrix, applies Mat44_AddTransformedOffset, Mat4_ApplyAxisAngleProduct, and Mat44_ScaleBasisByVec, then stores it with M2Model_SetBoneMatrix and returns; the listing has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00712bf0",
+          "detail": "The identity stores precede Mat44_AddTransformedOffset, Mat4_ApplyAxisAngleProduct, and Mat44_ScaleBasisByVec, and M2Model_SetBoneMatrix receives the matrix."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00728650",
+      "size": 169,
+      "name": "Minigame_SendCmsgMove02F8",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the virtual at this plus 4 returns non-zero, appends opcode 0x2f8, the guid at this plus 0x10 and plus 0x14, one byte, and one dword, hands the buffer to thunk_TheSendFanIn, and releases it with CDataStore::FreeBuffer; a zero virtual result returns without sending.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00728650",
+          "detail": "CDataStore_AppendU32 writes 0x2f8, CDataStore_Append8_SendIgnoredGuid and the later appends fill the body, thunk_TheSendFanIn sends, and CDataStore::FreeBuffer runs when the buffer slot is not -1."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui.md",
+          "detail": "Client opcode 0x02F8 is the minigame move."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

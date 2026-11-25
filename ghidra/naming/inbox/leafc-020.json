@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-020",
+  "functions": [
+    {
+      "addr": "0x00556670",
+      "size": 25,
+      "name": "TSExplicitList_CreatureStats_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the CreatureStats base plus the given offset when that offset is nonzero, and returns this+1 otherwise; DBCache_CreatureStats_C_TableDtor and CreatureCache_WriteWdbAndReset use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x00556670", "detail": "returns *this+param2 or this+1; callers TableDtor, FreeBuckets, WriteWdbAndReset, GetOrRequest"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00556690",
+      "size": 60,
+      "name": "DBCache_StatsHash_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the hash-node next pointer is nonzero, splices the tagged or offset prev neighbor and stores zero into both link words; a null next returns unchanged, and CreatureStats and GameObjectStats HashNodeDtor plus StoreRecord depend on the cleared node.",
+      "evidence": [{"kind": "store", "at": "0x00556690", "detail": "rewires neighbors then stores 0,0; callers HashNodeDtor, StoreRecord, ReadPacket, CancelCallback"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00556a50",
+      "size": 77,
+      "name": "TSExplicitList_CreatureStats_UnlinkOpenChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the CreatureStats link word at this+8 is a nonzero even offset, unlinks the node at base plus that offset and stores zeros into its link; an odd or zero word skips the walk, and Grow, Realloc, and WriteWdbAndReset use the drained chain.",
+      "evidence": [{"kind": "store", "at": "0x00556a50", "detail": "unlinks each even-offset node and stores 0,0; callers WriteWdbAndReset, Grow, Realloc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00556df0",
+      "size": 41,
+      "name": "DBCache_StoreCancel_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word plus the offset when its low bit is clear and nonzero, recomputing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; StoreRecord, CancelCallback, and FreeCallbacks for creature, gameobject, and item-name caches use that value, with no separate failure return.",
+      "evidence": [{"kind": "return", "at": "0x00556df0", "detail": "returns link+offset or link&~1; callers StoreRecord, CancelCallback, FreeCallbacks"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00557af0",
+      "size": 17,
+      "name": "DBCache_DestroyHash_LinkOrEmbedded",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the passed link pointer, or this+4 when that pointer is zero; NameCache, GuildStats, Quest, PageText, PetName, Petition, and ItemText DestroyHashNode callers use it, and the zero argument is the only substitute path.",
+      "evidence": [{"kind": "return", "at": "0x00557af0", "detail": "returns param2 or this+4 when param2 is 0; callers *DestroyHashNode and hash dtors"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00558010",
+      "size": 136,
+      "name": "TSExplicitList_GameObjectStats_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live GameObjectStats links whose low bit is clear, unlinks each occupied node, then unlinks the head link at this+4 and stores zeros; an already-odd or zero link skips the walk, and ClearBuckets, WriteWdbAndReset, and Grow depend on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x00558010", "detail": "unlinks chain then zeros head link words; callers ClearBuckets, WriteWdbAndReset, Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00558130",
+      "size": 41,
+      "name": "GameObjectStats_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the GameObjectStats link word plus the offset when the low bit is clear and nonzero, fixing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; DBCache_GameObjectStats_C_AllocHashNode uses that result and there is no error return.",
+      "evidence": [{"kind": "return", "at": "0x00558130", "detail": "returns link+offset or link&~1; sole named caller AllocHashNode"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00558160",
+      "size": 25,
+      "name": "TSExplicitList_GameObjectStats_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the GameObjectStats base plus the given offset when that offset is nonzero, and returns this+1 otherwise; TableDtor, FreeBuckets, WriteWdbAndReset, and GetOrRequest use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x00558160", "detail": "returns *this+param2 or this+1; callers TableDtor, FreeBuckets, WriteWdbAndReset, GetOrRequest"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00558510",
+      "size": 77,
+      "name": "TSExplicitList_GameObjectStats_UnlinkOpenChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the GameObjectStats link word at this+8 is a nonzero even offset, unlinks the node at base plus that offset and stores zeros into its link; an odd or zero word skips the walk, and Grow, Realloc, and WriteWdbAndReset use the drained chain.",
+      "evidence": [{"kind": "store", "at": "0x00558510", "detail": "unlinks each even-offset node and stores 0,0; callers WriteWdbAndReset, Grow, Realloc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00559aa0",
+      "size": 136,
+      "name": "TSExplicitList_ItemName_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live ItemName links whose low bit is clear, unlinks each occupied node, then unlinks the head link at this+4 and stores zeros; an already-odd or zero link skips the walk, and DBCache_ItemName_C_ClearBuckets, WriteWdbAndReset, and Grow depend on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x00559aa0", "detail": "unlinks chain then zeros head link words; callers ClearBuckets, WriteWdbAndReset, Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00559bc0",
+      "size": 41,
+      "name": "ItemName_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the ItemName link word plus the offset when the low bit is clear and nonzero, fixing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; DBCache_ItemName_C_AllocHashNode uses that result and there is no error return.",
+      "evidence": [{"kind": "return", "at": "0x00559bc0", "detail": "returns link+offset or link&~1; sole named caller AllocHashNode"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00559bf0",
+      "size": 25,
+      "name": "TSExplicitList_ItemName_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the ItemName base plus the given offset when that offset is nonzero, and returns this+1 otherwise; TableDtor, FreeBuckets, WriteWdbAndReset, and ItemNameCache_GetOrQuery use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x00559bf0", "detail": "returns *this+param2 or this+1; callers TableDtor, FreeBuckets, WriteWdbAndReset, GetOrQuery"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055b4e0",
+      "size": 136,
+      "name": "TSExplicitList_ItemStats_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live ItemStats links whose low bit is clear, unlinks each occupied node, then unlinks the head link at this+4 and stores zeros; an already-odd or zero link skips the walk, and ItemStats_DBCache_ClearBuckets, ItemCache_WriteWdbAndReset, and Grow depend on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x0055b4e0", "detail": "unlinks chain then zeros head link words; callers ClearBuckets, WriteWdbAndReset, Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055b600",
+      "size": 41,
+      "name": "ItemStats_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the ItemStats link word plus the offset when the low bit is clear and nonzero, fixing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; ItemStats_DBCACHEHASH_NewNode uses that result and there is no error return.",
+      "evidence": [{"kind": "return", "at": "0x0055b600", "detail": "returns link+offset or link&~1; sole named caller ItemStats_DBCACHEHASH_NewNode"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055b630",
+      "size": 25,
+      "name": "TSExplicitList_ItemStats_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the ItemStats base plus the given offset when that offset is nonzero, and returns this+1 otherwise; DeletingDtor, FreeBucketArray, WriteWdbAndReset, and ItemStats_GetOrQuery use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x0055b630", "detail": "returns *this+param2 or this+1; callers DeletingDtor, FreeBucketArray, WriteWdbAndReset, GetOrQuery"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055b9e0",
+      "size": 77,
+      "name": "TSExplicitList_ItemStats_UnlinkOpenChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the ItemStats link word at this+8 is a nonzero even offset, unlinks the node at base plus that offset and stores zeros into its link; an odd or zero word skips the walk, and Grow, Realloc, and ItemCache_WriteWdbAndReset use the drained chain.",
+      "evidence": [{"kind": "store", "at": "0x0055b9e0", "detail": "unlinks each even-offset node and stores 0,0; callers WriteWdbAndReset, Grow, Realloc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055cfe0",
+      "size": 136,
+      "name": "TSExplicitList_NPCText_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live NPCText links whose low bit is clear, unlinks each occupied node, then unlinks the head link at this+4 and stores zeros; an already-odd or zero link skips the walk, and NPCText_DBCache_ClearBuckets, NPCCache_WriteWdbAndReset, and Grow depend on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x0055cfe0", "detail": "unlinks chain then zeros head link words; callers ClearBuckets, WriteWdbAndReset, Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055d100",
+      "size": 25,
+      "name": "TSExplicitList_NPCText_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the NPCText base plus the given offset when that offset is nonzero, and returns this+1 otherwise; DeletingDtor, FreeBucketArray, WriteWdbAndReset, and NPCText_GetOrQuery use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x0055d100", "detail": "returns *this+param2 or this+1; callers DeletingDtor, FreeBucketArray, WriteWdbAndReset, GetOrQuery"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055eab0",
+      "size": 136,
+      "name": "TSExplicitList_NameCache_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live NameCache links whose low bit is clear, unlinks each occupied node, then unlinks the head link at this+4 and stores zeros; an already-odd or zero link skips the walk, and NameCache_DBCache_ClearBuckets, NameCache_SaveAndDestroy, and Grow depend on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x0055eab0", "detail": "unlinks chain then zeros head link words; callers ClearBuckets, SaveAndDestroy, Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055ebd0",
+      "size": 120,
+      "name": "NameCache_HashNode_UnlinkTwoLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the NameCache hash-node links at this+0xc and this+4 when each next pointer is nonzero, splicing neighbors and storing zero into both pairs; a null next skips that link, and NameCache_DBCACHEHASH_dtor depends on both links being cleared.",
+      "evidence": [{"kind": "store", "at": "0x0055ebd0", "detail": "zeros link pairs at +0xc/+0x10 and +4/+8; sole named caller NameCache_DBCACHEHASH_dtor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055ec50",
+      "size": 25,
+      "name": "TSExplicitList_NameCache_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the NameCache base plus the given offset when that offset is nonzero, and returns this+1 otherwise; DeletingDtor, FreeBucketArray, SaveAndDestroy, and NameCache_GetOrQuery use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x0055ec50", "detail": "returns *this+param2 or this+1; callers DeletingDtor, FreeBucketArray, SaveAndDestroy, GetOrQuery"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0055f000",
+      "size": 77,
+      "name": "TSExplicitList_NameCache_UnlinkOpenChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the NameCache link word at this+8 is a nonzero even offset, unlinks the node at base plus that offset and stores zeros into its link; an odd or zero word skips the walk, and Grow, Realloc, and NameCache_SaveAndDestroy use the drained chain.",
+      "evidence": [{"kind": "store", "at": "0x0055f000", "detail": "unlinks each even-offset node and stores 0,0; callers SaveAndDestroy, Grow, Realloc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00560860",
+      "size": 136,
+      "name": "TSExplicitList_GuildStats_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live GuildStats links whose low bit is clear, unlinks each occupied node, then unlinks the head link at this+4 and stores zeros; an already-odd or zero link skips the walk, and GuildStats_DBCache_ClearBuckets, SaveAndDestroy, and Grow depend on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x00560860", "detail": "unlinks chain then zeros head link words; callers ClearBuckets, SaveAndDestroy, Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00560980",
+      "size": 120,
+      "name": "GuildStats_HashNode_UnlinkTwoLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the GuildStats hash-node links at this+0xc and this+4 when each next pointer is nonzero, splicing neighbors and storing zero into both pairs; a null next skips that link, and GuildStats_DBCACHEHASH_dtor depends on both links being cleared.",
+      "evidence": [{"kind": "store", "at": "0x00560980", "detail": "zeros link pairs at +0xc/+0x10 and +4/+8; sole named caller GuildStats_DBCACHEHASH_dtor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00560a00",
+      "size": 25,
+      "name": "TSExplicitList_GuildStats_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the GuildStats base plus the given offset when that offset is nonzero, and returns this+1 otherwise; DeletingDtor, FreeBucketArray, SaveAndDestroy, and GuildStats_GetOrQuery use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x00560a00", "detail": "returns *this+param2 or this+1; callers DeletingDtor, FreeBucketArray, SaveAndDestroy, GetOrQuery"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

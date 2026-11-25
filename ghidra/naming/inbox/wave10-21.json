@@ -1,0 +1,211 @@
+{
+  "batch": "wave10-21",
+  "functions": [
+    {
+      "addr": "0x0072ec30",
+      "size": 16,
+      "name": "LCDStreamingText_SetAlignment",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Stores the AddText alignment at +0x264 and returns nothing; 0x0072f010 passes that value to text virtual +0xa4 when the line fits and passes 0 when it must scroll, and there is no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072ec30", "detail": "0x0072c8d0 passes its alignment argument here on the scrolling-text object, and 0x0072f010 later feeds +0x264 to virtual +0xa4, which 0x0072f930 installs as the DrawText alignment bits."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ee80",
+      "size": 13,
+      "name": "LCDStreamingText_SetStartDelay",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Stores the start delay in milliseconds at +0x44 and returns nothing; 0x0072eec0 leaves the delay state only after the elapsed time at +0x40 exceeds it, and there is no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072ee80", "detail": "0x0072c8d0 stores 2000 here, and 0x0072eec0 compares +0x44 with the elapsed time at +0x40 before entering the scroll state."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ee90",
+      "size": 13,
+      "name": "LCDStreamingText_SetSpeed",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Stores the scroll speed in pixels per second at +0x48 and returns nothing; 0x0072eec0 multiplies that speed by the elapsed time to get the distance, and there is no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072ee90", "detail": "0x0072c8d0 stores 7 here, and 0x0072eec0 multiplies +0x48 by the elapsed time while the scroll state is active."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072eea0",
+      "size": 13,
+      "name": "LCDStreamingText_SetScrollingStep",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Stores the scroll step in pixels at +0x4c and returns nothing; 0x0072eec0 shifts the text only once the distance reaches that step, and there is no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072eea0", "detail": "0x0072c8d0 stores 7 here, and 0x0072eec0 treats +0x4c as the pixel step before 0x0072f1c0 shifts the queued text."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f310",
+      "size": 212,
+      "name": "LCDText_Construct",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Constructs static LCD text on 0x007308d0 with color 0xffffff, DrawText flags 0x800, point size 20, and face Microsoft Sans Serif, and returns this; the body has no allocation failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "Microsoft Sans Serif", "detail": "0x0064a7f0 copies this face into the 0x20 buffer at +0x170 after the white color, 0x800 flags, and point size 20 are stored. 0x0072c8d0 allocates 0x194 bytes for this object on the static-text path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f760",
+      "size": 21,
+      "name": "LCD_SetDefaultFaceName",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Copies a non-null string over the Microsoft Sans Serif face that 0x0064a5a0 writes for later LCD text construction, and returns nothing; a null pointer leaves that face unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": "Microsoft Sans Serif", "detail": "0x0064a5a0 writes the argument onto this face string. 0x00729dd0 selects Gulim, FZXiHeiI-Z08, AR Heiti2 Medium B5, or Microsoft Sans Serif and 0x0072cfd0 reaches this call."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fcb0",
+      "size": 36,
+      "name": "LCDIcon_Construct",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Constructs an LCD icon on 0x007308d0 with a null handle and width and height 16, and returns this; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072fcb0", "detail": "The handle at +0x34 is 0 and both sizes at +0x38 and +0x3c are 16. 0x0072cb70 allocates the 0x40-byte icon and constructs it here before 0x0072fd20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fd20",
+      "size": 25,
+      "name": "LCDIcon_SetIcon",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Stores the icon handle at +0x34 and the width and height at +0x38 and +0x3c, and returns nothing; 0x0072cb70 supplies those three values and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072fd20", "detail": "The three stores match the handle and size arguments 0x0072cb70 passes after the 16 by 16 construction in 0x0072fcb0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fe10",
+      "size": 32,
+      "name": "LCDBitmap_Construct",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Constructs an LCD bitmap on 0x007308d0 with a null HBITMAP and BitBlt rop 0x00CC0020 at +0x38, and returns this; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072fe10", "detail": "The HBITMAP at +0x34 is cleared and +0x38 receives 0x00CC0020, which 0x0072ff20 passes to BitBlt. 0x0072cc30 allocates the 0x40-byte bitmap and constructs it here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fe90",
+      "size": 55,
+      "name": "LCDBitmap_CreateDIBSection",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "When the surface pointer is non-null, CreateDIBSection uses the BITMAPINFO from 0x00730850 and the DC from 0x00730800 and stores the HBITMAP at +0x34, and returns nothing; a null surface returns immediately, and a failed CreateDIBSection still stores null.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072fe90", "detail": "CreateDIBSection receives the 0x00730850 BITMAPINFO and the 0x00730800 DC, and the HBITMAP is stored at +0x34 only inside the non-null surface test. 0x0072cc30 passes the page surface."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fed0",
+      "size": 13,
+      "name": "LCDBitmap_SetHBitmap",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Stores the HBITMAP at +0x34 and returns nothing; 0x0072ce70 calls this only when the object type is 4, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072fed0", "detail": "The store is the HBITMAP slot that 0x0072fe60 deletes and that 0x0072ff20 selects. 0x0072ce70 calls it after virtual +0x5c returns 4, and 0x007298b0 passes a LoadBitmapA result."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ff10",
+      "size": 13,
+      "name": "LCDBitmap_SetROP",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Stores the BitBlt raster operation at +0x38 and returns nothing; 0x0072ff20 passes that dword to BitBlt, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072ff10", "detail": "0x0072cc30 stores 0x00EE0086 here after creating the bitmap, and 0x0072ff20 uses +0x38 as the BitBlt rop."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730000",
+      "size": 47,
+      "name": "LCDProgressBar_Construct",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Constructs an LCD progress bar on 0x007308d0 with range 0 to 100, position 0, direction 1, and inset 5, and returns this; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00730000", "detail": "Min +0x34 is 0, max +0x38 is 100, position +0x3c is 0, direction +0x40 is 1, and the inset +0x48 is 5. 0x0072ccf0 allocates the 0x4c-byte bar and constructs it here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730850",
+      "size": 4,
+      "name": "LCDGfx_GetBitmapInfo",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Returns the BITMAPINFO pointer at +0x10; 0x0072fe90 passes it to CreateDIBSection and 0x0072d3e0 reads biSizeImage from it, and there is no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00730850", "detail": "The return is the dword at +0x10. 0x007303e0 stores the 8-bit BITMAPINFO there, and both 0x0072fe90 and 0x0072d3e0 consume this return as that BITMAPINFO."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007666a0",
+      "size": 162,
+      "name": "Ui_PixelSnapX",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the X coordinate unchanged when its magnitude or the client-rect span from 0x0058a250 is below the small threshold; otherwise ThePixelSnap divides by the X factor, TheTruncateItCalls chops toward zero, and 0x0041ae60 scales the count back.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007666a0", "detail": "The early returns keep the input. ThePixelSnap and 0x0041ae60 are the X factor pair, and ChatBubbleFrame 0x004b14a0 snaps the projected X here while 0x00766750 snaps Y."},
+        {"kind": "assert", "at": "re7-ui.md", "detail": "0x0058a250 writes the mapped client rect whose span this snap tests before truncating."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076cd30",
+      "size": 144,
+      "name": "ModelFrame_SetModelObject",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Releases a previous model at +0x318 through 0x007103a0, stores the new pointer, and when that pointer is non-null runs 0x00710390, 0x00710cb0, 0x00711bb0, 0x007134b0, and 0x007105a0 before 0x0076a990 marks the frame with 2; a null pointer skips those five calls and still marks the frame.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0076cd30", "detail": "The model slot +0x318 is the field 0x0076c8e0 zeros on the Model frame. DressUpModelFrame 0x00504350 passes its component here before copying held items."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cc340",
+      "size": 59,
+      "name": "NamePlateHealthBar_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Constructs the nameplate health bar through status-bar constructor 0x00782d80, clears the unit guid at +0x338, sets the recolor flag at +0x340, and returns this; this function does not handle a failed allocation.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007cc340", "detail": "0x00782d80 builds the status bar, the guid at +0x338 is cleared, and +0x340 is set to 1. Name-plate construction 0x007cb250 stores this child and then applies the bar-fill texture."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

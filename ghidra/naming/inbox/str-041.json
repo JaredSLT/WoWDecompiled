@@ -1,0 +1,256 @@
+{
+  "batch": "str-041",
+  "functions": [
+    {
+      "addr": "0x00653fd0",
+      "size": 93,
+      "name": "SFile_DecFileRecRef",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the file-record count at +0x20 and, when it reaches zero, unlinks the node, calls SFile_ReleaseFileRec, and frees the record with delete; a null record returns immediately.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "After the +0x20 count hits zero and the node is unlinked, 0x006509b0 runs and 0x00646430 frees the record with delete and count -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00654640",
+      "size": 167,
+      "name": "SFile_ReleaseChildFileRec",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the nested file record at +8 and frees it through SFile_ReleaseFileRec when that count hits zero, Releases the object at +0x3c when +0x44 is set, and unlinks this node without freeing it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Only the child at +8 is passed to 0x00646430 with delete, and only after its +0x20 count reaches zero and SFile_ReleaseFileRec runs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006546f0",
+      "size": 131,
+      "name": "SFile_CloseCountedFile",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Decrements the count at +0x4c and, at zero, drops the archive count on the file at +8, Releases the provider at +0x3c, unlinks this node, and deletes it; a zero archive count also calls 0x00657650 and SFile_ReleaseFileRec.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Both the archive record and this object are freed with delete, the archive only when its +0x20 count reaches zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00654e90",
+      "size": 137,
+      "name": "SFile_JoinBasePath",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the base-path critical section, optionally strips a directory prefix, formats %s%s from the cached base and the name, and copies 0x104 bytes to the destination; it returns nothing.",
+      "evidence": [{"kind": "string", "at": "%s%s", "detail": "wsprintfA writes the cached base DAT_00866538 and the name into a 260-byte buffer, then 0x0074164f copies 0x104 bytes out."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00655690",
+      "size": 933,
+      "name": "SFile_OpenArchiveFromPath",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates an ARCHIVEREC, probes the drive and volume, opens the path or a provider, and returns the SFile_OpenMpq result, or 0 after 0x0064e850 with 0x57, 0xf, or 2 when the arguments, volume gate, or open fail.",
+      "evidence": [{"kind": "string", "at": ".?AUARCHIVEREC@SFile@Storm@@", "detail": "0x006462e0 allocates 0x2a0 bytes with this type, two critical sections are initialized, and the result is the return of SFile_OpenMpq."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00655a40",
+      "size": 417,
+      "name": "SFile_InsertArchiveByPriority",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates an ARCHIVEREC, copies the name and priority, inserts it into the global list ordered by the priority at +0x148, stores the record in the out pointer, and returns 1, or 0 after 0x0064e850(0x57) when the name, out pointer, or 0x00650780 fails.",
+      "evidence": [{"kind": "string", "at": ".?AUARCHIVEREC@SFile@Storm@@", "detail": "The 0x2a0 allocation uses this type, the name is copied to +0x178, and the insert walks DAT_00c53fe0 comparing +0x148."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a840",
+      "size": 228,
+      "name": "SLog_StampLinePrefix",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the flag at +0x120 is set, refreshes the local-time stamp once per GetTickCount and copies that stamp or spaces into the line at +0x124, advancing the length at +0x114; a clear flag returns without writing.",
+      "evidence": [{"kind": "string", "at": "%u/%u %02u:%02u:%02u.%03u  ", "detail": "wsprintfA fills DAT_00c5a100 from GetLocalTime, and 0x0064a6f0 supplies the byte count copied or blanked into the line."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065bc10",
+      "size": 212,
+      "name": "RGN_Locked_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deletes the critical section at +0x40, destroys each live RGN child, clears the explicit list, and frees this with delete when the flag's low bit is set.",
+      "evidence": [{"kind": "string", "at": ".?AURGN@@", "detail": "DeleteCriticalSection runs first, then each child is torn down and freed with this type before the base list clear and the optional delete."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065c7f0",
+      "size": 187,
+      "name": "RGN_ClearGlobalNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeros the global count, drains the global bucket chains, and frees each global RGN after releasing its _FOUNDPARAM, RECTF, and _SOURCE, leaving the global lists empty.",
+      "evidence": [{"kind": "string", "at": ".?AURGN@@", "detail": "The loop on DAT_00c5a2c0 calls the three nested frees and then 0x00646430 with this type and count -2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065dba0",
+      "size": 248,
+      "name": "RGN_AllocNodeRelink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x60-byte RGN when the list head is empty or odd, otherwise unlinks that head and links it onto the caller list, and returns the node or 0 when the allocation fails.",
+      "evidence": [{"kind": "string", "at": ".?AURGN@@", "detail": "0x006462e0 allocates 0x60 bytes with this type, then 0x0065e870, 0x0065e980, and 0x0065e600 run only on that new node."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065dca0",
+      "size": 169,
+      "name": "RGN_ClearOwnerNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeros the count at +0x10, drains the child chains through the virtual at the base and through 0x0065ec20, and frees each RGN at +0x30 after releasing _FOUNDPARAM, RECTF, and _SOURCE.",
+      "evidence": [{"kind": "string", "at": ".?AURGN@@", "detail": "Each node taken from +0x30 is passed to 0x00646430 with this type after the three nested free calls and two 0x0065e790 calls."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065dd50",
+      "size": 81,
+      "name": "RGN_FreeNodeParts",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the node's _FOUNDPARAM and RECTF, the _SOURCE at +0x20, and two list links, then frees the RGN object itself and returns.",
+      "evidence": [{"kind": "string", "at": ".?AURGN@@", "detail": "The last 0x00646430 call frees param_1 with this type after the _SOURCE pointer at +0x20 is freed separately."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ddb0",
+      "size": 214,
+      "name": "RGN_AllocExtraAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates an RGN of the requested extra size plus 0x60, clears its fields, unlinks any previous node through 0x0065e750, links the new node onto the list, and returns the allocation or 0.",
+      "evidence": [{"kind": "string", "at": ".?AURGN@@", "detail": "0x006462e0 is called with size extra+0x60 and this type, and the returned pointer is stored as the list head."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065de90",
+      "size": 189,
+      "name": "TSExplicitList_RGN_Reset",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains live entries, calls 0x0065e570 once per bucket, frees the bucket array with the TSExplicitList RGN type, and zeros the count and pointer fields.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@URGN@@$0?CCCCCCCD@@@", "detail": "The pointer at +0x1c is freed with this type, then +0x14, +0x18, and +0x1c are stored as zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065df50",
+      "size": 209,
+      "name": "RGN_Container_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys each RGN child, switches to the base vtable, clears the explicit list through 0x0065e470 and 0x0065e6c0, and deletes this when the flag's low bit is set.",
+      "evidence": [{"kind": "string", "at": ".?AURGN@@", "detail": "Each child from +0x30 is torn down by 0x0065e1e0 and freed with this type before the vtable becomes PTR_FUN_0080eed4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e030",
+      "size": 225,
+      "name": "RGN_ContainerUnlink_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys each RGN child, unlinks the head through 0x0065e750, runs the base explicit-list destructor, and deletes this when the flag's low bit is set.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "After the RGN children are freed and the base vtable teardown runs, 0x00646430 frees this with delete only when the flag bit is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e120",
+      "size": 190,
+      "name": "RGN_Base_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the vtable to the base, drains the child chain and the bucket lists, clears the explicit list, and deletes this when the flag's low bit is set.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x0065e6c0 runs before the final drain, and 0x00646430 frees this with delete only when the low flag bit is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e1e0",
+      "size": 189,
+      "name": "RGN_UnlinkNested",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees _FOUNDPARAM at +0x40, RECTF at +0x30, and _SOURCE at +0x20 when those pointers are set, then unlinks the embedded lists at +0xc and +4 and returns.",
+      "evidence": [{"kind": "string", "at": ".?AU_FOUNDPARAM@@", "detail": "The first free is the pointer at +0x40 with this type, followed by RECTF at +0x30 and _SOURCE at +0x20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e320",
+      "size": 231,
+      "name": "RGN_GrowSourceArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the _SOURCE array to the next aligned capacity of 0x1c-byte records, reallocating or allocating and copying, and frees the old block when a fresh allocation replaces a failed realloc.",
+      "evidence": [{"kind": "string", "at": ".?AU_SOURCE@@", "detail": "Both 0x00646320 and the fallback 0x006462e0 allocate count times 0x1c with this type, and the old block is freed with the same type."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e410",
+      "size": 23,
+      "name": "RGN_FreeSourcePtr",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the _SOURCE pointer at +8 when it is nonzero and returns; a null pointer does nothing.",
+      "evidence": [{"kind": "string", "at": ".?AU_SOURCE@@", "detail": "The only call is 0x00646430 of the pointer at +8 with this type and count -2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e430",
+      "size": 23,
+      "name": "RGN_FreeRectFPtr",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the RECTF pointer at +8 when it is nonzero and returns; a null pointer does nothing.",
+      "evidence": [{"kind": "string", "at": ".?AURECTF@@", "detail": "The only call is 0x00646430 of the pointer at +8 with this type and count -2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e450",
+      "size": 23,
+      "name": "RGN_FreeFoundParamPtr",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the _FOUNDPARAM pointer at +8 when it is nonzero and returns; a null pointer does nothing.",
+      "evidence": [{"kind": "string", "at": ".?AU_FOUNDPARAM@@", "detail": "The only call is 0x00646430 of the pointer at +8 with this type and count -2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e6c0",
+      "size": 135,
+      "name": "TSExplicitList_RGN_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each bucket, releases live nodes through 0x0065ec20 and 0x0065e790, then frees the bucket array with the TSExplicitList RGN type and returns.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@URGN@@$0?CCCCCCCD@@@", "detail": "After the bucket walk, the pointer at +8 is freed with this type and count -2 when it is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e7d0",
+      "size": 146,
+      "name": "RGN_ResizeSourceArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the _SOURCE capacity to the argument and reallocates or copies 0x1c-byte records, freeing the old block when a fresh allocation replaces a failed realloc.",
+      "evidence": [{"kind": "string", "at": ".?AU_SOURCE@@", "detail": "0x00646320 and the 0x006462e0 fallback both size the block as capacity times 0x1c with this type."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ee40",
+      "size": 176,
+      "name": "RGN_List_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every node still on the list and then the list head, and deletes this when the flag's low bit is set and the pointer is nonzero.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x00646430 is the only callee and receives this with delete and count -1 only after both unlink loops and only when the flag bit is set."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

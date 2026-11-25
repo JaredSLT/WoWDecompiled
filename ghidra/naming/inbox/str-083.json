@@ -1,0 +1,256 @@
+{
+  "batch": "str-083",
+  "functions": [
+    {
+      "addr": "0x0051d800",
+      "size": 257,
+      "name": "FrameXML_ReadInterfaceVersion",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads Interface\\FrameXML\\FrameXML.toc with SFile2_LoadFile and returns immediately if that fails; otherwise scans lines for a ## Interface: token, stores the version from 0x0064ade0, and frees the bytes with SFile2_FreeBytes.",
+      "evidence": [{"kind": "string", "at": "Interface\\FrameXML\\FrameXML.toc", "detail": "SFile2_LoadFile is called on FrameXML.toc, then a line starting with ## is compared to Interface: and the remainder is parsed."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051df20",
+      "size": 303,
+      "name": "UIADDON_LookupTitle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Hashes the addon name, walks the addon table until 0x0064a4c0 matches, then looks up the Title metadata entry and returns its string, or 0 if the table is empty or Title is missing.",
+      "evidence": [{"kind": "string", "at": "Title", "detail": "After the addon name matches, a second hash walk compares the key to Title and returns field +0x18."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051e050",
+      "size": 303,
+      "name": "UIADDON_LookupNotes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Hashes the addon name, walks the addon table until 0x0064a4c0 matches, then looks up the Notes metadata entry and returns its string, or 0 if the table is empty or Notes is missing.",
+      "evidence": [{"kind": "string", "at": "Notes", "detail": "After the addon name matches, a second hash walk compares the key to Notes and returns field +0x18."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051e930",
+      "size": 66,
+      "name": "UIADDON_FormatDEP_or_LOADABLE",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the first index is nonzero, copies that LOADABLE string into the destination with 0x0064a5a0; otherwise formats DEP_%s from the second LOADABLE entry with 0x0064a7f0, and always returns the destination.",
+      "evidence": [{"kind": "string", "at": "DEP_%s", "detail": "The zero-index path passes DEP_%s and a LOADABLE table entry to 0x0064a7f0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051fbf0",
+      "size": 167,
+      "name": "UIADDON_RenameTocToOld",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds Interface\\AddOns\\%s\\%s.toc from the addon name and, when 0x0042a4e0 reports the file, rebuilds the path, formats %s.old, calls 0x0042aa80 and 0x0042a820, and sets the out flag; it always returns 0.",
+      "evidence": [{"kind": "string", "at": "%s%s\\%s.toc", "detail": "The toc path uses Interface\\AddOns\\ and the addon name, and the success path also formats %s.old."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005213c0",
+      "size": 133,
+      "name": "UIADDON_ResizePointerArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the UIADDON pointer-array capacity and tries 0x00646320; if that fails, 0x006462e0 allocates count*4 bytes tagged .PAUUIADDON@@, copies the old pointers, and 0x00646430 frees the old block.",
+      "evidence": [{"kind": "string", "at": ".PAUUIADDON@@", "detail": "Both the grow and the fallback alloc, and the free of the old block, pass the UIADDON pointer RTTI string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005222d0",
+      "size": 176,
+      "name": "UIADDON_DestroyBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live node in a UIADDON hash bucket and clears the sentinel link, then if the low flag is set and the object is non-null frees it with 0x00646430 using delete, and returns the object.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x00522170 calls this with flag 0 while shrinking the UIADDON list that 0x00523440 reallocates; the flag path passes delete to 0x00646430."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00522810",
+      "size": 176,
+      "name": "UIADDON_METADATA_DestroyBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live node in a UIADDON::METADATA hash bucket and clears the sentinel, then if the low flag is set and the object is non-null frees it with 0x00646430 using delete, and returns the object.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x00522600 calls this with flag 0 while shrinking the list grown by 0x00522f40; the flag path passes delete to 0x00646430."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00522f40",
+      "size": 319,
+      "name": "TSExplicitList_UIADDON_METADATA_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If count plus the extra fits in capacity it returns; otherwise it rounds the new capacity, reallocates 12-byte buckets tagged with the UIADDON::METADATA TSExplicitList RTTI via 0x00646320 or 0x006462e0, moves chains, and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UMETADATA@UIADDON@@$0?CCCCCCCD@@@", "detail": "0x00646320, 0x006462e0, and 0x00646430 all receive the UIADDON::METADATA explicit-list RTTI string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005231c0",
+      "size": 264,
+      "name": "TSExplicitList_UIADDON_METADATA_Realloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys UIADDON::METADATA buckets above the new count, stores that capacity, and reallocates count*12 bytes with the METADATA list RTTI; on a fresh alloc it copies chains, unlinks old nodes through 0x00521450, and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UMETADATA@UIADDON@@$0?CCCCCCCD@@@", "detail": "The realloc size is param*0xc and both allocators plus the free use the UIADDON::METADATA list RTTI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00523440",
+      "size": 264,
+      "name": "TSExplicitList_UIADDON_Realloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys UIADDON buckets above the new count, stores that capacity, and reallocates count*12 bytes with the UIADDON list RTTI; on a fresh alloc it copies chains, unlinks old nodes through 0x005219d0, and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UUIADDON@@$0?CCCCCCCD@@@", "detail": "The realloc size is param*0xc and both allocators plus the free use the UIADDON explicit-list RTTI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00523b30",
+      "size": 178,
+      "name": "ItemIcon_LoadFormattedHtexture",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Formats %s%s%s from a path prefix and the indexed record name, creates an HTEXTURE with 0x00449610, replaces DAT_00be2c60 after 0x0041aed0 releases the previous one, and calls 0x00523840; a bad index skips the load but still runs that copy.",
+      "evidence": [{"kind": "string", "at": "%s%s%s", "detail": "The format is passed to 0x0064a7f0 with the prefix from 0x0053f810, a separator, and the record field at +0x14, then 0x00449610 builds the HTEXTURE."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00524550",
+      "size": 359,
+      "name": "PLAYERPORTRAIT_ShutdownList",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the global PLAYERPORTRAIT explicit list by unlinking hash nodes, destroying each bucket through 0x00526c50, freeing the bucket block with the PLAYERPORTRAIT RTTI, and unlinking the head sentinel.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UPLAYERPORTRAIT@@$0?CCCCCCCD@@@", "detail": "0x00646430 frees DAT_00c0ce7c with the PLAYERPORTRAIT explicit-list RTTI after the buckets are destroyed."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005247a0",
+      "size": 359,
+      "name": "UNITPORTRAIT_ShutdownList",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the global UNITPORTRAIT explicit list by unlinking hash nodes, destroying each bucket through 0x00526ef0, freeing the bucket block with the UNITPORTRAIT RTTI, and unlinking the head sentinel.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UUNITPORTRAIT@@$0?CCCCCCCD@@@", "detail": "0x00646430 frees DAT_00c0cea4 with the UNITPORTRAIT explicit-list RTTI after the buckets are destroyed."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005249f0",
+      "size": 359,
+      "name": "ITEMPORTRAIT_ShutdownList",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the global ITEMPORTRAIT explicit list by unlinking hash nodes, destroying each bucket through 0x00527160, freeing the bucket block with the ITEMPORTRAIT RTTI, and unlinking the head sentinel.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UITEMPORTRAIT@@$0?CCCCCCCD@@@", "detail": "0x00646430 frees DAT_00c0ce4c with the ITEMPORTRAIT explicit-list RTTI after the buckets are destroyed."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005258a0",
+      "size": 513,
+      "name": "TempPortraitAlphaMask_Load",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the cached 128 or 64 alpha mask; on a miss it allocates pixels, copies TempPortraitAlphaMask via Tga_Open or, if that fails, Blp_DecodeMip of the blp, fills opaque bytes if both fail, and returns the cache record.",
+      "evidence": [{"kind": "string", "at": "Interface\\CharacterFrame\\TempPortraitAlphaMask.tga", "detail": "Size 0x80 selects the large tga then blp paths; size 0x40 selects the Small tga and blp paths."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00525ba0",
+      "size": 261,
+      "name": "PLAYERPORTRAIT_ApplyOrTempName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the PLAYERPORTRAIT hash for the two id words and, if a texture id is stored, applies it with 0x00770300 and returns; otherwise formats Interface\\CharacterFrame\\TemporaryPortrait-%s-%s and passes that path to 0x00770200.",
+      "evidence": [{"kind": "string", "at": "Interface\\CharacterFrame\\TemporaryPortrait-%s-%s", "detail": "The miss path formats that string from a race table entry and the record name, then calls 0x00770200."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00525cb0",
+      "size": 117,
+      "name": "UNITPORTRAIT_ApplyOrPetTemp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the UNITPORTRAIT hash for the given key and applies the stored texture with 0x00770300 when found; if the table is empty or no node matches, it passes Interface\\CharacterFrame\\TemporaryPortrait-Pet to 0x00770200.",
+      "evidence": [{"kind": "string", "at": "Interface\\CharacterFrame\\TemporaryPortrait-Pet", "detail": "The miss path calls 0x00770200 with the pet temporary-portrait path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00525d30",
+      "size": 589,
+      "name": "ITEMPORTRAIT_LoadPortrait2",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns immediately on an empty name; a hash hit applies the stored texture with 0x00770300, otherwise ITEMPORTRAIT_Insert adds the name, %s.blp is decoded, the alpha mask is applied, and Portrait2 is created, or the texture step is skipped if the blp open fails.",
+      "evidence": [{"kind": "string", "at": "Portrait2", "detail": "After Blp_DecodeMip and TempPortraitAlphaMask_Load, 0x00449bf0 is called with the Portrait2 name and the handle is stored at +0x18."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00527760",
+      "size": 176,
+      "name": "PLAYERPORTRAIT_DestroyBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live node in a PLAYERPORTRAIT hash bucket and clears the sentinel, then if the low flag is set and the object is non-null frees it with 0x00646430 using delete, and returns the object.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x00527540 calls this with flag 0 while shrinking the list grown by 0x00527dc0; the flag path passes delete to 0x00646430."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00527bb0",
+      "size": 176,
+      "name": "UNITPORTRAIT_DestroyBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live node in a UNITPORTRAIT hash bucket and clears the sentinel, then if the low flag is set and the object is non-null frees it with 0x00646430 using delete, and returns the object.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x00527990 calls this with flag 0 while shrinking the list grown by 0x00527f00; the flag path passes delete to 0x00646430."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00527dc0",
+      "size": 319,
+      "name": "TSExplicitList_PLAYERPORTRAIT_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If count plus the extra fits in capacity it returns; otherwise it rounds the new capacity, reallocates 12-byte buckets tagged with the PLAYERPORTRAIT list RTTI via 0x00646320 or 0x006462e0, moves chains, and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UPLAYERPORTRAIT@@$0?CCCCCCCD@@@", "detail": "0x00646320, 0x006462e0, and 0x00646430 all receive the PLAYERPORTRAIT explicit-list RTTI string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00527f00",
+      "size": 319,
+      "name": "TSExplicitList_UNITPORTRAIT_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If count plus the extra fits in capacity it returns; otherwise it rounds the new capacity, reallocates 12-byte buckets tagged with the UNITPORTRAIT list RTTI via 0x00646320 or 0x006462e0, moves chains, and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UUNITPORTRAIT@@$0?CCCCCCCD@@@", "detail": "0x00646320, 0x006462e0, and 0x00646430 all receive the UNITPORTRAIT explicit-list RTTI string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00528470",
+      "size": 264,
+      "name": "TSExplicitList_PLAYERPORTRAIT_Realloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys PLAYERPORTRAIT buckets above the new count, stores that capacity, and reallocates count*12 bytes with the PLAYERPORTRAIT list RTTI; on a fresh alloc it copies chains, unlinks old nodes through 0x005272b0, and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UPLAYERPORTRAIT@@$0?CCCCCCCD@@@", "detail": "The realloc size is param*0xc and both allocators plus the free use the PLAYERPORTRAIT explicit-list RTTI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00528580",
+      "size": 264,
+      "name": "TSExplicitList_UNITPORTRAIT_Realloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys UNITPORTRAIT buckets above the new count, stores that capacity, and reallocates count*12 bytes with the UNITPORTRAIT list RTTI; on a fresh alloc it copies chains, unlinks old nodes through 0x00527360, and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UUNITPORTRAIT@@$0?CCCCCCCD@@@", "detail": "The realloc size is param*0xc and both allocators plus the free use the UNITPORTRAIT explicit-list RTTI."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

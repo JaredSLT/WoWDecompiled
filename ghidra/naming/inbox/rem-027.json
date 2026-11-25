@@ -1,0 +1,239 @@
+{
+  "batch": "rem-027",
+  "functions": [
+    {
+      "addr": "0x00427550",
+      "size": 294,
+      "name": "EventReg_InvokeVfunc10AnyHit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Bumps the reentrancy count at +0x18, links a guard via EventReg_AssignAndAddRef, and walks live objects calling vfunc +0x10 with the argument, returning 1 if any call is nonzero and 0 otherwise, then unlinks through EventReg_Dispatch_NextObject and releases the guard.",
+      "evidence": [{"kind": "store", "at": "0x00427550", "detail": "local_8 = 1 when (*(code **)(obj+0x10))(param_2) != 0; return local_8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00428510",
+      "size": 487,
+      "name": "Sched_RunDueTimedCallbacks",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the scheduler lock, walks the timed-callback list and runs due records, moving idle or fired nodes onto the pointer array via PtrVec_PAX_HeapRemoveAt, FUN_004291f0, and FUN_00429340, returning 1 if a callback ran and 0 if none did, or 0 after SErr_SetCachedError(0x57) when the object is null.",
+      "evidence": [{"kind": "wiki", "at": "loop.md", "detail": "0x00428510 runs timed callbacks that are due and stops at the first record that is not yet due"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00428820",
+      "size": 305,
+      "name": "Sched_ClearSlotCbsDrainNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears callback slots +0x18 and +0x20 on the timed record selected by the index, then drains leading null-callback nodes into the pointer array through PtrVec_PAX_HeapRemoveAt and FUN_00429340, returning immediately if the index is 0 and calling SErr_SetCachedError(0x57) if the object is null.",
+      "evidence": [{"kind": "store", "at": "0x00428820", "detail": "*(iVar1+0x18)=0 and *(iVar1+0x20)=0 before the null-callback drain"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00428fb0",
+      "size": 266,
+      "name": "PtrVec_I_SetCountGrowAlign64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the dword-vector count to the requested size, and when that exceeds both count and capacity grows capacity to a pow2-under-64 or stride-64 alignment, with FUN_00646320 replacing the buffer or FUN_006462e0 plus SMem3_FreeLockedAlways1 copying it, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00428fb0", "detail": "param_1[1] = param_2; grow uses alignment 0x40 and element stride 4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004291f0",
+      "size": 226,
+      "name": "PtrVec_I_GrowCapByAlign",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If count plus the added length exceeds capacity, raises capacity and optionally aligns it, reallocating the dword buffer through FUN_00646320 or FUN_006462e0 and SMem3_FreeLockedAlways1 without storing a new count, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x004291f0", "detail": "*param_1 = aligned (param_2 + param_1[1]); param_3 selects alignment"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429340",
+      "size": 133,
+      "name": "PtrVec_I_SetCapExact",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets dword-vector capacity to the exact argument and reallocates four bytes per slot via FUN_00646320, or on a null result via FUN_006462e0 with a copy and SMem3_FreeLockedAlways1 of the old buffer, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00429340", "detail": "*param_1 = param_2; alloc size param_2 * 4 with tag I"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429580",
+      "size": 126,
+      "name": "Tick500_ReturnCachedOrRefresh",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the high dword of the locked 64-bit cache when GetTickCount is under 500 ms past the stored tick, otherwise ORs in FUN_0073f049(0) and publishes it with LockedCompareExchange64, returning the winner's high dword if the exchange loses.",
+      "evidence": [{"kind": "store", "at": "0x00429580", "detail": "GetTickCount delta < 500 returns high dword; else local_8 |= FUN_0073f049(0)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00432be0",
+      "size": 92,
+      "name": "Tvm_WalkItemThenChildSiblings",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Invokes the callback on the current tree item, then recurses through TVM_GETNEXTITEM children (wParam 4) and siblings (wParam 1) by calling itself, and returns void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x00432be0", "detail": "SendMessageA(hwnd, 0x110a, 4, item) then wParam 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00432c40",
+      "size": 50,
+      "name": "Tvm_WalkFromRootItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TVM_GETNEXTITEM for the root and, when that item is nonzero, hands it to Tvm_WalkItemThenChildSiblings with the callback and argument, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00432c40", "detail": "SendMessageA(hwnd+0x14, 0x110a, 0, 0) then FUN_00432be0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004330b0",
+      "size": 54,
+      "name": "Tvm_FirstSelectedOrCaret",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When flag 0x40000 is set, returns the first selected item produced by the root walk in FUN_004331b0; otherwise returns the TVM_GETNEXTITEM caret (wParam 9).",
+      "evidence": [{"kind": "store", "at": "0x004330b0", "detail": "bit 0x40000 selects FUN_004331b0 second dword else SendMessageA 0x110a wParam 9"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00433170",
+      "size": 59,
+      "name": "Tvm_IsCaretOrStateSelected",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether the item equals Tvm_FirstSelectedOrCaret when flag 0x40000 is clear, and otherwise returns bit 1 of TVM_GETITEMSTATE with state mask 2.",
+      "evidence": [{"kind": "store", "at": "0x00433170", "detail": "SendMessageA(hwnd, 0x1127, item, 2) >> 1 & 1, else FUN_004330b0 == item"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004331b0",
+      "size": 63,
+      "name": "Tvm_CountSelectedFirstItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros a five-dword accumulator, walks every item from the root through FUN_00432c40, and copies the selected count, first selected item, and flag dword back to the caller, returning void.",
+      "evidence": [{"kind": "store", "at": "0x004331b0", "detail": "*param_1 = local_18; param_1[1] = local_14; param_1[2] = local_10 after the walk"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00433280",
+      "size": 21,
+      "name": "Tvm_WalkRootApplySelectArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks from the tree root via FUN_00432c40, applying the stack select argument to each item, and returns void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x00433280", "detail": "FUN_00432c40(callback, &stack arg)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00433330",
+      "size": 169,
+      "name": "OsGuiTree_ClickSelectOrEndDrag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If a drag is active, OsGuiTree_EndImageDrag clears +0x40 and returns 0; if flag 0x40000 is clear or the first modifier is down it returns 0; otherwise it hit-tests, toggles or clears selection through FUN_00433170 and FUN_00433280, selects via Tvm_SelectCaretOrSetTvState, and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00433330", "detail": "*(param_1+0x40)=0 after EndImageDrag; returns 0 or 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004334d0",
+      "size": 470,
+      "name": "OsGuiTree_HandleTvnNotify",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches tree notifications for selection, key, label edit, delete, drag, and expand, calling OsGuiTree_BeginImageDrag, FUN_00433d60, or the edit helpers, and returns that callee's result or 1, falling through to OsGui_PairNotifyOrZero when unhandled.",
+      "evidence": [{"kind": "store", "at": "0x004334d0", "detail": "switch on codes -0x191 through -0x19c and -0xc; stores a swapped color at param_3+0x30"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00433d60",
+      "size": 323,
+      "name": "OsGuiTree_PushImageClearRecord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the item image with TVM_GETITEM and, when the index is inside ImageList_GetImageCount, appends it to the dword array after a tag-H grow through FUN_00646320 or FUN_006462e0, then stores 0 through Tvm_RecordFromItemLParam and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00433d60", "detail": "SendMessageA 0x110c mask 2; array slot = local_14; *record = 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004368c0",
+      "size": 133,
+      "name": "PtrVec_H_SetCapExact",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets capacity to the exact count and reallocates the dword buffer with tag H through FUN_00646320, or on failure through FUN_006462e0 plus SMem3_FreeLockedAlways1, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x004368c0", "detail": "*param_1 = param_2; alloc param_2 * 4 with tag H"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00437e40",
+      "size": 369,
+      "name": "NETSELSOCKPTR_InsertKeyRehash13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Inserts the keyed node into the NETSELSOCKPTR hash, initializing four buckets when the mask is -1, and when a chain exceeds 13 calls FUN_00441a60 to widen the table before linking the node and storing the key, tag byte, and object pointer.",
+      "evidence": [{"kind": "store", "at": "0x00437e40", "detail": "*(param_1+0x334)=3; *puVar3=key; puVar3[6]=param_2; chain cap 0xd"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004386b0",
+      "size": 34,
+      "name": "NETSELSOCKPTR_InsertAppendSlot0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Inserts the object with FUN_00437e40 and then appends id 0 through AppendUniqueIdToStride104Slot, returning void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x004386b0", "detail": "FUN_00437e40(param_1); FUN_00437fc0(param_1, 0)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004388d0",
+      "size": 44,
+      "name": "NETSELSOCKPTR_InsertAppendSlots12",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Inserts the object with FUN_00437e40 and appends ids 1 and 2 through AppendUniqueIdToStride104Slot, returning void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x004388d0", "detail": "FUN_00437fc0(param_1, 1) then FUN_00437fc0(param_1, 2)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e360",
+      "size": 55,
+      "name": "NETSELSOCKPTR_InsertAppend0Maybe1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Inserts the object with FUN_00437e40, always appends id 0, and appends id 1 through AppendUniqueIdToStride104Slot only when field +0x70 is nonzero and its low bit is clear, then returns void.",
+      "evidence": [{"kind": "store", "at": "0x0043e360", "detail": "FUN_00437fc0(param_1, 0); second call with 1 if (*(param_1+0x70) & 1) == 0 && field != 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441a60",
+      "size": 491,
+      "name": "NETSELSOCKPTR_ResizeBucketsDrain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Relinks live NETSELSOCKPTR nodes, reserves or shrinks the bucket array to the requested count via TSExplicitList_NETSELSOCKPTR_Reserve and FUN_00441c50, resets each bucket to state 4, stores count-1 at +0x24, and drains with OsTcp_ConnectionPump_DrainSelSockList.",
+      "evidence": [{"kind": "store", "at": "0x00441a60", "detail": "*(param_1+0x18)=param_2; *(param_1+0x24)=param_2-1; *bucket=4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00442140",
+      "size": 15,
+      "name": "HTEXTFONT_ShutdownClearSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00442310, then the empty FUN_00442c80, then HTEXTFONT_ClearSlotsShutdownGxString, and returns void with no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00442140", "detail": "FUN_00442310(); FUN_00442c80(); HTEXTFONT_ClearSlotsShutdownGxString();"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004294c0", "why": "thunk of unnamed 0x0073f049"},
+    {"addr": "0x0043d4c0", "why": "same callees and the same stored slot constant 0 as 0x004386b0, with no unique field"}
+  ]
+}

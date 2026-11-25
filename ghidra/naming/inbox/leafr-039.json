@@ -1,0 +1,383 @@
+{
+  "batch": "leafr-039",
+  "functions": [
+    {
+      "addr": "0x006a5ac0",
+      "size": 181,
+      "name": "RelA_RelinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the relative node chosen by the second argument, using the header when that offset is 0, then inserts it on the node chosen by the fourth argument, using the tagged back-link when the third argument is 1 and a direct splice otherwise, and returns; a null current node skips the unlink and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006a5ac0",
+          "detail": "clears the old pair after stitching the neighbor, then writes the new predecessor and back-link, with the param_3==1 path storing through the masked link"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5d70",
+      "size": 33,
+      "name": "RelA_InitPoisonSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0, a self pointer at this+4, the fill 0xdddddddd, and that self pointer with bit 0 set at this+8, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006a5d70",
+          "detail": "writes 0xdddddddd into *param_1 and (self|1) into param_1[2]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5e50",
+      "size": 12,
+      "name": "RelA_InitSelfSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the address of this+4 into that slot and the same address with bit 0 set at this+8, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006a5e50",
+          "detail": "*(param_1+4) = param_1+4 and *(param_1+8) = (param_1+4)|1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5fa0",
+      "size": 41,
+      "name": "RelA_ResolveTaggedLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the even nonzero link word plus the delta, recomputing a negative delta from this and the neighbor back-link, and returns that word with bit 0 cleared when the link is odd or zero; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006a5fa0",
+          "detail": "returns uVar1+param_2 when (uVar1&1)==0 and uVar1!=0, else uVar1&0xfffffffe"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a93e0",
+      "size": 60,
+      "name": "RelB_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the node pointer is nonzero, stitches the neighbor from the link word at +4 and stores 0 into both link words, then returns; a null node returns without a store and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006a93e0",
+          "detail": "if *param_1!=0, writes the neighbor pair then zeroes *param_1 and param_1[1]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a9420",
+      "size": 25,
+      "name": "RelB_NodeOrHeader",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns *this plus the offset when the offset is nonzero, and returns this+4 when the offset is 0; there is no callee and no other failure path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006a9420",
+          "detail": "returns (int*)(*param_1+param_2) if param_2!=0, else param_1+1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006acb40",
+      "size": 46,
+      "name": "Vec3_AllStrictlyLess",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when each of the three floats is strictly less than the matching component of the second triple, and returns 0 as soon as any component is not strictly less; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006acb40",
+          "detail": "returns 1 only if all three pairs compare strictly less, else 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006acc90",
+      "size": 31,
+      "name": "Uint_RoundUpMultiple",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument rounded up to a multiple of the second when the remainder is nonzero, and returns the first unchanged when it already divides evenly; there is no callee and a zero divisor is not guarded.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006acc90",
+          "detail": "if param_1%param_2!=0, returns param_1+(param_2-param_1%param_2), else param_1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006acde0",
+      "size": 62,
+      "name": "Plane_StoreNormalNegDot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the three floats of the second argument and stores the negated dot of that vector with the third argument in the fourth slot, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006acde0",
+          "detail": "writes xyz from param_2 and -(dot(param_2,param_3)) into param_1[3]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ad7e0",
+      "size": 947,
+      "name": "CMapChunk_EmitGridTris",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Emits triangles for 17-stride cells whose hole bit at +0xf08+0x3c is clear into the batch counted at 0x00c5a474, copies a matrix and the translation at +0x6c, and returns 1 in the low byte when any triangle is stored; a full batch ORs 1 into 0x00c63258 and skips that triangle, and an empty range returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006ad7e0",
+          "detail": "writes index triples and the matrix slot only after the hole-mask test, and sets local_5 which is the returned low byte"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006adbf0",
+      "size": 84,
+      "name": "IRect_StoreOverlap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the component-wise max of the two lower edges and the min of the two upper edges into the four output slots and returns; a crossed overlap is still stored and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006adbf0",
+          "detail": "writes max of the mins into [0] and [1] and min of the maxes into [2] and [3]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006af970",
+      "size": 124,
+      "name": "CMapChunk_FixSectionPtrs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "From the blob at +0x168, stores base+8 at +0xf08 and eight more pointers of the form base+8 plus a dword offset from that blob into +0xf14 through +0xf30, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006af970",
+          "detail": "writes nine pointers derived from *(param_1+0x168) into +0xf08,+0xf14,+0xf18,+0xf20,+0xf28,+0xf1c,+0xf24,+0xf2c, and +0xf30"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006afa60",
+      "size": 110,
+      "name": "CMapChunk_SetFlagOnChains",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs 1 into the ushort at +0xc and into the same field of each node reached from the links at +0xe4 and +0xfc, then returns; an odd or zero link ends that walk and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006afa60",
+          "detail": "ORs 1 into *(ushort*)(param_1+0xc) and into ushort +0xc of each even nonzero node on both chains"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006aff10",
+      "size": 92,
+      "name": "CMapChunk_ScaleVertexRgb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes 0x91 RGB byte triples from the pointer at +0xf18 into float triples at +0x170, each byte multiplied by the scale at 0x00810c08, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006aff10",
+          "detail": "the loop counts down from 0x91 and stores three scaled bytes per step starting at param_1+0x170"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b11f0",
+      "size": 104,
+      "name": "Vec3_StoreComponentMax",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the per-component maximum of this triple and the argument triple back into this and returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006b11f0",
+          "detail": "writes the greater of each of the three float pairs into param_1[0..2]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b1260",
+      "size": 77,
+      "name": "RelC_UnlinkLink2Chain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link at +8 is even and nonzero, unlinks that node and stores 0 into its two link words, then returns; an odd or zero link ends the walk and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006b1260",
+          "detail": "for each node at *param_1+param_1[2], stitches the neighbor and zeroes the two words"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b12b0",
+      "size": 60,
+      "name": "RelC_UnlinkHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the node pointer is nonzero, stitches the neighbor from the link word at +4 and stores 0 into both link words, then returns; a null node returns without a store and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006b12b0",
+          "detail": "if *param_1!=0, writes the neighbor pair then zeroes *param_1 and param_1[1]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b12f0",
+      "size": 77,
+      "name": "RelD_UnlinkLink2Chain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link at +8 is even and nonzero, unlinks that node and stores 0 into its two link words, then returns; an odd or zero link ends the walk and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006b12f0",
+          "detail": "for each node at *param_1+param_1[2], stitches the neighbor and zeroes the two words"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b1340",
+      "size": 12,
+      "name": "RelC_InitSelfSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the address of this+4 into that slot and the same address with bit 0 set at this+8, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006b1340",
+          "detail": "*(param_1+4) = param_1+4 and *(param_1+8) = (param_1+4)|1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b2900",
+      "size": 28,
+      "name": "QuadRec_AnySlotSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when any of the four pointers at +0xc, stepping nine dwords, is nonzero, and returns 0 when all four are zero; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006b2900",
+          "detail": "returns 1 on the first nonzero dword in four slots of stride 9, else 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b8b70",
+      "size": 131,
+      "name": "Aabb_AnyOf3Outside",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when any coordinate of the three points falls outside the float min triple or the max triple at +0xc, and returns 0 after every axis of every point is inside; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006b8b70",
+          "detail": "breaks to return 1 when a sign bit remains on a min or max compare, else returns 0 after the 12-byte walk"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ba9b0",
+      "size": 177,
+      "name": "Grid_WriteSteppedHeights",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each of the +0xfc rows and +0xf8 columns, writes x, y, and a height from the samples at +0x118 into the buffer at *(this+0xc)+0x10, stepping x and y by the constant at 0x00810d84, then returns; a nonpositive count writes nothing and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006ba9b0",
+          "detail": "each inner step stores fVar1, local_8, and *(iVar6+4) as a float triple then adds the step constant"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006bc170",
+      "size": 22,
+      "name": "ZeroSixDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 into six consecutive dwords starting at the argument and returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006bc170",
+          "detail": "writes 0 into param_1[0] through param_1[5]"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x006b2e80",
+      "why": "empty return"
+    },
+    {
+      "addr": "0x006ba740",
+      "why": "walks the tagged link at +0x18 but the body stores nothing and the function returns void"
+    }
+  ]
+}

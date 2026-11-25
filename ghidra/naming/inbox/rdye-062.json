@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-062",
+  "functions": [
+    {
+      "addr": "0x00659bf0",
+      "size": 35,
+      "name": "StormLog_OpenNamedMutex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CloseHandleAndClear drops the previous handle, OpenMutexA opens the named mutex with access 0x1f0001 and inherit set, and the new handle is stored through the object pointer; the call result is not checked and nothing is returned.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00659bf0",
+          "detail": "CloseHandleAndClear then OpenMutexA(0x1f0001, 1, name) stored at *param_1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a9a0",
+      "size": 78,
+      "name": "StormLog_FlushOpenSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks each of the four slot sections at DAT_00c5a098 and, for every node on the matching DAT_00c5a158 chain whose field at +0x10c is not -1, calls StormLog_FlushBuffer, then leaves the section; it returns nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0065a9a0",
+          "detail": "StormLog_FlushBuffer only when node+0x10c != -1, under four critical sections from DAT_00c5a098"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ab20",
+      "size": 55,
+      "name": "StormLog_SwapIndent11c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "StormLog_FindOrAlloc(0) yields the slot; a miss returns 0, and a hit replaces the indent dword at +0x11c with the argument, calls StormLog_LeaveSlotCs, and returns the previous indent.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0065ab20",
+          "detail": "reads then stores param_2 at slot+0x11c; miss returns 0 before StormLog_LeaveSlotCs"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065abb0",
+      "size": 58,
+      "name": "StormLog_AddIndent11c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "StormLog_FindOrAlloc(0) yields the slot; a miss returns 0, and a hit adds the argument to the indent at +0x11c, calls StormLog_LeaveSlotCs, and returns the indent from before the add.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0065abb0",
+          "detail": "slot+0x11c becomes old+param_2; previous value returned after StormLog_LeaveSlotCs"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065abf0",
+      "size": 41,
+      "name": "StormLog_StoreSlotField120",
+      "module": "",
+      "confidence": "structural",
+      "summary": "StormLog_FindOrAlloc(0) yields the slot; a miss returns without a store, and a hit writes the second argument at slot+0x120, calls StormLog_LeaveSlotCs, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0065abf0",
+          "detail": "store param_2 at slot+0x120 only when StormLog_FindOrAlloc returns nonzero"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065bd10",
+      "size": 77,
+      "name": "Hash24_ClearNodeFltMax",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null key makes SErr_SetCachedError(0x57) run and returns; otherwise the DAT_00c5a2d0 section is taken, FindHashNodeByKey_24 looks up the key, a hit calls ClearFieldsStoreFltMax_48, and the section is left.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0065bd10",
+          "detail": "SErr_SetCachedError(0x57) on null; else FindHashNodeByKey_24 then ClearFieldsStoreFltMax_48 under DAT_00c5a2d0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d6e0",
+      "size": 207,
+      "name": "Hash24_PointInsideRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null key makes SErr_SetCachedError(0x57) return 0; FindHashNodeByKey_24 miss also returns 0 after leaving DAT_00c5a2d0, and a hit returns 1 when a 7-float record lacks flag 0x10000 and contains the point, else 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0065d6e0",
+          "detail": "FindHashNodeByKey_24 then scan records at +0x20; flag 0x10000 or point outside continues; match returns 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d7d0",
+      "size": 214,
+      "name": "Hash24_RectsOverlap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null key or null rect makes SErr_SetCachedError(0x57) return 0; FindHashNodeByKey_24 miss returns 0, and a hit returns 1 when a record lacks flag 0x10000 and overlaps the four-float rect, otherwise 0 after leaving DAT_00c5a2d0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0065d7d0",
+          "detail": "FindHashNodeByKey_24; overlap test against the float quad, skipping flag 0x10000, returns 1 or 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d900",
+      "size": 149,
+      "name": "Hash24_OffsetRectsSetFltMax",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null key makes SErr_SetCachedError(0x57) return; otherwise FindHashNodeByKey_24 is used under DAT_00c5a2d0 and a hit adds the two floats to each rect, stores 1 at +0x5c and 0x7f7fffff at +0x48 through +0x54, then the section is left.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0065d900",
+          "detail": "on a FindHashNodeByKey_24 hit, offsets the 7-float records and stores 1 at +0x5c plus 0x7f7fffff at +0x48..+0x54"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006614f0",
+      "size": 1012,
+      "name": "SComp_ApplyModesToBuffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Bad pointers or a destination length below the input length make SErr_SetCachedError(0x57) return 0; otherwise SComp_CheckoutBuffer may supply a work buffer, each mode is applied through the DAT_0080f9ec handlers, the result length is stored through the second argument, SComp_ReleaseBuffer runs, and the return is 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006614f0",
+          "detail": "SErr_SetCachedError(0x57) on bad args; else SComp_CheckoutBuffer, mode handlers, store *param_2, SComp_ReleaseBuffer, return 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00663660",
+      "size": 18,
+      "name": "thunk_LimbVec_CompareFromIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls LimbVec_CompareFromIndex and returns its comparison result; there is no other callee and no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00663660",
+          "detail": "single call to LimbVec_CompareFromIndex then return"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066a510",
+      "size": 33,
+      "name": "SEvt_Error57UnlessInsertArgs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the fifth argument is zero or the fourth is nonzero, SErr_SetCachedError(0x57) runs and the function returns 0; those are the only callee and the only failure return in this 33-byte entry.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066a510",
+          "detail": "SErr_SetCachedError(0x57) and return 0 if param_5 is 0 or param_4 is nonzero"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ae90",
+      "size": 118,
+      "name": "WNDREC_GetClientRectOrStored",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null rect makes SErr_SetCachedError(0x57) return 0; when DAT_00c5a3c0 through DAT_00c5a3cc are all zero, GetClientRect on DAT_00c5a3d0 fills the rect and that BOOL is returned, otherwise the four stored edges are copied and the return is 1.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0066ae90",
+          "detail": "null rect calls SErr_SetCachedError(0x57); else GetClientRect(DAT_00c5a3d0) or copy DAT_00c5a3c0..DAT_00c5a3cc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066af10",
+      "size": 32,
+      "name": "WNDREC_WndProcIfArgZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A nonzero argument makes SErr_SetCachedError(0x57) return a null code pointer; a zero argument returns the window procedure at 0x0066af30 and does not call the error helper.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066af10",
+          "detail": "nonzero arg: SErr_SetCachedError(0x57) and return 0; else return FUN_0066af30"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b1d0",
+      "size": 60,
+      "name": "WNDREC_StoreRectOverride",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null pointer makes SErr_SetCachedError(0x57) return; otherwise the four dwords are stored at DAT_00c5a3c0, DAT_00c5a3c4, DAT_00c5a3c8, and DAT_00c5a3cc and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0066b1d0",
+          "detail": "null calls SErr_SetCachedError(0x57); else four stores DAT_00c5a3c0 through DAT_00c5a3cc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b230",
+      "size": 46,
+      "name": "WNDREC_LinkMissingThenRemoveCb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "WNDREC_FindNodeByField8 is tried first and WNDREC_Link runs only when that result is 0; SEvt_RemoveCallback then always runs with the four arguments, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b230",
+          "detail": "WNDREC_Link only if WNDREC_FindNodeByField8 returns 0; SEvt_RemoveCallback always follows"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b360",
+      "size": 10,
+      "name": "thunk_CrashReport_DecDbghelpRef_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CrashReport_DecDbghelpRef and returns; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b360",
+          "detail": "single call to CrashReport_DecDbghelpRef"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ba60",
+      "size": 20,
+      "name": "CrashReport_LoadDbghelpDecRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls dbghelp_dll and then CrashReport_DecDbghelpRef and returns; neither result is tested and there is no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066ba60",
+          "detail": "dbghelp_dll then CrashReport_DecDbghelpRef"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ca60",
+      "size": 240,
+      "name": "CrashReport_CallProcessCallback",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If dbghelp_dll returns 0, the dword at argument+0xc is stored as 0 and the function returns 0; otherwise the pointer at DAT_00c5a428 is called with the current process and process id, CrashReport_DecDbghelpRef runs, that call result is stored at argument+0xc, and the return is still 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066ca60",
+          "detail": "dbghelp_dll miss stores 0 at param+0xc and returns 0; else (*DAT_00c5a428)(GetCurrentProcess, GetCurrentProcessId, ...) then CrashReport_DecDbghelpRef"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066fcc0",
+      "size": 132,
+      "name": "Weather_AccumulateRoundBias",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the scaled density and the rounded second argument into the weather globals, adds the second argument into the running totals, and Weather_RoundBiasScale supplies the value stored at DAT_00c62974 and added into DAT_00c62970; it returns nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066fcc0",
+          "detail": "Weather_RoundBiasScale(param_2) stored at DAT_00c62974 and added to DAT_00c62970; param_2 also stored at DAT_00c62510"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00670470",
+      "size": 36,
+      "name": "WorldXy_StoreGridColorOrMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "WorldXy_ReturnFineGridBit decides the store: a nonzero result writes DAT_00c6328c through the out pointer and returns 1, and a zero result writes 0x1010101 and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00670470",
+          "detail": "WorldXy_ReturnFineGridBit nonzero stores DAT_00c6328c and returns 1; else stores 0x1010101 and returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00672a20",
+      "size": 264,
+      "name": "Light_AccumDayNightOrObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the object pointer is null, WorldFrame_FillDayNight_Ptr supplies the byte colors that LightState_AccumAmbient and LightState_AccumWeightedDir accumulate; otherwise the object virtuals at +4, optionally +8, and +0xc run, and flag 0x20 stores 1 at the context+0x1b0 before returning.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00672a20",
+          "detail": "null object: WorldFrame_FillDayNight_Ptr then LightState_AccumAmbient and LightState_AccumWeightedDir; else vtable and optional store of 1 at +0x1b0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00672d20",
+      "size": 82,
+      "name": "M2Model_LinkAndStoreByBit0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null object returns 0 without calling out; otherwise bit 0 of the flag selects 1 or 0 for both M2Model_LinkOrUnlinkAt44 and M2Model_StoreField1d8Or50, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00672d20",
+          "detail": "null returns 0; bit 0 chooses the 0 or 1 argument to M2Model_LinkOrUnlinkAt44 and M2Model_StoreField1d8Or50"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067a7a0",
+      "size": 474,
+      "name": "Weather_FillRayAndRoundBias",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After the object virtual and Weather_ScaleBitsToFloat, Weather_ReadCamPlus34 and TheTruncateItCalls set the sample count at +0x104, clamped to 63, and the camera virtual fills that many steps; a later gap makes Weather_RoundBiasScale update +0x124, and a zero scale clears +0x124 and +0x120.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0067a7a0",
+          "detail": "TheTruncateItCalls stores the count at +0x104; Weather_RoundBiasScale result plus +0x120 is stored at +0x124"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067bd90",
+      "size": 51,
+      "name": "MapWeather_CallEffectIfLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null effect pointer at this+0x34 returns 0; MapWeather_LiveEffectIndex below 1 also returns 0, and a positive index calls that effect with the argument and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0067bd90",
+          "detail": "MapWeather_LiveEffectIndex < 1 or null this+0x34 returns 0; else (*effect)(param_2) and return 1"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

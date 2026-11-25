@@ -1,0 +1,427 @@
+{
+  "batch": "wave8-47",
+  "functions": [
+    {
+      "addr": "0x0050a720",
+      "size": 96,
+      "name": "CameraClip_InitBase",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the three arguments at +0x38, +0x3c, and +0x40, writes 1.0 at +0x14, +0x24, +0x34, and +0x44, sets vtable 0x00808904, calls 0x0050ab50 with three zeros, and returns this, with no failure test on that call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050a720",
+          "detail": "The only caller is the cameraClip constructor. This body stores the three floats, plants the 1.0 diagonal spacing, writes vtable 0x00808904, and returns this after 0x0050ab50(0, 0, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050c0b0",
+      "size": 27,
+      "name": "CameraClip_ReleaseSlots168",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Calls 0x00704160 once every 8 bytes across the 168-byte camera slot run and returns void, and each call tears the slot down with no failure exit.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050c0b0",
+          "detail": "The loop steps 8 while the index is below 0xa8 and calls 0x00704160. The run at 0x0084f7a0 ends at the FIRST_PERSON view-name table."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050c0e0",
+      "size": 813,
+      "name": "CameraClip_Construct",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns this camera object after 0x0050a720, the cameraView index load, 0x0050fb80, 0x0050d0f0(0), and 0x0050c5a0, then registers cameraClip through 0x0063f9e0 and ORs +0x90 with 0x50; a 0 from that registrar, for a name longer than 0x3f or already present, does not change the return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "cameraClip",
+          "detail": "The function references cameraClip and passes that name to 0x0063f9e0, which returns 0 when the name is longer than 0x3f or already registered."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-fog.md",
+          "detail": "0x0050c0e0 writes vtable 0x00808a9c and is the only store into the world-frame camera slot at +0x65b8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050c5a0",
+      "size": 402,
+      "name": "CameraClip_LoadDistancePitch",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores a parsed cameraDistance at +0xec and +0x198 and a parsed cameraPitch, times the degree factor, at +0xf4 and +0x1e0; a 0 or -1 from 0x005af6b0 skips the read and the close, any other handle is closed by 0x005af830, and an unmatched key leaves those fields unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "cameraDistance",
+          "detail": "A matching cameraDistance line is parsed with 0x0064aaa0 and stored at +0xec and +0x198."
+        },
+        {
+          "kind": "string",
+          "at": "cameraPitch",
+          "detail": "A matching cameraPitch line is parsed, multiplied by the degree factor, and stored at +0xf4 and +0x1e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d320",
+      "size": 98,
+      "name": "CameraClip_SetDegreeOffset",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "A nonzero count calls 0x00512e90(0, 2), multiplies the count by the degree factor, sets bit 8 of +0x90, and stores the product at +0x40; zero with bit 8 set restores +0x40 from 0x008089b4, clears the bit, and calls 0x00512e90(1, 2), while zero with the bit already clear returns without that call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050d320",
+          "detail": "Bit 8 of +0x90 selects the restore path. Both live paths call Camera.cpp 0x00512e90, with (0, 2) when a degree count is stored and (1, 2) when the offset is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050fb80",
+      "size": 63,
+      "name": "CameraClip_CopyViewCvars",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies five distance, pitch, and yaw triples from the cvar pointers at 0x00be0f7c into this +0xb0 and returns void, multiplying a component whose flag at 0x0084f474 is nonzero by the degree factor, with no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "cameraDistance is the cvar record at 0x00be0f7c, and the pitch and later view records follow it."
+        },
+        {
+          "kind": "call",
+          "at": "0x0050fb80",
+          "detail": "Five iterations copy three floats each from record +0x24 into this +0xb0, scaling a component when the dword at 0x0084f474 plus the component is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514370",
+      "size": 27,
+      "name": "MoveBindingTable_Release208",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 every 8 bytes across the 208-byte movement-binding table at 0x008500b8 and returns void, with each call tearing down one slot and no failure exit.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00514370",
+          "detail": "The loop steps 8 while the index is below 0xd0. The base read is 0x008500b8, the movement keybind table that sets flags on the input object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005144c0",
+      "size": 28,
+      "name": "InputControl_ClearAllFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Takes the tick from 0x0042c010, passes mask 0xffffffff to 0x00514b70 so every flag at +4 is cleared, stores that tick in the object's first dword, and returns void, storing the tick even when the clear returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005144c0",
+          "detail": "0x0042c010 supplies the tick. 0x00514b70 is called with mask 0xffffffff, and the tick is stored through the this pointer afterward."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514630",
+      "size": 8,
+      "name": "InputControl_ClearAutorunBits",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears bits 0x1000 and 0x10000 in the flag dword at +4 and returns void, with no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00514630",
+          "detail": "The only store is flags at +4 masked with 0xfffeefff, which clears 0x1000 and 0x10000. Bit 0x1000 is the autorun input bit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514ae0",
+      "size": 85,
+      "name": "InputControl_MouseMoveElapsed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns true if the tick delta from +0x14 is at least 800, returns false if both floats at +8 and +0xc are below 0x00808b5c, and otherwise returns whether the delta is at least 200, with no callee.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re3-ui.md",
+          "detail": "The floats at +8 and +0xc of the object at 0x00be1148 accumulate absolute mouse motion."
+        },
+        {
+          "kind": "call",
+          "at": "0x00514ae0",
+          "detail": "Delta at least 800 returns true. Both floats below 0x00808b5c return false. The remaining case returns whether the delta is at least 200."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514b40",
+      "size": 44,
+      "name": "InputControl_RecentMouseMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns false when 0x00514ae0 returns 0, and otherwise returns whether the unsigned gap between 0x0058a1c0 and the dword at +0x10 is under 2; 0x0058a1c0 returns 0 after 0x0064e850(0x57) when its argument is above 14, and that 0 still enters the subtraction.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00514b40",
+          "detail": "The tick from 0x0042c010 is passed to 0x00514ae0. A zero result returns false. Otherwise the return is the unsigned compare of 0x0058a1c0 minus +0x10 with 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514b70",
+      "size": 559,
+      "name": "InputControl_ClearFlagMask",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when +4 has none of the mask bits, else clears them and returns 1; bits 1 and 2 both ending clear call 0x0050f940, mask 0xf00000 calls 0x00511040, a locomotion edge calls 0x00511170, and a 0x13f0 edge calls 0x00510960, and on that first path a nonzero 0x00514ae0 clears +0x18 and returns 1 while a zero result calls Player_DispatchClickByPickCode with 1 or 4 when +0x18 is 1 or 2.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00514b70",
+          "detail": "The early return is 0 when (flags & mask) is 0. The clear is flags &= ~mask. The click calls are 0x00481f60(1) and 0x00481f60(4) from the +0x18 state after 0x00514ae0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051bb90",
+      "size": 32,
+      "name": "LuaSlot_Release664",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Calls 0x0051bb40 and then 0x00704160 every 8 bytes for 0x298 bytes and returns void, with 0x00704160 popping one value-stack slot per call and neither result tested.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0051bb90",
+          "detail": "After 0x0051bb40 the loop steps 8 while the index is below 0x298 and calls 0x00704160. The base of that run is 0x00850438."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051f650",
+      "size": 1002,
+      "name": "SavedVariables_WriteAddonLua",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes each dirty addon SavedVariables lua file under the account and realm paths, appending .bak when the file already exists, and returns void; 0x0042a460 returning -1 skips the write but the dirty byte at +0x18 is still cleared, a missing directory is created by 0x0042a960, and a missing file makes 0x00646fc0 run at the end.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WTF\\Account\\%s\\SavedVariables\\%s.lua",
+          "detail": "Each dirty addon formats this account lua path, opens it with 0x0042a460, and writes entries through 0x007043f0 and 0x0042a5d0."
+        },
+        {
+          "kind": "string",
+          "at": ".bak",
+          "detail": "An existing lua file is renamed with the .bak suffix through 0x0064a760 and 0x0042a820 before the new file is opened."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00523820",
+      "size": 26,
+      "name": "Cursor_ReleaseHeldImage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "If 0x00be2c60 is nonzero, passes it to 0x0041aed0, which drops the refcount and destroys the object at 0, then stores 0 and returns void, while a zero global skips that call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00523820",
+          "detail": "The global is the cursor image holder cleared by the Interface\\Cursor loader. 0x0041aed0 decrements the refcount and calls the virtual destroy only at 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00529a40",
+      "size": 1152,
+      "name": "Unit_AppendSpecialInfo",
+      "module": "WoW\\Source\\UIUtil+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Appends damage, armor, health, resistance, diet, tame, and pet-spell lines with 0x00703bf0, 0x0064a7f0, and 0x005303b0, and returns void; a null or empty string from 0x00703bf0 skips a resistance line, and a null +0xb30, a clear bit 1 at that record +0x14, or a zero +0x1c appends NOT_TAMEABLE instead of the pet spells.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NOT_TAMEABLE",
+          "detail": "The missing-family arm still resolves a global string through 0x00703bf0 and appends it with 0x005303b0."
+        },
+        {
+          "kind": "string",
+          "at": "PET_SPELLS_TEMPLATE",
+          "detail": "Pet-spell names are collected only when the pointer at +0xb30 is present, bit 1 of +0x14 is set, and +0x1c is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005556c0",
+      "size": 120,
+      "name": "DBCache_FreeAllCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls twelve DBCache callback freers in order, beginning with the creature, game-object, item, and item-name freers, and returns void without testing any of those calls.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The first four calls are the creature, game-object, item, and item-name callback freers, in that order."
+        },
+        {
+          "kind": "call",
+          "at": "0x005556c0",
+          "detail": "Player_C_LeaveWorld calls this before the SavedVariables writer. The body is twelve direct calls and no test of their results."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00557200",
+      "size": 163,
+      "name": "CreatureCache_FreeCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the creature-cache chain and frees each record's .?AUDBCACHECALLBACK@@ list at +0x5c through 0x00646430, then returns void; a record whose +0x61 byte is already 1 is skipped, an empty or odd head frees nothing, and the callback is not invoked.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "Each node is passed to 0x00646430 with this RTTI string after 0x00556df0 unlinks it. The node function is not called."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "The constructor immediately after this freer is the creature-cache object 0x00c0e354."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00558ce0",
+      "size": 185,
+      "name": "GameObjectCache_FreeCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the game-object cache chain and frees each record's .?AUDBCACHECALLBACK@@ list at +0xa4 through 0x00646430, then returns void; a record whose +0xa9 byte is already 1 is skipped, an empty or odd head frees nothing, and the callback is not invoked.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "The list head is record +0xa4 and the in-use byte is +0xa9. 0x00646430 frees the node with this RTTI string and does not call it."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The game-object cache record keeps its callback list at +0xa4 and the walk byte at +0xa9."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00559fe0",
+      "size": 515,
+      "name": "ItemNameCache_GetOrQuery",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns the pointer at record +0x18 when byte +0x20 is set, and returns 0 for id 0, a null callback, or a callback already queued; a hash miss with a callback creates the record through 0x0056d490, allocates a 0x20 .?AUDBCACHECALLBACK@@ node, and TheSendFanIn sends the query, while a present but unread record only links a callback and does not send.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "0x006462e0 allocates 0x20 bytes with this RTTI string. A duplicate function and data pair returns 0 without another node."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "Opcode 0x02c5 item-name lookup uses chain step 0x00559bf0 and create 0x0056d490, which are the two calls before the send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055a6f0",
+      "size": 163,
+      "name": "ItemNameCache_FreeCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the item-name cache chain and frees each record's .?AUDBCACHECALLBACK@@ list at +0x2c through 0x00646430, then returns void; a record whose +0x31 byte is already 1 is skipped, an empty or odd head frees nothing, and the callback is not invoked.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "The list head is record +0x2c and the in-use byte is +0x31. 0x00646430 frees the node with this RTTI string and does not call it."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The opcode 0x02c5 item-name record keeps its callback list at +0x2c and the walk byte at +0x31."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055c1b0",
+      "size": 185,
+      "name": "ItemCache_FreeCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the item-cache chain and frees each record's .?AUDBCACHECALLBACK@@ list at +0x1fc through 0x00646430, then returns void; a record whose +0x201 byte is already 1 is skipped, an empty or odd head frees nothing, and the callback is not invoked.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "The list head is record +0x1fc and the in-use byte is +0x201. 0x00646430 frees the node with this RTTI string and does not call it."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The item cache record for opcodes 0x58 and 0x59 keeps its callback list at +0x1fc and the walk byte at +0x201."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005368c0",
+      "why": "thunk of unnamed 0x00701f20"
+    },
+    {
+      "addr": "0x0055bc60",
+      "why": "empty body, no strings or callees, and the caller arguments are ignored"
+    }
+  ]
+}

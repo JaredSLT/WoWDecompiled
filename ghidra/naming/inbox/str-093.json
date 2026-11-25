@@ -1,0 +1,256 @@
+{
+  "batch": "str-093",
+  "functions": [
+    {
+      "addr": "0x00631390",
+      "size": 49,
+      "name": "CFacet_NTempest_AtExit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the two static NTempest facet objects through 0x00646430 when their pointers are nonzero, passing the CFacet RTTI name for the second, and returns; a null pointer skips that free and there is no failure return.",
+      "evidence": [{"kind": "string", "at": ".?AUCFacet@NTempest@@", "detail": "0x00646430 is called with this RTTI name on the second static, and the caller 0x00631380 registers this function as an exit handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00638ca0",
+      "size": 25,
+      "name": "CGxMonitorMode_AtExit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the static CGxMonitorMode object through 0x00646430 when its pointer is nonzero and returns; a null pointer skips the free and there is no failure return.",
+      "evidence": [{"kind": "string", "at": ".?AUCGxMonitorMode@@", "detail": "The only call passes this RTTI name to 0x00646430, and 0x00638c90 registers the function as an exit handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639f60",
+      "size": 251,
+      "name": "Gx_SetDisplayModeFallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Tries the requested display mode through 0x00589be0 and returns 1 after 0x00589c90 and 0x00435a50; each failure logs the next of unable to set requested display mode, unable to set last good mode, and unable to set default format through ConsoleClient_WriteLine, copies a saved 14-dword format block, and retries, and a final miss still returns 1.",
+      "evidence": [{"kind": "string", "at": "unable to set requested display mode", "detail": "The first failed 0x00589be0 logs this string, then the last-good and default-format strings, before copying another format block and trying again."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063aa00",
+      "size": 936,
+      "name": "gxResolution_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a width and height with %d%c%d, matches them to a device mode or the built-in list kept as C2iVector pairs, stores the pair, logs set pending gxRestart through ConsoleClient_WriteLine, frees the vector through 0x00646430, and returns 1; a miss logs invalid resolution, must be one of the accepted sizes and returns 0.",
+      "evidence": [{"kind": "string", "at": "invalid resolution, must be one of ", "detail": "GxCVars_Register installs this as the gxResolution callback with default 640x480, and a miss builds this reject text before returning 0."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "A hit stores width at 0x00c4eba8 and height at 0x00c4ebac and logs set pending gxRestart."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063adb0",
+      "size": 139,
+      "name": "gxColorBits_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with 0x0064ac60 and returns 1 after storing 0, 1, or 3 for 16, 24, or 30 and logging set pending gxRestart through ConsoleClient_WriteLine; any other value logs Color bits must be 16, 24, or 30 through the same writer and returns 0.",
+      "evidence": [{"kind": "string", "at": "Color bits must be 16, 24, or 30", "detail": "This reject string is logged on the failure return, and GxCVars_Register passes this function as the gxColorBits callback."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "Accepted 16, 24, and 30 log set pending gxRestart and return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063ae40",
+      "size": 139,
+      "name": "gxDepthBits_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with 0x0064ac60 and returns 1 after storing 4, 5, or 7 for 16, 24, or 32 and logging set pending gxRestart through ConsoleClient_WriteLine; any other value logs Depth bits must be 16, 24, or 32 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Depth bits must be 16, 24, or 32", "detail": "The failure path logs this string and returns 0, and GxCVars_Register installs this as the gxDepthBits callback."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "The accepted set is 16, 24, or 32, and the accept path logs set pending gxRestart."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063aed0",
+      "size": 263,
+      "name": "gxRefresh_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with 0x0064ac60, stores a matching rate from the eleven-entry table, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; a miss logs unsupported refresh rate, must be one of the table values and returns 0.",
+      "evidence": [{"kind": "string", "at": "unsupported refresh rate, must be one of ", "detail": "The miss path appends the table rates to this prefix, logs it, and returns 0."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "gxRefresh at this address accepts 60, 70, 72, 75, 85, 90, 100, 120, 160, 180, or 200 and stores the match at 0x00c4ebc0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063afe0",
+      "size": 71,
+      "name": "gxTripleBuffer_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with 0x0064ac60 and returns 1 after storing 1 or 2 for input 0 or 1 and logging set pending gxRestart through ConsoleClient_WriteLine; any other integer logs TripleBuffer must be 0 or 1 and returns 0.",
+      "evidence": [{"kind": "string", "at": "TripleBuffer must be 0 or 1", "detail": "Values other than 0 and 1 log this string and return 0."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "The stored byte at 0x00c4ebb0 is 1 or 2, not the raw 0 or 1, and the accept path logs set pending gxRestart."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b030",
+      "size": 293,
+      "name": "gxApi_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the text with OpenGL and Direct3D through 0x0064a4c0 and returns 1 on a match without logging a restart; a miss builds unsupported api, must be one of those two names, logs it through ConsoleClient_WriteLine, and returns 0.",
+      "evidence": [{"kind": "string", "at": "unsupported api, must be one of ", "detail": "GxCVars_Register installs this as the gxApi callback with default direct3d, and a miss lists OpenGL and Direct3D under this prefix."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "The compare with 2 is the API-name count, and the callback is not a numeric clamp."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b160",
+      "size": 41,
+      "name": "gxVSync_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the text with 0x0064ac60, stores whether it is nonzero in the gxVSync byte, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; there is no reject path.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "Every call logs this string after the integer parse and returns 1."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "0x0063b160 is the gxVSync callback and has no compare."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b190",
+      "size": 41,
+      "name": "gxWindow_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the text with 0x0064ac60, stores whether it is nonzero in the gxWindow byte, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; there is no reject path.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "The function always logs this string and returns 1 after the store."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "0x0063b190 is the gxWindow callback and has no numeric compare."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b1c0",
+      "size": 41,
+      "name": "gxAspect_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the text with 0x0064ac60, stores whether it is nonzero at 0x00c4eba0, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; there is no reject path.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "Any parsed integer is reduced to a byte and this string is logged before the return of 1."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "0x0063b1c0 is the gxAspect callback and any nonzero value becomes 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b1f0",
+      "size": 41,
+      "name": "gxMaximize_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the text with 0x0064ac60, stores whether it is nonzero in the gxMaximize byte, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; there is no reject path.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "The only log is this string, and the function returns 1 after the store."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "0x0063b1f0 is the gxMaximize callback and has no compare."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b220",
+      "size": 41,
+      "name": "gxCursor_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the text with 0x0064ac60, stores whether it is nonzero in the gxCursor byte, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; there is no reject path.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "The store is followed by this log and a return of 1."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "0x0063b220 is the gxCursor callback and has no compare."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b250",
+      "size": 57,
+      "name": "gxMultisample_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with 0x0064ac60, clamps it to 1 through 16, stores it at 0x00c4ebb4, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; values below 2 become 1 and values above 16 become 16, with no reject return.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "The clamped store is always followed by this log and a return of 1."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "gxMultisample at this address clamps the stored value to 1..16, and negatives become 16."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b290",
+      "size": 122,
+      "name": "gxMultisampleQuality_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float with 0x0064aaa0, clamps it into 0 through 1 at 0x00c4ebb8, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; a value below 0 becomes 0 and a value of at least 1 becomes 1, with no reject return.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "Each of the three clamp arms logs this string and returns 1."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "gxMultisampleQuality stores a float clamped into [0, 1] and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b310",
+      "size": 41,
+      "name": "gxFixLag_Set",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the text with 0x0064ac60, stores whether it is nonzero in the gxFixLag byte, logs set pending gxRestart through ConsoleClient_WriteLine, and returns 1; there is no reject path.",
+      "evidence": [{"kind": "string", "at": "set pending gxRestart", "detail": "The parsed flag is stored and this string is logged before the return of 1."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "0x0063b310 is the gxFixLag callback and has no compare."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063d0f0",
+      "size": 359,
+      "name": "CVar_TSExplicitList_AtExit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the CVar explicit list through 0x0063e6d0, 0x0063e520, and 0x0063e560, frees the bucket array through 0x00646430 with the CVar TSExplicitList RTTI name, unlinks the head, and returns; a null bucket pointer skips the free and there is no failure return.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UCVar@@$0?CCCCCCCD@@@", "detail": "0x00646430 receives this RTTI name, and 0x0063d0e0 registers the function as an exit handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063d6f0",
+      "size": 295,
+      "name": "CVar_PrintAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the CVar list and returns 1 after ConsoleClient_WriteLine prints each name and value as \" %s\" is \"%s\", appending (default \"%s\") or (reset \"%s\") when 0x0064a480 says that string differs; a tagged or null link ends the walk with no error return.",
+      "evidence": [{"kind": "string", "at": "  \"%s\" is \"%s\"", "detail": "Each live record is formatted with the name at +0x14 and the value at +0x20."}, {"kind": "wiki", "at": "re3-fields.md", "detail": "0x0063d6f0 walks the list headed at 0x00c4eda0 and appends the default at +0x30 and the reset string at +0x34 when they differ."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063dde0",
+      "size": 80,
+      "name": "CVar_ConsoleSetOrPrint",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the CVar with 0x0063de30 and returns 1; a nonempty argument after spaces is applied by ConsoleVar_Set, and an empty argument makes 0x0063cd50 print CVar \"%s\" is \"%s\" from the record value at +0x20.",
+      "evidence": [{"kind": "string", "at": "CVar \"%s\" is \"%s\"", "detail": "The empty-argument path prints the cvar name and the current value and still returns 1."}, {"kind": "wiki", "at": "re7-cvars.md", "detail": "A new cvar record registers this address as the console handler for that cvar name."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063e1a0",
+      "size": 263,
+      "name": "CVar_WriteDump",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opens a cvar dump through 0x0042a460 and returns after ConsoleClient_WriteLine if that call returns -1 with Error trying to create the CVar dump; otherwise it writes each record through 0x0042a5d0, logs Error Writing CVar file and closes through 0x0042a4d0 when a write fails, and logs CVar Dump written successfully on the success path.",
+      "evidence": [{"kind": "string", "at": "Error trying to create the CVar dump.", "detail": "A create result of -1 logs this string through ConsoleClient_WriteLine and returns."}, {"kind": "string", "at": "CVar Dump written successfully", "detail": "The success text is the other terminal log beside Error Writing CVar file."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063f3c0",
+      "size": 359,
+      "name": "CONSOLECOMMAND_TSExplicitList_AtExit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the console-command explicit list through 0x006406a0, 0x006404a0, and 0x006404e0, frees the bucket array through 0x00646430 with the CONSOLECOMMAND TSExplicitList RTTI name, unlinks the head, and returns; a null bucket pointer skips the free and there is no failure return.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UCONSOLECOMMAND@@$0?CCCCCCCD@@@", "detail": "0x00646430 receives this RTTI name, and 0x0063f3b0 registers the function as an exit handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00640140",
+      "size": 18,
+      "name": "Console_PrintBuild5875",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints WoW [Release] Build 5875 (Sep 19 2006) through ConsoleClient_WriteLine and returns 1; the writer is the only callee and there is no failure return.",
+      "evidence": [{"kind": "string", "at": "WoW [Release] Build 5875 (Sep 19 2006)", "detail": "The 18-byte body calls ConsoleClient_WriteLine with this build line and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00642c80",
+      "size": 397,
+      "name": "GameTime_FormatDateTime",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the caller buffer after 0x0064a7f0 writes Not Set when 0x00642c10 reports an unset clock, and otherwise writes month/day/year, weekday, hour, and minute with %s/%s/%s (%s) %s:%s, using %2.2i for the minute; a negative field is replaced by a placeholder rather than failing the call.",
+      "evidence": [{"kind": "string", "at": "Not Set", "detail": "A zero flag from 0x00642c10 formats this string and returns the buffer."}, {"kind": "string", "at": "%s/%s/%s (%s) %s:%s", "detail": "The set path formats month, day, year, weekday, hour, and minute into the caller buffer."}, {"kind": "wiki", "at": "re-view.md", "detail": "0x00642c80 is the game-time clock formatter used before the console publish."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00643890",
+      "size": 335,
+      "name": "GameTime_InsertCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the callback is null after 0x0064e850(0x57), or when the first two time fields are negative; otherwise it hashes the minute with 0x006424c0, may grow the table through 0x006445a0, allocates a GAMETIMECBSTRUCT through 0x006462e0, links it with 0x00644000, stores the callback, and returns that node.",
+      "evidence": [{"kind": "string", "at": ".?AUGAMETIMECBSTRUCT@@", "detail": "0x006462e0 allocates the node with this RTTI name, and a null callback or a negative time field returns 0 instead."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

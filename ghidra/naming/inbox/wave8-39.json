@@ -1,0 +1,460 @@
+{
+  "batch": "wave8-39",
+  "functions": [
+    {
+      "addr": "0x00496250",
+      "size": 36,
+      "name": "Player_ArmFieldBytesDeadline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Adds the duration to the clock from thunk_FUN_0042b790, stores that sum at 0x00b4e340 or 1 when the sum is 0, clears 0x00b4e344, and returns nothing; the player-removal path calls it only when the active player's PLAYER_FIELD_BYTES bit 8 is set.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00496250",
+          "detail": "The clock plus the duration is stored at 0x00b4e340, a zero sum is replaced with 1, and 0x00b4e344 is cleared."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_FIELD_BYTES is index 0x4C6, and the only caller tests bit 8 at field-block plus 0x1028, which is (0x4C6 - 0x0BC) * 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496280",
+      "size": 18,
+      "name": "Player_ClearFieldBytesDeadline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes 0 to 0x00b4e340 and 1 to 0x00b4e344, which makes the remaining-time reader return -1000, and returns nothing with no callee; the player-removal path calls it when PLAYER_FIELD_BYTES bit 8 is clear.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00496280",
+          "detail": "The body only clears 0x00b4e340 and sets 0x00b4e344, with no call and no other branch."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The sole caller tests bit 8 of PLAYER_FIELD_BYTES at field-block plus 0x1028 before choosing this clear path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004962d0",
+      "size": 67,
+      "name": "Player_ArmCorpseReclaimDeadline",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the clock from thunk_FUN_0042b790 plus the opcode 0x0269 uint32 at 0x00b4e348, replaces a zero sum with 1, and calls FUN_00703e50 only when 0x00b4e324 is nonzero; a clear flag returns without that call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x0269 reads one uint32 and stores the sum of 0x0042c010 and that uint32 at 0x00b4e348, or 1 when the sum is 0."
+        },
+        {
+          "kind": "call",
+          "at": "0x004962d0",
+          "detail": "FUN_00703e50 runs only when 0x00b4e324 is nonzero after the deadline store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496340",
+      "size": 51,
+      "name": "Player_ArmRaidHomebindDeadline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the clock from thunk_FUN_0042b790 plus a positive duration at 0x00b4e34c, stores 0 when the duration is not positive, then always calls FUN_00703e50 and returns; the opcode 0x0286 handler reaches it after the optional 0x18a or 0x18b message.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "SMSG_RAID_GROUP_ONLY (0x0286) is a homebind timer and an error uint32, and that handler calls this function."
+        },
+        {
+          "kind": "call",
+          "at": "0x00496340",
+          "detail": "A positive argument is added to the clock; any other argument stores 0, and both paths call FUN_00703e50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004963a0",
+      "size": 56,
+      "name": "Player_ArmSummonConfirm",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the first argument at the AreaTable id 0x00b4e354, adds the second to the clock from thunk_FUN_0042b790 for 0x00b4e350, stores the last two as the guid at 0x00b4e358 and 0x00b4e35c, then calls FUN_00703e50; opcode 0x2ab returns before this when FUN_00605f30 is nonzero.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x2ab is handled by 0x005e6140, which reads a guid and two uint32s and forwards them here."
+        },
+        {
+          "kind": "call",
+          "at": "0x004963a0",
+          "detail": "0x00b4e354 is later indexed as an AreaTable id, and 0x00b4e358 with 0x00b4e35c are the guid sent with opcode 0x2ac."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004968a0",
+      "size": 6,
+      "name": "GlobalMessage_TextBuffer",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns the pointer to 0x00b4da40, the buffer FUN_00496720 fills with a formatted global message, and has no callee and no failure path; spell text uses this pointer when its own formatted string is empty.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004968a0",
+          "detail": "The body returns &0x00b4da40, and FUN_00496720 copies the formatted message into that address with length 0x800."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00498a40",
+      "size": 28,
+      "name": "Player_ClearChannelChangeFlag",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears 0x00b6e5c4, which the join-channel writer 0x0049eb70 and the leave-channel writer 0x0049ee70 set to 1, then calls FUN_005afed0(0), which returns at once when the byte at 0x0085dcfc is already set; Player_C_LeaveWorld is the only caller.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_JOIN_CHANNEL is 0x0097 and CMSG_LEAVE_CHANNEL is 0x0098, and those two writers are what set 0x00b6e5c4."
+        },
+        {
+          "kind": "call",
+          "at": "0x00498a40",
+          "detail": "The flag is cleared before FUN_005afed0(0), and that callee returns without its callbacks when the slot byte is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049a6c0",
+      "size": 28,
+      "name": "ChatLog_TypeAccepted",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 1 for chat types 0 through 9, 0xe, and 0x5c, and returns 0 for every other type; it has no callee, and the chat-log append skips the line when this result is 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049a6c0",
+          "detail": "The switch returns 1 only for cases 0 through 9, 0xe, and 0x5c, and the default returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049a750",
+      "size": 182,
+      "name": "ChatLog_AppendLine",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns without writing when the text pointer is 0 or FUN_0049a6c0 returns 0; otherwise FUN_0073fec4 formats type, channel, name, and text into the next 0x800-byte slot, FUN_004294c0 stores the timestamp, and the index wraps at 0x3c after a one-time clear of 60 slots.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Type: [%d], Channel: [%s], Player Name: [%s], Text: [%s]",
+          "detail": "FUN_0073fec4 writes this format into the slot at 0x00b50580 plus the index times 0x800."
+        },
+        {
+          "kind": "call",
+          "at": "0x0049a750",
+          "detail": "A zero text pointer or a zero FUN_0049a6c0 result returns before the format, and the index resets after 0x3b."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049a810",
+      "size": 32,
+      "name": "ChatLog_SlotOccupied",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns whether the first byte of the 0x800-byte chat-log slot at (write index plus the argument) mod 0x3c is nonzero, has no callee, and a zero byte is the empty result the complaint writer skips.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049a810",
+          "detail": "The tested byte is 0x00b50580 plus ((0x00b6e5d4 + argument) % 0x3c) * 0x800."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049a830",
+      "size": 26,
+      "name": "ChatLog_SlotText",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the pointer to the 0x800-byte chat-log slot at (write index plus the argument) mod 0x3c and has no callee and no failure path; the complaint writer copies that text when the slot is occupied.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049a830",
+          "detail": "The returned address is 0x00b50580 plus ((0x00b6e5d4 + argument) % 0x3c) * 0x800."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049a850",
+      "size": 23,
+      "name": "ChatLog_SlotTime",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the timestamp dword for the chat-log slot at (write index plus the argument) mod 0x3c and has no callee and no failure path; the complaint writer subtracts it from the clock supplied by FUN_004294c0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049a850",
+          "detail": "The returned dword is 0x00b4e3f8 indexed by (0x00b6e5d4 + argument) % 0x3c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b8b0",
+      "size": 132,
+      "name": "ChatLanguage_CopyCasedWord",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks to the end of the output, then copies the source while the case pattern and the source are nonempty and the bound remains, using FUN_0041089b when FUN_0073fbbf reports an upper pattern character and FUN_0040f92b otherwise, then writes a NUL; a spent bound writes only that NUL.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049b8b0",
+          "detail": "Each copied byte is uppercased or lowercased from the pattern character, and the loop always finishes by storing 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b940",
+      "size": 42,
+      "name": "ChatLanguage_IsWordChar",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when FUN_006c9c60 accepts a letter, FUN_006c9c30 accepts a digit, the character is an apostrophe, or the character is at least 0x100, and returns 0 only when all of those fail; the language filter keeps a word while this result is nonzero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049b940",
+          "detail": "A failed letter test still returns 1 for a digit, for 0x27, or for a value of at least 0x100, and otherwise returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b970",
+      "size": 10,
+      "name": "SpellEffect27_SignalEvent",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_00703e50 and returns, with no other branch; the spell path reaches it only after effect 0x27 stores the spell id at 0x00b700ac plus the record dword at +0x1a8 times 4.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "Effect 0x27 stores the spell id through the pointer at 0x00b700ac indexed by record plus 0x1a8, then calls 0x0049b970."
+        },
+        {
+          "kind": "call",
+          "at": "0x0049b970",
+          "detail": "The body is only the call to FUN_00703e50, so the event id is supplied with that call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049e990",
+      "size": 59,
+      "name": "ChatType_PackColor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes 0xffffffff and returns when the chat-type index is above 0x5d; otherwise packs the three stride-0x43 color bytes as alpha 0xff followed by those bytes and returns, and it has no callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049e990",
+          "detail": "Index times 0x43 selects the bytes at 0x00b4e558, 0x00b4e559, and 0x00b4e55a, and an index above 0x5d stores 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049f140",
+      "size": 148,
+      "name": "ChatChannels_CacheRecruitName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without writing when 0x00b6e5ec is set, 0x00b4e4f0 is 0, or no stride-0x54 ChatChannels row has flag 0x20000; otherwise FUN_0064a5a0 copies the locale string at +0x30 into 0x00b50440 and FUN_0064a7f0 formats +0xc with the area name into 0x00b504c0, both length 0x80, then sets the flag.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-dbc.md",
+          "detail": "ChatChannels.dbc rows are 84 bytes, matching the 0x54 stride walked from 0x00c0df14."
+        },
+        {
+          "kind": "call",
+          "at": "0x0049f140",
+          "detail": "Player_C_AutoGuildRecruitment calls this only while 0x00b6e5ec is clear, and a missing flag-0x20000 row returns before either copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a1a40",
+      "size": 27,
+      "name": "LeaveWorld_ScriptSweep50",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Calls FUN_00704160 once per step of 8 while the counter stays below 400, which is 50 calls, then returns; that callee issues a script call on the state at 0x00ceef74, and Player_C_LeaveWorld is the only path that reaches this sweep.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a1a40",
+          "detail": "The counter starts at 0, adds 8 after each FUN_00704160, and stops once it is no longer below 400."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a6430",
+      "size": 37,
+      "name": "WorldMap_WatchExploredZones",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Passes byte count 0x100 and the overlay rebuild FUN_004a6460 through TheActivePlayerGetter into FUN_00467e70, which registers the field watch, and returns; FUN_00467e70 skips registration when its object lookup fails, and enter-world is the only caller.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_EXPLORED_ZONES_1 at 0x457 is 64 BYTES, which is 0x100 bytes, the count passed with the overlay callback."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a6430",
+          "detail": "FUN_004a6460 calls Player_C_BuildWorldMapOverlay and returns 1, and FUN_00467e70 registers that watch after field_dynamic_offset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a79b0",
+      "size": 120,
+      "name": "WorldMapArea_ProjectIfVisible",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros both output coordinates and, when the area row is null or byte +0x20 fails the continent visibility tests, returns with those zeros; otherwise FUN_004a7360 writes the projected pair for the world-map overlay walk.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a79b0",
+          "detail": "Both outputs are cleared first, and FUN_004a7360 runs only after the tests of bits 4, 0x10, and 8 at row plus 0x20."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004a67a0 keeps a world-map overlay row only after this projection and the explored-area test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a91f0",
+      "size": 27,
+      "name": "LeaveWorld_ScriptSweep23",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Calls FUN_00704160 once per step of 8 while the counter stays below 184, which is 23 calls, then returns; that callee issues a script call on the state at 0x00ceef74, and Player_C_LeaveWorld is the only path that reaches this sweep.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a91f0",
+          "detail": "The counter starts at 0, adds 8 after each FUN_00704160, and stops once it is no longer below 0xb8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9850",
+      "size": 232,
+      "name": "WorldMapLandmarkInfo::Grow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns without allocating when capacity already covers the added count; otherwise a nonzero step rounds the new count, FUN_00646320 reallocates count times 0x14 bytes, and a null result makes FUN_006462e0 allocate, copies five dwords per kept record, and FUN_00646430 frees the old block.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUWorldMapLandmarkInfo@@",
+          "detail": "FUN_00646320, FUN_006462e0, and FUN_00646430 all receive this class tag with the 0x14-byte records."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a9850",
+          "detail": "When capacity is already at least count plus the added amount, the function returns before any allocation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9a40",
+      "size": 75,
+      "name": "Player_TestExploredZoneBit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the zone-bit byte index is not below 0x100; otherwise returns that bit masked from the byte at the pointer in this plus 0xe6c plus the index, so a clear explored-zone bit returns 0 and the overlay builder skips the row.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "A world-map overlay whose area bit index is at or above 0x100 is kept; otherwise the explored-zone mask byte is tested."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_EXPLORED_ZONES_1 is 64 BYTES at index 0x457, and (0x457 - 0x0BC) * 4 is the 0xe6c offset used by the test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9db0",
+      "size": 307,
+      "name": "Player_SendBattlefieldStatus",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the battlefield globals, walks 0x00b6ebc0 through FUN_0055f870 while 0x00b6ebd4 is set, then FUN_00418190 and TheSendFanIn send empty opcode 0x2d3; CDataStore_FreeBuffer runs only when the slot is not -1, and a zero list still sends.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_BATTLEFIELD_STATUS is 0x02D3 and empty, and the client sends it on entering the world."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a9db0",
+          "detail": "FUN_00418190 is called with 0x2d3 after the list walk, and the free runs only when the slot is not -1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

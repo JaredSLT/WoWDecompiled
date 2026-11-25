@@ -1,0 +1,248 @@
+{
+  "batch": "leafc-039",
+  "functions": [
+    {
+      "addr": "0x0066b4d0",
+      "size": 4,
+      "name": "CrashReport_DecDbghelpRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Subtracts one from the dword at offset 4, the dbghelp holder count that CrashReport_DbghelpStackTrace drops on the way out, and returns void with no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x0066b4d0", "detail": "*(param+4) -= 1; caller CrashReport_DbghelpStackTrace"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066bb80",
+      "size": 96,
+      "name": "CrashReport_WriteRepeatedChar",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills 0x28 bytes, or 0x4e when the last argument is nonzero, with one repeated byte, writes a NUL, and passes that buffer to the writer callback; returns void, and the callback is the only callee with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0066bb80", "detail": "repeats param_3 across a local buffer then calls the writer; caller CrashReport_WriteTitledSection"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c450",
+      "size": 28,
+      "name": "CrashReport_CallIfArgNegative",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the function pointer with the three following arguments only when the first argument is negative, and otherwise returns without calling it; CrashReport_FormatDbghelpFrame uses it for failed symbol lines.",
+      "evidence": [{"kind": "return", "at": "0x0066c450", "detail": "if (param_1 < 0) (*param_2)(param_3, param_4, param_5); callers CrashReport_DbghelpStackTrace and CrashReport_FormatDbghelpFrame"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066cc20",
+      "size": 70,
+      "name": "SFile_ReadAdvanceCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the reader virtual at object+4 with the 64-bit cursor at +0x10 and the requested count; on a zero result returns 0, otherwise adds the transferred count into that cursor with carry and returns the count.",
+      "evidence": [{"kind": "return", "at": "0x0066cc20", "detail": "vfunc +4 failure returns 0; success adds param_3 to qword +0x10 and returns param_3; callers SFile_ReadFile and EVENTREC_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ccc0",
+      "size": 129,
+      "name": "SFile_SeekCursor64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Mode 0 stores the 64-bit argument at +0x10, mode 1 adds it to that cursor, and mode 2 adds it to the qword from virtual +0x10 only when that call returns nonzero; every path returns the cursor, and a failed mode-2 call leaves the old value.",
+      "evidence": [{"kind": "store", "at": "0x0066ccc0", "detail": "mode 0 assigns, mode 1 adds, mode 2 queries vfunc +0x10 then adds; caller EVENTREC_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ce30",
+      "size": 4,
+      "name": "SSignature_GetField0C",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at offset 0xc and writes nothing; SFile_CheckArchiveSign uses that result as a byte count, and there is no callee and no error path.",
+      "evidence": [{"kind": "return", "at": "0x0066ce30", "detail": "return *(param_1 + 0xc); caller SFile_CheckArchiveSign"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066de70",
+      "size": 57,
+      "name": "IOAlignUnit_ClampPow2Cap16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the count is at least 16, stores 16 at this+0xc and returns 16; otherwise returns the highest power of two not above the count, or 1 when the count is 0, with no callee.",
+      "evidence": [{"kind": "return", "at": "0x0066de70", "detail": "clears bits until one power of two remains, or stores 0x10 at +0xc; caller IOAlignUnit::Construct"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066deb0",
+      "size": 31,
+      "name": "IOAlignUnit_AlignUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument unchanged when it is a multiple of the second, otherwise returns it rounded up by the remainder gap, with no store, no callee, and no error path.",
+      "evidence": [{"kind": "return", "at": "0x0066deb0", "detail": "if (param_1 % param_2) param_1 += param_2 - remainder; caller IOAlignUnit::Construct"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066e9b0",
+      "size": 49,
+      "name": "SSignature_InitSha1State",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in the first two dwords and the five SHA-1 initial state words in the next five dwords, then returns; SSignature_AllocContext calls it and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x0066e9b0", "detail": "writes 0,0 then 0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0; caller SSignature_AllocContext"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066fc70",
+      "size": 13,
+      "name": "Client_StoreWorldEnterPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the first argument in DAT_00c962e8 and the second in DAT_00c89f28 and returns void; Client_InitRuntime and GameObject_MoTransport_UpdateHeading call it around world entry, with no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x0066fc70", "detail": "DAT_00c962e8 = param_1; DAT_00c89f28 = param_2; callers Client_InitRuntime and GameObject_MoTransport_UpdateHeading"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006704a0",
+      "size": 17,
+      "name": "Area_GetFlag90Bit0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the pointer is null, otherwise returns bit 0 of the dword at offset 0x90; MapWaterSounds_UpdatePositions and Area_RefreshZoneText use that bit, and there is no store or error path.",
+      "evidence": [{"kind": "return", "at": "0x006704a0", "detail": "null returns 0 else *(param+0x90) & 1; callers MapWaterSounds_UpdatePositions and Area_RefreshZoneText"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006704c0",
+      "size": 18,
+      "name": "Unit_TestOffset94Zero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when the pointer is null, otherwise returns whether the dword at offset 0x94 is zero; Unit_C_UpdateNameplate and the other unit-frame callers use that result, with no store and no error path.",
+      "evidence": [{"kind": "return", "at": "0x006704c0", "detail": "nonzero object and *(obj+0x94)==0; callers Unit_C_TickUnitFrame, Unit_C_UpdateNameplate, GameUI_CollectNearestTarget, ChatBubbleFrame_TickFade"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00670630",
+      "size": 96,
+      "name": "Liquid_CopySurfaceIfBit20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the object is non-null and bit 0x20 of the flags at +0x90 is set, copies +0x98, the vec3 at +0xe4, the dword at +0xf0, and bit 8 of those flags into the out pointers and returns 1; otherwise writes nothing and returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00670630", "detail": "requires flag bit 0x20, then stores +0x98, +0xe4 vec3, +0xf0, and flag bit 8; callers include Vec3_ZInSurfaceSlab and Unit_C_PlayFootstep"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00670690",
+      "size": 57,
+      "name": "Liquid_CopyFlagBits67",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the object is non-null and bit 0x20 of the flags at +0x90 is set, stores flag bit 6 and bit 7 into the two out pointers and returns 1; otherwise returns 0 without writing.",
+      "evidence": [{"kind": "store", "at": "0x00670690", "detail": "*(+0x90)>>6 & 1 and >>7 & 1 when bit 0x20 is set; callers Unit_C_PlayFootstep and Vec3_ZInSurfaceSlab"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006706d0",
+      "size": 29,
+      "name": "Liquid_CopyIdAtDC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the object is null or the dword at +0xdc is -1; otherwise stores that dword through the out pointer and returns 1, which Player_C_UnitCreate keeps.",
+      "evidence": [{"kind": "return", "at": "0x006706d0", "detail": "null or +0xdc == -1 returns 0, else *out = +0xdc and return 1; caller Player_C_UnitCreate"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00670d40",
+      "size": 14,
+      "name": "Spell_SetByte0DBit0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears bit 0 of the byte at offset 0xd when the second argument is nonzero, and sets that bit when the argument is zero; returns void, with no callee and no error path, for TryCast and Spell_C_SpawnGroundReticle.",
+      "evidence": [{"kind": "store", "at": "0x00670d40", "detail": "byte +0xd &= ~1 if param_2 else |= 1; callers TryCast and Spell_C_SpawnGroundReticle"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00672470",
+      "size": 17,
+      "name": "Gfx_ReadClassStoreMate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the pointer is non-null, stores DAT_00c7bc60 through it, and always returns DAT_00c7f288; CameraClip_SyncLiquidClass and GlowColorPack use that return, with no callee and no error path.",
+      "evidence": [{"kind": "return", "at": "0x00672470", "detail": "optional *param = DAT_00c7bc60; return DAT_00c7f288; callers CameraClip_SyncLiquidClass, GlowColorPack, GlowPass"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673da0",
+      "size": 60,
+      "name": "SWModelFadeout_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the node pointer is nonzero, rewires the neighbor using the link at +4, with the low bit selecting a raw pointer versus a relative one, then stores 0 in both link fields and returns; a null node returns without writing.",
+      "evidence": [{"kind": "store", "at": "0x00673da0", "detail": "relinks then *node=0 and node[1]=0; caller ClientShutdown_FreeSWModelFadeout"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00674430",
+      "size": 41,
+      "name": "SWModelFadeout_DecodeLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link at +4 masked with 0xfffffffe when its low bit is set or the link is 0; otherwise returns that link plus the offset, rebased from this when the offset is negative, with no store and no error path.",
+      "evidence": [{"kind": "return", "at": "0x00674430", "detail": "link+offset, or link & 0xfffffffe when bit 0 is set; caller SWModelFadeout_Push"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006744c0",
+      "size": 57,
+      "name": "M2Model_ClampPow2Cap8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the count is at least 8, stores 8 at this+0xc and returns 8; otherwise returns the highest power of two not above the count, or 1 when the count is 0, for M2Model_CollectBoundTris, with no callee.",
+      "evidence": [{"kind": "return", "at": "0x006744c0", "detail": "power-of-two reduction, or store 8 at +0xc and return 8; caller M2Model_CollectBoundTris"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00674500",
+      "size": 31,
+      "name": "M2Model_AlignUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first count unchanged when it divides evenly by the second, otherwise returns it rounded up to the next multiple, with no store, no callee, and no error path.",
+      "evidence": [{"kind": "return", "at": "0x00674500", "detail": "if (param_1 % param_2) param_1 += param_2 - remainder; caller M2Model_CollectBoundTris"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067bac0",
+      "size": 10,
+      "name": "Weather_ResetFieldsIfIdle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00c7b584 is 0, calls FUN_0067ba50, stores 0 in six leading fields, and stores -1 at field 8; when that global is nonzero it returns without writing, which is the only skip path.",
+      "evidence": [{"kind": "store", "at": "0x0067bac0", "detail": "if DAT_00c7b584==0, call FUN_0067ba50 then zero fields 0..5 and set field 8 to -1; caller Client_InitRuntime"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067bc10",
+      "size": 41,
+      "name": "MapWeather_LiveEffectIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the pointer at +0x28 is set, else 2 when +0x2c is set, else 3 when +0x30 is set, otherwise 0; SetWeather and MapWeather_DriveFrame use that index, with no store and no error path.",
+      "evidence": [{"kind": "return", "at": "0x0067bc10", "detail": "+0x28 -> 1, +0x2c -> 2, +0x30 -> 3, else 0; callers SetWeather and MapWeather_DriveFrame"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d600",
+      "size": 60,
+      "name": "Weather_UnlinkPosDelta",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the node pointer is nonzero, rewires the neighbor from the link at +4, using a raw pointer when the low bit is set and a relative pointer otherwise, then stores 0 in both links and returns; a null node returns without writing.",
+      "evidence": [{"kind": "store", "at": "0x0067d600", "detail": "relinks then clears both link fields; caller Weather_Shutdown"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x006741d0", "why": "empty return"}
+  ]
+}

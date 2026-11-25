@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-030",
+  "functions": [
+    {
+      "addr": "0x0072e430",
+      "size": 70,
+      "name": "LCD_BASE_CallChildVfunc2c_SetField14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the BASE child list at +0x3c and calls virtual +0x2c with the argument on each object at node +8, then LCDWidget_SetField14 stores that argument and the function returns; a null or low-bit-tagged head skips the calls but still stores.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0072e430",
+          "detail": "Follows node +4 while the low bit is clear, calls the object at node +8 through virtual +0x2c, then calls LCDWidget_SetField14 with the same argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e8a0",
+      "size": 90,
+      "name": "LCDStreamingText_ResetScrollAndFont",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores scroll delay 2000, speed 7, and step 7, records GetTickCount, and if GetStockObject returns a font calls CEzLcd_RecreateFontPointSize with point size 8, then LCDWidget_ReturnZero; a null stock font skips the font rebuild and still returns nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0072e8a0",
+          "detail": "Writes 2000 at +0x44, 7 at +0x48 and +0x4c, GetTickCount at +0x50, and the DEFAULT_GUI_FONT stock object at +0x260 before CEzLcd_RecreateFontPointSize(8)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f420",
+      "size": 44,
+      "name": "LCDText_Destroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the LCD text vtable, DeleteObject's the font at +0x134 when it is non-null, then LCDWidget_ResetVtable runs and the destructor returns; a null font skips DeleteObject.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0072f420",
+          "detail": "Stores the text vtable, clears the GDI object at index 0x4d after DeleteObject, and calls LCDWidget_ResetVtable."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fd10",
+      "size": 11,
+      "name": "LCDIcon_Destroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the LCD icon vtable and calls LCDWidget_ResetVtable, then returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072fd10",
+          "detail": "The only callee is LCDWidget_ResetVtable after the icon vtable store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fd40",
+      "size": 93,
+      "name": "LCDIcon_DrawIconEx",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the DC from LCDBitmap_ReadField14 to transparent, DrawIconEx's the icon at +0x34 with flags 3 when the handle is non-null, restores the previous background mode, and returns; a null icon skips DrawIconEx.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0072fd40",
+          "detail": "Reads the icon at +0x34 and the width and height at +0x38 and +0x3c, and passes them to DrawIconEx on the DC from LCDBitmap_ReadField14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fe60",
+      "size": 38,
+      "name": "LCDBitmap_Destroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the LCD bitmap vtable, DeleteObject's the HBITMAP at +0x34 when it is non-null, then LCDWidget_ResetVtable runs and the destructor returns; a null bitmap skips DeleteObject.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0072fe60",
+          "detail": "Clears the GDI object at index 0xd after DeleteObject and calls LCDWidget_ResetVtable."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ff20",
+      "size": 112,
+      "name": "LCDBitmap_BitBlt",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the HBITMAP at +0x34 is non-null, BitBlt's it into the DC from LCDBitmap_ReadField14 using the rop at +0x38 and then deletes the compatible DC; a null bitmap returns without drawing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/Engine_Source_lgLCD.md",
+          "detail": "LCDBitmap_SetROP stores the raster operation at +0x38 and this function passes that dword to BitBlt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730060",
+      "size": 11,
+      "name": "LCDProgressBar_Destroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the progress-bar vtable and calls LCDWidget_ResetVtable, then returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00730060",
+          "detail": "The only callee is LCDWidget_ResetVtable after the progress-bar vtable store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730070",
+      "size": 22,
+      "name": "LCDProgressBar_StoreWhiteBrush",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the white stock brush from GetStockObject at +0x44, calls LCDWidget_ReturnZero, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x00730070",
+          "detail": "GetStockObject(0) is stored at +0x44, the brush slot later passed to FrameRect and FillRect, then LCDWidget_ReturnZero is called."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730090",
+      "size": 254,
+      "name": "LCDProgressBar_FrameAndFill",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the bar with LCDGfx_FillBlackRect, FrameRect's the widget bounds, and for direction 0 or 1 FillRect's the span from LCDProgressBar_MapValueToSpan after TheTruncateItCalls; any other direction returns after the frame without filling.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00730090",
+          "detail": "LCDProgressBar_MapValueToSpan and TheTruncateItCalls set the fill edge, and LCDBitmap_ReadField14 supplies the DC for FrameRect and FillRect."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00732dc0",
+      "size": 275,
+      "name": "zlib_deflateReset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resets a zlib stream to busy or init, seeds the checksum with zlib_crc32 when the wrapper is 2 and otherwise with zlib_adler32, calls zlib_tr_init, loads the level's match limits, and returns 0, or 0xfffffffe when the stream, state, or allocators are missing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00732dc0",
+          "detail": "zlib_crc32 or zlib_adler32 is stored as the new checksum and zlib_tr_init rebuilds the trees before the zero return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007375d0",
+      "size": 210,
+      "name": "BZ2_bzDecompressInit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes a bzip2 decompress state with verbosity and the small flag, using items_times_size_malloc_cb24 for the state block, and returns 0, or 0xfffffff7 when Leaf_NoArg_ReturnOne fails, 0xfffffffd when the allocation is null, or 0xfffffffe when the arguments are out of range.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007375d0",
+          "detail": "Leaf_NoArg_ReturnOne gates the config check and items_times_size_malloc_cb24 allocates the state whose slot 1 is set to 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00737d00",
+      "size": 1503,
+      "name": "BZ2_unRLE_rand_or_plain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the current bzip2 block into the output buffer and folds each emitted byte into the running CRC, taking the next symbol from BZ2_decompress_BisectCftab and xoring a randomised block with the 512-entry mask, and returns when output space or the block is exhausted.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00737d00",
+          "detail": "BZ2_decompress_BisectCftab supplies each next symbol while the CRC dword at field 0x318 is updated from the output byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f87b",
+      "size": 78,
+      "name": "CRT_qsort_shortsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Selection-sorts one element width at a time by calling the comparator and CRT_swap_nbytes to move the maximum to the high end, then returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0073f87b",
+          "detail": "The comparator selects the maximum in the shrinking range and CRT_swap_nbytes exchanges it with the high element."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007405a0",
+      "size": 20,
+      "name": "CRT_asin_from_st0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Passes the ST0 double through CRT_double_hiword_exp_mask and then crt_asin, and returns that arcsine; there is no separate failure path in this stub.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-world.md",
+          "detail": "The note identifies this 20-byte entry as asin, and the body calls CRT_double_hiword_exp_mask then crt_asin."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00740c0d",
+      "size": 138,
+      "name": "CRT_IsRootUncNameW",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when CRT_wcslen reports more than four wide characters and the path is exactly a UNC root of server and share, and returns 0 for a shorter path, a non-UNC prefix, or an extra component.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00740c0d",
+          "detail": "CRT_wcslen rejects a length of four or less, and the slash scan returns 1 only when the share component is the last one."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00741760",
+      "size": 20,
+      "name": "CRT_sqrt_from_st0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Passes the ST0 double through CRT_double_hiword_exp_mask and then crt_sqrt, and returns that square root; there is no separate failure path in this stub.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-draw.md",
+          "detail": "The chunk radius is the square root completed by this address, whose body calls CRT_double_hiword_exp_mask then crt_sqrt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00741820",
+      "size": 20,
+      "name": "CRT_acos_from_st0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the ST0 double through CRT_double_hiword_exp_mask and then crt_acos, and returns that arccosine; there is no separate failure path in this stub.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00741820",
+          "detail": "The ST0 double is passed to CRT_double_hiword_exp_mask and then to crt_acos."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00741d97",
+      "size": 47,
+      "name": "CRT_unlock_file",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Leaves the static iob lock through Crt_SetLocale_LeaveLock when the FILE lies in the static table, otherwise LeaveCriticalSection at file+0x20, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_WowServices.md",
+          "detail": "AddressList_ReadLine unlocks through this function, which calls Crt_SetLocale_LeaveLock for a static FILE and otherwise LeaveCriticalSection at +0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00741dc6",
+      "size": 35,
+      "name": "CRT_unlock_file2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Leaves lock index+0x1c through Crt_SetLocale_LeaveLock when the index is below 20, otherwise LeaveCriticalSection at the FILE+0x20, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00741dc6",
+          "detail": "An index below 0x14 is passed to Crt_SetLocale_LeaveLock as index+0x1c; any larger index uses LeaveCriticalSection on the second argument plus 0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00742aee",
+      "size": 141,
+      "name": "CRT_stbuf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when CRT_isatty rejects the descriptor, the FILE is not stdout or stderr, or a buffer flag is already set; otherwise _malloc supplies a 4096-byte buffer or the two-byte fallback is used and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00742aee",
+          "detail": "CRT_isatty gates the call and _malloc of 0x1000 fills the stdout or stderr buffer, with the two-byte char buffer used when malloc returns null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00744be9",
+      "size": 163,
+      "name": "CRT_fscale_special",
+      "module": "",
+      "confidence": "structural",
+      "summary": "fscale's a zero or all-ones exponent by a constant, returns immediately for control word 0x27f or a clear precision status, and otherwise returns through CRT_return_st0_after_helper when the code is 0x1d or through __startOneArgErrorHandling.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00744be9",
+          "detail": "Code 0x1d returns via CRT_return_st0_after_helper and every other accepted error returns via __startOneArgErrorHandling."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00747dcd",
+      "size": 258,
+      "name": "CRT_crtLCMapStringA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps a string with LCMapStringW when that probe succeeds and otherwise with LCMapStringA after a wide conversion, using CRT_wcsnlen for a positive count, and returns the mapped size or 0 when the probes or the conversion fail.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00747dcd",
+          "detail": "CRT_wcsnlen clamps a positive source count, kernel32_LCMapStringW is the wide result, and a failed probe or conversion returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0075fecf",
+      "size": 39,
+      "name": "ClsidServerBinary_ReleaseAndFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the server flag is clear; otherwise it calls the slot at the global interface plus 4, ClsidServerBinary_FreeLibrary releases the module, the flag is cleared, and that slot's result is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0075fecf",
+          "detail": "ClsidServerBinary_FreeLibrary runs only after the interface slot call, and a clear DAT_00cf0958 returns 0 without that call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00760290",
+      "size": 43,
+      "name": "InterlockedList_PushNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes a node by storing the observed head at the node offset and retrying until thunk_InterlockedCompareExchange_discardRet reports that head unchanged, then returns; the loop has no other exit.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00760290",
+          "detail": "The snapshot of *param_1 is stored at param_2+param_3 and thunk_InterlockedCompareExchange_discardRet retries until its result equals that snapshot."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

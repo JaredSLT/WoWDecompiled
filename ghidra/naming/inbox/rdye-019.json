@@ -1,0 +1,426 @@
+{
+  "batch": "rdye-019",
+  "functions": [
+    {
+      "addr": "0x005ec720",
+      "size": 361,
+      "name": "Player_C_AcceptLanguageSkill",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 1 and stores the matched skill short plus bonus from the active-player block at +0xe68 when TheActivePlayerGetter matches the guid and SkillLineAbility_FindValue finds the language skill; a guid mismatch, a missing row, an out-of-range skill id, or no pair inside 0x600 bytes returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ec720",
+          "detail": "On a guid match and a SkillLineAbility_FindValue hit, scans ushort pairs at +0xe68+0x848 stride 0xc and stores the short at +0x850 plus the optional bonus."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Player_C_CountKnownLanguages counts the Languages.dbc rows 0x005ec720 accepts."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed9d0",
+      "size": 69,
+      "name": "ImpactSound_SpellIdFromTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a slot below 2, returns the dword at 0x00c4d738 indexed by virtual +0x98 or, when that pointer is null, by ImpactSound_FlaggedRecordPlus4; a slot of 2 or more, a record whose first byte is not 2, or an index not below the table count returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ed9d0",
+          "detail": "A null virtual +0x98 result uses ImpactSound_FlaggedRecordPlus4; otherwise byte 0 must be 2 and byte 1 is the table index."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eda20",
+      "size": 87,
+      "name": "ActivePlayer_WriteSkillPairForEffect1A",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Zeros both outputs, and when SkillLineAbility_FindValue finds a row whose field +8 equals the effect-0x1a spell id at 0x00c4d688, ActivePlayer_WriteU16PairAt848 writes the pair for field +4; a missing row or a mismatched field +8 leaves both outputs 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eda20",
+          "detail": "Both outs start at 0; the write runs only when the SkillLineAbility row field +8 equals DAT_00c4d688."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "A spell whose first effect is 0x1a stores that spell id at 0x00c4d688."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f17f0",
+      "size": 255,
+      "name": "TRADESKILLLINE_UnlinkHeadAndChildren",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears field +0x10 and unlinks the live head through TRADESKILLLINE_LinkByteOrOffset, then either calls the virtual on each child offset or unlinks those children the same way, and returns; a zero or tagged link stops that walk.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f17f0",
+          "detail": "param_1[4] is stored 0, and each live untagged link is spliced off with TRADESKILLLINE_LinkByteOrOffset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f1bd0",
+      "size": 255,
+      "name": "PROFICIENCYSPELL_UnlinkHeadAndChildren",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears field +0x10 and unlinks the live head through PROFICIENCYSPELL_LinkByteOrOffset, then either calls the virtual on each child offset or unlinks those children the same way, and returns; a zero or tagged link stops that walk.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f1bd0",
+          "detail": "param_1[4] is stored 0, and each live untagged link is spliced off with PROFICIENCYSPELL_LinkByteOrOffset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f42f0",
+      "size": 100,
+      "name": "GameObject_C_AllowUnlessState1Or3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when the first GameObject_C_TemplateDword from GameObject_FindTypeDataIndex is 0, returns whether this+0x10 is not 1 when the second dword is nonzero, and otherwise returns whether this+0x10 is not 3.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f42f0",
+          "detail": "A zero first template dword returns true; a nonzero second dword compares +0x10 with 1, and a zero second dword compares +0x10 with 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4720",
+      "size": 65,
+      "name": "GameObject_C_Invoke88OnState2Or3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When GameObject_C_TemplateDword for the GameObject_FindTypeDataIndex field is 0 and this+0x10 is 2 or 3, calls virtual +0x88 with 4 and returns; any other template dword or state returns without that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f4720",
+          "detail": "The virtual at +0x88 is called with 4 only when the template dword is 0 and field +0x10 is 2 or 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f5760",
+      "size": 74,
+      "name": "GameObject_C_CopyPointFromChildV64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads one template dword through GameObject_FindTypeDataIndex and GameObject_C_TemplateDword, fills a local from the child virtual at +0x64, and Transform_CopyPointSpan copies that span; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f5760",
+          "detail": "After the template read, virtual +100 of the object at +4 writes a local that Transform_CopyPointSpan then copies."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f5900",
+      "size": 34,
+      "name": "GameObject_C_PerFrameReadTemplate",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "The game-object slot-29 per-frame body reads one template dword through GameObject_FindTypeDataIndex and GameObject_C_TemplateDword and returns; the dword is discarded and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f5900",
+          "detail": "The body is only GameObject_FindTypeDataIndex into GameObject_C_TemplateDword, and the result is unused."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "Slot 29, the one-argument per-frame body, is 0x005f5900 on a game object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f6990",
+      "size": 49,
+      "name": "GameObject_C_TypeDataNeMeetingStoneArea",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns whether the template dword from GameObject_FindTypeDataIndex and GameObject_C_TemplateDword differs from the Meeting Stone area at 0x00b72038; a missing template reads as 0, so the result is false only when that area is also 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f6990",
+          "detail": "The return is the GameObject_C_TemplateDword result compared not-equal to DAT_00b72038."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source.md",
+          "detail": "0x00b72038 is the Meeting Stone selection cleared by MeetingStone_ClearIndex."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f7ed0",
+      "size": 122,
+      "name": "GameObject_C_BindTemplateOrV6c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears movement bit 1 through Movement_C_ClearBit1AtE4, and if a template is already at +0x214 calls virtual +0x6c and returns; otherwise a row from DBCache_GameObjectStats_C_GetOrRequest is stored by GameObject_C_SetQueriedTemplate, and a miss leaves the template unset.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f7ed0",
+          "detail": "A nonzero +0x214 takes virtual +0x6c; a zero template requests stats with the guid and passes a hit to GameObject_C_SetQueriedTemplate."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8180",
+      "size": 69,
+      "name": "GameObject_C_LockRow",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When +0x214 is set, returns the Lock.dbc row for the index GameObject_C_TemplateDword reads after GameObject_FindTypeDataIndex if that index is within 0..the table max; a missing template or an out-of-range index returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f8180",
+          "detail": "A template index that is negative or above DAT_00c0dae8 returns 0; otherwise the dword at DAT_00c0dae4 plus index times 4 is returned."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Ui.md",
+          "detail": "Minimap_TrackResource treats the 0x005f8180 result as a Lock.dbc row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f9120",
+      "size": 600,
+      "name": "ShipPath_BuildTimedSegments",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the leg through ShipPath_GrowSegments when the count is short, then stores truncated samples from TaxiArcLength and SumFloatsAtPlus20 via TheTruncateItCalls into the segment buffer and returns; an empty count still writes the final sample.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f9120",
+          "detail": "ShipPath_GrowSegments runs when field +0x40 is below the requested count, and each step adds TheTruncateItCalls into the time at +0x34."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fa730",
+      "size": 40,
+      "name": "Unit_C_InvalidateLiquidUnlessCopied",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without a store when +0xe0 is nonzero and Liquid_CopyIdAtDC returns nonzero; otherwise stores -1 at +0xc60.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005fa730",
+          "detail": "The early return requires both a nonzero +0xe0 and a nonzero Liquid_CopyIdAtDC; every other path stores 0xffffffff at +0xc60."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fd100",
+      "size": 349,
+      "name": "Unit_C_SelectMoveAnimId",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores a movement animation chosen from the flags at +0x9e8 and +0xd58, using Movement_SelectTravelSpeed to separate sprint, run, and walk, and returns true; a zero low nibble at +0x9e8 stores nothing and returns whether request bits above bit 2 are clear.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005fd100",
+          "detail": "A zero low nibble of +0x9e8 returns the masked request test; the ground path calls Movement_SelectTravelSpeed before storing the id."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-anim.md",
+          "detail": "0x005fd100 is the ground, swim, stealth, and fly animation choice, with Movement_SelectTravelSpeed separating sprint, run, and walk."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006006b0",
+      "size": 45,
+      "name": "Unit_C_ClearTimeSkipGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When Unit_IsLocalPlayerNotStateC is nonzero, Unit_C_EndInteraction runs with 0 and 1, and both paths then store 0 at the time-skip guid 0x00c4da98 and 0x00c4da9c; the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006006b0",
+          "detail": "EndInteraction is skipped when the local-player test is 0, and DAT_00c4da98 and DAT_00c4da9c are cleared on every path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00600be0",
+      "size": 197,
+      "name": "Unit_C_SendMoveTimeSkipped",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after CDataStore_AppendU32 writes opcode 0x2CE, the ignored-guid append writes the guid, the chat append writes the lag, and TheSendFanIn sends, when the guid matches 0x00c4da98 and the child at +0xa4 is null or has bit 4; otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00600be0",
+          "detail": "A guid or movement-flag miss returns 0; the send path appends 0x2ce, the guid, and param_2, then calls TheSendFanIn and returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "CMSG_MOVE_TIME_SKIPPED is 0x02CE: a full guid and a lag uint32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607050",
+      "size": 33,
+      "name": "Unit_C_RefreshNameplateBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When +0xc7c is nonzero, calls Unit_OrField18_Bit1, then always calls Unit_C_UpdateNameplate with 0x00b4b2bc and returns; a zero +0xc7c skips only the bit call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00607050",
+          "detail": "Unit_OrField18_Bit1 is gated on +0xc7c, and Unit_C_UpdateNameplate runs on every path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006073f0",
+      "size": 66,
+      "name": "Unit_C_ReleaseOverheadModel",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When +0xb2c is nonzero, unlinks through M2SceneNode_UnlinkAndRelease if M2Model_GetField1cc is nonzero, then M2Model_Release clears that slot, and every path stores 0 at +0xcb8; a zero model skips the release.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006073f0",
+          "detail": "A nonzero +0xb2c is released through M2Model_Release after an optional M2SceneNode_UnlinkAndRelease, then +0xb2c and +0xcb8 are stored 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Unit_SetTalkToMeModel clears the previous overhead model through 0x006073f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006076c0",
+      "size": 72,
+      "name": "Unit_C_QueueAnimIdBeOr0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When +0xb2c is nonzero and ReturnOneIfNonNullAndField8Set is nonzero, queues animation 0xbe through 0x007121a0, otherwise queues 0; a zero model returns without a queue.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006076c0",
+          "detail": "A zero +0xb2c returns; the flag callee selects the 0xbe argument versus 0 for the 0x007121a0 call."
+        },
+        {
+          "kind": "wiki",
+          "at": "re9-anim.md",
+          "detail": "0x006076c0 pushes 0xbe or 0 into 0x007121a0 when the dword at +0xb2c is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00608c00",
+      "size": 30,
+      "name": "Unit_C_RetireChatBubble",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When +0xe64 is nonzero, ChatBubbleFrame_HideAndSpliceFreeList retires that bubble and the field is stored 0; a zero field returns without the call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00608c00",
+          "detail": "ChatBubbleFrame_HideAndSpliceFreeList runs only when +0xe64 is nonzero, and that dword is then cleared."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Ui.md",
+          "detail": "ChatBubbleFrame_ReleaseActive calls 0x00608c00 to retire the unit bubble on a speaker hit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c7c0",
+      "size": 113,
+      "name": "Unit_C_LookupSkillLineAbility",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the SkillLineAbility_FindValue row for the spell when +0xb30 is 0, or the first SkillLineAbility_FindRowByField4And8 hit within two tries when the creature-cache index is in range, and returns 0 when the row is missing or both tries miss.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060c7c0",
+          "detail": "A zero +0xb30 returns SkillLineAbility_FindValue; the cache path returns 0 after two misses from SkillLineAbility_FindRowByField4And8."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient+WoW_Source_Ui.md",
+          "detail": "Unit_C_SkillLineFromSpell reads field +4 of the 0x0060c7c0 row, the SkillLineAbility skill line, or 0 when the lookup is null."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005f4830",
+      "why": "The listing only shows GameObject_FindTypeDataIndex and GameObject_C_TemplateDword compared nonzero, and the type-data field id that would separate it from the sibling nonzero checks is not in the listing."
+    },
+    {
+      "addr": "0x005f6d80",
+      "why": "The listing only shows GameObject_FindTypeDataIndex and GameObject_C_TemplateDword compared nonzero, and the type-data field id that would separate it from the sibling nonzero checks is not in the listing."
+    },
+    {
+      "addr": "0x005f8630",
+      "why": "The listing only shows GameObject_FindTypeDataIndex and GameObject_C_TemplateDword compared nonzero, and the type-data field id that would separate it from the sibling nonzero checks is not in the listing."
+    }
+  ]
+}

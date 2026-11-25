@@ -1,0 +1,406 @@
+{
+  "batch": "rdyh-007",
+  "functions": [
+    {
+      "addr": "0x007d35f0",
+      "size": 379,
+      "name": "FontFace_CollectKPIndexPairsQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After FT_Stream_EnterFrame it counts KP bytes, allocates a count and 16-byte rows at face+0x1e4, fills each row with two FontName_IndexTokenInTable118 indexes and ParseSignedIntCtypeDigit4 values unless the next byte is X, then CRT_qsorts the rows; returns the enter or FT_Mem_AllocZero error, or 0 after FT_Stream_ExitFrame, freeing the block if the second alloc fails.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d35f0",
+          "detail": "Stores the allocated KP row pointer at param_1+0x1e4 and qsorts local_8[1] by count with record size 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d3af0",
+      "size": 130,
+      "name": "TTGlyph_DivFixWhThenFitScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 8 of the face byte at +0xb0 is clear, stores two FT_DivFixShift16 results at slots 4 and 5 and the (width*height)/0x48>>6 shorts, then always writes 0 at +0x50 and 0xffff at +0x54 and calls TTGlyph_FitScaleOrCopySeven; returns nothing, and the fit call is what applies the scale.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d3af0",
+          "detail": "Writes FT_DivFixShift16 into param_1[4] and param_1[5], shorts from products over 0x48, then 0 and 0xffff at +0x50 and +0x54 before TTGlyph_FitScaleOrCopySeven."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d3b80",
+      "size": 19,
+      "name": "TTGlyph_Clear50ThenFitScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes 0 at byte +0x50 and 0xffff at dword +0x54, then calls TTGlyph_FitScaleOrCopySeven, which is the only callee that changes the glyph, and returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d3b80",
+          "detail": "Stores 0 at param_1+0x50 and 0xffff at param_1+0x54, then calls TTGlyph_FitScaleOrCopySeven."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d44b0",
+      "size": 571,
+      "name": "TTGlyph_MetricsUnlessCompTag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the dword at outline+0x48 is not 0x636f6d70, Outline_CopyGrownPointsThenAdvance, PointList_AddXY, and PointList_WriteMinMax rebuild the box and align it to 64; it then writes advances and bearings, scaling with Fixed16_MulFix or a U16Pair_LoadByCount22 pair, and TTGlyph_LookupTableByByteId can replace the advance; returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d44b0",
+          "detail": "Writes box, advance, and bearing fields at outline+0x18 through +0x3c; skips the copy path when +0x48 equals 0x636f6d70."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d5340",
+      "size": 22,
+      "name": "Raster_StepLineYShift2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Raster_StepLineAcrossCells with the dword at param_1+4 shifted left by 2, which is the only callee that steps the line, and returns nothing, dropping that callee's status so there is no error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007d5340",
+          "detail": "Sole call is Raster_StepLineAcrossCells(*(int *)(param_1 + 4) << 2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d5740",
+      "size": 508,
+      "name": "Gray_DrawConicSplitOrLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Estimates a conic split count from the control deviation divided by the cell at +0x4c8; below 2 it draws two lines with Raster_StepLineAcrossCells, otherwise it stacks Gray_SplitConic and then steps the chords, returning 1 if a step fails and 0 when the stack drains.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d5740",
+          "detail": "Stores the split level at +0x344 and shifted control points at +0x44, then Gray_SplitConic or Raster_StepLineAcrossCells; returns 1 on a failed step."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d59c0",
+      "size": 677,
+      "name": "Gray_DrawCubicSplitOrLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Estimates a cubic split count from deviations over the cells at +0x4cc and +0x4c8; below 2 it draws two lines with Raster_StepLineAcrossCells, otherwise it stacks Gray_SplitCubic and then steps the chords, returning 1 if a step fails and 0 when the stack drains.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d59c0",
+          "detail": "Stores the split level at +0x344 and six shifted controls from +0x44, then Gray_SplitCubic or Raster_StepLineAcrossCells; returns 1 on a failed step."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d6d90",
+      "size": 11,
+      "name": "FontFace_UnpackA0TagHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FontFace_UnpackA0WhenTableOk with the head tag 0x68656164, which is the callee that unpacks the table, and returns nothing, so a failed table check is only visible inside that callee.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007d6d90",
+          "detail": "Sole call is FontFace_UnpackA0WhenTableOk(0x68656164)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d6de0",
+      "size": 11,
+      "name": "FontFace_UnpackA0TagBhed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FontFace_UnpackA0WhenTableOk with the bhed tag 0x62686564, which is the callee that unpacks the table, and returns nothing, so a failed table check is only visible inside that callee.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007d6de0",
+          "detail": "Sole call is FontFace_UnpackA0WhenTableOk(0x62686564)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d9410",
+      "size": 283,
+      "name": "Face_LoadFmtOffsetOrBe16Rows",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Switches on the format ushort: formats 1 and 3 allocate an offset vector, enter a frame, and store base plus Cursor20_ReadBe32OrZero or Cursor20_ReadBe16OrZero, returning that error or 0 after FT_Stream_ExitFrame; format 2 returns Stream_StoreTagCUnpackIfNull, format 4 returns Face18_LoadCountedBe16Rows(1), format 5 returns 0 only if both succeed else 1, and any other format returns 3.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d9410",
+          "detail": "Format 1 or 3 stores count at param_1+0x18 and base-plus-cursor offsets; formats 2 and 5 return Stream_StoreTagCUnpackIfNull and formats 4 and 5 call Face18_LoadCountedBe16Rows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007da370",
+      "size": 311,
+      "name": "FontFace_ResolvePostGlyphName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x23 for a null face, 0x10 when the index is past the count at +0x10, and 7 when the name vtable at +0x214 is null; otherwise writes the vtable+0xc name, and for post versions 0x20000 and 0x28000 FontFace_LoadPostVersion1d0 runs when +0x270 is clear and its failure returns 0, with version 2 using the map at +0x278 and names at +0x27c; success returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007da370",
+          "detail": "Writes *param_3 from the vtable at face+0x214 or from the post name table at +0x27c; versions compared are 0x10000, 0x20000, and 0x28000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007db820",
+      "size": 214,
+      "name": "Raster_LineEndNewOrFillProfile",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Ends the open profile with Raster_EndProfile when the new y reverses state 1 or 2, opens one with Raster_NewProfile, and fills it with Raster_FillProfileLineOrErr62 or Raster_FillNegatedProfileFlipCell14; returns 1 if any of those calls fails, otherwise stores the new x and y and returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007db820",
+          "detail": "On success stores param_3 at +0x4c and param_2 at +0x48; state at +0x68 selects the fill callee, and each failing callee returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dd160",
+      "size": 217,
+      "name": "Span_ExpandType6TokenTriples",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the token, forces type 2 or 3 when the source type is 6, and calls Span_CollectType3TokenTriples; a negative count returns 3, otherwise it stores the capped count and calls Span_StoreTypedTokenByWidth for each triple, restores the cursor, and returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dd160",
+          "detail": "Sets local type to 2, or 3 when the source type is 6, stores the capped count byte, then Span_StoreTypedTokenByWidth; returns 3 when the collect count is negative."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dd260",
+      "size": 20,
+      "name": "Span_CallBracketFixed16Shorts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its second and third arguments to Span_ParseBracketFixed16Shorts, which is the callee that parses the bracketed fixed shorts, and returns nothing, with no separate error path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007dd260",
+          "detail": "Sole call is Span_ParseBracketFixed16Shorts(param_2, param_3), dropping the first argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dd310",
+      "size": 24,
+      "name": "Span_CallBracketFixed32Dwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its second through fourth arguments to Span_ParseBracketFixed32Dwords, which is the callee that parses the bracketed fixed dwords, and returns nothing, with no separate error path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007dd310",
+          "detail": "Sole call is Span_ParseBracketFixed32Dwords(param_2, param_3, param_4), dropping the first argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dd510",
+      "size": 50,
+      "name": "Outline_GrowAppendFlag1NearSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_Outline_GrowPointsAndContours_NearSpan and, only when that returns 0, AppendPointMaybeShift16IncCount with flag 1; returns the grow status, so a nonzero grow result is the error path and skips the append.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007dd510",
+          "detail": "Grow via thunk_Outline_GrowPointsAndContours_NearSpan; AppendPointMaybeShift16IncCount(param_1, 1) only if the grow result is 0, and that result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e24d0",
+      "size": 50,
+      "name": "Outline_GrowAppendFlag1NearAf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_Outline_GrowPointsAndContours_NearAf and, only when that returns 0, AppendShiftedPointFlagAndBumpCount with flag 1; returns the grow status, so a nonzero grow result is the error path and skips the append.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e24d0",
+          "detail": "Grow via thunk_Outline_GrowPointsAndContours_NearAf; AppendShiftedPointFlagAndBumpCount(param_1, 1) only if the grow result is 0, and that result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e2e50",
+      "size": 849,
+      "name": "AF_FillSegmentsFromOutlOr6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 6 unless a loader exists and the outline tag at +0x48 is 0x6f75746c; otherwise grows point, segment, and edge buffers with FT_Mem_ReallocOrFree and returns that error, sets the axis from Outline_BBoxFourThreeWayCmpOr1, scales points with Fixed16_MulFix, and stores signs from ReturnAxisSignOr4ByTwelveRatio and angles from AF_Atan256ViaDivFixTable, or-ing 0x100 when the angle delta is und.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e2e50",
+          "detail": "Rejects unless outline+0x48 is 0x6f75746c; stores counts, links, axis signs, and angles, and ors 0x100 when the AF_Atan256ViaDivFixTable delta is below 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e46f0",
+      "size": 23,
+      "name": "AF_OrLinksInterpThenLinkRuns",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Or40Or80WhileWalkingStrideCLinks, then AF_MulDivInterpEdgePoints, then AF_LinkFlag80Then40EdgeRuns, so the last callee is what finishes the edge links, and returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e46f0",
+          "detail": "Calls Or40Or80WhileWalkingStrideCLinks, AF_MulDivInterpEdgePoints, and AF_LinkFlag80Then40EdgeRuns in that order."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ee610",
+      "size": 967,
+      "name": "XML_normal_ScanPiCdataEndContent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches the first byte type to XmlScanPiTok, XML_normal_CdataSectOpenTok, XmlScanCommentTok, or XmlScanEndTagTok, then walks name bytes and returns XML_normal_contentTok; a short buffer returns -1 or -2, a rejected lead returns 0, type 0xb returns 2, and a slash followed by 0x3e returns 4.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007ee610",
+          "detail": "Type 0xf calls XmlScanPiTok, type 0x10 calls XML_normal_CdataSectOpenTok or XmlScanCommentTok, type 0x11 calls XmlScanEndTagTok, and the name tail returns XML_normal_contentTok."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f2d90",
+      "size": 983,
+      "name": "XML_little2_ScanAttsNameUntilGt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks little-endian units with XML_unicode_byte_type, calls XML_little2_nameTok on type 3, and returns -1 or -2 when the buffer ends mid-unit, 0 when the type is rejected, 1 when type 0xb closes, and 3 when a slash is followed by byte 0x3e.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f2d90",
+          "detail": "Uses XML_unicode_byte_type per unit and XML_little2_nameTok on type 3; stores *param_4 and returns 1 on type 0xb or 3 on a slash plus 0x3e."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4080",
+      "size": 290,
+      "name": "XML_little2_ScanBytesNameOrNl7",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans little-endian units with XML_unicode_byte_type: an empty range returns -4, type 2 returns 0, type 3 at the current unit returns XML_little2_nameTok, types 9 and 10 return 7, type 0x15 at the current unit returns 0x27, and any other stop stores the cursor and returns 6.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4080",
+          "detail": "XML_unicode_byte_type classifies each unit; XML_little2_nameTok is returned for type 3, while types 9 and 10 return 7 and type 0x15 returns 0x27."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f41e0",
+      "size": 276,
+      "name": "XML_little2_ScanBytesOrPercent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans little-endian units with XML_unicode_byte_type: an empty range returns -4, type 3 at the current unit returns XML_little2_nameTok, type 0x1e returns XML_little2_scanPercent masked unless that result is 0x16, types 9 and 10 return 7, a truncated follow unit returns -3, and any other stop stores the cursor and returns 6.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f41e0",
+          "detail": "Type 3 returns XML_little2_nameTok and type 0x1e returns XML_little2_scanPercent masked when the result is not 0x16; types 9 and 10 return 7."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4fa0",
+      "size": 615,
+      "name": "XML_big2_ScanContentNameOrNl7",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Aligns a big-endian range and classifies the first unit with XML_unicode_byte_type: types 0, 1, and 8 return 0, type 2 returns XML_big2_contentTok, type 3 returns XML_big2_nameTok, types 9 and 10 return 7, a bracket-gt pair returns 0, and the data loop stores the cursor and returns 6 at the next special unit or the end; a short lead returns -2 or -1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4fa0",
+          "detail": "Type 2 returns XML_big2_contentTok and type 3 returns XML_big2_nameTok; types 9 and 10 return 7 and the data walk returns 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f75b0",
+      "size": 292,
+      "name": "XML_big2_ScanBytesNameOrNl7",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans big-endian units with XML_unicode_byte_type: an empty range returns -4, type 2 returns 0, type 3 at the current unit returns XML_big2_nameTok, types 9 and 10 return 7, type 0x15 at the current unit returns 0x27, and any other stop stores the cursor and returns 6.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f75b0",
+          "detail": "XML_unicode_byte_type classifies each unit; XML_big2_nameTok is returned for type 3, while types 9 and 10 return 7 and type 0x15 returns 0x27."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

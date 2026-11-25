@@ -1,0 +1,406 @@
+{
+  "batch": "rdyh-012",
+  "functions": [
+    {
+      "addr": "0x005af650",
+      "size": 85,
+      "name": "FriendList_ClearIgnoreThenQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the 25 ignore pairs at this+0x650 and returns without a write when neither dword matches; on a hit it stores zeros over that pair and, only when this+0x718 is already 0, FriendList_QsortIgnore19SignalUpdate reorders the ignore list.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005af650",
+          "detail": "Clears the matching 8-byte slot at +0x650 and calls FriendList_QsortIgnore19SignalUpdate only if +0x718 is 0; index above 0x18 returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005af940",
+      "size": 122,
+      "name": "WTF_Account_Md5FileOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores four zero dwords through the out pointer and returns that zero digest when WTF_Account_OpenFile yields -1; otherwise Md5_FinalizeCopyThenZeroCtx writes the digest of the OsFile_ReadFileRetry chunks and CloseHandle_SkipInvalid closes the handle before return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005af940",
+          "detail": "Zeros four dwords, then MD5_InitState, Md5_Update on each read, CloseHandle_SkipInvalid, and Md5_FinalizeCopyThenZeroCtx only after WTF_Account_OpenFile is not -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005afa10",
+      "size": 199,
+      "name": "AccountData_SyncSlotByHash",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the slot flag at DAT_0085dcfc, calls Send_CMSG_REQUEST_ACCOUNT_DATA or AccountData_SendCompressedSlot020b when the 16-byte hashes differ, copies the chosen hash into the third pointer, and runs WTF_Account_StoreOrRunSlotCallback only if the flag stays clear and the slot callback pointer is set.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005afa10",
+          "detail": "Compares four-dword spans; unequal paths call Send_CMSG_REQUEST_ACCOUNT_DATA or AccountData_SendCompressedSlot020b, then may call WTF_Account_StoreOrRunSlotCallback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6370",
+      "size": 625,
+      "name": "WowConnection_DrainSendOrError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the connection lock, state 2 calls WowConnection_OnConnectSoError and otherwise drains the +0xd0 send list until a short or failed write; a hard error unlinks via NetObj_Unlink62cThenOneByteWake, clears the bitset, sets state 6, invokes vfunc+0x10, and stores socket -1, then WowConnection_Release runs.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b6370",
+          "detail": "State 2 calls WowConnection_OnConnectSoError; send failure calls NetObj_Unlink62cThenOneByteWake, BitsetC2a378_ClearAfterOrdinal3, and TheOneByteWake_SetField10(6), then stores -1 at +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6bc0",
+      "size": 118,
+      "name": "WowConnection_DispatchAcceptOrRecv",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the connection lock, state 3 calls WowConnection_AcceptClients and state 5 calls TheReceivePath or WowConnection_RecvPumpUntilBlock from field +0x114, then Import_LeaveCriticalSection_3 and WowConnection_Release; any other state skips those pumps and still releases.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b6bc0",
+          "detail": "+0x10 == 3 calls WowConnection_AcceptClients; +0x10 == 5 calls TheReceivePath when +0x114 is 0 and WowConnection_RecvPumpUntilBlock when it is 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6c40",
+      "size": 51,
+      "name": "WowConnection_ConnectCallbackIfState2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes the connection lock, calls WowConnection_OnConnectSoError only when field +0x10 is 2, then Import_LeaveCriticalSection_3 and WowConnection_Release; any other state leaves the lock and releases without that callback.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b6c40",
+          "detail": "WowConnection_OnConnectSoError runs only if +0x10 equals 2, between EnterCriticalSection and LeaveCriticalSection, then WowConnection_Release."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6d90",
+      "size": 133,
+      "name": "WowConnection_HostColonPortConnect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Splits a host string at the first SStr_Chr colon, stores SStr_AtoiSigned of the tail at this+0x68 or 0 when there is no colon, copies the host with SStr_CopyCapped, and always returns 1 after WowConnection_ResolveThenBindConnect.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b6d90",
+          "detail": "Writes the parsed port word at +0x68 and passes the copied host plus that port to WowConnection_ResolveThenBindConnect, then returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8050",
+      "size": 181,
+      "name": "WowConnection_ExpireLinkOrRemain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the lock, returns the positive tick delta when the +0x28 link deadline is still ahead, or 100 when the link is empty or odd; a due link is unlinked, its virtual call runs, and WowConnection_InsertLinkByDeadline requeues it before the function returns 100.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b8050",
+          "detail": "Compares ServerLink_TruncTickOrTsc to the link deadline; on expiry unlinks the node, calls the node vfunc, then WowConnection_InsertLinkByDeadline and returns 100."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9380",
+      "size": 51,
+      "name": "CGxDevice_ReleaseC2b9d8AndC2b9d4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If DAT_00c2b9d8 is nonzero, CGxDevice_FreeNodeIfNotPoolResize frees it and the global is stored as 0; if DAT_00c2b9d4 is nonzero, CGxDevice_ReleaseIfArgNonNull releases it and that global is stored as 0; null globals are left unchanged.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005c9380",
+          "detail": "Stores 0 to DAT_00c2b9d8 after CGxDevice_FreeNodeIfNotPoolResize and 0 to DAT_00c2b9d4 after CGxDevice_ReleaseIfArgNonNull."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1c50",
+      "size": 23,
+      "name": "thunk_Sha1State_DigestCString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards to Sha1State_DigestCString and returns; there is no other callee and no local error store.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d1c50",
+          "detail": "Single call to Sha1State_DigestCString then return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5140",
+      "size": 159,
+      "name": "DynamicObject_C_InitTenLinkSlots",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "CGObject_C_InitFieldsAndLink builds the object, ten link nodes from +0x46 are stored circular, scale +0x65 is set to 1.0, four descriptor dwords are copied from the create record, and the low two bits at field 100 are cleared; the function returns this.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "Constructor dispatch 0x00466a20 selects 0x005d5140 as the dynamic-object constructor with vtable 0x0080aa80."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6050",
+      "size": 175,
+      "name": "Corpse_C_InitThirtyTwoLinkSlots",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "CGObject_C_InitFieldsAndLink builds the object, thirty-two link nodes from +0x46 are stored circular, scale +0xaa is 1.0, nearby counters are zeroed, four descriptor dwords are copied from the create record, and the function returns this.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "Constructor dispatch 0x00466a20 selects 0x005d6050 as the corpse constructor with vtable 0x0080ab80."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d81f0",
+      "size": 213,
+      "name": "Item_C_InitStatsBytesAndLinks",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "CGObject_C_InitFieldsAndLink builds the item, forty-two link nodes are stored circular, ObjectMgr_UnlinkLookedUpField34 drops the lookup, and class, subclass, material, inventory type, and sheathe bytes are stored from the ItemStats getters before seven dwords are cleared; returns this.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "Constructor dispatch 0x00466a20 selects 0x005d81f0 as the item constructor with vtable 0x0080ada8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00608dd0",
+      "size": 35,
+      "name": "Unit_C_RebuildAttachEffectPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Unit_C_RebuildAttachEffectAt34d twice with the pointer at this+0xd8, first with slot 0 and then with slot 1, and returns; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00608dd0",
+          "detail": "Two calls to Unit_C_RebuildAttachEffectAt34d on *(this+0xd8) with arguments 0 and 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e060",
+      "size": 26,
+      "name": "thunk_CPlayerMoveEvent_QueueType0Eor0FFlag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to CPlayerMoveEvent_QueueType0Eor0FFlag1 and returns; there is no other callee and no local error store.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0060e060",
+          "detail": "Single call to CPlayerMoveEvent_QueueType0Eor0FFlag1(param_1, param_2) then return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00616fa0",
+      "size": 178,
+      "name": "MoveRecord_InitOrientAndRangeFill",
+      "module": "",
+      "confidence": "structural",
+      "summary": "MoveRecord_InitPosOnesAndTruncTick writes the position, local floats and a circular link at +0x154 are stored, MoveBasis_OrientByFlags40 orients with flag 0, sixteen dwords at +0xbc become -50 and sixteen at +0xfc become 50, and the function returns this.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00616fa0",
+          "detail": "Stores 0x3eaaaaab, 0x4001c71c, and 1.0, calls MoveBasis_OrientByFlags40(0), then fills 16 dwords with 0xffffffce and 16 with 0x32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00646570",
+      "size": 29,
+      "name": "thunk_SMem3_LockedUserBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards all three arguments to SMem3_LockedUserBytes and returns; there is no other callee and no local error store.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00646570",
+          "detail": "Single call to SMem3_LockedUserBytes(param_1, param_2, param_3) then return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064bfd0",
+      "size": 53,
+      "name": "SReg_DeleteValueOrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when either name is null or empty; otherwise returns the result of SReg_DeleteValueUnlessHiveFlags.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064bfd0",
+          "detail": "Empty or null key or value calls SErr_SetCachedError(0x57) and returns 0; otherwise returns SReg_DeleteValueUnlessHiveFlags."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064c350",
+      "size": 76,
+      "name": "SReg_QueryValueOrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when either name is null or empty; otherwise returns SReg_QueryValueUnlessFlags, substituting a stand-in out pointer when the caller out pointer is null.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064c350",
+          "detail": "Null or empty names call SErr_SetCachedError(0x57) and return 0; else the return is SReg_QueryValueUnlessFlags."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064c700",
+      "size": 87,
+      "name": "SReg_SetValueOrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when either name is null or empty; otherwise returns SReg_CreateKeySetValue, using DAT_00882748 when the data pointer is null.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064c700",
+          "detail": "Null or empty names call SErr_SetCachedError(0x57) and return 0; else the return is SReg_CreateKeySetValue with flags folded as (flags & 0x80 | 0x60) >> 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006534a0",
+      "size": 124,
+      "name": "Md5_NonzeroDigestOrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false after SErr_SetCachedError(0x57) when any pointer is null; otherwise zeros the 16-byte out buffer and returns whether the digest written by Md5_FinalizeCopyThenZeroCtx is nonzero.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006534a0",
+          "detail": "Null arguments call SErr_SetCachedError(0x57) and return false; otherwise the return is whether the four digest dwords from Md5_FinalizeCopyThenZeroCtx are not all zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b130",
+      "size": 28,
+      "name": "thunk_WNDREC_EnsureLinkThenInsertEvt_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the first argument and calls WNDREC_EnsureLinkThenInsertEvt with the second and third, then returns; there is no local error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b130",
+          "detail": "Single call WNDREC_EnsureLinkThenInsertEvt(param_2, param_3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b150",
+      "size": 28,
+      "name": "thunk_WNDREC_EnsureLinkThenInsertEvt_Alt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the first argument and calls WNDREC_EnsureLinkThenInsertEvt with the second and third, then returns; there is no local error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b150",
+          "detail": "Single call WNDREC_EnsureLinkThenInsertEvt(param_2, param_3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b170",
+      "size": 28,
+      "name": "thunk_WNDREC_EnsureLinkThenInsertEvt_Alt3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the first argument and calls WNDREC_EnsureLinkThenInsertEvt with the second and third, then returns; there is no local error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b170",
+          "detail": "Single call WNDREC_EnsureLinkThenInsertEvt(param_2, param_3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b190",
+      "size": 28,
+      "name": "thunk_WNDREC_EnsureLinkThenInsertEvt_Alt4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the first argument and calls WNDREC_EnsureLinkThenInsertEvt with the second and third, then returns; there is no local error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b190",
+          "detail": "Single call WNDREC_EnsureLinkThenInsertEvt(param_2, param_3)."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

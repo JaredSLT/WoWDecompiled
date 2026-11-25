@@ -1,0 +1,185 @@
+{
+  "batch": "lf2-350",
+  "functions": [
+    {
+      "addr": "0x00744999",
+      "size": 7,
+      "name": "LoadDAT_008761d0_ClampSlot90To1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns DAT_008761d0 and, when the byte at EBP-0x90 is below 1, stores 1 there; it calls nothing and has no other failure path.",
+      "evidence": [{"kind": "store", "at": "0x00744999", "detail": "Returns DAT_008761d0 and stores 1 at EBP-0x90 only when that byte is below 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007449d1",
+      "size": 16,
+      "name": "ReturnDAT_00876360_Store3AtSlot90",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns DAT_00876360 after storing 3 at EBP-0x90, calls nothing, and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x007449d1", "detail": "Stores 3 at EBP-0x90 and returns DAT_00876360."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007449e1",
+      "size": 13,
+      "name": "ReturnDAT_00876360_OrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns DAT_00876360 when the fastcall byte is 0 and returns 0 otherwise, with no store, callee, or other error path.",
+      "evidence": [{"kind": "return", "at": "0x007449e1", "detail": "param_1 == 0 returns DAT_00876360; any other byte returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007449ee",
+      "size": 114,
+      "name": "F2xm1AbsFrac_CmpDAT_0087637e",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes FPU compare flags for abs(ST0) against DAT_0087637e, then for ROUND(ST0) and the fractional part, calls f2xm1 on the absolute fraction, and returns that status byte packed with EAX; when the first flags have bit 0x41 set it instead compares ST0 with 0 and, if bit 1 is set, stores 4 at EBP-0x90 before returning param_2 packed with the return address.",
+      "evidence": [{"kind": "store", "at": "0x007449ee", "detail": "Status words land at EBP-0xa0 against DAT_0087637e; the bit-1 path stores 4 at EBP-0x90 and f2xm1 runs only on the other path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744a31",
+      "size": 52,
+      "name": "ClassifyST0_IntegerAndDAT_00876392",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 2 when both ST0 and ST0 times DAT_00876392 equal their ROUND results, returns 1 when only ST0 is integral, and returns 0 when ST0 is not integral, with no callee or other error path.",
+      "evidence": [{"kind": "return", "at": "0x00744a31", "detail": "ROUND(ST0)==ST0 then ROUND(ST0*DAT_00876392)==ST0*DAT_00876392 yields 2, else 1; a non-integral ST0 yields 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744bd5",
+      "size": 20,
+      "name": "FscaleInf_OrStartOneArgError_1d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the high dword of ST0 has exponent 0x7ff, applies fscale with DAT_008162a4; otherwise returns immediately when the control word is 0x27f, bit 0x20 of that word is set, or FPU status bit 0x20 is clear, and if param_2 is 0x1d calls 0x00744aa0, else calls __startOneArgErrorHandling.",
+      "evidence": [{"kind": "callee", "at": "0x00744bd5", "detail": "Inf exponent uses fscale(ST0, DAT_008162a4); param_2 == 0x1d calls 0x00744aa0 and every other fall-through calls __startOneArgErrorHandling."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746ad4",
+      "size": 13,
+      "name": "SignedDAT_00876360",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the negation of DAT_00876360 when the fastcall byte is nonzero and DAT_00876360 itself when the byte is 0, with no store, callee, or error path.",
+      "evidence": [{"kind": "return", "at": "0x00746ad4", "detail": "param_1 != 0 returns -DAT_00876360; otherwise returns DAT_00876360."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746ae1",
+      "size": 9,
+      "name": "ReturnDAT_00876360",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns DAT_00876360 and does not store, call, or take an error path.",
+      "evidence": [{"kind": "return", "at": "0x00746ae1", "detail": "The only result is DAT_00876360."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746b4b",
+      "size": 17,
+      "name": "RatioST0_OrNegOnePlus_BH",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns ST0 divided by 1 when BH is nonzero, and returns ST0 divided by the negation of one plus ST0 when BH is 0, with no store, callee, or other error path.",
+      "evidence": [{"kind": "return", "at": "0x00746b4b", "detail": "BH == 0 returns ST0 / -(1+ST0); otherwise returns 1/ST0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746f22",
+      "size": 45,
+      "name": "SEH_UnwindToState_CallSettingFrame103",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the handler table at the record plus 8 from the state at EBP-0x1c until it matches the target at EBP+0x14, calls 0x00747445 when an index is negative or past the count, calls __CallSettingFrame_12 with 0x103 for each nonzero action, stores the final state at the establisher plus 8, restores ExceptionList from EBP-0x10, and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00746f22", "detail": "Out-of-range states call 0x00747445; a nonzero action calls __CallSettingFrame_12(action, establisher, 0x103), then establisher+8 receives the stopping state."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746f4f",
+      "size": 22,
+      "name": "CxxMagic_E06D7363_CallTranslator60",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the dword at *param_1 is not 0xE06D7363; otherwise installs an ExceptionList node using DAT_00816318 and 0x0040b140, calls the routine at thread data plus 0x60 when that pointer is set, and returns whatever 0x007483a1 returns.",
+      "evidence": [{"kind": "return", "at": "0x00746f4f", "detail": "Mismatch of -0x1f928c9d returns 0; the match path calls the translator at 0x0040acbb()+0x60 and returns 0x007483a1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007470a7",
+      "size": 6,
+      "name": "StoreThread0x6c0x70_AbnormalCxx19930520",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores EBP-0x28 at the pointer at EBP+0xc minus 4, stores EBP-0x1c at thread data plus 0x6c and EBP-0x20 at plus 0x70 through 0x0040acbb, and only when the exception is 0xE06D7363 with parameter 3, magic 0x19930520, EBP-0x24 equal to 0, and EBP-0x2c nonzero calls __abnormal_termination and then 0x007472e9; otherwise it returns without that call.",
+      "evidence": [{"kind": "store", "at": "0x007470a7", "detail": "Thread slots 0x6c and 0x70 are written from EBP-0x1c and EBP-0x20; the C++ record check 0x19930520 is the only path into __abnormal_termination and 0x007472e9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007470fb",
+      "size": 42,
+      "name": "CxxException19930520_Param7Zero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the exception code is 0xE06D7363, parameter 4 is 3, parameter 5 is 0x19930520, and parameter 7 is 0, and returns 0 on any mismatch, with no callee.",
+      "evidence": [{"kind": "return", "at": "0x007470fb", "detail": "All of -0x1f928c9d, param[4]==3, param[5]==0x19930520, and param[7]==0 are required to return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074733f",
+      "size": 9,
+      "name": "EbpSlot0xc_ByteNonZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when the byte at EBP+0xc is nonzero and false when it is 0, with no store, callee, or other error path.",
+      "evidence": [{"kind": "return", "at": "0x0074733f", "detail": "The result is *(char*)(EBP+0xc) != 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747350",
+      "size": 35,
+      "name": "AdjustPointer_MdispPdispVdisp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns param_1 plus param_2 mdisp, and when pdisp at param_2+4 is non-negative also adds that pdisp and the vdisp dword at the vbase, and a negative pdisp skips that add with no callee.",
+      "evidence": [{"kind": "return", "at": "0x00747350", "detail": "iVar2 = *param_2 + param_1; if param_2[1] >= 0, add *(int*)(*(int*)(param_1+param_2[1]) + param_2[2]) + param_2[1]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747616",
+      "size": 20,
+      "name": "EbpSlot14_IsC0000005",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when the dword reached through the pointer at EBP-0x14 equals 0xC0000005 and false otherwise, with no store, callee, or other error path.",
+      "evidence": [{"kind": "return", "at": "0x00747616", "detail": "Compares **(EBP-0x14) with -0x3ffffffb, which is 0xC0000005."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074762a",
+      "size": 26,
+      "name": "RestoreExceptionList_Slot10_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores -1 at EBP-4, restores ExceptionList from the pointer at EBP-0x10, and returns 0, with no callee or error path.",
+      "evidence": [{"kind": "store", "at": "0x0074762a", "detail": "EBP-4 becomes 0xffffffff, ExceptionList is loaded from EBP-0x10, and the return is 0."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x007449cf", "why": "Two-byte fragment whose listing stores 3 at EBP-0x90 and returns DAT_00876360, the same body as 0x007449d1, so it has no unique store."},
+    {"addr": "0x00746aea", "why": "Listing is only an empty return."},
+    {"addr": "0x007472dd", "why": "Returns 1 and stores nothing, so it cannot be named apart from the other constant-one returns in this batch."},
+    {"addr": "0x007472e1", "why": "Eight-byte unset frame whose listing installs the same DAT_00816318 registration and stores 0x7473fb, 0x74740c, 0x74740f, and 0x747428 as 0x00747348."},
+    {"addr": "0x00747348", "why": "Eight-byte unset frame whose listing installs the same DAT_00816318 registration and stores 0x7473fb, 0x74740c, 0x74740f, and 0x747428 as 0x007472e1."},
+    {"addr": "0x00747414", "why": "Returns 1 and stores nothing, so it cannot be named apart from the other constant-one returns in this batch."},
+    {"addr": "0x00747482", "why": "Returns 1 and stores nothing, so it cannot be named apart from the other constant-one returns in this batch."},
+    {"addr": "0x00747ecf", "why": "Returns 1 and stores nothing, so it cannot be named apart from the other constant-one returns in this batch."}
+  ]
+}

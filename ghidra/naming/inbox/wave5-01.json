@@ -1,0 +1,530 @@
+{
+  "batch": "wave5-01",
+  "functions": [
+    {
+      "addr": "0x00476020",
+      "size": 1686,
+      "name": "CharacterComponent_Init",
+      "module": "WoW\\Common\\ComponentCore",
+      "confidence": "certain",
+      "summary": "Creates the manager tagged CCharacterComponent, installs the ten composite handlers at 0x00b422f4, and builds the CharSections grid from the sorted rows; returns 0 when a variation does not increase or a second-table index is out of range, and returns 1 after 0x006462e0 stores the count table.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Common\\ComponentCore\\CharacterComponent.cpp",
+          "detail": "The 8-byte manager is allocated at line 0xd1 and the count table at line 0x175; the tag string is CCharacterComponent."
+        },
+        {
+          "kind": "field",
+          "at": "0x00476020",
+          "detail": "Handlers 0x00477170 through 0x00477440 are stored at 0x00b422f4, and the grid index is section plus 5 times (sex plus race times 2)."
+        },
+        {
+          "kind": "caller",
+          "at": "re-sim.md",
+          "detail": "0x00476020 is the character-component init that installs those ten handlers and the section rect table."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004766e0",
+      "size": 287,
+      "name": "CharacterComponent_Shutdown",
+      "module": "WoW\\Common\\ComponentCore",
+      "confidence": "certain",
+      "summary": "Frees each of the five CharSections columns, the grid, the count table at line 0x199, and the CCharacterComponent manager through 0x00646430, then releases the 0x100 target through 0x0044b110 and returns 1; a null pointer skips that free and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Common\\ComponentCore\\CharacterComponent.cpp",
+          "detail": "0x00646430 frees 0x00b4244c with this path at line 0x199 and frees the manager at 0x00b42720."
+        },
+        {
+          "kind": "callee",
+          "at": "0x004766e0",
+          "detail": "0x0044b110 is called with 0x100, 0x100, then 0x0047ae00 and 0x00476800 run before the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00692ce0",
+      "size": 185,
+      "name": "AaBsp_CopyNodes",
+      "module": "WoW\\Common",
+      "confidence": "evidenced",
+      "summary": "Allocates and copies the source BSP's 0x10-byte nodes and uint16 indices through 0x006462e0, then copies the six dwords at +0x4c onto the destination; it returns nothing, and a null allocation is stored and then used by the copy loops.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Common\\AaBsp.cpp",
+          "detail": "Node bytes are allocated at line 99 as count times 0x10, and the index shorts at line 0x6b as count times 2."
+        },
+        {
+          "kind": "field",
+          "at": "0x00692ce0",
+          "detail": "The source count at +0x0c and index count at +0x10 are stored on the destination, and six dwords are copied from source +0x4c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00692df0",
+      "size": 295,
+      "name": "AaBsp_Build",
+      "module": "WoW\\Common",
+      "confidence": "evidenced",
+      "summary": "Allocates the 0x100000 node pool, 0x80000 index pool, and 0x400000 scratch pool through 0x006462e0, fills triangle ids 0 through param_5/3 minus 1, and builds the tree through 0x00693190; it returns nothing, and a null pool is still passed into that build.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Common\\AaBsp.cpp",
+          "detail": "The three pools are allocated at lines 0x9a, 0xa2, and 0xaa with capacities 0x10000 nodes, 0x40000 shorts, and 0x200000 scratch dwords."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00692df0",
+          "detail": "0x00693120 makes the identity index, 0x00693190 builds from it, and 0x00693140 releases it before +0x44 is divided by the node count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00693080",
+      "size": 154,
+      "name": "AaBsp_Free",
+      "module": "WoW\\Common",
+      "confidence": "evidenced",
+      "summary": "When 0x00ca03e4 is set, calls 0x00693e20 for every node whose low byte has bit 2 set, then frees the node, index, and scratch buffers through 0x00646430 when they are owned; it returns nothing, and a null buffer skips that free.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Common\\AaBsp.cpp",
+          "detail": "Owned nodes are freed at line 0x126, indices at line 0x128, and the scratch pointer at +0x34 at line 300."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00693080",
+          "detail": "0x00693e20 receives each stride-0x10 node whose byte at +0 has bit 2 set, and only while the global at 0x00ca03e4 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00706a50",
+      "size": 638,
+      "name": "M2Cache_FindOrLoad",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Rewrites a .mdx or .mdl suffix to .m2, opens it with SFile2_OpenFile, and returns the existing 0x164 node or a new node linked into the 0x3fd-bucket name hash; an unknown suffix or a missing file logs through 0x004420b0 and returns 0, and a failed load deletes the node.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".mdx",
+          "detail": "The suffix compare accepts .mdx or .mdl and otherwise requires the replacement suffix before SFile2_OpenFile."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00706a50",
+          "detail": "A miss allocates 0x164 at M2Cache.cpp line 0x19d, constructs it with 0x0071d2c0, and loads it with 0x0071d4e0; failure calls 0x0071d330 and 0x00646430."
+        },
+        {
+          "kind": "caller",
+          "at": "formats.md",
+          "detail": "0x00706a50 copies the suffix .m2 over a .mdx or .mdl suffix before the open."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00706e10",
+      "size": 42,
+      "name": "M2Cache_CreateScene",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Allocates 0x1d6c bytes through 0x006462e0 at M2Cache.cpp line 0x221 and returns the scene from 0x00706ff0, which stores the cache at 0x00ceefb0 in +0x04; a null allocation returns 0 without calling that constructor.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Engine\\Source\\Model2\\M2Cache.cpp",
+          "detail": "0x006462e0 is called with size 0x1d6c, this path, and line 0x221."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00706e10",
+          "detail": "A nonzero pointer is passed as this to 0x00706ff0 with 0x00ceefb0 on the stack, and that callee's result is returned."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00706e10 allocates 0x1d6c bytes with the M2Cache.cpp path and does not itself open a file."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00707350",
+      "size": 161,
+      "name": "M2Scene_CreateModel",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Loads the path through 0x00706a50 with bit 2 of the flags, falls back to Spells\\ErrorCube.mdx, and returns the 0x428 model from 0x0070ea00; a null path or both loads failing returns 0, and a failed init destroys the object through 0x0070e170 and 0x00646430.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "Spells\\ErrorCube.mdx",
+          "detail": "When 0x00706a50 rejects the caller path, the same loader is called again with Spells\\ErrorCube.mdx and a zero flag."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00707350",
+          "detail": "The 0x428 allocation at M2Scene.cpp line 0x92 is constructed by 0x0070dd70 and initialized by 0x0070ea00; 0x0071d480 always runs after a successful load."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00707400",
+      "size": 116,
+      "name": "M2Scene_CreateChild",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Allocates a 0x428 model and returns it from 0x0070ea00 using the source model's shared image at +0x30 and that model as the parent; a null source returns 0, and a failed init destroys the new object through 0x0070e170 and 0x00646430.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Engine\\Source\\Model2\\M2Scene.cpp",
+          "detail": "The model allocation is 0x428 bytes at line 0xaf, the same size 0x00707350 allocates at line 0x92."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00707400",
+          "detail": "0x0070ea00 receives the source +0x30 as the shared image and the source pointer as the parent; a zero from it calls 0x0070e170 before 0x00646430."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007089c0",
+      "size": 4126,
+      "name": "M2Scene_RaycastMesh",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Sphere-culls the model list at +0x130 and ray-tests bounding triangles or bone-weighted vertices, returning the closest model's +0x41c and writing the hit fraction; a segment shorter than the epsilon, or no hit, clears the +0x414 links and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Engine\\Source\\Model2\\M2Scene.cpp",
+          "detail": "The candidate records are grown at lines 0x3c0 and 0x3c1, and the skinned vertex scratch at line 0x475."
+        },
+        {
+          "kind": "field",
+          "at": "0x007089c0",
+          "detail": "Models with +0x410 equal to 3 use the bounding-triangle index at file +0xf0; other models skin vertices of stride 0x30 and test batch triangles."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007099e0",
+      "size": 1650,
+      "name": "M2Scene_RaycastBounds",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Sphere-culls the model list and, when +0x410 is 3, tests bounding triangles through TheTriangleKernel, returning the closest model's +0x41c and writing the fraction; a short segment or no accepted hit returns 0 after clearing the +0x414 links.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007099e0",
+          "detail": "TheTriangleKernel is called on each bounding triangle, and TheDeterminant plus 0x007bd6c0 build the ray into that mesh before the test."
+        },
+        {
+          "kind": "field",
+          "at": "0x007099e0",
+          "detail": "Only models whose +0x410 equals 3 are tested, and a hit stores the scaled distance through the caller's fraction pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070ebd0",
+      "size": 5885,
+      "name": "M2Model_BuildRuntime",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Allocates the runtime bone, light, camera, ribbon, and particle arrays from the MD20 counts, building each 0xdc ribbon as a 0x168 object through 0x007b7070 and 0x007b73a0 and each particle by the type short at file +0x2a, then replays queued opcodes and returns 1; a failed 0x006462e0 returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Engine\\Source\\Model2\\M2Model.cpp",
+          "detail": "Each ribbon object is allocated as 0x168 bytes at line 0x28e, and the ribbon block stride stored at +0x3c8 is 0xd0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0070ebd0",
+          "detail": "0x007b7070 constructs the ribbon, 0x007b73a0 takes the file floats at +0x94 and +0x98, and particle sizes 0x2a0, 0x2a4, and 0x2d0 follow the short at file +0x2a."
+        },
+        {
+          "kind": "caller",
+          "at": "formats-more.md",
+          "detail": "A ribbon emitter object is 0x168 bytes and the version-256 file record is 0xdc, matching the copy loop that advances by 0xdc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00710ec0",
+      "size": 438,
+      "name": "M2Model_ReplaceTexture",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Replaces texture handles whose id matches, calls 0x007b7950 for every ribbon, and updates stride-0x1f8 particles through 0x007b4d20, then clears +0xb8; when the model is not live it queues opcode 0, and a failed 0x006462e0 or 0x0070dd40 leaves the textures unchanged.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00710ec0",
+          "detail": "The live path walks file textures at +0x5c with stride 0x10, then the ribbon count at +0x134, then particles at +0x13c with stride 0x1f8."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00710ec0",
+          "detail": "0x0041af50 supplies a new handle when the argument is nonzero, 0x007b7950 receives every ribbon, and 0x007b4d20 receives a particle whose texture id matches."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007110d0",
+      "size": 352,
+      "name": "M2Model_SetGeosetRange",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Sets the visibility dword of every submesh whose geoset id lies in the inclusive range, then calls 0x00711880 when a primary slot changes; when the model is not live it queues opcode 1, and a failed 0x006462e0 or 0x0070dd40 leaves the range unchanged.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007110d0",
+          "detail": "Submesh ids at stride 0x20 are compared with the closed range, and the enable value is stored at +0x98 and, when present, at +0x9c."
+        },
+        {
+          "kind": "caller",
+          "at": "re-sim.md",
+          "detail": "0x007110d0 is the geoset range toggle, and both the range disable and the single enable resolve to it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00711230",
+      "size": 1346,
+      "name": "M2Model_RebuildBatches",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Merges visible skin batches into the arrays at +0x3ec, +0x3f4, and +0x3fc and allocates the CM2Model_idx index buffer through 0x0058a160; when the model is not live it queues opcode 2, and a failed allocation calls 0x00711880 and returns without the new buffers.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "CM2Model_idx",
+          "detail": "0x0058a160 is called with the merged index count times 2 and the tag CM2Model_idx, and the pointer is stored at +0x400."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00711230",
+          "detail": "0x00711780 decides which batches merge, and flag bits 8 and 0x10 add per-batch results from 0x0071de50 and 0x0071df30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00711f10",
+      "size": 201,
+      "name": "M2Model_SetBoneFlags",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Writes one bone's flags at +0xf4 as the old bits cleared by the mask and replaced by the value, resolving the id through 0x00710310 unless it is -1; when the model is not live it queues opcode 3, and a failed 0x006462e0 or 0x0070dd40 changes nothing.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00711f10",
+          "detail": "The live store is (flags & ~mask) | (value & mask) at bone stride 0x118 plus 0xf4 in the array at +0x90."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00711f10",
+          "detail": "A deferred call stores opcode 3, the bone id, the value, and the mask in a 0x50-byte node from 0x006462e0 and 0x0070dd40."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00712910",
+      "size": 373,
+      "name": "M2Model_SetBoneWindow",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "On a bone whose +0xa4 is not -1, stores the time window at +0xa8 and +0xac, the rate at +0xb4, and the argument at +0xb0 using TheTruncateItCalls; when the model is not live it queues opcode 6, and a failed allocation or an unarmed bone leaves the window unchanged.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00712910",
+          "detail": "TheTruncateItCalls supplies the integers subtracted from the clock at shared +0x0c and added back to form +0xac, and the leftover float is stored at +0xb4."
+        },
+        {
+          "kind": "caller",
+          "at": "re-sim.md",
+          "detail": "Opcode 6 is 0x00712910 and sets the bone window plus +0xb0 and +0xb4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00712b00",
+      "size": 236,
+      "name": "M2Model_SetBoneMatrix",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Copies sixteen dwords into the matrix pointer at bone +0xf0, allocating that pointer through 0x0071f9a0 when it is null; when the model is not live it queues opcode 7, and a failed 0x006462e0 or 0x0070dd40 does not store the matrix.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00712b00",
+          "detail": "The live path calls 0x0071f9a0 only when bone +0xf0 is null, then copies 16 dwords through the returned pointer."
+        },
+        {
+          "kind": "field",
+          "at": "0x00712b00",
+          "detail": "The deferred node is opcode 7 and holds the same sixteen dwords after the bone id, in a 0x50-byte allocation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00713430",
+      "size": 127,
+      "name": "M2Model_SetLightState",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at light index times 0x170 plus 0x100 in the light array at +0x200, the dword the light block initializes to 1; when the model is not live it queues opcode 8, and a failed 0x006462e0 or 0x0070dd40 leaves that dword unchanged.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00713430",
+          "detail": "The live store is *(this+0x200) + index*0x170 + 0x100, and the light array placed by the runtime builder has stride 0x170 at +0x200."
+        },
+        {
+          "kind": "caller",
+          "at": "re-sim.md",
+          "detail": "Opcode 8 is 0x00713430 and writes the secondary record at that stride."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007137c0",
+      "size": 1203,
+      "name": "M2Model_CollectBoundTris",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Transforms bounding vertices, rejects triangles that sit fully outside the six-float AABB, and appends each survivor as a 0x34-byte plane record through 0x00674130; if the model is not live it logs through 0x00710520 and still walks the header, and a failed grow skips that record.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007137c0",
+          "detail": "Vertices come from file +0xf4, triangle indices from +0xf0, and one normal per triangle from +0x100, transformed by the caller's matrix."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007137c0",
+          "detail": "TransformOfAPoint moves each bounding vertex, and 0x00674130 allocates the 0x34-byte output record holding the plane and three points."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00719370",
+      "size": 1470,
+      "name": "M2Model_TickEvents",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Adds the delta at +0x88 and, along the bone chain from +0x80, fires MD20 events whose timestamps fall in the step through 0x0070a400 and a sequence-end call through 0x0070a280, then recurses into attachments; when not live it queues opcode 9, and a failed allocation fires nothing.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00719370",
+          "detail": "Events are the file array at +0x114 with stride 0x2c, and the walk follows bone +0x114 until the link is -1."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00719370",
+          "detail": "0x0070a400 receives each crossed event, 0x0070a280 runs when a sequence ends, and the function calls itself for each attachment child."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071bb60",
+      "size": 207,
+      "name": "M2Light_Link",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Inserts an enabled light into the owner's list, or into a 64-by-64 cell of the grid allocated through 0x006462e0 when the type at +0x08 is 1, using the truncated coordinates at +0x0c and +0x10; it returns nothing, and a clear +0x60 or a null owner leaves it unlinked.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Engine\\Source\\Model2\\M2Light.cpp",
+          "detail": "A missing type-1 grid is allocated as 0x4000 bytes at line 0xf0 and then zeroed as 0x1000 dwords."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0071bb60",
+          "detail": "TheTruncateItCalls of the scaled +0x0c and +0x10 coordinates is masked with 0x3f to pick the grid cell, and the light is linked through +0x64."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071d6c0",
+      "size": 1004,
+      "name": "M2Shared_SelectView",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Selects the view with the greatest +0x28 that is still within the quality cap, copies that view's geosets, and resolves texture handles through 0x00449d90; returns 0 when no view matches or 0x006462e0 fails, and returns 1 after the texture loop.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Engine\\Source\\Model2\\M2Shared.cpp",
+          "detail": "Geosets are copied at line 0x170, and the texture-handle array is allocated at line 0x1a7 from the file texture count."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0071d6c0",
+          "detail": "Flag bit 8 lowers the cap through 0x0058a230, and bits 8 and 0x10 also build per-batch data with 0x0071de50 and 0x0071df30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071f9a0",
+      "size": 41,
+      "name": "M2_AllocAligned",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Allocates the requested size plus 0x10 through 0x006462e0 and stores the 16-byte alignment gap in the byte before the aligned pointer, which it returns; a null result from 0x006462e0 returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Engine\\Source\\Model2\\M2.cpp",
+          "detail": "0x006462e0 is called with the size argument plus 0x10, this path, and line 0x6f."
+        },
+        {
+          "kind": "field",
+          "at": "0x0071f9a0",
+          "detail": "The gap is 0x10 minus the pointer's low 4 bits, and that byte is written immediately before the aligned address."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

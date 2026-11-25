@@ -1,0 +1,221 @@
+{
+  "batch": "rem-037",
+  "functions": [
+    {
+      "addr": "0x0059f5d0",
+      "size": 565,
+      "name": "CGxDeviceOpenGl_GenBindUploadTexMips",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When device field 0xf2c is nonzero and the texture flag is set, a zero GL name is created, bound through CGxDeviceOpenGl_BindGlTextureCache3a88, sampled by GfxTex_ApplyGlMinMagWrapAniso, and uploaded per mip by FUN_0059f270 unless byte 0x3c marks a render target, then CGxDevice_AddMipSizeClearRect runs; it returns void and skips the body when 0xf2c is zero.",
+      "evidence": [{"kind": "stores", "at": "0x0059f5d0", "detail": "glGenTextures into +0x48, bind via CGxDeviceOpenGl_BindGlTextureCache3a88, mip loop FUN_0059f270, finish CGxDevice_AddMipSizeClearRect"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0059f810",
+      "size": 362,
+      "name": "CGxDeviceOpenGl_TexDestroyDeleteFbo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the texture GL name at +0x48 is nonzero and byte 0x3c is negative, the matching framebuffer and its depth buffer are released before glDeleteTextures clears that name, and CGxDevice_DeleteTexObj always runs afterward; it returns void and skips the GL delete when the name is already zero.",
+      "evidence": [{"kind": "stores", "at": "0x0059f810", "detail": "glDeleteTextures on +0x48 then CGxDevice_DeleteTexObj; FBO unlink only when byte 0x3c is negative"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0059f980",
+      "size": 495,
+      "name": "CGxDeviceOpenGl_ForceRecreateTexChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the texture chain at device+0x283c and, for each live GL name at +0x48, drops a render-target framebuffer when byte 0x3c is negative, calls glDeleteTextures, stores 0 at +0x48 and 1 at bytes +1 and +2, then calls CGxDevice_ExpandRectOrFull; it returns at once when the chain is empty or its low bit is set.",
+      "evidence": [{"kind": "stores", "at": "0x0059f980", "detail": "chain +0x283c via +0x50; glDeleteTextures; stores +0x48=0 and bytes +1/+2=1; CGxDevice_ExpandRectOrFull"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0059fc90",
+      "size": 332,
+      "name": "CGxDeviceOpenGl_PrimRenderDrawArrays",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Checks thirteen stream slots under the mask at +0x27d8 and, when a slot or the index buffer fails flags 0x1c and 0x1d, FUN_00590630 logs and it returns; otherwise GxBatch_AccumPrimBytes and FUN_0059c6d0 run and each primitive is drawn with glDrawArrays or glDrawElements.",
+      "evidence": [{"kind": "stores", "at": "0x0059fc90", "detail": "invalid path FUN_00590630; else GxBatch_AccumPrimBytes, FUN_0059c6d0, glDrawArrays or glDrawElements"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0680",
+      "size": 122,
+      "name": "GfxShader_ReleaseFill95130RecreateKind",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If shader field 0x24 is 0 it releases the kind-0 object, calls FUN_00595130 with kind 0, and recreates through GfxShader_CreateKind0ViaVtbl16c; if the field is 1 it does the kind-1 release, FUN_00595130, and GfxShader_CreateKind1ViaVtbl1a8; every path returns 1 with no failure branch.",
+      "evidence": [{"kind": "stores", "at": "0x005a0680", "detail": "field +0x24 selects kind 0 or 1 release, FUN_00595130, then GfxShader_CreateKind0ViaVtbl16c or GfxShader_CreateKind1ViaVtbl1a8; returns 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0700",
+      "size": 195,
+      "name": "CGxDeviceD3d_EvictTexToField3a68",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks textures at +0x283c and, when +0x48 is live and the argument is nonzero or byte 0x3c is negative, releases that COM pointer if byte +1 is clear, stores device field 0x3a68 into +0x48, sets byte +1, and calls CGxDevice_ExpandRectOrFull; it returns when the chain ends.",
+      "evidence": [{"kind": "stores", "at": "0x005a0700", "detail": "stores +0x48 from device+0x3a68, sets byte +1, then CGxDevice_ExpandRectOrFull"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0930",
+      "size": 321,
+      "name": "CGxDeviceD3d_CreateTexViaVtbl5c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GfxTex_ShiftSizeToMipBase supplies the size, then device vtbl+0x5c creates the texture and the pointer is stored at +0x48 with byte +1 cleared; a negative result on a render target returns after FUN_00590630, otherwise the format is swapped from the fallback table and creation is retried, logging and returning if that also fails.",
+      "evidence": [{"kind": "stores", "at": "0x005a0930", "detail": "GfxTex_ShiftSizeToMipBase then vtbl+0x5c; success stores +0x48 and clears byte +1; FUN_00590630 on failure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0a80",
+      "size": 629,
+      "name": "CGxDeviceD3d_LockConvertMipChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each mip from GfxTex_ShiftSizeToMipBase it locks the surface, converts with Blp_CallConvertSlot, and unlocks, skipping levels whose byte 0x3c is negative; a failed GetSurface or lock makes FUN_00590630 log and the loop stop, and the function returns void.",
+      "evidence": [{"kind": "stores", "at": "0x005a0a80", "detail": "mip loop uses GfxTex_ShiftSizeToMipBase, surface lock, Blp_CallConvertSlot, unlock; FUN_00590630 on lock or surface failure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0d70",
+      "size": 104,
+      "name": "CGxDeviceD3d_CreateUploadClearMipRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If device field 0xf2c is zero it returns; otherwise a flagged texture is created by FUN_005a0930 when byte +1 is set or +0x48 is zero, uploaded by FUN_005a0a80 when +0x48 and +0x44 are both live, and CGxDevice_AddMipSizeClearRect runs only if byte +1 stays clear and +0x48 is nonzero.",
+      "evidence": [{"kind": "stores", "at": "0x005a0d70", "detail": "gated by +0xf2c; calls FUN_005a0930, FUN_005a0a80, then CGxDevice_AddMipSizeClearRect"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0de0",
+      "size": 276,
+      "name": "CGxDeviceD3d_StretchTexRectOrFalse",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when field 0xf2c is zero or the texture is still invalid after FUN_005a0930; otherwise it gets a surface, stretches through device vtbl+0x88 using rects adjusted by TheTruncateItCalls, releases the surface, and returns whether that call succeeded.",
+      "evidence": [{"kind": "stores", "at": "0x005a0de0", "detail": "false if +0xf2c is 0; FUN_005a0930 then vtbl+0x88; returns whether the call was nonnegative"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0f50",
+      "size": 417,
+      "name": "CGxDeviceD3d_PrimRenderDrawPrimitive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If field 0xf2c is zero it returns; an invalid stream or index buffer makes FUN_00590630 log and return, otherwise GxBatch_AccumPrimBytes and CGxDeviceOpenGl_FlushApplyDrawState run and each batch is drawn through vtbl+0x144 or +0x148 using the count from GxBatch_DivideCountMinusBias.",
+      "evidence": [{"kind": "stores", "at": "0x005a0f50", "detail": "FUN_00590630 on invalid slots; else GxBatch_AccumPrimBytes, CGxDeviceOpenGl_FlushApplyDrawState, vtbl+0x144 or +0x148"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a1680",
+      "size": 277,
+      "name": "CGxDeviceD3d_ResetOrPresentScene",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0xf2c is clear and device vtbl+0xc returns the not-reset code, it rebuilds the level description and resets, and only a successful reset calls FUN_005a24a0, clips the cursor, and sets 0xf2c, returning early if the device stays dead; a later vtbl+0xa4 success stores 1 at 0x3a38.",
+      "evidence": [{"kind": "stores", "at": "0x005a1680", "detail": "vtbl+0xc not-reset path calls CGxDeviceD3d_BuildTexLevelDesc and FUN_005a24a0 and stores +0xf2c; vtbl+0xa4 success stores +0x3a38"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a17d0",
+      "size": 317,
+      "name": "CGxDeviceD3d_ClearColorOrSine",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_00592520 records the mask, and if field 0xf2c is zero the function returns without clearing; otherwise the color comes from field 0x324 or from TheTruncateItCalls sines when flag 0x100 is off, GfxObj_UploadTruncRectClearF34 runs when field 0xf34 is set, and the device clears through vtbl+0xac.",
+      "evidence": [{"kind": "stores", "at": "0x005a17d0", "detail": "FUN_00592520 then vtbl+0xac clear; sine color via TheTruncateItCalls unless flag 0x100; optional GfxObj_UploadTruncRectClearF34"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a1910",
+      "size": 287,
+      "name": "CGxDeviceD3d_EndSceneThenPresent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0xf2c is set it records the tick, clears 0x3a38, and ends the scene, clearing 0xf2c if vtbl+0x44 fails and waiting with Import_Sleep while a query is busy; it always finishes by calling FUN_005a1680 with the caller argument.",
+      "evidence": [{"kind": "stores", "at": "0x005a1910", "detail": "CGxDevice_BumpTickStoreRdtscAvg, GfxObj_CallVtblA8AndClear3a38, vtbl+0x44 failure clears +0xf2c, then FUN_005a1680"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a24a0",
+      "size": 207,
+      "name": "CGxDeviceD3d_PostResetStatesAndPresent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets three device render states, flushes slots through EGxRenderState_FlushDirtySlotsAndPair, stores -1 at 0x27dc and 1 at 0x27f0, binds the stream and index buffers, creates the query at 0x3a58 when that field is zero, and calls FUN_005a1680 with 3, with no failure return.",
+      "evidence": [{"kind": "stores", "at": "0x005a24a0", "detail": "stores +0x27dc=-1 and +0x27f0=1, EGxRenderState_FlushDirtySlotsAndPair, optional query create, FUN_005a1680(3)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4af0",
+      "size": 140,
+      "name": "Blp_AllocFillMipPtrTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "MipChain_CountLevels and Blp_SumIndexBytesOverCount size a block from FUN_006462e0, then each level pointer is stored in that block and advanced by Blp_ShiftedWHTimesIndexBytes; the function returns void and does not test the allocation.",
+      "evidence": [{"kind": "stores", "at": "0x005a4af0", "detail": "MipChain_CountLevels, Blp_SumIndexBytesOverCount, FUN_006462e0, per-level store via Blp_ShiftedWHTimesIndexBytes"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005aaeb0",
+      "size": 57,
+      "name": "NetClient_ClearGlueIfCurrentThen01560",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_Clear1b18AndZero1b04, and if this object is the ClientServices_GetNetConnection result it calls ShutdownToGlue_charselect with 0, then stores 0 at byte 0x1b1d and, when byte 0x1b1c is set, calls FUN_00401560 and returns.",
+      "evidence": [{"kind": "stores", "at": "0x005aaeb0", "detail": "NetClient_Clear1b18AndZero1b04, ShutdownToGlue_charselect(0) if current connection, store byte +0x1b1d=0, optional FUN_00401560"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4f10",
+      "size": 142,
+      "name": "ConnObj_CtorThreeCritSecCallReset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes three critical sections, zeroes the list heads at 0xc0, 0xcc, and 0xe8, calls FUN_005b5250 with both arguments, stores -1 at field 4, and returns this pointer, with no failure branch.",
+      "evidence": [{"kind": "stores", "at": "0x005b4f10", "detail": "three Import_InitializeCriticalSection_8 calls, circular lists at +0xcc and +0xe8, FUN_005b5250, stores +4=-1, returns this"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005b5250",
+      "size": 288,
+      "name": "ConnObj_ResetWakeStoreDc100000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SSync_LockedInc runs, the object is set to 1 with 100000 stored at field 0xdc, TheOneByteWake_SetField10 is called with 0 then 1, two FUN_00429580 results and ServerLink_TruncTickOrTsc are stored, and it returns void with no failure branch.",
+      "evidence": [{"kind": "stores", "at": "0x005b5250", "detail": "stores *this=1 and +0xdc=100000; TheOneByteWake_SetField10(0) then (1); ServerLink_TruncTickOrTsc at +0x10c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c17f0",
+      "size": 41,
+      "name": "GxFontSys_InitDescFtModulesQuads",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls BATCHEDRENDERFONTDESC_InitIdx, Stream_AllocRecordAnd8k, FT_AddEachModuleUntilNull, FUN_005c2b50, and InitRedYellowGreenQuadVerts in that order and returns void, with no error branch.",
+      "evidence": [{"kind": "stores", "at": "0x005c17f0", "detail": "sole sequence is BATCHEDRENDERFONTDESC_InitIdx, Stream_AllocRecordAnd8k, FT_AddEachModuleUntilNull, FUN_005c2b50, InitRedYellowGreenQuadVerts"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2070",
+      "size": 273,
+      "name": "CGxFont_SumGlyphAdvanceOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null font or string makes SErr_SetCachedError store 0x57 and returns the fallback float; otherwise bit 4 replaces the size through CGxFont_Size24cOverScaleOrError, FUN_005c2810 and FUN_005c7260 walk glyphs, and the result is count times size plus spacing from TheTruncateItCalls, or the same fallback when no glyph is measured.",
+      "evidence": [{"kind": "stores", "at": "0x005c2070", "detail": "SErr_SetCachedError(0x57) on null; CGxFont_Size24cOverScaleOrError when bit 4; sum uses FUN_005c7260 and TheTruncateItCalls"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0059f5b0", "why": "thunk of unnamed 0x0059f5d0"},
+    {"addr": "0x005c1ef0", "why": "thunk of unnamed 0x005c8b70"},
+    {"addr": "0x005c2050", "why": "thunk of unnamed 0x005c6940"},
+    {"addr": "0x005c2190", "why": "thunk of unnamed 0x005c6c50"}
+  ]
+}

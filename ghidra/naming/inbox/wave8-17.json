@@ -1,0 +1,318 @@
+{
+  "batch": "wave8-17",
+  "functions": [
+    {
+      "addr": "0x004df4f0",
+      "size": 81,
+      "name": "Player_C_FailQuestLogRow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the log index is below the row count and 0x004df580 returns 0, it stores 1 in the row flag and calls 0x005eb070 if the player exists, then returns 1; an out-of-range index or a complete row returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004df4f0", "detail": "Stores 1 at the row flag only when 0x004df580 returns 0, then refreshes the player through 0x005eb070."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the refresh."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df580",
+      "size": 560,
+      "name": "Player_C_QuestLogRowComplete",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only after 0x004b5390 when the row is not a header, the failed bit and 0x004df480 are clear, and the level, money, objective, and item checks pass; a bad index, a missing player or quest, or any failed check returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004df580", "detail": "Item counts go through 0x00622130 and the success path is the call to 0x004b5390."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the quest record is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df7b0",
+      "size": 194,
+      "name": "Player_C_QuestItemRefresh",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the quest log, looks each quest up with 0x00562a40, and when one of the four item ids at +0x14bc matches it calls 0x00703e50 and then 0x005eb070 if the player exists; no match returns without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004df7b0", "detail": "A match among the four dwords at quest +0x14bc is what reaches 0x00703e50 and 0x005eb070."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup after the event asserts through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dfbe0",
+      "size": 534,
+      "name": "Player_C_AbandonQuestItemNames",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up quest id 0x00bb7484, keeps +0x14bc item ids that 0x00622130 counts and whose item +0x194 is 4 or 5, drops ids shared with other quests, pushes the names, and calls 0x006f44e0 when more than one remains, returning 1; no player, quest, or item returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004dfbe0", "detail": "Names are pushed with 0x006f3890 and 0x006f44e0 runs only when more than one id remains."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the quest id at 0x00bb7484 is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e0000",
+      "size": 265,
+      "name": "GetNumQuestLeaderBoards",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Converts an optional log index with 0x004df150 or uses the selected quest, counts the description, objective slots, extra item slots, and money flag, pushes that count with 0x006f3810, and returns 1; a missing player or quest still pushes 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "GetNumQuestLeaderBoards and GetQuestLogLeaderBoard read the objective slots."},
+        {"kind": "assert", "at": "0x004e0000", "detail": "The count adds the text at +0x129c, dwords at +0x149c, item ids at +0x14bc other than +0x34, and the flag at +0x14."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e08a0",
+      "size": 183,
+      "name": "Player_C_QuestLogTimeLeft",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For the selected slot from 0x004df050, pushes the clamped time left (timer plus 0x00bb7494 minus 0x00429580, then minus 1) with 0x006f3810 when the timer is live and the failed bit is clear, and returns 1; otherwise 0x006f37f0 pushes nil and it returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e08a0", "detail": "The remaining time is the slot +8 timer plus 0x00bb7494 minus 0x00429580, then minus 1, clamped at 0."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The selected-slot player lookup asserts through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e0960",
+      "size": 120,
+      "name": "Player_C_QuestLogFailed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 with 0x006f3810 when the selected quest's failed bit is set or 0x004df470 is nonzero, and returns 1; a missing player, a bad slot, or a clear flag makes 0x006f37f0 push nil and it still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e0960", "detail": "Bit 2 of the slot byte at +7 skips 0x004df470 and still pushes 1.0; a clear bit pushes 1.0 only when 0x004df470 is nonzero."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The selected-slot player lookup asserts through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e0b00",
+      "size": 484,
+      "name": "GetQuestLogRewardInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "On a 1-based index below 4 it pushes the reward name, the texture built with %s%s%s, the count at quest +0x4c, the quality, and 1.0 when the player is missing or 0x005ea930 is nonzero, otherwise nil, and returns 5; no argument makes 0x006f4940 report the usage and returns 0, and a bad index or missing item pushes two nils, 1.0, 0.0, and nil and returns 5.",
+      "evidence": [
+        {"kind": "usage", "at": "Usage: GetQuestLogRewardInfo(index)", "detail": "A missing argument reports this usage string through 0x006f4940 and returns 0."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "GetQuestLogRewardInfo returns 5 values."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e0cf0",
+      "size": 484,
+      "name": "GetQuestLogChoiceInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On a 1-based index below 6 it pushes the choice name, the texture built with %s%s%s, the count at quest +0x74, the quality, and 1.0 when the player is missing or 0x005ea930 is nonzero, otherwise nil, and returns 5; no argument makes 0x006f4940 report the reward usage string and returns 0, and a bad index or missing item pushes two nils, 1.0, 0.0, and nil and returns 5.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "GetNumQuestLogChoices and GetQuestLogChoiceInfo read the choice slots."},
+        {"kind": "assert", "at": "0x004e0cf0", "detail": "The index must be below 6, the item id is at quest +0x5c, and the count is at +0x74."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1070",
+      "size": 182,
+      "name": "GetQuestLogRewardMoney",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the selected quest's nonnegative money at +0x28, adding +0x2c when the player level at descriptor +0x70 is at least 0x3c, through 0x006f3810, and returns 1; a missing quest pushes 0 and a lower level omits the bonus.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "GetQuestLogRewardMoney reads +0x28, and when the unit level is at least 0x3c it also adds +0x2c."},
+        {"kind": "assert", "at": "0x004e1070", "detail": "The sum is pushed with 0x006f3810 and the function returns 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1340",
+      "size": 135,
+      "name": "QuestLogPushQuest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005eaed0 with the selected quest id when the player and quest exist, bit 8 of +0x38 is set, and the guid at 0x00bc6f48 is nonzero; a clear bit, an empty guid, or a missing player or quest skips that call, and every path returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "GetQuestLogPushable and QuestLogPushQuest test bit 8 of +0x38."},
+        {"kind": "assert", "at": "0x004e1340", "detail": "The send is 0x005eaed0 and it runs only when that bit and the target guid are both set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e13d0",
+      "size": 421,
+      "name": "Player_C_QuestTimers",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes each live quest timer with 0x006f3810 after 0x006f2f30 and returns that count; an expired row calls 0x004df4f0 and then 0x00496720, any expiry calls 0x00703e50, and no player or no rows returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e13d0", "detail": "A negative remaining time calls 0x004df4f0; a live timer is pushed and counted."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the log walk."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e17d0",
+      "size": 137,
+      "name": "Player_C_QuestGreenRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes the value at 0x008076c0 indexed by the player level at descriptor +0x70 divided by 5 and clamped to 0x13, through 0x006f3810, and returns 1; no player pushes 0 and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e17d0", "detail": "The index is the level dword at descriptor +0x70 divided by 5, clamped to 0x13, into the table at 0x008076c0."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the level is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e2010",
+      "size": 697,
+      "name": "GossipInfo_PickText",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Picks a weighted gossip text with CRandom_uint32, formats it with 0x0049b560 into the 0x800-byte buffer, and calls 0x00703e50; a lookup miss sets 0x00bbb670 and returns, and a text miss logs through 0x0063cd00 and calls 0x004e1fa0.",
+      "evidence": [
+        {"kind": "assert", "at": "Missing gossip text!", "detail": "A failed weight pick logs this string through 0x0063cd00 and calls 0x004e1fa0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GossipInfo.cpp", "detail": "The gossip-text miss asserts through GossipInfo.cpp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e24b0",
+      "size": 197,
+      "name": "Player_C_SendGossipAvailableQuest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks gossip rows, skips icons 3 and 4, and on the matching index calls 0x005eaca0 for icon 0 or 0x005eab80 otherwise when the player exists; a zero quest id or a missing player returns without a send.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e24b0", "detail": "Icons 3 and 4 are skipped; icon 0 calls 0x005eaca0 and every other icon calls 0x005eab80."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e2600",
+      "size": 156,
+      "name": "Player_C_SendGossipActiveQuest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks gossip rows and, for icons 3 and 4 only, calls 0x005eaca0 with the giver guid and quest id when the index matches and the player exists; a zero quest id or a missing player returns without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e2600", "detail": "Only icons 3 and 4 increment the index, and the matching row always calls 0x005eaca0."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4170",
+      "size": 539,
+      "name": "Player_C_RefreshAuraList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Rebuilds the aura mirror at 0x00bc6040 from descriptor ids at +0xa4, drops stale rows, writes new rows through 0x004e44b0, and calls 0x00703e50; no player returns before either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e4170", "detail": "Stale 0x10-byte rows are slid down through 0x004e44b0 and new aura slots are written the same way."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the aura walk."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4fc0",
+      "size": 98,
+      "name": "Player_C_UpdateShapeshiftForm",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears 0x00bc6e88, stores shapeshift row +4 for the byte at descriptor +0x212 when that row exists, and calls 0x00703e50; no player or no row leaves the global 0 and still signals.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e4fc0", "detail": "The form byte at descriptor +0x212 indexes the table at 0x00c0d774 and the stored field is row +4."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the form byte is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5050",
+      "size": 480,
+      "name": "ActionBarFrame_ActionUsable",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the player is missing, an item action is blocked, 0x006e2fc0 is nonzero, the spell row is missing, or 0x006e31b0 finds power short and sets the out flag; it returns 1 for an item, a macro accepted by 0x004e5030, 0x004e55f0, slot 0 from 0x006e3d60, or enough power.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ActionBarFrame.cpp", "detail": "The usable test asserts through ActionBarFrame.cpp."},
+        {"kind": "assert", "at": "0x004e5050", "detail": "A power cost above the compared power stores 1 through the out pointer and returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5310",
+      "size": 132,
+      "name": "Player_C_ActionItemEquipped",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the slot is below 0x78, the action at 0x00bc6980 has high nibble 0x80000000, the player exists, and 0x00622270 is nonzero; any other slot or action, or a zero from 0x00622270, returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e5310", "detail": "Only an action whose high nibble is 0x80000000 is passed to 0x00622270, and a nonzero result returns 1."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the equipped test."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e56f0",
+      "size": 212,
+      "name": "Player_C_ActionInRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For a slot below 0x78 with a spell row, writes 0 through the out pointer when 0x006e4440 returns 0, or writes 1 for nine effect ids at spell +0x148 when the guid at 0x00b4e2d8 is set, and returns 1; every other path returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e56f0", "detail": "0x006e4440 returning 0 stores 0; effects 6, 0x15, 0x17, 0x19, 0x1a, 0x23, 0x2d, 0x39, and 0x3d store 1 when the guid is set."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the spell row is resolved."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5810",
+      "size": 164,
+      "name": "Player_C_ActionHasRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the slot is below 0x78, 0x004e5a50 yields a spell row, and either range float from 0x006e3480 is at least the float at 0x008029d4 in absolute value; a bad slot, a missing spell, or both floats inside that limit returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e5810", "detail": "0x006e3480 fills the two floats that are compared with the value at 0x008029d4."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the range call."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5ee0",
+      "size": 585,
+      "name": "Player_C_UseAction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For a slot below 0x78, a set cursor flag calls 0x004e62e0 and returns, an item calls 0x005e1840 or 0x005d8d00 or returns if it cannot be used, a 0x40000000 action calls 0x004f1460, and a spell calls 0x006e7040, 0x006ea080, 0x006e4900, or 0x006e5a90; an out-of-range slot returns immediately.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e5ee0", "detail": "High nibble 0x80000000 takes the item path, 0x40000000 calls 0x004f1460, and a spell id takes the remaining calls."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The item path looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e6870",
+      "size": 279,
+      "name": "ActionBarFrame_AttackIcon",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the shapeshift icon at form row +0x34, or a type 0x33d path that 0x0064a7f0 formats with %s%s%s, or the Spell-Reset string; no player returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Spell row +0xf4 equal to 0x4e jumps to 0x004e6870."},
+        {"kind": "assert", "at": "Interface\\Buttons\\Spell-Reset", "detail": "The fallback return is this button path when the form icon and the type 0x33d path both miss."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

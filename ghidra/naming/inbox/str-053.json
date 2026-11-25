@@ -1,0 +1,256 @@
+{
+  "batch": "str-053",
+  "functions": [
+    {
+      "addr": "0x00705a40",
+      "size": 43,
+      "name": "FrameScriptObject_Variable_ListDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live node of the 0xc list through 0x00705970 and, when the low flag bit is set and this is non-null, operator-deletes this and returns the pointer; a clear flag bit leaves the object allocated.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Scalar deleting destructor: 0x00705970 unlinks the list, then 0x00646430 frees this with delete when flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00705d20",
+      "size": 264,
+      "name": "TSExplicitList_FrameScriptObject_Variable_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys list elements from the requested count to the old count through 0x00705a70 and 0x004c3c10, then stores a 0xc-byte TSExplicitList reallocation and copies the kept prefix, returning nothing; a null 0x00646320 result allocates through 0x006462e0 and frees the old block, and a failed fresh allocation stores a null pointer.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UFrameScriptObject_Variable@@$0?CCCCCCCD@@@", "detail": "0x00646320 and 0x006462e0 allocate count times 0xc with this type, and 0x00646430 frees the old block with the same type."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00706870",
+      "size": 139,
+      "name": "M2Cache_ExpireIdle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks cache nodes whose timestamp is more than 30000 ticks behind 0x0042b790, cancels a live async object through 0x004439b0 and 0x00648730, destroys the node through 0x0071d330, and operator-deletes it, returning nothing; a node newer than that window stops the walk.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Each expired node is freed with delete after 0x0071d330; the idle cutoff is 29999 ticks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00706900",
+      "size": 324,
+      "name": "M2Cache_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When flag bit 2 of the byte at +4 is set, marks +0x1014 and calls 0x00659aa0 and 0x006599c0, then destroys every cache node through 0x00443bd0 and 0x0071d330, clears the 0x3fd hash buckets, frees two pointer tables through 0x0058b310, calls 0x007b1170, and stores 0 at the first dword.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Drained cache nodes are operator-deleted after 0x0071d330; the two tables are freed with delete[]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007071a0",
+      "size": 275,
+      "name": "M2Scene_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases every model on the scene list through 0x007103a0 until that callee returns 0, then delete[]-frees the buffers at +0x1c, +0x134, +0x138, and +0x140 and frees the M2SceneCallback block at +0x84 and the M2Element block at +0x34, returning nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUM2SceneCallback@@", "detail": "0x00646430 frees the block at +0x84 with the M2SceneCallback type and the block at +0x34 with .?AUM2Element@@."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00707320",
+      "size": 34,
+      "name": "M2Scene_Release",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the scene refcount at the first dword and, when it reaches 0, destroys the scene through 0x007071a0 and operator-deletes it, returning 0; a still-positive count returns that count without freeing.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "On a zero refcount, 0x007071a0 runs and 0x00646430 frees this with delete."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0070da00",
+      "size": 228,
+      "name": "M2Element_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the count plus the extra argument exceeds capacity, rounds that sum to the step if requested and reallocates 0x40-byte M2Element records, copying the live prefix, and returns nothing; a request that still fits returns without allocating, and a null 0x00646320 result allocates through 0x006462e0 and frees the old block.",
+      "evidence": [{"kind": "string", "at": ".?AUM2Element@@", "detail": "0x00646320 allocates the new count shifted by 6 with the M2Element type, and 0x00646430 frees the previous block with that type."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0070db50",
+      "size": 146,
+      "name": "M2Element_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the requested M2Element capacity and replaces the 0x40-byte buffer, copying the overlapping prefix of 0x10 dwords per element, and returns nothing; a null 0x00646320 result allocates through 0x006462e0 and frees the old block, and a failed fresh allocation stores a null pointer.",
+      "evidence": [{"kind": "string", "at": ".?AUM2Element@@", "detail": "Both allocators and the free of the old block use the M2Element type with a size of capacity times 0x40."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007103a0",
+      "size": 34,
+      "name": "M2Model_Release",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the model refcount and, when it reaches 0, runs the model destructor 0x0070e170 and operator-deletes this, returning 0; a still-positive count returns that count and does not free the object.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "A zero refcount calls 0x0070e170, which logs Model destroyed before the shared image is released, then frees this with delete."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00711880",
+      "size": 215,
+      "name": "M2Model_FreeBatches",
+      "module": "",
+      "confidence": "certain",
+      "summary": "delete[]-frees the batch buffers at +0x408, +0x40c, +0x3fc, +0x3f4, and +0x3ec, releases the index objects at +0x404 and +0x400 through 0x0058a040 and 0x0058a1a0, and stores 0 in each slot, returning nothing; a null slot is skipped.",
+      "evidence": [{"kind": "string", "at": "delete[]", "detail": "The rebuilt skin-batch pointers, including the length-prefixed buffers at +0x3fc and +0x3f4, are freed with delete[]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071ae00",
+      "size": 133,
+      "name": "M2_HTEXTURE_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the requested HTEXTURE pointer capacity and replaces the buffer, copying the overlapping prefix of one pointer per slot, and returns nothing; a null 0x00646320 result allocates through 0x006462e0 and frees the old block, and a failed fresh allocation stores a null pointer.",
+      "evidence": [{"kind": "string", "at": ".PAUHTEXTURE__@@", "detail": "0x00646320 allocates count times 4 with the HTEXTURE pointer type, and 0x00646430 frees the old block with that type."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071d330",
+      "size": 255,
+      "name": "M2CacheEntry_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks the cache entry from its hash chain, releases each texture in the array at +0x13c through 0x0041aed0, frees that array and the buffers at +0x150, +0x154, and +0x158 with delete[], releases the paired objects through 0x0071dff0, and frees the aligned block through 0x0071f9d0, returning nothing.",
+      "evidence": [{"kind": "string", "at": "delete[]", "detail": "The texture-pointer array and the three trailing buffers are freed with delete[] after 0x0041aed0 releases live texture refs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071d480",
+      "size": 91,
+      "name": "M2CacheEntry_Release",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the cache-entry refcount and, when it hits 0 with no owner or no hash link, destroys the entry through 0x0071d330 and operator-deletes it, returning 0; otherwise it stamps the time from 0x0042b790 and parks the entry on the owner's idle list, returning the new count.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "The zero-refcount path with a missing owner or a null link at +0x124 calls 0x0071d330 and frees this with delete."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071f9d0",
+      "size": 28,
+      "name": "M2_FreeAligned",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Subtracts the alignment gap stored in the byte before the pointer and delete[]-frees that base through 0x00646430, returning nothing; a null pointer, or a base that lands on 0, returns without freeing.",
+      "evidence": [{"kind": "string", "at": "delete[]", "detail": "The adjusted pointer is passed to 0x00646430 with the delete[] tag, matching the gap byte written by the aligned allocator."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071fc10",
+      "size": 87,
+      "name": "LuaPattern_ErrorCode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the argument with each of the 47 pattern-error strings at 0x00812100 and returns the parallel code from 0x008121c0 on the first match; when none match it returns 1, and it calls nothing.",
+      "evidence": [{"kind": "string", "at": "\\ at end of pattern", "detail": "The compared table begins with the pattern-end messages, including \\\\ at end of pattern and \\\\c at end of pattern."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00729080",
+      "size": 87,
+      "name": "LCD_FreeStringBuf",
+      "module": "",
+      "confidence": "certain",
+      "summary": "delete[]-frees the LCD string buffer at +0x54 when it is set and unlinks the intrusive node at +0x10, clearing both link words, and returns nothing; a null buffer and a null link are left untouched.",
+      "evidence": [{"kind": "string", "at": "delete[]", "detail": "The buffer LCD_SetStringBuf stores at +0x54 is freed with delete[] before the node at +0x10 is unlinked."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072a200",
+      "size": 231,
+      "name": "LCD_Shutdown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the global LCD list, detaches each live object through 0x0072bd20 and 0x0072c130, frees its string through 0x00729080, and releases the node through 0x00463b00, then deletes the object at 0x00cf070c and destroys and deletes the manager at 0x00cf06e4 through 0x0072c6b0, returning nothing.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "After the walk, 0x00cf070c and the manager pointer 0x00cf06e4 are operator-deleted, and the manager is destroyed by 0x0072c6b0 first."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072c6b0",
+      "size": 410,
+      "name": "LCD_MANAGER_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Invokes virtual +8 on each MANAGER node, destroys and frees its BASE children, then destroys each MANAGER node through 0x0072ddd0 and 0x0072d710 and frees it, unlinks the page list, and finishes with 0x0072d890, returning nothing; a null child pointer skips the virtual destroy.",
+      "evidence": [{"kind": "string", "at": ".?AUMANAGER@@", "detail": "Freed nodes use .?AUMANAGER@@, and their children are freed with .?AUBASE@@."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d5c0",
+      "size": 267,
+      "name": "LCD_MANAGER_AllocNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a MANAGER node of the requested size plus 0x7c through 0x006462e0, constructs it through 0x0072dd40, and links it at the head or after the previous node, returning nothing; a null allocation stores no object and still relinks when the insert position is set.",
+      "evidence": [{"kind": "string", "at": ".?AUMANAGER@@", "detail": "0x006462e0 allocates param_3 plus 0x7c bytes with the MANAGER type and flag param_4 or 8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d860",
+      "size": 43,
+      "name": "LCD_BaseDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the LCD base destructor 0x0072d890, which resets the vtable installed by LCD_ConstructBase and destroys the MANAGER parent, then operator-deletes this when the low flag bit is set and returns the pointer; a clear flag bit leaves the object allocated.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Flag bit 0 selects 0x00646430 with delete after 0x0072d890."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d8b0",
+      "size": 158,
+      "name": "CEzLcd_Connect",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first InterlockedIncrement of 0x00cf0728, calls 0x0075fea0 and returns 0x80004005 after InterlockedDecrement when that callee is nonzero, otherwise stores My App and an optional 24-byte title, opens the connection through 0x0072db20 and 0x0072dcc0, and returns 0 after 0x0072de30 or 0x80004005 when 0x0072dcc0 returns 0.",
+      "evidence": [{"kind": "string", "at": "My App", "detail": "The default application name stored at +0x8c before the optional title copy is My App."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072dda0",
+      "size": 43,
+      "name": "LCD_MANAGER_DeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the MANAGER destructor 0x0072ddd0 and, when the low flag bit is set and this is non-null, operator-deletes this and returns the pointer; a clear flag bit returns the pointer without freeing it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Flag bit 0 selects 0x00646430 with delete after 0x0072ddd0, the destructor paired with the MANAGER vtable."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e050",
+      "size": 43,
+      "name": "LCD_BASE_DeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the BASE destructor 0x0072e080 and, when the low flag bit is set and this is non-null, operator-deletes this and returns the pointer; a clear flag bit returns the pointer without freeing it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Flag bit 0 selects 0x00646430 with delete after 0x0072e080."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e080",
+      "size": 318,
+      "name": "LCD_BASE_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the BASE vtable, virtually destroys each child, frees every BASE node through 0x00646430, unlinks the list at +0x38, and calls 0x00730940, returning nothing; a null child pointer skips the virtual call.",
+      "evidence": [{"kind": "string", "at": ".?AUBASE@@", "detail": "Each detached child node is freed with the BASE type after 0x0072e660."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e500",
+      "size": 221,
+      "name": "LCD_BASE_AllocNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a BASE node of the requested size plus 0xc through 0x006462e0, zeroes its two link words, and inserts it at the head or after the previous node, returning nothing; a null allocation inserts no object and still unlinks the previous occupant when the position is set.",
+      "evidence": [{"kind": "string", "at": ".?AUBASE@@", "detail": "0x006462e0 allocates param_3 plus 0xc bytes with the BASE type and flag param_4 or 8."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

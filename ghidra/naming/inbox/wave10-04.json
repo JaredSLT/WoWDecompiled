@@ -1,0 +1,68 @@
+{
+  "batch": "wave10-04",
+  "functions": [
+    {
+      "addr": "0x0072c8d0",
+      "size": 532,
+      "name": "CEzLcd_AddText",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "evidenced",
+      "summary": "Creates scrolling text for type 0 or static text for type 1 on the page from 0x0072c860, sets the seven-space gap and a 2000 ms delay or a 12, 13, 15, or 20 point font with weight 700 for large non-CJK static text, inserts the widget through 0x0072e1c0, and returns it, or 0 when the type is neither.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072c8d0", "detail": "Type 0 allocates 0x26c at EZ_LCD.cpp line 0xb9, stores the gap and 2000, and marks type 0; type 1 allocates 0x194 at line 0xe2, picks point size 12, 13, 15, or 20, and marks type 1; any other type returns 0. 0x0072cb10 writes text only for types 0 and 1, and 0x00729220 passes type 1 for an LCDText element."},
+        {"kind": "assert", "at": "       ", "detail": "The type 0 path passes this gap to 0x0072ea60, which copies it to object +0x160."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072cb70",
+      "size": 187,
+      "name": "CEzLcd_AddIcon",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "evidenced",
+      "summary": "Allocates an icon that defaults to 16 by 16, sets the origin to (0, 0), the size, and the icon handle, marks object type 2, inserts it on the page from 0x0072c860 through 0x0072e1c0, and returns the icon; a failed 0x006462e0 allocation leaves a null pointer that is still used for the virtual calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072cb70", "detail": "The 0x40-byte object from EZ_LCD.cpp line 0x148 is constructed by 0x0072fcb0 with width and height 16, then 0x0072fd20 stores the handle and both sizes and virtual +0x60 is called with 2, between static text type 1 and progress type 3."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072cc30",
+      "size": 191,
+      "name": "CEzLcd_AddBitmap",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "evidenced",
+      "summary": "Allocates a bitmap, sets its width and height, creates a DIB section when the page from 0x0072c860 is non-null, sets the origin to (0, 0), object type 4, and the value 0xee0086, inserts it through 0x0072e1c0, and returns it; a failed 0x006462e0 allocation leaves a null pointer that is still used for the virtual calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072cc30", "detail": "Allocation is 0x40 bytes at EZ_LCD.cpp line 0x157, 0x0072fe90 calls CreateDIBSection only when the page pointer is non-null, and virtual +0x60 receives 4. 0x007298b0 calls this for an LCD bitmap element, and 0x0072ce70 accepts a bitmap only when GetType returns 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ccf0",
+      "size": 207,
+      "name": "CEzLcd_AddProgressBar",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "evidenced",
+      "summary": "Allocates a progress bar, sets the origin to (0, 0) and the size to the LCD width at +0 and height 5, sets the range to 0 through 100 and the position to 0, marks type 3, calls virtual +0x80 with 0 when the style is 1, inserts it on the page from 0x0072c860 through 0x0072e1c0, and returns it; a failed 0x006462e0 allocation is not tested before those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072ccf0", "detail": "Allocation is 0x4c bytes at EZ_LCD.cpp line 0x174. The width argument is the dword at the LCD object, which 0x0072c630 sets to 0xa0 for the 160 by 43 screen. 0x0072cdc0 and 0x0072ce00 treat GetType 3 as the progress bar."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d3e0",
+      "size": 349,
+      "name": "EzLcd_SavePageBmp",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "evidenced",
+      "summary": "Allocates biSizeImage bytes and writes a BM file of the page surface from 0x00730850 and 0x0072deb0, storing each byte above 0x80 as 0 and every other byte as 0xFF, then frees that allocation with delete[] and returns 1, or returns 0 when the allocation, CreateFileA, a WriteFile, or CloseHandle fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072d3e0", "detail": "CreateFileA uses create-always, the file header starts with 0x4d42, and the info and pixels come from 0x00730850 and 0x0072deb0. 0x0072d3b0 calls this only after 0x0072c860 returns a page, and 0x0072b840 passes the current page id."},
+        {"kind": "assert", "at": "delete[]", "detail": "The biSizeImage allocation is released with this tag only after CloseHandle succeeds."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

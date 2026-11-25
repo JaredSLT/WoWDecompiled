@@ -1,0 +1,463 @@
+{
+  "batch": "str-056",
+  "functions": [
+    {
+      "addr": "0x0074fb49",
+      "size": 259,
+      "name": "D3DXPSGP_ApplyDisablePSGP",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies the default PSGP table, then lets DisablePSGP and DisableD3DXPSGP choose a SIMD table through 0x007501e9, 0x0074ff9a, or 0x0074fdf0 and returns the cached selector; a zero argument or a value of 1 skips those installs, and a later call returns the stored selector.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "DisablePSGP",
+          "detail": "0x0074f951 reads DisablePSGP into a dword, and DisableD3DXPSGP replaces it when that second read succeeds."
+        },
+        {
+          "kind": "string",
+          "at": "DisableD3DXPSGP",
+          "detail": "A value other than 1 selects SSE2, the 0x0074fa8a bit-8 path, or SSE via IsProcessorFeaturePresent, and the function returns DAT_0087674c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00750103",
+      "size": 230,
+      "name": "Cpuid_AuthenticAMDFeatureMask",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs CPUID leaves 0, 1, and 0x80000001 and returns extended feature bits in the high dword with the basic mask in the low dword; a max basic leaf of 0 leaves the mask at 1, and the vendor bytes are compared with AuthenticAMD without a separate failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "AuthenticAMD",
+          "detail": "Twelve vendor bytes are compared with AuthenticAMD after CPUID 0x80000000, and leaf 1 sets the 0x20, 0x40, and related mask bits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0075fe08",
+      "size": 152,
+      "name": "ClsidServerBinary_GetInterface",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens the ServerBinary registry value, LoadLibraryA's that path, and returns true when GetInterface(2) yields a non-null pointer; RegOpenKeyExA failure returns false immediately, and a missing export calls 0x0075fde6 before RegCloseKey and a false return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GetInterface",
+          "detail": "GetProcAddress-style lookup of GetInterface is invoked with 2, and the bool is that call's result being non-null."
+        },
+        {
+          "kind": "string",
+          "at": "SOFTWARE\\Classes\\CLSID\\{FE750200-B72E-11d9-829B-0050DA1A72D3}\\ServerBinary",
+          "detail": "RegOpenKeyExA uses this key; a failed RegQueryValueExA or LoadLibraryA skips GetInterface and still closes the key."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00764360",
+      "size": 43,
+      "name": "CSimpleTop_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls the CSimpleTop teardown at 0x00764390, which ends in the layout destructor 0x00767720, then returns this; when the low flag bit is set and this is non-null, 0x00646430 frees it with the delete tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 receives this, delete, and count -1 only when flag bit 0 is set and this is non-null, after 0x00764390."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "0x00764390 sits among CSimpleTop.cpp routines, clears the large screen lists, and finishes by calling 0x00767720."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00764ba0",
+      "size": 320,
+      "name": "CSimpleTop_RemovePriorityFrame",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Removes the frame from the priority bucket selected by its strata and the kind argument, shrinks that FRAMEPRIORITY buffer through 0x00766ee0, and frees the node; a missing frame returns immediately, and a zero final argument also clears the captured-frame slots.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "After the pointer is unlinked, 0x00646430 frees that node with delete and count -1."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "The bucket is (strata + kind * 9) * 0x1c + 0xd10, and kind 1 or 2 clears the screen-root slots at +0x7c, +0x80, and the 0x30e-wide table."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00766ee0",
+      "size": 133,
+      "name": "FRAMEPRIORITY_ReallocExact",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the requested count and resizes the pointer buffer to count times 4 through 0x00646320, returning nothing; a null resize allocates with 0x006462e0, copies the overlapping prefix, and frees the old .PAVFRAMEPRIORITY@@ block.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVFRAMEPRIORITY@@",
+          "detail": "Both the resize and the fallback allocation pass .PAVFRAMEPRIORITY@@, and the old block is freed with that same tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007676f0",
+      "size": 43,
+      "name": "CLayoutFrame_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the layout destructor 0x00767720, which sets the CLayoutFrame vtable and detaches FRAMENODE links, then returns this; a set low flag bit and a non-null this pass the object to 0x00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 is called with delete and count -1 only when flag bit 0 is set and this is non-null."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "This is the deleting slot beside 0x00767800 on the vtable that 0x00767680 stores for a CLayoutFrame."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00767800",
+      "size": 544,
+      "name": "CLayoutFrame_LoadSizeAndAnchors",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses Size onto two virtual setters, then either calls SetAllPoints or walks Anchors into CLayoutFrame_SetPoint and returns nothing; a missing point or relative frame is logged and skipped, and setAllPoints true with Anchors present logs that the flag is ignored.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SETALLPOINTS set to true in frame with anchors (ignored)",
+          "detail": "That log is the virtual at +0xc when setAllPoints compares equal to true and an Anchors node exists."
+        },
+        {
+          "kind": "string",
+          "at": "Frame anchored to itself: %s",
+          "detail": "A relativeTo that resolves to this logs that string and does not call CLayoutFrame_SetPoint."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00767c10",
+      "size": 40,
+      "name": "CLayoutFrame_AbsPointDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes the shared point vtable and returns this; when the low flag bit is set, 0x00646430 frees this with delete, and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The only call is 0x00646430 with delete and count -1, gated on flag bit 0."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "CLayoutFrame_SetAbsPoint stores vtable 0x0081c42c on the 12-byte point, and this function is that vtable's first slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00767c40",
+      "size": 40,
+      "name": "CLayoutFrame_PointBaseDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes vtable 0x0081c43c onto this and returns this; flag bit 0 sends this to 0x00646430 with delete, and the body has no other branch.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 receives delete and count -1 only when the flag's low bit is set."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "This is the first slot of vtable 0x0081c43c, the vtable the absolute and relative point destructors store during teardown."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00767d80",
+      "size": 40,
+      "name": "CLayoutFrame_RelPointDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes the shared point vtable and returns this; the low flag bit frees this through 0x00646430 with delete, and nothing else runs.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Operator delete via 0x00646430 uses the delete tag and count -1 when flag bit 0 is set."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "CLayoutFrame_SetPoint and SetAllPoints store vtable 0x0081c44c on the 20-byte anchor, and this function is that vtable's first slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00767ee0",
+      "size": 189,
+      "name": "CLayoutFrame_OrFrameNodeFlags",
+      "module": "",
+      "confidence": "certain",
+      "summary": "ORs the mask into an existing CLayoutFrame FRAMENODE for the given frame and returns, or allocates a 16-byte node with 0x006462e0 and links it at +0x30; a null allocation leaves a null node pointer and does not insert a live record.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUFRAMENODE@CLayoutFrame@@",
+          "detail": "0x006462e0 allocates 0x10 bytes with this type name, then the node stores the frame pointer and the mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00767fa0",
+      "size": 111,
+      "name": "CLayoutFrame_ClearFrameNodeFlags",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the given bits on the FRAMENODE whose frame pointer matches and returns; a node whose mask becomes zero is unlinked twice through 0x00768ff0 and freed with the FRAMENODE tag, and a missing frame does nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUFRAMENODE@CLayoutFrame@@",
+          "detail": "0x00646430 frees the node with .?AUFRAMENODE@CLayoutFrame@@ and count -2 only after the remaining mask is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00768e20",
+      "size": 167,
+      "name": "CLayoutFrame_DetachFrameNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00767620, notifies each dependent through 0x00767e70, frees every FRAMENODE, and unlinks this from the global layout list, returning nothing; an empty list skips the free, and a null this uses the sentinel at DAT_00cf0bf0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUFRAMENODE@CLayoutFrame@@",
+          "detail": "Each detached node is passed to 0x00646430 with .?AUFRAMENODE@CLayoutFrame@@ and count -2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00769380",
+      "size": 43,
+      "name": "CSimpleFrame_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls the CSimpleFrame member teardown at 0x007693b0 and returns this; flag bit 0 with a non-null this frees the object through 0x00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 gets this, delete, and count -1 only on flag bit 0 after 0x007693b0."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "0x007693b0 sets the frame vtables at +0 and +0x24, releases children, and finishes in CScriptRegion_Destroy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007693b0",
+      "size": 958,
+      "name": "CSimpleFrame_DestroyMembers",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the frame and layout vtables, destroys child regions and script slots, drops the backdrop and the global frame count, and returns nothing; it ends in CScriptRegion_Destroy and does not free this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A non-null block at +0x1ac is released with 0x0041e330 and then 0x00646430 using delete and count -1."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "The tail call is CScriptRegion_Destroy, after five 0x00772ef0 layer cleanups and the REGIONNODE and FRAMENODE list drains."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00769770",
+      "size": 168,
+      "name": "CSimpleFrame_LoadNameAndId",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the name attribute into CScriptRegion_SetName, stores a non-negative id at +0xb0, sets +0x114, and marks the frame and its region list through 0x00768060, returning nothing; an empty name or id is skipped and a negative id is not stored.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "name",
+          "detail": "The first 0x006f2cf0 lookup is the name attribute, and a non-empty value is passed to CScriptRegion_SetName."
+        },
+        {
+          "kind": "assert",
+          "at": "re7-xml.md",
+          "detail": "re7-xml.md identifies 0x00769770 as the shared loader that reads name and id before the per-type XML loader."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00769d40",
+      "size": 43,
+      "name": "CScriptRegion_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls CScriptRegion_Destroy and returns this; when flag bit 0 is set and this is non-null, 0x00646430 frees this with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The free uses delete and count -1 only after CScriptRegion_Destroy and only if the low flag bit is set."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "The only destructor callee is CScriptRegion_Destroy, which resets the region vtables and frees the name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a060",
+      "size": 104,
+      "name": "CSimpleFrame_LoadInheritedFrames",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Recurses through inherits via 0x006ee6f0, then walks the Frames children into 0x006ee280 and returns nothing; a missing or empty inherits string skips the recursion, and a missing Frames node skips the walk.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "inherits",
+          "detail": "0x006f2cf0 looks up inherits, and a non-empty value that 0x006ee6f0 resolves causes a recursive call."
+        },
+        {
+          "kind": "string",
+          "at": "Frames",
+          "detail": "Each child of the Frames node is passed to 0x006ee280 with the original second argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a0d0",
+      "size": 544,
+      "name": "CSimpleFrame_ScriptSlotForName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the script slot for a standard frame handler name, from OnLoad at +0x118 through OnKeyUp at +0x190; a non-zero 0x00702590 result is returned instead, and an unmatched name returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OnLoad",
+          "detail": "A 0x0064a4c0 match of OnLoad returns this plus 0x118, and each later name returns the next 8-byte slot."
+        },
+        {
+          "kind": "assert",
+          "at": "re-ui.md",
+          "detail": "re-ui.md names 0x0076a0d0 as the base script-name resolver and lists the same slot offsets, including OnSizeChanged at +0x120."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a5d0",
+      "size": 90,
+      "name": "CSimpleFrame_ReplaceBackdrop",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the backdrop object at +0x1ac through 0x0077f4d0, 0x0041e330, and operator delete, stores the new pointer, and returns nothing; a null new pointer skips 0x0077e8d0, and a null old pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The previous +0x1ac block is passed to 0x00646430 with delete and count -1 after two 0x0041e330 calls."
+        },
+        {
+          "kind": "assert",
+          "at": "modules/ENGINE_Source_Frame.md",
+          "detail": "ENGINE_Source_Frame.md says CSimpleFrameScript_SetBackdrop installs or clears the backdrop through 0x0076a5d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a750",
+      "size": 154,
+      "name": "CScriptRegion_LinkRegionNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a REGIONNODE with 0x006462e0, links it at +0x1b4, and stores the region pointer, returning nothing; a null region calls 0x0064e850 with 0x57 and returns, and a null allocation does not publish a node.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREGIONNODE@@",
+          "detail": "The 12-byte allocation uses .?AUREGIONNODE@@, and the new node's third dword is the region pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a7f0",
+      "size": 104,
+      "name": "CScriptRegion_UnlinkRegionNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds the REGIONNODE whose region pointer matches, unlinks it through 0x0076c320, and frees it, returning nothing; a null argument calls 0x0064e850 with 0x57 and returns, and a missing node returns without a free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREGIONNODE@@",
+          "detail": "0x00646430 frees the matched node with .?AUREGIONNODE@@ and count -2 after two 0x0076c320 calls."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00760050",
+      "why": "Scalar deleting destructor stores an unnamed vtable then operator-deletes; the only string is delete and the callee is unnamed."
+    },
+    {
+      "addr": "0x00760090",
+      "why": "Drains two anonymous lists and operator-deletes nodes; the only string is delete, with no class, file, or cvar to name it."
+    }
+  ]
+}

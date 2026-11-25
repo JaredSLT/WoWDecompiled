@@ -1,0 +1,251 @@
+{
+  "batch": "rdy-035",
+  "functions": [
+    {
+      "addr": "0x007a4d50",
+      "size": 165,
+      "name": "Sound_ApplyCallbackPosToFSOUND3D",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the callback slot is null it returns immediately; otherwise it walks the channel list, and a nonzero callback result stores the position at channel+0x50 and calls thunk_FSOUND_3D_SetAttributes with Y negated and a null velocity, skipping handles equal to -1, and returns void.",
+      "evidence": [{"kind": "call", "at": "0x007a4d50", "detail": "A nonzero callback stores +0x50/+0x54/+0x58 and calls thunk_FSOUND_3D_SetAttributes with Y negated; a null callback or handle -1 skips that call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a5ae0",
+      "size": 10,
+      "name": "FSOUND_Stream_LengthMsAt34",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the stream handle at this+0x34 to thunk_FSOUND_Stream_GetLengthMs and returns that callee's result; this wrapper has no separate error path.",
+      "evidence": [{"kind": "call", "at": "0x007a5ae0", "detail": "The only call is thunk_FSOUND_Stream_GetLengthMs of the dword at +0x34."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a5af0",
+      "size": 23,
+      "name": "FSOUND_Stream_SetTimeAt34",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_FSOUND_Stream_SetTime with the stream at this+0x34 and the time argument, and returns that callee's byte widened to int; a zero byte is the failure result.",
+      "evidence": [{"kind": "call", "at": "0x007a5af0", "detail": "The returned int is the char from thunk_FSOUND_Stream_SetTime of +0x34 and the second argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a5eb0",
+      "size": 159,
+      "name": "FSOUND_3D_Listener_SetWowVectors",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rewrites position, optional velocity, forward, and up from (x,y,z) into (z,-y,x), passes a null velocity pointer when the velocity argument is null, calls thunk_FSOUND_3D_Listener_SetAttributes, and returns void with no error path.",
+      "evidence": [{"kind": "call", "at": "0x007a5eb0", "detail": "Each vector's Y is negated and components are reordered before thunk_FSOUND_3D_Listener_SetAttributes; a null second pointer forces a null velocity argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a5fb0",
+      "size": 7,
+      "name": "thunk_thunk_FSOUND_Reverb_GetProperties",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its only argument to thunk_FSOUND_Reverb_GetProperties and returns; that callee is the only effect and there is no error path.",
+      "evidence": [{"kind": "call", "at": "0x007a5fb0", "detail": "The body is one call to thunk_FSOUND_Reverb_GetProperties with the same argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a6310",
+      "size": 10,
+      "name": "FSOUND_GetCPUUsageAsInt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_FSOUND_GetCPUUsage, rounds that float to an integer, and returns the rounded value; there is no error path.",
+      "evidence": [{"kind": "call", "at": "0x007a6310", "detail": "The returned long is ROUND of thunk_FSOUND_GetCPUUsage."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a6350",
+      "size": 7,
+      "name": "thunk_thunk_FSOUND_GetDriverName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its only argument to thunk_FSOUND_GetDriverName and returns; that callee is the only effect and there is no error path.",
+      "evidence": [{"kind": "call", "at": "0x007a6350", "detail": "The body is one call to thunk_FSOUND_GetDriverName with the same argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a70b0",
+      "size": 284,
+      "name": "W32Joystick_EnumerateIfEmpty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the device count is already nonzero it returns that count; otherwise joyGetNumDevs walks ids, joyGetPosEx and joyGetDevCapsA must both succeed, W32Joystick_ResizeArray grows the array, the id and caps are stored, and the new count is returned.",
+      "evidence": [{"kind": "call", "at": "0x007a70b0", "detail": "A zero count enumerates with joyGetNumDevs, joyGetPosEx, and joyGetDevCapsA, grows through W32Joystick_ResizeArray, and returns the stored count; a failed joy call skips that id."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a73c0",
+      "size": 194,
+      "name": "W32Joystick_ReadTruncatedAxis",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls joyGetPosEx for the device record and, when that call succeeds and the requested axis flag is set, returns TheTruncateItCalls of that axis; any other result returns 0.",
+      "evidence": [{"kind": "call", "at": "0x007a73c0", "detail": "joyGetPosEx failure or a missing axis flag returns 0; otherwise the return is TheTruncateItCalls of the selected axis dword."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007af5d0",
+      "size": 13,
+      "name": "CRndSeed_SetSeedZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CRndSeed::SetSeed with 0 and returns; that callee is the only effect and there is no error path.",
+      "evidence": [{"kind": "call", "at": "0x007af5d0", "detail": "The body is one call, CRndSeed::SetSeed(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007bd060",
+      "size": 815,
+      "name": "Mat4_StoreCofactorAdjugate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills sixteen output floats with signed 3x3 minors from TheScalarTripleDeterminant and returns void; there is no divide and no failure path.",
+      "evidence": [{"kind": "call", "at": "0x007bd060", "detail": "Each stored float is a signed TheScalarTripleDeterminant of three rows, written in cofactor order into the sixteen-float destination."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007be770",
+      "size": 225,
+      "name": "Mat3_ReplaceWithQuatProduct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a 3x3 rotation from the doubled quaternion components, replaces this matrix with TheProduct of that rotation, stores the nine floats, and returns void with no error path.",
+      "evidence": [{"kind": "call", "at": "0x007be770", "detail": "Nine rotation terms are built from the quaternion, then nine floats from TheProduct are stored back through this."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007be8f0",
+      "size": 50,
+      "name": "Mat3_ReplaceWithZRotProduct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a Z rotation through ZRotationOfA, replaces this matrix with the nine floats from TheProduct, and returns void with no error path.",
+      "evidence": [{"kind": "call", "at": "0x007be8f0", "detail": "ZRotationOfA runs on the angle, then nine floats from TheProduct are stored back through this."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c1370",
+      "size": 38,
+      "name": "Vec2_StoreTwoTruncations",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores two TheTruncateItCalls results in the output pair and returns that pointer; there is no error path.",
+      "evidence": [{"kind": "call", "at": "0x007c1370", "detail": "param_1[0] and param_1[1] are each a TheTruncateItCalls result, and param_1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c62c0",
+      "size": 73,
+      "name": "Movement_C_ResetInfoAndStorePos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If this+0xa4 is null, stores the Movement_C_AllocInfo70 result there, then writes 0 at info+0x18 and copies three floats to info+0x58, and returns void with no null check after the alloc.",
+      "evidence": [{"kind": "call", "at": "0x007c62c0", "detail": "A zero pointer at +0xa4 is replaced by Movement_C_AllocInfo70; +0x18 is cleared and param_2[0..2] are stored at +0x58."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ccb30",
+      "size": 54,
+      "name": "MsgBuffer_AppendTwoDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the used count plus 8 exceeds capacity, calls MsgBuffer::SetCapacity with that size, then stores the two arguments at the write cursor, adds 8 to the used count, and returns void without checking the capacity call.",
+      "evidence": [{"kind": "call", "at": "0x007ccb30", "detail": "A short buffer calls MsgBuffer::SetCapacity(used+8); both dwords are stored and the used count increases by 8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4d20",
+      "size": 42,
+      "name": "Expat_NewDefaultMemSuite",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates 16 bytes through _malloc and, when that pointer is non-null, stores 0 plus the malloc, free, and realloc handlers; a null _malloc result skips the stores and there is no other error path.",
+      "evidence": [{"kind": "call", "at": "0x007e4d20", "detail": "A non-null _malloc(0x10) stores 0, the size malloc wrapper, the free handler, and the realloc handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4d50",
+      "size": 10,
+      "name": "Expat_MallocPassSize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes its size argument to _malloc and returns that callee's result; this wrapper has no null check.",
+      "evidence": [{"kind": "call", "at": "0x007e4d50", "detail": "The only call is _malloc of the size argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007e66b0",
+      "size": 29,
+      "name": "XML_parserCreate_nsSeparator",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the encoding, a null memory suite, and the separator byte to XML_parserCreate_xmlhttpwwww3orgXML1998na and returns; that callee produces the parser and this wrapper has no error path.",
+      "evidence": [{"kind": "call", "at": "0x007e66b0", "detail": "The only call is XML_parserCreate_xmlhttpwwww3orgXML1998na with the encoding, 0, and the separator byte."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007e9710",
+      "size": 172,
+      "name": "Expat_prologInitProcessor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans with the encoding at +0x90 and returns 0, 4, 5, or 6 when the token is below 1, rescans when the token is 0xe, stores the steady prolog processor at +0x118, and otherwise returns Expat_DoProlog.",
+      "evidence": [{"kind": "call", "at": "0x007e9710", "detail": "Scanner results -2, -1, and 0 return 6, 5, and 4; token 0xe scans again; the success path stores the next processor and returns Expat_DoProlog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007e9850",
+      "size": 65,
+      "name": "Expat_prologProcessor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the buffer with the encoding object at +0x90 and passes that token span into Expat_DoProlog; the function returns void and has no local error path.",
+      "evidence": [{"kind": "call", "at": "0x007e9850", "detail": "The scanner at +0x90 supplies the token, and Expat_DoProlog receives the parser, encoding, span, token, and end pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007eb330",
+      "size": 122,
+      "name": "Expat_DoPrologWithEntityFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the entity byte at +0x1c, swaps the parser slot at +300, scans with the encoding at +0xe4, calls Expat_DoProlog, then clears +0x1c and restores +300, and returns void.",
+      "evidence": [{"kind": "call", "at": "0x007eb330", "detail": "The entity flag at +0x1c is set around Expat_DoProlog of the +0xe4 encoding scan, and parser+300 is saved and restored."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f8bb0",
+      "size": 58,
+      "name": "XmlParseXmlDecl_withScanFn",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards a scan function plus the ten declaration arguments to XmlParseXmlDecl_standalone and returns; that callee produces the result and this wrapper has no error path.",
+      "evidence": [{"kind": "call", "at": "0x007f8bb0", "detail": "The body only calls XmlParseXmlDecl_standalone with a leading scan function and the original arguments."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f91b0",
+      "size": 65,
+      "name": "XML_InstallUnknownEncodingCallbacks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when XML_getEncodingIndex returns -1; otherwise stores that index at +0x49, the second pointer at +0x4c, three handler slots, and the back-pointer, and returns 1.",
+      "evidence": [{"kind": "call", "at": "0x007f91b0", "detail": "XML_getEncodingIndex of the third argument selects the 0 return or the +0x49, +0x4c, handler, and back-pointer stores that return 1."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x007b9f80",
+      "why": "Same one-call CRndSeed::SetSeed(0) body as CRndSeed_SetSeedZero; the listing has no store, string, or field that can disambiguate the name."
+    }
+  ]
+}

@@ -1,0 +1,520 @@
+{
+  "batch": "wave4-01",
+  "functions": [
+    {
+      "addr": "0x00767b50",
+      "size": 137,
+      "name": "CLayoutFrame_SetAbsPoint",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Replaces the anchor at the given index with a 12-byte absolute point that stores only the two offsets and returns nothing; 0x00767fa0 drops a live relative on the old point, a null 0x006462e0 result stores a null slot, and a nonzero flag calls 0x007680e0 with 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CLayoutFrame.cpp",
+          "detail": "The 12-byte point is allocated at CLayoutFrame.cpp line 0x19b and its vtable is 0x0081c42c, whose slot +0xc returns 0."
+        },
+        {
+          "kind": "field",
+          "at": "0x00767b50",
+          "detail": "The new object stores the two offset arguments at +4 and +8 and clears bit 3 of the layout flags at +0x3c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00767c70",
+      "size": 245,
+      "name": "CLayoutFrame_SetPoint",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Stores a 20-byte relative anchor for the point index, relative frame, relative point, and two offsets, registers it through 0x00767ee0, and returns nothing; a null or self relative calls 0x0064e850 with 0x57 and returns, an unchanged anchor returns early, and a null 0x006462e0 result stores a null slot.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CLayoutFrame.cpp",
+          "detail": "The 20-byte relative point is allocated at CLayoutFrame.cpp line 0x1c5 with vtable 0x0081c44c."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "A null relative, or a relative equal to the frame, calls 0x0064e850 with 0x57, which is the SetPoint rejection of a null or self target."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00769820",
+      "size": 1297,
+      "name": "CSimpleFrame_LoadXML",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Reads the shared frame attributes and the TitleRegion, ResizeBounds, Backdrop, HitRectInsets, Layers, and Scripts children onto the frame at this minus 0x24 and returns nothing; a missing inherits node or an unknown frameStrata or frameLevel is logged, and an empty attribute is skipped.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleFrame.cpp",
+          "detail": "TitleRegion is allocated at CSimpleFrame.cpp line 0xda and Backdrop at line 0xf0."
+        },
+        {
+          "kind": "string",
+          "at": "Frame %s: Unknown frame strata: %s",
+          "detail": "An unknown frameStrata logs that format and does not call 0x0076a470; an unknown frameLevel logs the matching level format."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00769820 is the shared reader for inherits, hidden, toplevel, movable, resizable, frameStrata, frameLevel, alpha, enableMouse, enableKeyboard, and clampedToScreen."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c560",
+      "size": 67,
+      "name": "CScriptRegion_Destroy",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Resets the region and layout vtables, frees a nonzero name at +0x98 through 0x00646430, and returns nothing after 0x00767720 and 0x00701b40; a null name skips the free, and this body does not delete the object.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CScriptRegion.cpp",
+          "detail": "The name at +0x98 is freed at CScriptRegion.cpp line 0x15."
+        },
+        {
+          "kind": "field",
+          "at": "0x0076c560",
+          "detail": "The object vtable becomes 0x0081c580 and the layout vtable at +0x24 becomes 0x0081c5a0 before the base teardown calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c650",
+      "size": 132,
+      "name": "CScriptRegion_SetName",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Rewrites a non-empty name through 0x0076c5b0, stores the 0x0064a620 duplicate at +0x98, registers it with 0x00701bd0, and returns nothing; a null or empty name calls 0x0064e850 with 0x57, and a previous name is freed first.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CScriptRegion.cpp",
+          "detail": "The old name is freed at CScriptRegion.cpp line 0x2f and the new name is duplicated at line 0x33."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0076c650",
+          "detail": "0x0076c5b0 copies the name and substitutes $parent from the parent chain before 0x00701bd0 registers the result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00773910",
+      "size": 272,
+      "name": "CSimpleFrameScript_CreateTitleRegion",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after pushing the title region at +0xa8, allocating a 0xa0-byte region through 0x0076c4f0 when that slot is empty; an existing region is cleared by the 0x00767ed0 thunk, and a bad this logs the framescript error then still reads +0xa8 through a null frame.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleFrameScript.cpp",
+          "detail": "The missing title region is allocated at CSimpleFrameScript.cpp line 0x31 with the same 0xa0 size and vtables 0x0081c554 and 0x0081c528 used by the XML TitleRegion path."
+        },
+        {
+          "kind": "string",
+          "at": "Attempt to find 'this' in non-framescript object",
+          "detail": "A non-framescript userdata logs this string, and a non-table logs the dot-instead-of-colon string, before the +0xa8 read."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007776e0",
+      "size": 1243,
+      "name": "CSimpleFrameScript_SetBackdrop",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Builds a backdrop from the Lua table fields bgFile, edgeFile, tile, tileSize, edgeSize, and insets, installs it through 0x0076a5d0, and returns 0; a nil argument clears the backdrop through that callee, and any other type logs the SetBackdrop usage string and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: %s:SetBackdrop(nil or {bgFile = \"bgFile\", edgeFile = \"edgeFile\", tile = false, tileSize = 0, edgeSize = 32, insets = { left = 0, right = 0, top = 0, bottom = 0 }})",
+          "detail": "A non-nil non-table argument logs this usage string and returns 0."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleFrameScript.cpp",
+          "detail": "The 0x68-byte backdrop is allocated at CSimpleFrameScript.cpp line 0x32f and constructed by 0x0077e5f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007799b0",
+      "size": 865,
+      "name": "CSimpleEditBox_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Initializes the edit-box vtables, text buffers, font, font string, textures, and key handlers and returns this; a null 0x006462e0 or CDataAllocator_Alloc result stores a null child and is not turned into a failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleEditBox.cpp",
+          "detail": "The text buffer, character-width array, and font are allocated at CSimpleEditBox.cpp lines 0x5d, 0x5f, and 0x61."
+        },
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleFontString@@",
+          "detail": "CDataAllocator_Alloc is called with the font-string and CSimpleTexture RTTI strings for the text and the four textures."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00779df0",
+      "size": 439,
+      "name": "CSimpleEditBox_Destroy",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Clears edit history through 0x0077cd90, destroys the font, font string, and textures, frees the text buffers and history array, and returns nothing after the base destructor 0x007693b0; a null child skips that free or virtual destructor.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleEditBox.cpp",
+          "detail": "The text buffers at +0x32c, +0x330, and +0x334 are freed at CSimpleEditBox.cpp lines 0x7f, 0x80, and 0x81."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUEditHistory@CSimpleEditBox@@",
+          "detail": "Each history string is freed at CSimpleEditBox.h line 0x17f and the record array is freed with this RTTI tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077a9f0",
+      "size": 446,
+      "name": "CSimpleEditBox_CreateCandidateFrame",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Builds the candidate message frame at +0x3e0 through 0x00785640, anchors it, attaches two textures, and returns nothing; when +0x3e0 is already set it returns immediately, and a null 0x006462e0 result stores 0 before the later read of that frame.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleEditBox.cpp",
+          "detail": "The 0x378-byte message frame is allocated at CSimpleEditBox.cpp line 0x1b2 only when +0x3e0 is 0."
+        },
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleTexture@@",
+          "detail": "Two CSimpleTexture objects are allocated for the candidate frame, and SetAllPoints anchors the second one's owner."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077bd90",
+      "size": 108,
+      "name": "CSimpleEditBox_GrowText",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Grows the character buffer at +0x32c and the per-character dwords at +0x330 so the index plus one fits, rounding capacity up to a multiple of 32, and returns nothing; an index that already fits skips 0x00646320, and a null realloc result is still stored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleEditBox.cpp",
+          "detail": "0x00646320 resizes the character buffer at CSimpleEditBox.cpp line 0x469 and the dword array at line 0x46a."
+        },
+        {
+          "kind": "field",
+          "at": "0x0077bd90",
+          "detail": "The new capacity is stored at +0x344 and the dword allocation is that capacity shifted left by 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077cd90",
+      "size": 385,
+      "name": "CSimpleEditBox_SetHistoryLines",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Resizes the EditHistory array to the requested count, copies kept strings through 0x0064a620, and returns nothing; a count of 0 frees the records through 0x0077e440 and clears the three history fields, and a failed 0x00646320 falls through to a fresh 0x006462e0 allocation.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEditHistory@CSimpleEditBox@@",
+          "detail": "The record array is reallocated with this RTTI tag, and each kept string is duplicated at CSimpleEditBox.h line 0x17e."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x0077cd90 rebuilds the history records at +0x390, +0x394, and +0x398, which is the historyLines count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077cf20",
+      "size": 25,
+      "name": "CSimpleEditBox_FreeHistoryText",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Frees the string at the start of one EditHistory record through 0x00646430 and returns nothing; a null string makes no call and does not write either dword of the record.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleEditBox.h",
+          "detail": "A nonzero string is freed at CSimpleEditBox.h line 0x17f."
+        },
+        {
+          "kind": "field",
+          "at": "0x0077cf20",
+          "detail": "The only field read is the pointer at the start of the 8-byte record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077cf40",
+      "size": 139,
+      "name": "CSimpleEditBox_AddHistoryLine",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Copies the text into the current history slot, stores the second argument beside it, advances the ring index, and returns 1 when that index wraps; a zero capacity at +0x388 returns 0 without calling 0x00646320.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleEditBox.cpp",
+          "detail": "The current slot's string is resized at CSimpleEditBox.cpp line 0x61e."
+        },
+        {
+          "kind": "field",
+          "at": "0x0077cf40",
+          "detail": "The slot is history base +0x398 plus the ring index at +0x38c, and the index then becomes the next value modulo the capacity at +0x388."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077d4d0",
+      "size": 1142,
+      "name": "CSimpleEditBox_LayoutText",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Masks password text with asterisks, wraps multiline text through 0x00772b60 or measures one line through 0x00772bc0, sets the font string through 0x00771d80, and returns nothing; multiline height comes from 0x007729b0 or 0x007727b0, and there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleEditBox.cpp",
+          "detail": "The password asterisk buffer is resized at CSimpleEditBox.cpp line 0x6b8 and filled with 0x2a when bit 3 of +0x318 is set."
+        },
+        {
+          "kind": "field",
+          "at": "0x0077d4d0",
+          "detail": "Bit 1 of +0x318 selects the multiline wrap into the line-start array at +0x380; otherwise one visible span is measured."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077e440",
+      "size": 79,
+      "name": "CSimpleEditBox_FreeEditHistory",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Frees every stored history string through 0x00646430 and then frees the record array, and returns nothing; a zero count skips the string loop, and a null array pointer skips the array free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEditHistory@CSimpleEditBox@@",
+          "detail": "The record array at +8 is freed with this RTTI tag after each string is freed at CSimpleEditBox.h line 0x17f."
+        },
+        {
+          "kind": "field",
+          "at": "0x0077e440",
+          "detail": "The count is the dword at +4 and each record is 8 bytes, of which only the first dword is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00783520",
+      "size": 63,
+      "name": "CSimpleFont_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Zeros the fields at +4 through +0x14, stores the font constructed by 0x00783a40 at +0x18, and returns this; a null 0x006462e0 result stores 0 at +0x18 and still returns this without calling 0x00783a40.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleFont.cpp",
+          "detail": "The inner font is allocated as 0x7c bytes at CSimpleFont.cpp line 0x13."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00783520",
+          "detail": "0x00783a40 is called only when the allocation is nonzero, and its result is the only field stored after the zero fill."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00789dd0",
+      "size": 250,
+      "name": "CSimpleHTML_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Initializes the HTML frame, allocates four fonts through 0x00783a40, stores the default hyperlink format through 0x0078a540, and returns this; a null 0x006462e0 result stores a null font and the loop still continues.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleHTML.cpp",
+          "detail": "Each of the four fonts is allocated as 0x80 bytes at CSimpleHTML.cpp line 0xd."
+        },
+        {
+          "kind": "string",
+          "at": "|H%s|h%s|h",
+          "detail": "That format is passed to 0x0078a540 and stored as the initial hyperlink format at +0x360."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00789fa0",
+      "size": 391,
+      "name": "CSimpleHTML_Destroy",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Destroys the four fonts, frees the hyperlink format at +0x360 through 0x00646430, unlinks both content lists, and returns nothing after the base destructor 0x007a35e0; a null font pointer skips that virtual destructor.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleHTML.cpp",
+          "detail": "The hyperlink format string is freed at CSimpleHTML.cpp line 0x1a."
+        },
+        {
+          "kind": "field",
+          "at": "0x00789fa0",
+          "detail": "The four font pointers at +0x350 through +0x35c are destroyed before the two intrusive lists at +0x340 and +0x368 are unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078a540",
+      "size": 64,
+      "name": "CSimpleHTML_SetHyperlinkFormat",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Replaces the hyperlink format at +0x360 with the duplicate returned by 0x0064a620 and returns nothing; a nonzero old pointer is freed through 0x00646430 first, and a null duplicate is still stored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleHTML.cpp",
+          "detail": "The old format is freed at CSimpleHTML.cpp line 0x9b and the new string is duplicated at line 0x9c."
+        },
+        {
+          "kind": "field",
+          "at": "0x0078a540",
+          "detail": "The only field written is the pointer at +0x360."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078a7b0",
+      "size": 776,
+      "name": "CSimpleHTML_LoadTextNode",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Turns one HTML text node into a font string through 0x0078adb0 and returns nothing; a BR child is spliced as a newline code, an A href is formatted with the string at +0x360, an unknown child is logged, and the temporary text is then freed.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Frame %s: Unknown element type: %s",
+          "detail": "A child that is neither BR nor A logs this format through the logger and does not change the text."
+        },
+        {
+          "kind": "string",
+          "at": "href",
+          "detail": "An A element reads href and splices it with the child text through the hyperlink format at +0x360."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleHTML.cpp",
+          "detail": "The working text is duplicated at CSimpleHTML.cpp line 0xd8 and freed at line 0x128 after 0x0078adb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a32c0",
+      "size": 143,
+      "name": "CSimpleHyperlinkedFrame_Destroy",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Frees the two strings at +0x4dc and +0x4e0, unlinks the node at +0x4e4, and returns nothing after the base destructor 0x00778850; a null string skips that 0x00646430 call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleHyperlinkedFrame.cpp",
+          "detail": "The two strings are freed at CSimpleHyperlinkedFrame.cpp lines 0x1b and 0x1c."
+        },
+        {
+          "kind": "field",
+          "at": "0x007a32c0",
+          "detail": "The object vtable becomes 0x0081d5b0 and the layout vtable at +0x24 becomes 0x0081d584 before the frees."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a3350",
+      "size": 344,
+      "name": "CSimpleHyperlinkedFrame_Place",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Copies the two link strings, anchors this frame to the text region through 0x00767c70, shows it through virtual +0x88, and returns nothing; a null region or a null text record sets the shown flag to 0 and calls virtual +0x84 instead.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleHyperlinkedFrame.cpp",
+          "detail": "The two strings are resized at CSimpleHyperlinkedFrame.cpp lines 0x25 and 0x27."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007a3350",
+          "detail": "0x00767ed0 clears the anchors and 0x00767c70 sets point 0 on the text region's layout before the show virtual."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a3880",
+      "size": 151,
+      "name": "CSimpleHyperlinkedFrame_Acquire",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Unlinks a free-list node at +0x31c and returns that link value, or allocates 0x4ec bytes and returns the object from 0x007a3240; a null 0x006462e0 result returns 0 without constructing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleHyperlinkedFrame.cpp",
+          "detail": "The new frame is allocated as 0x4ec bytes at CSimpleHyperlinkedFrame.cpp line 0x7e."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007a3880",
+          "detail": "0x007a3240 constructs the allocated block with this object as its parent, and that return is the success result."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

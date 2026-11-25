@@ -1,0 +1,438 @@
+{
+  "batch": "str-018",
+  "functions": [
+    {
+      "addr": "0x004b23a0",
+      "size": 333,
+      "name": "CombatFeedbackSpell_ResetGlobals",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Zeros combat-feedback and spellbook global tables, deletes the pointer array with operator delete, frees the SpellBookSkillInfo block through FUN_004b4b90, frees two handle arrays, and frees the CombatFeedbackSpell list when it is non-null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCombatFeedbackSpell@@",
+          "detail": "operator delete of the CombatFeedbackSpell list at DAT_00b71150"
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "deletes each pointer in the DAT_00b71160 table before the counts are cleared"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b4b90",
+      "size": 23,
+      "name": "SpellBookSkillInfo_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If this+8 is non-null, frees that SpellBookSkillInfo block with operator delete and returns; a null block is left unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUSpellBookSkillInfo@@",
+          "detail": "FUN_00646430 is called on *(this+8) with the SpellBookSkillInfo type string"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5390",
+      "size": 300,
+      "name": "TutorialTimer_ScheduleOrPopup",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the tutorial system is on and the id bit is clear, sets the bit; a non-zero delay allocates a TUTORIALTIMER, stores the id and deadline, and returns after FUN_004b57f0, while a zero delay calls FUN_00458030 and FUN_00703f50 with TutorialPopup.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUTUTORIALTIMER@@",
+          "detail": "FUN_006462e0 allocates a 0x10-byte TUTORIALTIMER node linked into DAT_00b7117c"
+        },
+        {
+          "kind": "string",
+          "at": "TutorialPopup",
+          "detail": "zero-delay path passes TutorialPopup to FUN_00703f50 with the id plus one"
+        },
+        {
+          "kind": "string",
+          "at": "ProcessTutorialTimers",
+          "detail": "FUN_00401550 is called and DAT_00b711d8 is cleared before the timer is allocated"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b54c0",
+      "size": 248,
+      "name": "TutorialTimer_FinishOrSend",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the tutorial id bit in DAT_00b711f0 is already set; if a matching TUTORIALTIMER exists it is unlinked and freed, otherwise the id bits are set and TheSendFanIn sends the buffer built by FUN_00418190 unless the buffer id is -1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUTUTORIALTIMER@@",
+          "detail": "a matching timer node is passed to FUN_00646430 after FUN_004b5af0 and FUN_004b5ab0"
+        },
+        {
+          "kind": "listing",
+          "at": ".?AUTUTORIALTIMER@@",
+          "detail": "miss path writes 0xfe and the id, then TheSendFanIn, and returns when local_18[0] is -1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b58e0",
+      "size": 116,
+      "name": "TutorialTimer_FreeAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the ProcessTutorialTimers trace flag, walks the TUTORIALTIMER list, calls FUN_004b5eb0 twice on each node, and frees the node with the TUTORIALTIMER type until the list is empty.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUTUTORIALTIMER@@",
+          "detail": "each live node is freed with FUN_00646430 after two FUN_004b5eb0 calls"
+        },
+        {
+          "kind": "string",
+          "at": "ProcessTutorialTimers",
+          "detail": "FUN_00401550 runs and DAT_00b711d8 is cleared when that flag is set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6140",
+      "size": 246,
+      "name": "UIBindings_LoadBindLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the KEYBINDING chain for the command slot, invokes the slot callback for each hashed entry, then splits the text and calls UIBindings_SetKey only when a token matches the bind prefix.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "bind ",
+          "detail": "FUN_0064a4c0 compares each token to bind  and a match calls UIBindings_SetKey"
+        },
+        {
+          "kind": "listing",
+          "at": "bind ",
+          "detail": "FUN_004b88c0 drains the slot list before the token loop"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6630",
+      "size": 114,
+      "name": "KeyBinding_AppendModifiers",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the modifier-bit table and appends each matching prefix such as ALT- or CTRL- into the caller buffer, returning 0 when the next prefix does not fit and 1 after the SHIFT- entry.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ALT-",
+          "detail": "prefix table walk stops at PTR_s_SHIFT_ and copies the selected prefix with FUN_0064a5a0"
+        },
+        {
+          "kind": "string",
+          "at": "CTRL-",
+          "detail": "a set modifier bit whose length exceeds the remaining count returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b66b0",
+      "size": 638,
+      "name": "KeyBinding_FormatKeyName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 0 when the key record has more than one character or KeyBinding_AppendModifiers fails; otherwise maps the key code to SPACE, NUMPAD, ESCAPE, arrows, or UNKNOWN and copies that name when it fits.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NUMPAD%d",
+          "detail": "codes 0x100 through 0x109 are formatted with NUMPAD%d into DAT_00b71268"
+        },
+        {
+          "kind": "string",
+          "at": "UNKNOWN",
+          "detail": "unmapped codes use UNKNOWN and an empty or too-long name returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6aa0",
+      "size": 392,
+      "name": "KeyBinding_FormatMouseName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After KeyBinding_AppendModifiers succeeds, copies BUTTON1 through BUTTON5, BUTTON%d, MOUSEWHEELUP, or MOUSEWHEELDOWN for mouse messages above 0x400500c7 and returns the buffer, or 0 when the message is not a mouse button or wheel.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "MOUSEWHEELDOWN",
+          "detail": "message 0x400500cd with a negative delta copies MOUSEWHEELDOWN"
+        },
+        {
+          "kind": "string",
+          "at": "BUTTON%d",
+          "detail": "button flags past BUTTON5 are formatted with BUTTON%d"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b7890",
+      "size": 251,
+      "name": "KeyBinding_MatchToken",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Strips leading SHIFT-, CTRL-, and ALT- prefixes, then returns true when the remainder is a NUMPAD number token or an exact key name such as SPACE, and false when the table is exhausted.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SHIFT-",
+          "detail": "the prefix table is matched with FUN_0064a480 and consumed before the key-name table"
+        },
+        {
+          "kind": "string",
+          "at": "NUMPAD",
+          "detail": "a NUMPAD prefix followed by digits returns whether the token ends after those digits"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b7b50",
+      "size": 304,
+      "name": "KeyCommand_DispatchDown",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Hashes the command name, finds the matching key-command node, and when param_3 or the node flag is set runs the script callees and returns 1; a null name, empty hash, or failed compare returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "down",
+          "detail": "string down is in the function that runs the script path only after a hash hit"
+        },
+        {
+          "kind": "string",
+          "at": "keystate",
+          "detail": "string keystate is in the same dispatch, which returns 0 when the hash slot is empty"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b83d0",
+      "size": 185,
+      "name": "KEYCOMMAND::ListInsert",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a KEYCOMMAND node of param_2 plus 0x24 bytes, zeros its header fields, unlinks any previous occupant, and inserts the node at the list tail, storing a null link when allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUKEYCOMMAND@@",
+          "detail": "FUN_006462e0 allocates the node with the KEYCOMMAND type and flag param_3|8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8490",
+      "size": 189,
+      "name": "KEYCOMMAND_Hash_ReleaseBuckets",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks the live KEYCOMMAND chain and each hash bucket, runs FUN_004b8cd0 once per bucket, frees the TSExplicitList<KEYCOMMAND> storage when present, and zeros the count, capacity, and pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UKEYCOMMAND@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees *(this+0x1c) with the KEYCOMMAND explicit-list type"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b85c0",
+      "size": 185,
+      "name": "KEYBINDING::ListInsert",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a KEYBINDING node of param_2 plus 0x20 bytes, zeros its header fields, unlinks any previous occupant, and inserts the node at the list tail, storing a null link when allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUKEYBINDING@@",
+          "detail": "FUN_006462e0 allocates the node with the KEYBINDING type and flag param_3|8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8680",
+      "size": 189,
+      "name": "KEYBINDING_Hash_ReleaseBuckets",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks the live KEYBINDING chain and each hash bucket, runs FUN_004b9070 once per bucket, frees the TSExplicitList<KEYBINDING> storage when present, and zeros the count, capacity, and pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UKEYBINDING@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees *(this+0x1c) with the KEYBINDING explicit-list type"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8740",
+      "size": 190,
+      "name": "KEYCOMMAND_Hash_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets the KEYCOMMAND hash vtable, destroys every live node through FUN_004b9260, releases the bucket array with FUN_004b8ee0, unlinks the remainder, and operator-deletes this when the low flag bit is set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 deletes this when (param_2 & 1) is set and returns this"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8800",
+      "size": 190,
+      "name": "KEYBINDING_Hash_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets the KEYBINDING hash vtable, destroys every live node through FUN_004b9340, releases the bucket array with FUN_004b9170, unlinks the remainder, and operator-deletes this when the low flag bit is set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 deletes this when (param_2 & 1) is set and returns this"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8ee0",
+      "size": 135,
+      "name": "KEYCOMMAND_Hash_DestroyNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For each KEYCOMMAND hash bucket, destroys every live node with FUN_004b9260 and unlinks it, then frees the TSExplicitList<KEYCOMMAND> bucket storage when the pointer is non-null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UKEYCOMMAND@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees *(this+8) after the per-bucket FUN_004b9260 loop"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b9170",
+      "size": 135,
+      "name": "KEYBINDING_Hash_DestroyNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For each KEYBINDING hash bucket, destroys every live node with FUN_004b9340 and unlinks it, then frees the TSExplicitList<KEYBINDING> bucket storage when the pointer is non-null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UKEYBINDING@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees *(this+8) after the per-bucket FUN_004b9340 loop"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b9e10",
+      "size": 264,
+      "name": "TSExplicitList_KEYCOMMAND_Realloc0xc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drops KEYCOMMAND buckets above the new count, stores that count, and reallocates the 0xc-stride array; if FUN_00646320 fails it allocates a new block, copies headers, destroys the old nodes, and frees the old array.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UKEYCOMMAND@@$0?CCCCCCCD@@@",
+          "detail": "both FUN_00646320 and the fallback FUN_006462e0 use the KEYCOMMAND explicit-list type at stride 0xc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b9f20",
+      "size": 264,
+      "name": "TSExplicitList_KEYBINDING_Realloc0xc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drops KEYBINDING buckets above the new count, stores that count, and reallocates the 0xc-stride array; if FUN_00646320 fails it allocates a new block, copies headers, destroys the old nodes, and frees the old array.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UKEYBINDING@@$0?CCCCCCCD@@@",
+          "detail": "both FUN_00646320 and the fallback FUN_006462e0 use the KEYBINDING explicit-list type at stride 0xc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c3510",
+      "size": 182,
+      "name": "FrameScriptObject_Variable::ListInsert",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a FrameScriptObject_Variable node of param_2 plus 0x1c bytes, zeros its header fields, unlinks any previous occupant, and inserts the node at the list tail, storing a null link when allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUFrameScriptObject_Variable@@",
+          "detail": "FUN_006462e0 allocates the node with the FrameScriptObject_Variable type and flag param_3|8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c35d0",
+      "size": 189,
+      "name": "FrameScriptObject_Variable_Hash_ReleaseBuckets",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks the live FrameScriptObject_Variable chain and each hash bucket, runs FUN_004c3750 once per bucket, frees the TSExplicitList storage when present, and zeros the count, capacity, and pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFrameScriptObject_Variable@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees *(this+0x1c) with the FrameScriptObject_Variable explicit-list type"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004b6020",
+      "why": "Deleting destructor calls unnamed FUN_00419e30 then operator delete; the only string is delete, so the class is not shown."
+    },
+    {
+      "addr": "0x004b9580",
+      "why": "Unlinks an intrusive list and optionally operator-deletes this; the only string is delete, so the node type is not shown."
+    }
+  ]
+}

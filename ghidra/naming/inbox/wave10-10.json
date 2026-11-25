@@ -1,0 +1,356 @@
+{
+  "batch": "wave10-10",
+  "functions": [
+    {
+      "addr": "0x00480780",
+      "size": 187,
+      "name": "WorldFrame_RecordPassesPickMask",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 when the guid at the record plus 0x18 fails TheTypedLookup; type 9 with pick bit 3 and type 0x19 with pick bit 4 return Player_UnitPassesPickMask, type 0x21 with bit 2 and type 0x81 with bit 6 return 1 when IsTargeting is clear and otherwise 0x006e62e0 or 0x006e6260, and every other type returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "The guid at the candidate plus 0x18 is looked up, then the type dword selects unit, player, game object, or corpse against the pick-mask bits."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00480780",
+          "detail": "Player_UnitPassesPickMask changes the unit and player result; IsTargeting clear returns 1 for types 0x21 and 0x81, and 0x006e62e0 or 0x006e6260 decides the targeting path."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Type 9 is a unit, 0x19 a player, 0x21 a game object, and 0x81 a corpse."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00480a50",
+      "size": 572,
+      "name": "WorldFrame_RayPickGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Transforms both ray points by the camera at this plus 0x65b8, walks the model list at this plus 0x31c, and submits records kept by 0x00480780 through 0x00480d90, calling 0x00480c90 first when the guid is not this plus 0x348; 0x007089c0 writes the distance to the out float and returns that hit guid, and a miss returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "Camera position at this plus 0x65b8 is subtracted from both points before TransformOfAPoint, and the list walk starts at this plus 0x31c."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00480a50",
+          "detail": "0x007089c0 is the call that can return 0; a nonzero hit stores the distance and the guid at the hit plus 0x18 is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00481540",
+      "size": 144,
+      "name": "WorldFrame_SyncModelRecord",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up and, when 0x00614ea0 has bit 0 clear and virtual plus 0x78 is nonzero, builds the model record in 0x004815d0 and returns 1; otherwise a nonzero model id at plus 0xdc or plus 0xd8 is cleared through 0x00710c50, and a failed lookup still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "TheTypedLookup of the guid gates both the 0x004815d0 build and the 0x00710c50 clear, and both arms return 1."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00481540",
+          "detail": "0x00614ea0 reads bit 0, virtual plus 0x78 must be nonzero before 0x004815d0, and a zero model id skips 0x00710c50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00482ad0",
+      "size": 316,
+      "name": "WorldFrame_FillDayNight",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Fills the day-night object from 0x006d48b0 with the elapsed argument, tick delta, camera position, and normalized facing, copies the active player position when TheTypedLookup mask 0x508 hits, and stores 0x006424c0, DayPhase, and 0x00642320 in the first three slots; a missed player leaves that position unchanged and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "The camera at this plus 0x65b8 supplies position and the normalized virtual plus 4 facing, and the elapsed argument is stored on the day-night object."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00482ad0",
+          "detail": "DayPhase fills the second slot after 0x006424c0 fills the first, and a zero active-player guid skips the position copy."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "0x006d48b0 is the day-night object getter, and DayPhase is the value the lighting bridge stores from that object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00482c10",
+      "size": 132,
+      "name": "WorldFrame_ApplyCameraFade",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the camera guid at this plus 0x65b8 is the active player, calls 0x005ec8e0, then looks that guid up and on a hit stores the byte times the scale at 0x008026c8 through 0x006151e0 at the object plus 0x100; a failed lookup skips the store, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "TheActivePlayerGetter is compared with the guid at the camera plus 0x88 before 0x005ec8e0, and 0x006151e0 receives the scaled byte only after TheTypedLookup."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-light.md",
+          "detail": "The float at 0x008026c8 has bits 0x3b808081 and scales a byte into a unit float."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-fog.md",
+          "detail": "World-frame plus 0x65b8 is the camera pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00482cd0",
+      "size": 107,
+      "name": "WorldFrame_TickObjectModel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up and, when type bit 3 is set, calls 0x0060a7f0 with the tick at this plus 0x65bc and returns 1; type bit 5 calls 0x005f8c90 with that tick, which reaches 0x0069e770 only when the object plus 0xe0 is set, and a miss or any other type returns 1 without those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "TheTypedLookup failure falls through to return 1, unit bit 3 takes 0x0060a7f0, and game-object bit 5 takes 0x005f8c90."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Bit 3 of the type dword is the unit bit and bit 5 is the game-object bit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00483340",
+      "size": 235,
+      "name": "WorldFrame_CopyGameObjModel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when TheTypedLookup misses, virtual plus 0x50 returns 0, or type bit 5 is clear; otherwise copies the model id at plus 0xdc or plus 0xd8, six dwords at plus 0x260, the scale product, and sixteen dwords from virtual plus 0x64 into the output and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "The copy into the caller buffer runs only after TheTypedLookup, virtual plus 0x50, and type bit 5 all succeed."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Bit 5 of the object type dword is the game-object bit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004959d0",
+      "size": 43,
+      "name": "WorldFrame_New",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates 0x65c0 bytes through 0x006462e0 at WorldFrame.h line 0xd1 and, when that pointer is nonzero, returns the WorldFrame built by 0x00481960; a null allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.h",
+          "detail": "0x006462e0 is called with size 0x65c0, this header, and line 0xd1, and a null result returns 0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x004959d0",
+          "detail": "The nonzero allocation is passed to WorldFrame_Construct at 0x00481960, which returns the world frame."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "0x00481960 is the world-frame constructor and stores the object at 0x00b4b2bc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7870",
+      "size": 233,
+      "name": "WorldMap_MapPosForGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Writes map coordinates for the guid: a TheTypedLookup hit takes virtual plus 0x14 and 0x004a7360 normalizes it after 0x005ea700, a miss uses shorts at plus 0x16 and plus 0x18 from 0x00496400 when byte plus 8 bit 0x20 is clear and the area index is live, and every rejected path leaves both outputs 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldMap.cpp",
+          "detail": "Both outputs are cleared first, and 0x004a7360 is the call that writes them on the lookup hit and on the accepted 0x00496400 record."
+        },
+        {
+          "kind": "wiki",
+          "at": "presentation.md",
+          "detail": "0x004a7360 normalizes a world position with the WorldMapArea edge floats, or zeros both results when either component falls outside 0 to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7a80",
+      "size": 148,
+      "name": "WorldMap_CreateArrowModel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When the arrow at 0x00b6e6b8 is null and the parent is nonzero, allocates 0x3dc at WorldMap.cpp line 0x32a, constructs it with 0x0076c8e0, sets Interface\\Minimap\\MinimapArrow.mdx, scales it, and calls 0x004a7b20 when plus 0x318 is set; a null parent or an existing arrow returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Interface\\Minimap\\MinimapArrow.mdx",
+          "detail": "Virtual plus 0x94 receives this model path after 0x0076c8e0 constructs the allocation stored at 0x00b6e6b8."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldMap.cpp",
+          "detail": "0x006462e0 allocates 0x3dc at line 0x32a, and a null result stores a null arrow before the model path is set."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Interface\\Minimap\\MinimapArrow.mdx is the player arrow model used by the world map."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7b80",
+      "size": 148,
+      "name": "WorldMap_CreateMiniArrowModel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When the mini arrow at 0x00b6e6bc is null and the parent is nonzero, allocates 0x3dc at WorldMap.cpp line 0x337, constructs it with 0x0076c8e0, sets Interface\\Minimap\\MinimapArrow.mdx, scales it, and calls 0x004a7b20 when plus 0x318 is set; a null parent or an existing arrow returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Interface\\Minimap\\MinimapArrow.mdx",
+          "detail": "Virtual plus 0x94 receives this model path on the object stored at 0x00b6e6bc, not the arrow at 0x00b6e6b8."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldMap.cpp",
+          "detail": "0x006462e0 allocates 0x3dc at line 0x337, a different line from the other arrow, and a null result stores a null mini arrow."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7c20",
+      "size": 189,
+      "name": "WorldMap_RefreshArrows",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Calls 0x007103d0 and 0x004a7b20 for each of the two arrow models whose plus 0x318 is set, then stores virtual plus 0x18 of the camera target from 0x004818f0 into both models at plus 0x39c; a null model skips its update, a failed lookup leaves the facing unchanged, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldMap.cpp",
+          "detail": "The two arrow globals are updated independently, and TheTypedLookup of the camera guid is what supplies the float stored at plus 0x39c."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-fog.md",
+          "detail": "0x004818f0 returns the camera pointer at the world frame plus 0x65b8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0220",
+      "size": 303,
+      "name": "UIMacros_KeepArchiveSpellIcon",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Keeps an Interface\\Icons name that starts with Ability_ or Spell_ and ends in .blp or .tga by stripping the suffix, copying it at UIMacros.h line 0x4b, and appending the pointer; any other name returns 1 before that copy, and the kept path also returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Interface\\Icons\\",
+          "detail": "The path is advanced by the length of Interface\\Icons\\ before the Ability_ and Spell_ prefix tests."
+        },
+        {
+          "kind": "string",
+          "at": ".blp",
+          "detail": "A name is copied only when the tail compares equal to .blp or .tga, and the copy is terminated at that suffix."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UIMacros.h",
+          "detail": "0x0064a620 copies the kept name with this header and line 0x4b, then the pointer is appended and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0350",
+      "size": 402,
+      "name": "UIMacros_KeepSpellIconFile",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 without appending when file-flag bit 0x10 is set or the name starts with neither Ability_ nor Spell_; otherwise it truncates a matched token, and when the name ends in .blp or .tga copies it at UIMacros.h line 0x4b onto the icon list, then returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Ability_",
+          "detail": "The path at the file record plus 8 is rejected unless it starts with Ability_ or Spell_."
+        },
+        {
+          "kind": "string",
+          "at": ".tga",
+          "detail": "After the token truncate, the tail must compare equal to .blp or .tga or the name is not copied."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UIMacros.h",
+          "detail": "0x0064a620 copies the kept name with this header and line 0x4b, and every path including a skipped directory returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f04f0",
+      "size": 237,
+      "name": "UIMacros_KeepIconFile",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 without appending when attribute bit 0x10 is set; otherwise, when the name ends in .blp or .tga, strips that suffix, copies the name at UIMacros.h line 0x4b, and appends it, and a name without those suffixes also returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".blp",
+          "detail": "The path at the file record plus 8 is copied only when its tail compares equal to .blp or .tga."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UIMacros.h",
+          "detail": "0x0064a620 copies that name with this header and line 0x4b, and the function returns 0 whether or not a pointer was appended."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

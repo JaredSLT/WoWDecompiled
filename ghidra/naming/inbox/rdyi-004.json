@@ -1,0 +1,335 @@
+{
+  "batch": "rdyi-004",
+  "functions": [
+    {
+      "addr": "0x007bfca0",
+      "size": 61,
+      "name": "cmemblock_FreeLockedUnlessMinus1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the pointer at +4 is nonzero, cmemblock_SourceLine362 and cmemblock::SourceFile supply the site and SMem3_FreeLockedAlways1 frees that pointer unless it is -1, then +4, +8, +0xc, and +0x10 are cleared; a zero pointer returns without freeing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007bfca0",
+          "detail": "SMem3_FreeLockedAlways1 is called with the pointer at +4 only when that pointer is neither 0 nor -1, and the four fields are then stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ce350",
+      "size": 156,
+      "name": "FT_Face_UnlinkSlotsFinalizeAndFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the optional code at +0x78, then FT_UnlinkFaceSlot54AndFree until +0x54 is zero, FT_List_Finalize, clears +0x58, calls optional +0x30 and the code at memory +0x34, then Module_CallDone18AndClear and FT_Mem_FreeAndClear twice, and returns nothing; a null hook is skipped.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007ce350",
+          "detail": "The +0x54 loop is FT_UnlinkFaceSlot54AndFree, +0x58 is stored 0 after FT_List_Finalize, and the two frees are FT_Mem_FreeAndClear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cef70",
+      "size": 98,
+      "name": "FT_RemoveRendererOrErr21Or22",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x21 when the library is null and 0x22 when the pointer is absent from the array at +0x10; a match shrinks the count at +0xc, slides the tail down, stores 0 in the vacated slot, and FT_Renderer_UnlinkFinalizeAndFree runs before returning 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007cef70",
+          "detail": "The count at +0xc is decremented only after a pointer match, then FT_Renderer_UnlinkFinalizeAndFree is the only call and the return is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d5720",
+      "size": 20,
+      "name": "thunk_Gray_DrawConicSplitOrLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the second argument to Gray_DrawConicSplitOrLines and returns nothing; that callee is the only call and its result is ignored.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007d5720",
+          "detail": "The body is a single call to Gray_DrawConicSplitOrLines with param_2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d59a0",
+      "size": 24,
+      "name": "thunk_Gray_DrawCubicSplitOrLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the second and third arguments to Gray_DrawCubicSplitOrLines and returns nothing; that callee is the only call and its result is ignored.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007d59a0",
+          "detail": "The body is a single call to Gray_DrawCubicSplitOrLines with param_2 and param_3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d8fa0",
+      "size": 1134,
+      "name": "Face_LoadBe20000ThenFmtRows",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If both calls through +0x1f8 are nonzero their code is returned; otherwise a big-endian pair other than version 0x20000 with count below 0x10000 returns 3, stream or FT_Mem_AllocZero failures return that code, FT_Stream_UnpackFieldsByCodes fills stride-0x30 records, Face_LoadFmtOffsetOrBe16Rows loads each row, and success stores the count at +0x260 and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007d8fa0",
+          "detail": "Cursor20_ReadBe32OrZero must yield 0x20000 and a count below 0x10000 or the function returns 3; Face_LoadFmtOffsetOrBe16Rows is returned immediately when nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007db4e0",
+      "size": 826,
+      "name": "Raster_WalkOnConicCubicTags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks outline tags masked by 3, sending on-points to Raster_LineEndNewOrFillProfile, conics to Raster_DecomposeConicStack, and cubics to Raster_RenderCubicStack, and returns 1 when a callee is nonzero or a bad tag stores 0x14 at +0x30, otherwise 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007db4e0",
+          "detail": "Tag low bits select Raster_LineEndNewOrFillProfile, Raster_DecomposeConicStack, or Raster_RenderCubicStack, and the reject path stores 0x14 at +0x30 before returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dd5a0",
+      "size": 52,
+      "name": "Outline_CloseOnceAppendNearSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when byte +0x50 is already set; otherwise it stores 1 there, Outline_EndContourGrowOne_NearSpan runs, and a zero result is replaced by the return of Outline_GrowAppendFlag1NearSpan.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007dd5a0",
+          "detail": "The +0x50 byte gates both calls, and Outline_GrowAppendFlag1NearSpan runs only when Outline_EndContourGrowOne_NearSpan returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e2510",
+      "size": 52,
+      "name": "Outline_CloseOnceAppendNearAf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when byte +0x50 is already set; otherwise it stores 1 there, Outline_EndContourGrowOne_NearAf runs, and a zero result is replaced by the return of Outline_GrowAppendFlag1NearAf.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e2510",
+          "detail": "The +0x50 byte gates both calls, and Outline_GrowAppendFlag1NearAf runs only when Outline_EndContourGrowOne_NearAf returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e2d10",
+      "size": 320,
+      "name": "FT_af_latin_metrics_init_widths",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the counts at +4 and +8, returns 0 when FT_Face_ForwardCharmapMethod is 0, and otherwise returns the error from FT_LoadGlyphIndexOrRender or AF_FillSegmentsFromOutlOr6; on success Contour_BuildModePairBandRecords, Contour_LinkClosestOppositeRecords, and FT_af_latin_SortIntsAsc feed a minimum stored divided by 5 at +0x14, using 0x32 when none was under 32000.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e2d10",
+          "detail": "FT_LoadGlyphIndexOrRender and AF_FillSegmentsFromOutlOr6 decide the returned error, and the sorted link minimum is stored divided by 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4650",
+      "size": 16,
+      "name": "AF_WalkStrideCLinksThenInterp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Or40Or80WhileWalkingStrideCLinks and then AF_OrLinksInterpThenLinkRuns and returns nothing; neither result is tested, so there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e4650",
+          "detail": "The body is Or40Or80WhileWalkingStrideCLinks followed by AF_OrLinksInterpThenLinkRuns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ee040",
+      "size": 659,
+      "name": "XML_normal_cdataSectionTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a normal-encoding span for a ]> close, returning a short-buffer code when the input is exhausted, 0 when the close is stored through the out pointer, 7 for a newline class, and 6 when a multibyte check fails; byte class 2 returns XML_normal_ScanPiCdataEndContent and class 3 returns XmlScanNameOrCharRef.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007ee040",
+          "detail": "Bytes 0x5d and 0x3e are the close that returns 0, and the only named calls are XML_normal_ScanPiCdataEndContent and XmlScanNameOrCharRef."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f20d0",
+      "size": 968,
+      "name": "XML_little2_contentTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Classifies little-endian pairs with XML_unicode_byte_type and returns that scan, sending PI to XML_little2_scanPi, comments to XML_little2_scanComment, CDATA opens to XML_little2_CdataSectOpenTok, end tags to XML_little2_scanEndTag, and names to XML_little2_ScanAttsNameUntilGt, or a short-buffer code when the pair does not fit.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f20d0",
+          "detail": "XML_unicode_byte_type selects XML_little2_scanPi, XML_little2_scanComment, XML_little2_CdataSectOpenTok, XML_little2_scanEndTag, or XML_little2_ScanAttsNameUntilGt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fe71",
+      "size": 45,
+      "name": "Crt_TextLd12ThenCvtGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses the text through Crt_ParseTextToLd12 into a 12-byte local with four zero flags, then Crt_Ld12CvtByGlobalDesc writes the converted value to the destination and the function returns nothing; neither call's result is tested.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040fe71",
+          "detail": "Crt_ParseTextToLd12 is called with flags 0,0,0,0 and Crt_Ld12CvtByGlobalDesc consumes the local into param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fe9e",
+      "size": 46,
+      "name": "Crt_TextLd12ThenRoundFloat10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses the text through Crt_ParseTextToLd12 into a 12-byte local with the first flag 1 and the rest 0, then Crt_Round96Bias40ToFloat10 writes the rounded value to the destination and the function returns nothing; neither call's result is tested.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040fe9e",
+          "detail": "Crt_ParseTextToLd12 is called with flags 1,0,0,0 and Crt_Round96Bias40ToFloat10 consumes the local into param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fecc",
+      "size": 45,
+      "name": "Crt_TextLd12ThenCvtFixed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses the text through Crt_ParseTextToLd12 into a 12-byte local with four zero flags, then Crt_Ld12CvtByFixedDesc writes the converted value to the destination and the function returns nothing; neither call's result is tested.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040fecc",
+          "detail": "Crt_ParseTextToLd12 is called with flags 0,0,0,0 and Crt_Ld12CvtByFixedDesc consumes the local into param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004116c1",
+      "size": 60,
+      "name": "Crt_TextLd12RoundOrStatusBit2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the status from Crt_ParseTextToLd12 after parsing into a 12-byte local with the caller flag and three zeros, and ORs bit 2 when Crt_Round96Bias40ToFloat10 returns 1; any other round result leaves the parse status unchanged.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004116c1",
+          "detail": "Crt_Round96Bias40ToFloat10 returning 1 ORs 2 into the status returned by Crt_ParseTextToLd12."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004189d0",
+      "size": 276,
+      "name": "CDataStore_AppendDwordCountOrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies a dword count into the cursor window, growing through virtual +0xc when the cursor is outside it, and returns this; a null source with a nonzero count calls SErr_SetCachedError(0x57) and returns this without writing, while a null source and zero count does nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004189d0",
+          "detail": "SErr_SetCachedError(0x57) runs only for a null source and a nonzero count, and the copy advances the cursor at +0x10 by the aligned dword span."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418af0",
+      "size": 276,
+      "name": "CDataStore_AppendDwordCountOrErr57_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies a dword count into the cursor window, growing through virtual +0xc when the cursor is outside it, and returns this; a null source with a nonzero count calls SErr_SetCachedError(0x57) and returns this without writing, while a null source and zero count does nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00418af0",
+          "detail": "SErr_SetCachedError(0x57) runs only for a null source and a nonzero count, and the copy advances the cursor at +0x10 by the aligned dword span."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004106c3",
+      "why": "Listing is only an SEH epilogue that returns 0 and does not show LCMapStringW, WideCharToMultiByte, or any store."
+    },
+    {
+      "addr": "0x00410847",
+      "why": "Listing is only an SEH epilogue that returns 0 and does not show MultiByteToWideChar, GetStringTypeW, or any store."
+    },
+    {
+      "addr": "0x00414020",
+      "why": "Listing is only an SEH epilogue that returns 0 and does not show GetStringTypeA, Crt_Memmove_Alt, or any store."
+    },
+    {
+      "addr": "0x00414bf6",
+      "why": "Listing is only an SEH epilogue that returns 0 and does not show GetLocaleInfoA, MultiByteToWideChar, or any store."
+    },
+    {
+      "addr": "0x00414d0f",
+      "why": "Listing is only an SEH epilogue that returns 0 and does not show GetLocaleInfoW, WideCharToMultiByte, or any store."
+    },
+    {
+      "addr": "0x00415209",
+      "why": "Listing is only an SEH epilogue that returns 0 and does not show MultiByteToWideChar, CompareStringW, or any store."
+    }
+  ]
+}

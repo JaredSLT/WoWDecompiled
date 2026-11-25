@@ -1,0 +1,351 @@
+{
+  "batch": "str-002",
+  "functions": [
+    {
+      "addr": "0x00730ea0",
+      "size": 1300,
+      "name": "zlib_inflate",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Inflates one zlib or gzip stream and returns 0, 2, -2, -4, or -5; a bad method, window, flags, header check, or header crc mismatch is stored on the stream and that path returns an error instead of continuing through FUN_00735160.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "unknown compression method",
+          "detail": "State 0 rejects a method other than 8 and stores this message."
+        },
+        {
+          "kind": "string",
+          "at": "invalid window size",
+          "detail": "A window larger than the stream max stores this message."
+        },
+        {
+          "kind": "string",
+          "at": "incorrect header check",
+          "detail": "A failed zlib header check stores this message."
+        },
+        {
+          "kind": "string",
+          "at": "header crc mismatch",
+          "detail": "A gzip header check that does not match stores this message and takes the error path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00733040",
+      "size": 1551,
+      "name": "zlib_deflate",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deflates one flush into the output buffer and returns 0, 1 when the pending buffer is empty, or 0xfffffffe or 0xfffffffb; a null stream or bad flush stores stream error, an empty out buffer stores buffer error, and FUN_007354a0 or FUN_00735350 emits the block.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "stream error",
+          "detail": "A null stream, missing state, or flush outside 0..4 stores stream error and returns 0xfffffffe."
+        },
+        {
+          "kind": "string",
+          "at": "buffer error",
+          "detail": "A zero avail_out stores buffer error and returns 0xfffffffb."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073b160",
+      "size": 8707,
+      "name": "BZ2_decompress",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the bzip2 decompress state machine on the stream and returns 0, or sets state 2 and returns after FUN_00736d60 on an unhandled state; when verbosity is above 1 at the run-length stage it calls FUN_0073f3fa with rt+rld.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "rt+rld",
+          "detail": "Passed to FUN_0073f3fa only when param_1[0xc] is greater than 1 after the inverse transform."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00742ba5",
+      "size": 1825,
+      "name": "CRT_output_null",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats one printf-style string into the caller output and returns the written count, or a negative count once the writer fails; a null %s or %Z argument is replaced by the (null) placeholder before _strlen.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "(null)",
+          "detail": "A null narrow %s or %Z pointer is replaced by PTR_DAT_008761c0, the (null) literal."
+        },
+        {
+          "kind": "call",
+          "at": "(null)",
+          "detail": "Format classes include %c %d %i %o %p %s %u %x %n and floating conversions, written through FUN_007432e6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00770f40",
+      "size": 1329,
+      "name": "CSimpleFontString_LoadXML",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads a FontString XML node onto this and returns, applying inherits, text, bytes, maxLines, justify, color, and shadow; a missing inherited node, a missing FontHeight, or a failed font file load reports through the status object and returns on the height error.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "FontString %s: Unable to load font file %s",
+          "detail": "Reported when FUN_007714f0 fails to load the font file."
+        },
+        {
+          "kind": "string",
+          "at": "Couldn't find inherited node: %s",
+          "detail": "Reported when inherits names neither a font nor a node."
+        },
+        {
+          "kind": "call",
+          "at": "inherits",
+          "detail": "Text goes through CSimpleFontString_SetText and bytes through CSimpleFontString_SetBytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077e8d0",
+      "size": 2025,
+      "name": "CSimpleTexture_BuildBackdrop",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds backdrop CSimpleTexture pieces for this frame from the XML node and returns; a null node calls FUN_0064e850(0x57) and returns, and a failed CDataAllocator_Alloc stores a null texture instead of calling FUN_0076fc40.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleTexture@@",
+          "detail": "Each piece is allocated with this RTTI string and constructed by FUN_0076fc40."
+        },
+        {
+          "kind": "call",
+          "at": ".?AVCSimpleTexture@@",
+          "detail": "Edge flags at this+0x3c select center, sides, and corners, then CLayoutFrame_SetPoint anchors them."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00783c30",
+      "size": 1265,
+      "name": "CSimpleFont_LoadXML",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads a Font XML node onto this and returns after virtual +0x14; a missing inherited font, a missing FontHeight, or a failed HTEXTFONT_find_or_insert reports through the status object and returns on the height error.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Font %s: Unable to load font file %s",
+          "detail": "Reported when HTEXTFONT_find_or_insert cannot load the file."
+        },
+        {
+          "kind": "string",
+          "at": "Couldn't find inherited font: %s",
+          "detail": "Reported when the inherits name misses the font table."
+        },
+        {
+          "kind": "string",
+          "at": "Font %s: Missing font height in %s element",
+          "detail": "A non-positive FontHeight reports this and returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00401030",
+      "size": 27,
+      "name": "operator_delete",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees a pointer and returns; a null pointer returns without calling FUN_00646430, and a non-null pointer is passed to that delete helper with the delete filename.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 is called with s_delete_0082e1f8 only when the pointer is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00401d90",
+      "size": 68,
+      "name": "BufTriple_scalar_dtor_delete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the scalar deleting destructor for a three-field buffer object and returns this; when field +0xc is not -1 it calls the closer with the three fields, and flag bit 0 calls FUN_00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete filename to FUN_00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The packet callee CDataStore_FreeBuffer matches the three-pointer closer used when +0xc is not -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00401ee0",
+      "size": 443,
+      "name": "ShutdownToGlue_charselect",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Tears the live world down and returns; when DAT_00882734 is 0 it returns immediately, otherwise it deletes the object list, calls GameUI_LeaveWorld and Teardown, and calls Glue when the second argument is nonzero.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "charselect",
+          "detail": "Packet string on this shutdown, which can re-enter glue."
+        },
+        {
+          "kind": "string",
+          "at": "login",
+          "detail": "Packet string on the same leave-world path."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Each live object and the list itself are passed to FUN_00646430 with delete."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "GameUI_LeaveWorld and Teardown run before the Glue call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402210",
+      "size": 161,
+      "name": "ProbeDataDirectory",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Chooses the Data directory and returns; FUN_004022c0 selects DAT_0088273c as 0, 1, or 2, and both paths call FUN_00648920 with the Data\\ prefix.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Data\\",
+          "detail": "FUN_00648920 receives PTR_s_Data__0082e124 on every path."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "boot.md names 0x00402210 as the data-directory probe after the command-id copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402320",
+      "size": 37,
+      "name": "FormatDataPrefix_ss",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats a data-archive path and returns; it calls FUN_0064a7f0 with the %s%s format, the prefix selected by the index, and the name, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s%s",
+          "detail": "The only callee is FUN_0064a7f0 with DAT_0082e424 and the Data\\ prefix table."
+        },
+        {
+          "kind": "wiki",
+          "at": "archives.md",
+          "detail": "archives.md says 0x00402320 joins Data\\ plus a name with %s%s before the archive open."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402840",
+      "size": 437,
+      "name": "FrameBegin_RegisterM2CVars",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Registers the eight M2 scene cvars and returns 1; each name is stored by CVar_find_or_insert, then FUN_00402ad0 runs, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "M2UseZFill",
+          "detail": "One of the eight M2 cvars registered through CVar_find_or_insert before FUN_00402ad0."
+        },
+        {
+          "kind": "string",
+          "at": "M2FasterDebug",
+          "detail": "Last of the M2 cvar names on this registration."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "M2UseZFill through M2FasterDebug are the registrations whose stored pointers match this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402aa0",
+      "size": 43,
+      "name": "IntrusiveList_scalar_dtor_delete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the scalar deleting destructor and returns this; FUN_00419e30 unlinks the node, and flag bit 0 then calls FUN_00646430 with delete when this is non-null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete filename to FUN_00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "FUN_00419e30 runs first and clears the intrusive links."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402ad0",
+      "size": 195,
+      "name": "StartupTail_movieCvar",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Finishes client startup and returns; it calls CharacterComponent_Init, TheFactory, and InputControl_RegisterJoystick, and when the movie cvar field +0x28 is 1 it calls ConsoleVar_Set, with no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "movie",
+          "detail": "The gate reads the movie cvar record at DAT_008826e0 before ConsoleVar_Set."
+        },
+        {
+          "kind": "string",
+          "at": "login",
+          "detail": "Packet string on this startup tail, which also calls SERVER_ALERT_URL and the glue-side inits."
+        },
+        {
+          "kind": "call",
+          "at": "movie",
+          "detail": "ConsoleVar_Set runs only when the movie record +0x28 equals 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,235 @@
+{
+  "batch": "str-007",
+  "functions": [
+    {
+      "addr": "0x0042a320",
+      "size": 86,
+      "name": "AssertCodePtrInText",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns nothing: when the recorded range is unset it calls 0x0042a380, and a pointer outside that range is formatted as Invalid function pointer and passed to 0x0064d0e0, while an in-range pointer returns without that call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid function pointer: %p",
+          "detail": "The only formatted argument is the pointer, and 0x0064d0e0 receives that buffer only when the pointer is outside the recorded range."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a380",
+      "size": 133,
+      "name": "LocatePeTextSection",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns nothing: 0x0064cc60 supplies the image, _strncmp matches the .text section name, and a match stores the section start and end, while no match calls 0x0064d0e0 with Unable to find .text section.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".text",
+          "detail": "_strncmp compares each section name to .text for 8 bytes and stores that section's mapped start and end."
+        },
+        {
+          "kind": "string",
+          "at": "Unable to find .text section",
+          "detail": "0x0064d0e0 is called with this string when the section loop ends without a match."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b650",
+      "size": 31,
+      "name": "FormatFontsPath",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns nothing: the only call is 0x0064a7f0, which writes the Fonts directory and the caller name with the %s\\%s format into the caller buffer, and there is no failure path in this function.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Fonts",
+          "detail": "Fonts is the directory argument passed with the caller name to 0x0064a7f0."
+        },
+        {
+          "kind": "string",
+          "at": "%s\\%s",
+          "detail": "This is the only format string, and the function returns after that one call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042e510",
+      "size": 14,
+      "name": "OsGuiPointer_Lookup",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the result of the routine at 0x008824d4 for the caller argument and the OsGuiPointer key; this function has no other callee and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OsGuiPointer",
+          "detail": "The only call passes the argument and this key to the routine at 0x008824d4, and callers treat a null result as no object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042e600",
+      "size": 37,
+      "name": "OsGuiMenu_FreeHotkeys",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns nothing: DestroyMenu releases the HMENU at +4, and a non-null OsGuiMenuHotkey block at +0x30 is freed by 0x00646430, while a null block skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUOsGuiMenuHotkey@@",
+          "detail": "0x00646430 frees the block at +0x30 with this type name and count -2 only when that pointer is non-null, after DestroyMenu of the menu at +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042fcc0",
+      "size": 14,
+      "name": "OsGuiPointer_Release",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: the only call passes the object and the OsGuiPointer key to the routine at 0x008824e0, and window teardown calls this before DestroyWindow, with no failure path in this function.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OsGuiPointer",
+          "detail": "The only call passes the argument and this key to 0x008824e0, and 0x00430bd0 calls it immediately before DestroyWindow."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430bd0",
+      "size": 65,
+      "name": "OsGuiWnd_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns nothing: it installs vtable 0x00801818, and when +8 is 0 it calls OsGuiPointer_Release then DestroyWindow on the HWND at +0x14; a non-null menu at +0x20 is destroyed by 0x0042e600 and freed with delete through 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A non-null menu pointer at +0x20 is passed to 0x0042e600 and then to 0x00646430 with delete and count -1."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "The vtable is set to 0x00801818. OsGuiPointer_Release and DestroyWindow of the HWND at +0x14 run only when +8 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004328a0",
+      "size": 79,
+      "name": "OsGuiTree_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns nothing: it installs vtable 0x00801be0, 0x004337f0 destroys the image list at +0x5c, ImageList_Destroy releases the list at +0x2c, a set OsGuiTreeItemParams block at +0x8c and a set block at +0x38 are freed by 0x00646430, then 0x00430bd0 destroys the window.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUOsGuiTreeItemParams@@",
+          "detail": "0x00646430 frees the pointer at +0x8c with this type name and count -2 when it is non-null, after both image lists are destroyed and before 0x00430bd0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432700",
+      "size": 43,
+      "name": "OsGuiTree_DeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x004328a0 to destroy the tree window, and when the low bit of the flag is set and this is non-null frees it with delete through 0x00646430, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 receives this, delete, and count -1 only when the flag's low bit is set and this is non-null, after 0x004328a0."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "The only destructor call is 0x004328a0, which frees OsGuiTreeItemParams and both image lists before the window teardown."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00430940",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x00431300",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x004313d0",
+      "why": "Scalar deleting destructor of unnamed 0x00431430; the listing has only the delete string."
+    },
+    {
+      "addr": "0x004315c0",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x00431740",
+      "why": "Scalar deleting destructor of unnamed 0x00431770; the listing has only the delete string."
+    },
+    {
+      "addr": "0x00431880",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x00431ce0",
+      "why": "Scalar deleting destructor of unnamed 0x00431d10; the listing has only the delete string."
+    },
+    {
+      "addr": "0x00431f70",
+      "why": "Scalar deleting destructor of unnamed 0x00431fa0; the listing has only the delete string."
+    },
+    {
+      "addr": "0x00432350",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x00432550",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x004325f0",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x00434060",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x004343d0",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x00434540",
+      "why": "Scalar deleting destructor: the listing only calls 0x00430bd0 and operator delete, with no class string."
+    },
+    {
+      "addr": "0x00434740",
+      "why": "Scalar deleting destructor of unnamed 0x00434770; the listing has only the delete string."
+    },
+    {
+      "addr": "0x00434d40",
+      "why": "Scalar deleting destructor of unnamed 0x00434da0; the listing has only the delete string."
+    }
+  ]
+}

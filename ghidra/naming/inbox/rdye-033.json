@@ -1,0 +1,411 @@
+{
+  "batch": "rdye-033",
+  "functions": [
+    {
+      "addr": "0x007b11b0",
+      "size": 699,
+      "name": "CParticleEmitter2_Construct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the emitter, stores vtable 0x0081d83c, calls CParticleEmitter2_InitDefaults twice, reseeds through CRndSeed::SetSeed from two _rand results, and returns this; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b11b0",
+          "detail": "Vtable store is 0x0081d83c, two InitDefaults calls, then CRndSeed::SetSeed of the combined _rand pair, and the pointer is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b22b0",
+      "size": 357,
+      "name": "CParticleEmitter2_InitParticleNoiseVel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a clamped random lifetime and a noise-scaled velocity, optionally transforms the origin through Vec3_TransformMat4Copy and Ramp_StoreLerpSumAt8IfCallback when flag 0x1ac lacks 0x100, snaps tiny velocity components to zero, and returns; SampleScaledStateNoise supplies the speed.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b22b0",
+          "detail": "CRandom::uint32 scales the lifetime at slot 7; SampleScaledStateNoise times the InDIt direction plus the emitter velocity is stored at slots 4 through 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b28e0",
+      "size": 223,
+      "name": "Particle_SpinQuatThenIntegrate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the spin vector at +0x30 is longer than the epsilon, builds a sine-cosine quaternion and stores the Hamilton product at +0x20 through StoreQuatHamiltonProduct, then IntegrateMotion_ReturnCull advances the particle by dt and returns; a short spin skips the quaternion store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b28e0",
+          "detail": "Length of floats at +0x30,+0x34,+0x38 gates the four stores at +0x20 from StoreQuatHamiltonProduct before IntegrateMotion_ReturnCull."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b4510",
+      "size": 801,
+      "name": "CParticleEmitter2_SubmitParticleModel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after M2Model_StoreField1d8Or50(0) when the age test fails; otherwise RampBytes_LerpOrCintrin2 colors the particle, a quaternion becomes a scaled matrix through C33Matrix_StoreNine and Mat44_ScaleBasisUniform, Mat4_CopyProduct16 applies a parent when required, and the matrix, color, and alpha are stored before a 1 return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b4510",
+          "detail": "Early path stores model field 0 and returns 0; the success path stores the matrix, Unit_C color and alpha, then model field 1 and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5550",
+      "size": 816,
+      "name": "CParticleEmitter2_SpawnFromAccumulator",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears flag 0x20 while reviving truncated particles, and when flags 1 and 2 are set accumulates rate times dt, emits that many slots, and if flag 0x1000 lerps a random point through C3Vector_StoreXYZ and CRandom::uint32 before subtracting the emit count; a zero free list stops the loop.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b5550",
+          "detail": "Flag 0x20 is cleared, the accumulator at slot 2 grows by ReturnStaticFloat87d5fc times rate times dt, and TheTruncateItCalls limits how many free indices are moved."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b6440",
+      "size": 83,
+      "name": "Array8_DecCountIfNonzero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the count at +0x1c is zero; otherwise the 8-byte move length passed to Crt_Memmove_Alt is zero, the count is decremented, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b6440",
+          "detail": "Count at +0x1c is compared with zero and, on the success path, stored back one smaller; the memmove byte count is (count - (count-1)) - 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b6c30",
+      "size": 715,
+      "name": "Trail28_LerpEndsAndAdvance",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Blends two endpoint pairs by the complement of the parameter and by the parameter through C3Vector_StoreXYZ, writes both results into the stride-0x28 slot at the index in +0x14, stores the tag dword, advances that index through AdvanceIndexWrapAt8, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b6c30",
+          "detail": "The slot at base +0x40 plus index +0x14 times 0x28 receives both blended vectors, and Vec3_StoreSum supplies the second before the index advances."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b7b70",
+      "size": 29,
+      "name": "M2Ribbon_SetTileIfChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the tile index already equals the argument; otherwise it stores the argument at +0x158 and M2Ribbon_StoreTexTileRect refreshes the rectangle.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b7b70",
+          "detail": "Field +0x158 is compared with the argument and written only on a mismatch, which is also the only call to M2Ribbon_StoreTexTileRect."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b7bc0",
+      "size": 594,
+      "name": "Vec3x4_TransformRowsAndSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies the four consecutive vectors at +0x7c by the argument matrix and calls Vec3_TransformMat4Copy once more for each entry counted at +0x3c, then returns; a zero count skips that loop.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b7bc0",
+          "detail": "Rows at +0x7c, +0x88, +0x94, and +0xa0 are overwritten by matrix products, and Vec3_TransformMat4Copy is repeated while the counter is below +0x3c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8d70",
+      "size": 966,
+      "name": "CParticleEmitter2_Sphere_InitParticle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a random lifetime and a spherical position from the radius and two angles through C3Vector_StoreXYZ, sets velocity from SampleScaledStateNoise or from Vec4_MulMat4 and TransformOfAPoint when flag 0x100 is clear, optionally adds a random emitter velocity when flag 0x400 is set, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007b8d70",
+          "detail": "CRandom::uint32 fills lifetime slot 7 and the sphere sample using fields +0x290, +0x298, +0x29c, and +0x2a0, then slots 0 through 6 are stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007bbab0",
+      "size": 74,
+      "name": "Mat34_ReplaceByAxisAngleProduct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an axis-angle matrix through Mat34_AxisAngle, replaces this with the Mat34_Multiply product, copies the twelve floats back, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007bbab0",
+          "detail": "Mat34_Multiply returns the product that the six-iteration copy writes back over the original twelve floats."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007bbc80",
+      "size": 183,
+      "name": "Vec3_FlatnessAndAxisAzimuth",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the largest-axis component, the normalized gap between Vec3_LargestAbsAxis and Vec3_SmallestAbsAxis, and a wrapped azimuth from the other two components, or -1 when that gap is zero, and returns; there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007bbc80",
+          "detail": "param_2[2] is the largest-axis component, param_2[1] is the normalized gap, and param_2[0] is the scaled azimuth or -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007bd6c0",
+      "size": 50,
+      "name": "Mat4_InverseScaledByRecip",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Replaces the scale with its reciprocal, inverts a matrix through TheInverse, scales that result through Mat4_Scale, and returns the first argument; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007bd6c0",
+          "detail": "The scale is divided into the unit global, TheInverse fills a local matrix, Mat4_Scale consumes the reciprocal, and param_1 is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007bd700",
+      "size": 280,
+      "name": "Mat44_StoreRigidInverse",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transposes the 3x3 through two C33Matrix_StoreNine calls, applies the negated translation through Mat44_AddTransformedOffset, copies sixteen floats to the destination, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007bd700",
+          "detail": "The second C33Matrix_StoreNine call is fed the transpose order, translation slots 0xc through 0xe are negated, and sixteen floats are copied out."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007be2a0",
+      "size": 121,
+      "name": "Mat33_StoreCofactorTimesRecip",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Divides the scale into a reciprocal, reads the cofactor matrix from Mat33_StoreCofactor, stores each of the nine products, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007be2a0",
+          "detail": "Each of the nine destination floats is the reciprocal times one component returned by Mat33_StoreCofactor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007be730",
+      "size": 57,
+      "name": "Mat3_ReplaceByAxisAngleProduct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an axis-angle matrix through Mat3_StoreAxisAngle, replaces this with TheProduct, copies nine floats back, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007be730",
+          "detail": "TheProduct of the axis-angle matrix is copied back with a nine-float loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007bf4b0",
+      "size": 374,
+      "name": "Mat33_StoreThreeAngleProduct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds three sine-cosine planes from the three angles, multiplies them with TheProduct, stores the nine floats through C33Matrix_StoreNine, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007bf4b0",
+          "detail": "Two TheProduct calls combine the three angle planes, and C33Matrix_StoreNine writes the nine floats that are copied to the destination."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007bfaa0",
+      "size": 119,
+      "name": "ByteFill_AlignDwordMiddle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills the unaligned head and tail bytes with the fill byte and fills the aligned middle through DwordFill_ByByteCount, then returns; a zero middle length skips that call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007bfaa0",
+          "detail": "Head and tail bytes are stored directly, and DwordFill_ByByteCount receives only the length that is a multiple of four."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c0120",
+      "size": 77,
+      "name": "Quat_FromMat3Transpose",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Repacks the nine matrix elements in transpose order and passes them to Quat_FromMat3Trace, which writes the quaternion, then returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007c0120",
+          "detail": "Elements 0,3,6,1,4,7,2,5,8 are packed into the local matrix before the only call, Quat_FromMat3Trace."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c1450",
+      "size": 282,
+      "name": "Aabb6_MinMaxOfVec3Span",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns six zeros when the count is zero; otherwise folds each point into a min corner through C3Vector_StoreXYZ and a max corner through Vec3_StoreMax and returns that six-float box.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007c1450",
+          "detail": "A zero count stores six zeros; a positive count copies six floats built from C3Vector_StoreXYZ mins and Vec3_StoreMax maxes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c2c40",
+      "size": 580,
+      "name": "RayTri_BarycentricWithinSlack",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds triangle edges and a cross through C3Vector_StoreXYZ and returns 0 when the denominator is out of range or a barycentric weight leaves the slack interval; otherwise stores the optional hit and barycentric outputs and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007c2c40",
+          "detail": "C3Vector_StoreXYZ forms both edges and the cross, the denominator gate returns 0, and a hit optionally stores one float and two barycentric floats before returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c4f30",
+      "size": 77,
+      "name": "MoveFlag_StoreWrappedAngle1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls MoveFlag_Signed9cFrom10or20 only when the third argument is zero, stores the thunk___cintrindisp2 result at +0x1c after adding a constant when it is negative, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007c4f30",
+          "detail": "The wrapped thunk___cintrindisp2 result is the only store, at +0x1c, and the move-flag helper runs only for a zero third argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c4f80",
+      "size": 79,
+      "name": "MoveFlag_IntegratePitchClampPi2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds MoveFlag_Signed9cFrom40or80 times the argument to the pitch at +0x54, clamps the sum to the negative or positive half-pi constants, stores it at +0x20, and returns; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007c4f80",
+          "detail": "Field +0x20 becomes 0xbfc90fdb, the integrated sum, or 0x3fc90fdb after MoveFlag_Signed9cFrom40or80 is scaled and added to +0x54."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c4fd0",
+      "size": 422,
+      "name": "Move_ApplyTurnPlusPitch",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Applies turn and pitch for one step: MoveFlag_Signed9cFrom10or20 supplies the turn rate unless a turn pointer is passed, MoveFlag_Signed9cFrom40or80 supplies the pitch rate, clampTime corrects Z only past an epsilon, and the delta is written to the output vector; there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-sim.md",
+          "detail": "re-sim.md names 0x007c4fd0 the 422-byte turn-plus-pitch applier whose Z correction is clampTime."
+        },
+        {
+          "kind": "wiki",
+          "at": "re2-move.md",
+          "detail": "re2-move.md defines clampTime from the pitch rate at 0x007c5c90 and the half-pi bounds, matching the stores into the output vector."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5180",
+      "size": 308,
+      "name": "Move_ApplyPitchOnly",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Applies pitch only: MoveFlag_Signed9cFrom40or80 scales the step, clampTime corrects Z past an epsilon of half pi, and the sine-cosine delta is written to the output vector; there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-sim.md",
+          "detail": "re-sim.md names 0x007c5180 the 308-byte pitch-only applier and calls its Z-correction term clampTime."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

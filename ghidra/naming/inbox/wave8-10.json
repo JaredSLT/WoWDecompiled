@@ -1,0 +1,287 @@
+{
+  "batch": "wave8-10",
+  "functions": [
+    {
+      "addr": "0x005edba0",
+      "size": 217,
+      "name": "Player_C_ItemBagAndSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns true after writing the container byte and slot of the item, or false when that container guid is absent from the inventory at +0x1d3c, the container lookup fails, or the item is missing from the container list; a container guid equal to this guid writes 0xff and the index from 0x005e13b0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The container lookup is asserted in Player_C.cpp at line 0x23f2."
+        },
+        {
+          "kind": "call",
+          "at": "0x005edba0",
+          "detail": "0x005e13b0 returns the inventory index of a guid, or 0xff, and the other arm searches the guid list from virtual +0x10; callers 0x005edc80 and 0x005edd60 then send opcode 0xac."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_OPEN_ITEM is opcode 0x00AC, bag and slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ede00",
+      "size": 155,
+      "name": "Player_C_BagFamilyError",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after 0x00496720 shows message 0x118 with the localized ItemBagFamily name for the bag-family id 0x005da050 reads at item-cache +0x1d0, and returns 0 when the slot is 0xff, the item is missing, or the id is outside the ItemBagFamily id index.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The item lookup is asserted in Player_C.cpp at line 0x2429."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ede00",
+          "detail": "The slot indexes the guid array at +0x1d3c, and a row from the id index freed by ItemBagFamily_FreeTable supplies the locale string at +4."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "The last uint32 of the item record, at +0x1d0, is bag family."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005edf30",
+      "size": 130,
+      "name": "Player_C_ContentSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the byte index of param_3's guid in the guid list from virtual +0x10 of the object looked up by the two guid arguments, or 0xff when that list is empty or the guid is not in it.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The object lookup is asserted in Player_C.cpp at line 0x2457."
+        },
+        {
+          "kind": "call",
+          "at": "0x005edf30",
+          "detail": "Each step compares one guid from the virtual +0x10 list with the guid at param_3+8 and returns the running byte, or 0xff after the list ends."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005edfc0",
+      "size": 279,
+      "name": "Player_C_SendWrapItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the pending guid at DAT_00c4d778 resolves, sends opcode 0x1d3 with that item's bag and slot and then param_1's bag and slot, and 0x005eded0 clears the guid; a failed lookup returns without sending.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The pending-guid lookup is asserted in Player_C.cpp at line 0x2467."
+        },
+        {
+          "kind": "call",
+          "at": "0x005edfc0",
+          "detail": "0x00418190 is called with 0x1d3 and four bytes from 0x005e13b0 and 0x005edf30 precede 0x005ab630."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x01d3 is written by 0x005edfc0 as four bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee290",
+      "size": 755,
+      "name": "Player_C_ApplyFarSight",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when this is the active player, PLAYER_FARSIGHT at +0xe68+0x830 is nonzero, and the lookup fails, after 0x006e4920 and 0x006006e0, and otherwise returns 1 after sending opcode 0x027a byte 1 and setting +0x1c70 bit 0 to enter another farsight object, or byte 0 and clearing that bit to leave it.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The farsight lookup is asserted in Player_C.cpp at line 0x24c3."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x027a is written by 0x005ee290 as one byte, 1 when +0x1c70 bit 0 is clear and 0 when that bit is set."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_FARSIGHT is index 0x2C8 and player fields start at UNIT_END 0x0BC, so that guid is 0x830 bytes into the player block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee5a0",
+      "size": 184,
+      "name": "Player_C_ControlledFarSight",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the PLAYER_FARSIGHT object when +0x1c70 bit 0 is set, bit 0 of UNIT_FIELD_FLAGS byte 3 is set, and the guid at view +0x10, or view +0x20 when that guid is zero, equals this guid, and returns 0 otherwise.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The farsight lookup is asserted in Player_C.cpp at line 0x24fc."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ee5a0",
+          "detail": "The test requires +0x1c70 bit 0, then bit 0 of the byte at view +0xa3, then a guid match at view +0x10 or view +0x20."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_FLAGS is index 0x2E, UNIT_FIELD_CHARMEDBY is index 0x00A, and UNIT_FIELD_CREATEDBY is index 0x00E, and unit fields start at OBJECT_END 0x006."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eeb80",
+      "size": 232,
+      "name": "SMSG_PETITION_SHOWLIST",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Zeroes 0x32 dwords at 0x00c4d3d0, reads a guid, a count, and that many five-dword rows, calls 0x004f4fb0 only when UNIT_NPC_FLAGS bits 9 and 10 are set and bit 0 of the first row's fifth dword is set, and always returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The npc lookup is asserted in Player_C.cpp at line 0x25a6."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Dispatcher 0x005e5050 sends opcode 0x01bc to 0x005eeb80, which stores the five-dword rows at 0x00c4d3d0."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_PETITION_SHOWLIST is opcode 0x01BC: npc guid, a count byte, and rows of five uint32s, and bit 0 of the first row's fifth dword is tested."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ef1d0",
+      "size": 224,
+      "name": "MSG_PETITION_RENAME",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads a guid and a name capped at 0x60 and returns 1; a nonempty name on an object whose flags include bit 0x2000 copies that name to offset 0x10 of the record from 0x00567d60 and calls 0x00703e50, and a miss or a clear bit skips the copy.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The object lookup is asserted in Player_C.cpp at line 0x2661."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ef1d0",
+          "detail": "0x005e5050 dispatches opcode 0x2c1 here, and 0x0064a5a0 copies the name with length 0x100."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "MSG_PETITION_RENAME is opcode 0x02C1, the petition guid and the new name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ef2b0",
+      "size": 620,
+      "name": "Player_C_TurnInPetition",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Sends opcode 0x1c4 with the guid of a bit-0x2000 item in slots 0x17 through 0x26 or inside bags 0x13 through 0x16 when 0x00567d60 returns a record with bit 0 at +0x1110, returns without sending when that call returns 0, and calls 0x00496720 with 0x7c when no item qualifies.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The item lookups are asserted in Player_C.cpp at lines 0x2682, 0x2690, and 0x2699."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ef2b0",
+          "detail": "0x00418190 is called with 0x1c4 and 0x00418370 appends the chosen object guid before 0x005ab630."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_TURN_IN_PETITION is opcode 0x01C4 and its body is the petition guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f0880",
+      "size": 765,
+      "name": "Player_C_FillGroupMemberStats",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes status, health, power, level, the area id, position, and 48 aura ids into the output, and when the third argument is nonzero writes the charm or summon block at +0x80, or zeroes 0x32 dwords there when that unit lookup fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The charm or summon lookup is asserted in Player_C.cpp at line 0x288d."
+        },
+        {
+          "kind": "call",
+          "at": "0x005f0880",
+          "detail": "Status at +8 starts at 1, PLAYER_FLAGS bit 4 stores 9, UNIT_FIELD_FLAGS bit 12 ors 2, PLAYER_FLAGS bit 7 ors 0x10, and health below 1 ors 4; auras walk view +0xa4 through +0x160."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "SMSG_PARTY_MEMBER_STATS carries online status, health, power, level, area, uint16 x and y, and aura spell ids, and CMSG_REQUEST_PARTY_MEMBER_STATS opcode 0x027F is a guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f0db0",
+      "size": 60,
+      "name": "Player_C_RefreshMaskedAuras",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1, and when the guid resolves calls 0x00612cd0 with the byte at this so aura slots whose spell dword at +0x2b0 is set in that byte are refreshed or cleared against PLAYER_FIELD_BYTES2 byte 1; a failed lookup skips the call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The guid lookup is asserted in Player_C.cpp at line 0x28e7."
+        },
+        {
+          "kind": "call",
+          "at": "0x005f0db0",
+          "detail": "A nonzero lookup passes the byte at this to 0x00612cd0, which walks auras at view +0xa4 and calls 0x005ff290 or 0x005ff350 by testing player-block byte +0x10c1 against the spell dword at +0x2b0."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_FIELD_BYTES2 is index 0x4EC and player fields start at UNIT_END 0x0BC."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

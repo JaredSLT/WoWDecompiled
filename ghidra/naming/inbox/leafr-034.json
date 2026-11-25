@@ -1,0 +1,359 @@
+{
+  "batch": "leafr-034",
+  "functions": [
+    {
+      "addr": "0x00662810",
+      "size": 72,
+      "name": "ByteSpan_StoreLeDwordGroups",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the byte count is nonzero, writes each 4-byte source group into the destination as one little-endian dword and then returns; a zero count stores nothing and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00662810",
+          "detail": "each destination dword is assembled from the four source bytes and the walk stops once the consumed count reaches the length"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662a20",
+      "size": 39,
+      "name": "OsHandleStream_Ctor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0, 1, the handle argument, and a zero position pair, installs the handle-stream vtable, and returns; it does not call anything and has no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00662a20",
+          "detail": "slots +4..+0x14 are cleared or set to the handle and the vtable pointer is written last"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662a50",
+      "size": 4,
+      "name": "OsHandleStream_GetHandle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the handle dword stored at this plus 0xc and writes nothing; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00662a50",
+          "detail": "the only instruction result is the dword at +0xc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662af0",
+      "size": 90,
+      "name": "OsHandleStream_SeekQword",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the cached position already matches, otherwise calls SetFilePointer from the start and stores the new position before returning 1; a 0xffffffff result stores an all-ones position and returns 0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00662af0",
+          "detail": "SetFilePointer on the handle at +0xc with method 0; failure writes 0xffffffff to +0x10 and +0x14 and returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662c90",
+      "size": 17,
+      "name": "OsHandleStream_FlushBuffers",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FlushFileBuffers on the handle at this plus 0xc and returns whether that call was nonzero; it stores nothing and has no other failure branch.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00662c90",
+          "detail": "FlushFileBuffers of the handle at +0xc, result compared with 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662cb0",
+      "size": 89,
+      "name": "OsHandleStream_GetFileSize",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls GetFileSize on the handle at this plus 0xc and, on success or a zero last-error, writes the low and high size dwords and returns 1; a 0xffffffff size with a nonzero GetLastError writes zeros and returns 0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00662cb0",
+          "detail": "GetFileSize of the handle at +0xc then GetLastError; the out pair is zeroed only on that error"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662fa0",
+      "size": 292,
+      "name": "VirtualAllocStream_ReadAligned",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads through the inner slot at plus 4 directly when the pointer and length are aligned, otherwise copies from the buffer at plus 0x18 in chunks of at most 0x100000 and returns the inner result or whether the remainder is zero; a null buffer returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00662fa0",
+          "detail": "aligned path returns the inner +4 call; the buffered path copies from +0x18 and returns 0 when that buffer is null"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006630d0",
+      "size": 246,
+      "name": "VirtualAllocStream_WriteAligned",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes through the inner slot at plus 8 when aligned, otherwise copies into the buffer at plus 0x18 and writes rounded chunks, then raises the cached end at plus 0x10 when the cursor passes it and returns the inner result; a null buffer returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006630d0",
+          "detail": "inner +8 is the write; +0x10 and +0x14 are updated only when the new cursor is greater, and a null +0x18 returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006631e0",
+      "size": 54,
+      "name": "VirtualAllocStream_StorePosCallEnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the position pair at plus 0x10 and plus 0x14, then calls the inner slot at plus 0x14 with the low dword rounded up by the mask at plus 0x1c and a zero high dword, and returns that result; it has no own failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006631e0",
+          "detail": "writes the two position dwords before the inner +0x14 call of (mask + low) & ~mask"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00663220",
+      "size": 23,
+      "name": "VirtualAllocStream_CopyCachedPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the dwords at plus 0x10 and plus 0x14 into the caller pair and returns 1; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00663220",
+          "detail": "the out pair receives +0x10 and +0x14 and the return is the constant 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00663680",
+      "size": 179,
+      "name": "LimbVec_CompareFromIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks both dword vectors from the indexes at plus 0x10 and returns 1 or -1 for the highest differing limb, treating a past-the-end limb as 0, or 0 when both spans are exhausted; there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00663680",
+          "detail": "a limb mismatch stores (-(other < this) & 2) - 1 and the walk returns that value once the other index passes its count"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00664050",
+      "size": 119,
+      "name": "LimbVec_HighestSetBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the dword buffer at plus 8 backward from the count at plus 4 toward the index at plus 0x10 and returns the highest set bit as word-index times 32 plus the bit, or 0 when the span is empty or no bit is set.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00664050",
+          "detail": "nonzero limbs are tested from bit 31 downward and an empty or clear span returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00667200",
+      "size": 18,
+      "name": "LimbVec_LastDwordPtr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the address of the last dword in the buffer at plus 8 when the count at plus 4 is nonzero, and returns 0 when that count is 0; it writes nothing and has no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00667200",
+          "detail": "nonzero count yields buffer + (count - 1) * 4, otherwise 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00667420",
+      "size": 31,
+      "name": "UInt_RoundUpToMultiple",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument unchanged when it is already a multiple of the second, otherwise returns it plus the remainder gap so the result is a multiple; there is no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00667420",
+          "detail": "a nonzero modulo replaces the value with value + (divisor - modulo)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00668740",
+      "size": 9,
+      "name": "SFileView_GetSize124",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at offset 0x124 of the object pointed to by this, which the sibling seek uses as the end size, and writes nothing; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00668740",
+          "detail": "the returned value is the dword at (*this)+0x124"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006694c0",
+      "size": 33,
+      "name": "ZipFileDir_InitOffsetLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the node, self-links the dword at plus 4, stores 0 at the head, and stores that link address ored with 1 at plus 8, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006694c0",
+          "detail": "+4 becomes its own address, +0 is cleared, and +8 becomes that address ored with 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00669540",
+      "size": 12,
+      "name": "ZipFileDir_SelfLinkHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the address of this plus 4 into that slot and stores the same address ored with 1 at plus 8, then returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00669540",
+          "detail": "+4 is set to this+4 and +8 is set to (this+4)|1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00669690",
+      "size": 41,
+      "name": "ZipFileDir_ResolveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link at plus 4 plus the adjustment when that link is nonzero and even, using this minus the dword at vtable plus 4 when the adjustment is negative, and otherwise returns the link with bit 0 cleared; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00669690",
+          "detail": "an even nonzero link is added to the adjusted offset; a flagged or null link returns link & 0xfffffffe"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066cbb0",
+      "size": 36,
+      "name": "StreamCursor_Ctor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the inner pointer, the constant 1, and a zero cursor pair, installs its vtable, and returns; it does not call anything and has no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0066cbb0",
+          "detail": "+4 receives the argument, +8 is 1, +0x10 and +0x14 are 0, and the vtable is written"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066cd60",
+      "size": 19,
+      "name": "StreamCursor_ForwardSlot10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls slot plus 0x10 on the object at plus 4 with the caller pointer and returns that result; a zero result is the inner failure and this function has no own branch.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0066cd60",
+          "detail": "the body is the virtual call at (*(+4))+0x10 with the out pointer"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066da90",
+      "size": 23,
+      "name": "IOAlignUnit_CopyBoundQword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the bound dwords at plus 0x20 and plus 0x24 into the caller pair and returns 1; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0066da90",
+          "detail": "the out pair receives +0x20 and +0x24 and the return is the constant 1"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00662e50",
+      "why": "thunk of unnamed vfunc at inner +0x18"
+    },
+    {
+      "addr": "0x006631d0",
+      "why": "thunk of unnamed vfunc at inner +0xc"
+    },
+    {
+      "addr": "0x0066dbc0",
+      "why": "thunk of unnamed vfunc at inner +0x18"
+    },
+    {
+      "addr": "0x0066dc70",
+      "why": "empty return"
+    }
+  ]
+}

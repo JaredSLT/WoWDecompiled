@@ -1,0 +1,176 @@
+{
+  "batch": "lf2-193",
+  "functions": [
+    {
+      "addr": "0x005a6980",
+      "size": 7,
+      "name": "StoreZeroIntoParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes 0 through the pointer argument and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a6980", "detail": "The only store is *param_1 = 0 before the return."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a6e70",
+      "size": 46,
+      "name": "PackBiased565_MaskFfe0Fffe",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes one ushort packed as ((byte0 | 0xffe0) << 6 | (byte1 & 0xfffe)) << 4 | byte2 and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a6e70", "detail": "The destination ushort is stored with masks 0xffe0 and 0xfffe and shifts 6 and 4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a6ea0",
+      "size": 75,
+      "name": "RepackBiased565_MaskFfe0Fffe",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rewrites the destination ushort from a source word by splitting bits 11, 5, and 0 and applying the 0xffe0 and 0xfffe pack, then returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a6ea0", "detail": "The store uses (*src >> 11 | 0xffe0), ((*src >> 5) & 0x3f) & 0xfffe, and *src & 0x1f."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7190",
+      "size": 60,
+      "name": "Expand565Word_Shift9_7_3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes one dword expanded from a 565 word with the high channel ORed by 0xffffffe0 and shifts 9, 7, and 3, then returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a7190", "detail": "The int store is ((((byte)(*src >> 11) | 0xffffffe0) << 9 | (*src & 0x7e0) >> 5) << 7 | *src & 0x1f) << 3."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7200",
+      "size": 418,
+      "name": "Interp565Words_C0fa80_ZeroWord3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies two endpoint words, then writes interpolated words 2 and 3 from the tables at 0xc0fa80, 0xc0fac0, 0xc0fb00, and 0xc0fb80 when the second endpoint is smaller; otherwise it writes the channel average and stores 0 in word 3, and it returns with no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a7200", "detail": "Word 3 is 0 when the second ushort is not smaller; the other path indexes DAT_00c0fa80 and DAT_00c0fb80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a73b0",
+      "size": 643,
+      "name": "InterpBiased565_C0fb80_Fe_ZeroWord3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes four biased 565 words, using the 0xc0fa80 family of tables and a 0xfe green mask when the second endpoint is smaller, and an even-green average plus 0 in word 3 otherwise; it returns void and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a73b0", "detail": "Both endpoints are repacked with 0xffe0 and 0xfffe, table mixes mask green with 0xfe, and word 3 is stored as 0 on the average path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7640",
+      "size": 572,
+      "name": "Interp565Dwords_C0fac0_ZeroSlot3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes four expanded dwords from two 565 endpoints, using the 0xc0fa80 family of tables when the second endpoint is smaller and the channel average with slot 3 set to 0 otherwise; it returns void and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a7640", "detail": "Each dword is shifted by 3 after a 0xffffffe0 expand, table mixes read DAT_00c0fac0, and param_2[3] is stored as 0 on the average path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7890",
+      "size": 11,
+      "name": "StoreC0fa78From80a2c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2c8 into _DAT_00c0fa78 and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a7890", "detail": "The only store is _DAT_00c0fa78 = DAT_0080a2c8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a78b0",
+      "size": 15,
+      "name": "StoreC0fc00Double80a2cc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2cc added to itself into _DAT_00c0fc00 and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a78b0", "detail": "The only store is _DAT_00c0fc00 = _DAT_0080a2cc + _DAT_0080a2cc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a78d0",
+      "size": 19,
+      "name": "StoreC0fa7cDiv7ff9d8ByC0fc00",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores _DAT_007ff9d8 divided by _DAT_00c0fc00 into _DAT_00c0fa7c and returns; it does not test the divisor.",
+      "evidence": [{"kind": "store", "at": "0x005a78d0", "detail": "The only store is _DAT_00c0fa7c = _DAT_007ff9d8 / _DAT_00c0fc00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7910",
+      "size": 122,
+      "name": "FillDiv3WeightTables_Step200",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills four short tables at the buffer, offsets 0 and 0x40 for 32 entries and offsets 0x80 and 0x100 for 64 entries, with (index << 8) / 3 + 1 and a 0x200-step value / 3 + 1, and returns that buffer; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a7910", "detail": "Shorts are stored as (i << 8) / 3 + 1 and u / 3 + 1 while u steps by 0x200 up to 0x4000 and then 0x8000."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a79a0",
+      "size": 54,
+      "name": "InitC15c54Vtable80a2d8_Field8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets DAT_00c15c54 to PTR_FUN_0080a2d8, stores 8 at _DAT_00c15c58, points _DAT_00c15c5c and _DAT_00c15c60 at the local sentinel, stores 0 at _DAT_00c15c64, and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a79a0", "detail": "The stores are field 8, a self-linked pair at 0xc15c5c, a trailing 0, and the vtable PTR_FUN_0080a2d8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7a50",
+      "size": 23,
+      "name": "ZeroC15c40ThroughC15c4c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes 0 to DAT_00c15c40, DAT_00c15c44, DAT_00c15c48, and DAT_00c15c4c and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a7a50", "detail": "Four consecutive globals starting at DAT_00c15c40 are each stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7e40",
+      "size": 66,
+      "name": "Return1ForPow2Le200",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the argument is 1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, or 0x200, and returns 0 for every other value; it writes nothing.",
+      "evidence": [{"kind": "return", "at": "0x005a7e40", "detail": "The accepted cases are the powers of two through 0x200; the default and failed equality checks return 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7ea0",
+      "size": 29,
+      "name": "StoreByteAt0dIfArgLe8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument as a byte at this+0xd and returns 1 when the argument is at most 8; an argument above 8 returns 0 and does not store.",
+      "evidence": [{"kind": "store", "at": "0x005a7ea0", "detail": "The failing compare is 8 < param_2; the success path writes (char)param_2 at param_1 + 0xd and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a80f0",
+      "size": 11,
+      "name": "StoreC0fc08From80a2d0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2d0 into _DAT_00c0fc08 and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x005a80f0", "detail": "The only store is _DAT_00c0fc08 = DAT_0080a2d0."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x005a6930", "why": "listing is only an empty return"},
+    {"addr": "0x005a6940", "why": "listing is only an empty return"},
+    {"addr": "0x005a6950", "why": "listing is only an empty return"},
+    {"addr": "0x005a6960", "why": "listing is only an empty return"},
+    {"addr": "0x005a6970", "why": "listing is only an empty return"},
+    {"addr": "0x005a71d0", "why": "listing is only an empty return"},
+    {"addr": "0x005a71e0", "why": "listing is only an empty return"},
+    {"addr": "0x005a71f0", "why": "listing is only an empty return"},
+    {"addr": "0x005a7e82", "why": "listing is an untracked jumptable that runs past the 25-byte body, so its stores and returns are not this function"}
+  ]
+}

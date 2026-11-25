@@ -1,0 +1,494 @@
+{
+  "batch": "wave10-19",
+  "functions": [
+    {
+      "addr": "0x0060dda0",
+      "size": 39,
+      "name": "Movement_InputStartPitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_0060e990, which can end a live interaction and release loot, then queues pitch-up type 0xb or pitch-down type 0xc through FUN_0061a240 and returns nothing; a clear interaction still falls through to that queue.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060dda0",
+          "detail": "FUN_0060e990 is called with 1 and 0, then FUN_0061a240, whose type is 0xc minus a nonzero second argument."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "Pitch up is flag 0x00000040 and pitch down is 0x00000080, applied only while swimming flag 0x00200000 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ddd0",
+      "size": 35,
+      "name": "Movement_InputStopPitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_0060e990, which can end a live interaction and release loot, then queues stop-pitch event type 0xd through FUN_0061a2e0 and returns nothing; a clear interaction still falls through to that queue.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060ddd0",
+          "detail": "FUN_0060e990 is called with 1 and 0, then FUN_0061a2e0, which queues type 0xd with a zero vector."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "Opcode 0x00c1 is the stop-pitch message, and pitch up and pitch down are flags 0x40 and 0x80."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e080",
+      "size": 28,
+      "name": "Movement_QueueWalkOrRun",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Queues walk event type 0xe or run event type 0xf through FUN_0060e060 from walk-mode bit 0x100 at this plus 0x9e8 and returns nothing; a clear bit selects run, and this function has no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060e080",
+          "detail": "FUN_0060e060 receives the timestamp and the mask of this plus 0x9e8 with 0x100, and that path queues 0xf minus a nonzero flag."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "Walk mode is movement flag 0x00000100, set-walk is opcode 0x00c3, and set-run is 0x00c2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00610100",
+      "size": 431,
+      "name": "Unit_C_BeginMode8Move",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When FUN_0060f900 and FUN_006110a0 accept mode 8, a set swim bit 0x200000 queues pitch type 0x11 through FUN_0060de70 from the direction elevation, using FUN_007405a0 or half pi, and FUN_00611130 starts mode 8 with the FUN_0047f220 facing; either reject returns first.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00610100",
+          "detail": "The swim test is movement flags at this plus 0x118 masked with 0x200000, and FUN_00611130 is called with mode 8 only after both accepts."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "Swimming flag 0x200000 includes pitch in the velocity basis, and saturated pitch stores plus or minus half pi."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00611660",
+      "size": 7,
+      "name": "Unit_C_GetHeldFacing",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns the facing float at DAT_00c4d8c4 that the interact-facing hold stores, which the camera yaw test reads while camera bit 0x100 is set, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00611660",
+          "detail": "The only result is the global float at DAT_00c4d8c4, with no test and no callee."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "Live facing on the movement object is plus 0x1c; this return is the separate held copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006151e0",
+      "size": 16,
+      "name": "Unit_StoreCameraFade",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Stores the float argument at this plus 0x100 and returns nothing; the world-frame caller passes a byte times the unit scale only after the camera-target lookup hits, and a missed lookup never reaches this store.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006151e0",
+          "detail": "The only store is the argument written at this plus 0x100, and the function then returns."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-light.md",
+          "detail": "The constant at 0x008026c8 has bits 0x3b808081, the byte-to-unit scale the caller multiplies."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-fog.md",
+          "detail": "World-frame plus 0x65b8 is the camera pointer returned by 0x004818f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006169f0",
+      "size": 40,
+      "name": "Movement_ReadCollisionTick",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns 1 and copies the tick at the collision object plus 0x128 when thunk_FUN_004685e0 yields an object whose plus 0x124 bit 0 is set; a null object or a clear bit returns 0 and does not write the out pointer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006169f0",
+          "detail": "The write of the dword at plus 0x128 and the return of 1 both require a nonzero thunk_FUN_004685e0 result and bit 0 at plus 0x124."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004685e0 returns 0 when the manager is missing and otherwise returns the dword at that object plus 0xd4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617890",
+      "size": 65,
+      "name": "Movement_QueueStartStrafe",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Queues strafe event type 3 or 4 through FUN_00617570 with a zero vector and the first argument as the event time, returning nothing; a nonzero second argument selects type 3, and FUN_00617570 has no failure branch here.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00617890",
+          "detail": "The queued type is 4 minus a nonzero second argument, passed to FUN_00617570 with byte 1 and a three-float zero local."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "Strafe left is flag 0x00000004 and strafe right is 0x00000008."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617bd0",
+      "size": 56,
+      "name": "Movement_QueueStopStrafe",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Queues stop-strafe event type 5 through FUN_00617570 with a zero vector and the argument as the event time, returning nothing; FUN_00617570 links that event and this function has no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00617bd0",
+          "detail": "The only call is FUN_00617570 with type 5, byte 1, and a three-float zero local."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "Stop strafe is opcode 0x00ba."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617ca0",
+      "size": 65,
+      "name": "Movement_QueueStartTurn",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Queues turn event type 8 or 9 through FUN_00617570 with a zero vector and the first argument as the event time, returning nothing; a nonzero second argument selects type 8, and FUN_00617570 has no failure branch here.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00617ca0",
+          "detail": "The queued type is 9 minus a nonzero second argument, passed to FUN_00617570 with byte 1 and a three-float zero local."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "Turn left is flag 0x00000010 and turn right is 0x00000020."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617d40",
+      "size": 56,
+      "name": "Movement_QueueStopTurn",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Queues stop-turn event type 10 through FUN_00617570 with a zero vector and the argument as the event time, returning nothing; FUN_00617570 links that event and this function has no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00617d40",
+          "detail": "The only call is FUN_00617570 with type 10, byte 1, and a three-float zero local."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "Stop turn is opcode 0x00be."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a240",
+      "size": 65,
+      "name": "Movement_QueueStartPitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Queues pitch-up event type 0xb or pitch-down type 0xc through FUN_00617570 with a zero vector and the first argument as the event time, returning nothing; a nonzero second argument selects 0xb, and FUN_00617570 has no failure branch here.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0061a240",
+          "detail": "The queued type is 0xc minus a nonzero second argument, passed to FUN_00617570 with byte 1 and a three-float zero local."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "Pitch up is flag 0x00000040, pitch down is 0x00000080, and opcodes 0x00bf and 0x00c0 are the pitch opcodes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a2e0",
+      "size": 56,
+      "name": "Movement_QueueStopPitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Queues stop-pitch event type 0xd through FUN_00617570 with a zero vector and the argument as the event time, returning nothing; FUN_00617570 links that event and this function has no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0061a2e0",
+          "detail": "The only call is FUN_00617570 with type 0xd, byte 1, and a three-float zero local."
+        },
+        {
+          "kind": "wiki",
+          "at": "movement.md",
+          "detail": "Opcode 0x00c1 is the stop-pitch message, and pitch up and pitch down are flags 0x40 and 0x80."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648990",
+      "size": 6,
+      "name": "Ui_GetDataDir",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the data-directory buffer at DAT_00c520c8 that the icon-path formatter consumes, and this function neither tests nor modifies that buffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00648990",
+          "detail": "The body returns the address of DAT_00c520c8 and has no callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00686500",
+      "size": 229,
+      "name": "Collide_BuildVolumePlanes",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Sets six plane slots to w equal to 1, copies eight corner vectors into the volume, and returns that volume after FUN_00686640 writes the plane equations; this function has no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00686500",
+          "detail": "Six groups are stored with w bits 0x3f800000, eight input vec3 values are copied at plus 0x60, and FUN_00686640 runs before the return of the volume."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "The walk solid is clipped with Sutherland-Hodgman after the swept box is built."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00686d20",
+      "size": 139,
+      "name": "Collide_UnitCubeOutcode",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Writes the point and one minus each coordinate as six floats and packs those six sign bits into the next dword, returning nothing; the polygon clipper consumes that mask, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00686d20",
+          "detail": "Each axis stores the coordinate and 1.0 minus that coordinate, and the following dword combines the six sign bits."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "The clip named for the walk prism is Sutherland-Hodgman."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00686db0",
+      "size": 693,
+      "name": "Collide_ClipUnitCube",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Clips the polygon to the six unit-cube outcodes from FUN_00686d20 and returns 1 with the surviving vertices, or returns 0 when the input count is 0, one outcode covers every vertex, or a plane pass emits no vertex.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00686db0",
+          "detail": "FUN_00686d20 fills each vertex mask, an all-outside AND returns 0, an empty plane pass returns 0, and a finished pass returns 1 with the output count."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "The clip named for the walk prism is Sutherland-Hodgman, using the plus or minus 1/720 band."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00687080",
+      "size": 401,
+      "name": "Collide_InvertBoxBasis",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Builds a matrix from three edges of the box at plus 0x60 and, when TheDeterminant is large enough, replaces it with the FUN_007bd6c0 inverse and returns 1; a tiny determinant writes an identity and returns 0 in the low byte.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00687080",
+          "detail": "The success path copies eight pairs from FUN_007bd6c0 and returns 1, and the small-determinant path stores 1.0 on the diagonal and returns that constant."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "A transport overlap applies the transport matrix as an affine transform of position and as a rotation of the displacement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068d210",
+      "size": 812,
+      "name": "Terrain_EmitGridTris",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Emits a triangle for each grid cell whose hole nibble is not 0xf and returns 1 when at least one triangle is stored; a full vertex or index batch sets the overflow bit at DAT_00c63258 and skips that triangle, and an all-holed rect returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0068d210",
+          "detail": "FUN_00686c20 classifies corners, a nibble of 0xf skips the cell, and a full DAT_00c5a474 or DAT_00c7b378 count ORs 1 into DAT_00c63258."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "Height under a loaded chunk is the cell fan, and a ground-effect lookup is gated by the hole mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a3dc0",
+      "size": 285,
+      "name": "Collide_TestModelAabbs",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Walks the 0x20-byte records at plus 0x130, and when the box overlaps and FUN_006a4a00 accepts the index ORs in the FUN_006b9430 byte, returning that mask; a zero count returns 0 without either call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006a3dc0",
+          "detail": "The count is at plus 0x168, each record is 0x20 bytes, and bits 0x10, 0x20, 0x40, and 0x4000 clear parts of the 0xee mask passed to FUN_006b9430."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "WMO BSP and M2 rays share the same hit record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ac060",
+      "size": 371,
+      "name": "Collide_QueryCellRange",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Clears the hit list, gathers facets through FUN_006ac1e0 for every map cell in the query bounds, finishes through FUN_006ac860, and returns 1 when the count at the list plus 4 is nonzero; a range that adds no hits returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006ac060",
+          "detail": "The nested loops step the bounds shifted by 3 and call FUN_006ac1e0, then FUN_006ac860, and the low return byte is the test of the count at plus 4."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "A ray cell splits as a 0x40 tile from a shift of 7, a chunk from a shift of 3, and a fan from the low 3 bits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ac1e0",
+      "size": 1571,
+      "name": "Collide_GatherCellFacets",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Builds 0x34-byte terrain facets for one map cell, and when bits 0xf0000 are set also calls FUN_006ac810, then FUN_007137c0 for overlapping objects, returning 1 when the facet count grows; a missing tile returns 0 before any of those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006ac1e0",
+          "detail": "The tile lookup uses shifts of 4 masked by 0x3f, each accepted fan stores three vertices in a 0x34-byte record, and a null chunk returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "A collision facet is 0x34 bytes: the normal, the plane distance, and three vertices."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ac810",
+      "size": 75,
+      "name": "Terrain_FlushGridTris",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Clears the terrain batch counters and, when FUN_0068d210 emits triangles, flushes them through FUN_00671cc0, returning nothing; a zero from FUN_0068d210 skips that flush.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006ac810",
+          "detail": "DAT_00c63258, DAT_00c5a474, DAT_00c63260, DAT_00c7b378, and DAT_00c63190 are cleared, and FUN_00671cc0 runs only after FUN_0068d210 returns nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "A collision facet is 0x34 bytes: the normal, the plane distance, and three vertices."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00672390",
+      "why": "thunk of unnamed 0x006ac060"
+    }
+  ]
+}

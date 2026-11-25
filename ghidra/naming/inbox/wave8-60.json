@@ -1,0 +1,465 @@
+{
+  "batch": "wave8-60",
+  "functions": [
+    {
+      "addr": "0x006067d0",
+      "size": 22,
+      "name": "Unit_IsFactionFriendly",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns true only when 0x006064c0 is greater than 3, the friendly faction result 4 from 0x00606640, and returns false when that callee returns hostile 1 or the missing-row neutral 3.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006067d0",
+          "detail": "The body returns whether 0x006064c0 is greater than 3. That callee reads UNIT_FIELD_FACTIONTEMPLATE at the view plus 0x74, returns 3 when either faction row is missing, and otherwise returns 0x00606640, whose friendly path is 4 and whose hostile path is 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_FACTIONTEMPLATE is unit field 0x023, which is view byte 0x74."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006067f0",
+      "size": 132,
+      "name": "Unit_NotHostileWithNpcFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when both type words at this plus 8 and this plus 0xe68 have bit 4 and 0x00605f70 returns 0; otherwise returns 1 only when the other unit's UNIT_FIELD_FLAGS bit 0x19 is clear, its UNIT_NPC_FLAGS is nonzero, and both 0x006061e0 results are greater than 2, and returns 0 when any of those checks fail.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006067f0",
+          "detail": "The early return is the zero char from 0x00605f70. The success return requires the flag bit and a nonzero dword at view plus 0x234, then both 0x006061e0 calls above 2."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_FLAGS is view plus 0xa0 and UNIT_NPC_FLAGS is view plus 0x234."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00606880",
+      "size": 179,
+      "name": "Unit_GateFriendlyClick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 unless flag bit 0x14 is clear, the charmed-by guid is zero, health is positive, 0x0060e9f0 is 0 or the shapeshift row has bit 3, the other unit has health or 0x00613230 set, that unit is uncharmed, and 0x0060ecd0 returns 0, in which case the return is the low byte of 0x006067f0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00606880",
+          "detail": "Each failed compare returns zero in the low byte. The passing path returns 0x006067f0. The form byte is view plus 0x212 and health and charmed-by are view plus 0x40 and plus 0x10."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_HEALTH is view plus 0x40, UNIT_FIELD_CHARMEDBY is view plus 0x10, and byte 2 of UNIT_FIELD_BYTES_1 is the shapeshift form at view plus 0x212."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00606c20",
+      "size": 254,
+      "name": "Unit_IsPartyFriend",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the two objects are the same; otherwise returns 1 only when both units have UNIT_FIELD_FLAGS bit 3 set, both 0x00606170 player owners exist, one owner is the active player, and thunk_FUN_004e7f70 matches the party, and returns 0 when an owner is missing or the party test fails.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00606c20",
+          "detail": "Same-object returns 1. Both views must have flag bit 3. A null 0x00606170 result returns 0. The active-player guid must match one owner and thunk_FUN_004e7f70 must be nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-plate.md",
+          "detail": "Spell target bit 0x08 is cleared when 0x00606c20 returns nonzero, and combat.md names bit 0x0008 the party friend."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The four party guid pairs that 0x004e7f70 scans sit at 0x00bc6f48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00606d20",
+      "size": 254,
+      "name": "Unit_IsPartyOrRaidFriend",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the two objects are the same; otherwise returns 1 only when both units have UNIT_FIELD_FLAGS bit 3 set, both 0x00606170 player owners exist, one owner is the active player, and 0x004918e0 matches party or raid, and returns 0 when an owner is missing or that group test fails.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00606d20",
+          "detail": "Same control flow as the party test, with 0x004918e0 in place of the party thunk. 0x004918e0 returns 1 when 0x004e7f70 or the raid scan 0x004baee0 is nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-plate.md",
+          "detail": "Spell target bit 0x04 is cleared when 0x00606d20 returns nonzero, and combat.md names bit 0x0004 the raid friend."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "The target-mask bit 0x0004 is raid friend and bit 0x0008 is party friend."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607260",
+      "size": 122,
+      "name": "Unit_SubmitNameCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Copies the name from 0x00703bf0 into a 0x40 buffer, formats that name with the count argument, and Submit posts the line with a null third pointer; there is no branch that skips Submit.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s: %d",
+          "detail": "0x0064a7f0 formats this string with the copied name and the integer argument, then Submit receives the line."
+        },
+        {
+          "kind": "call",
+          "at": "0x00607260",
+          "detail": "0x00703bf0 supplies the name, 0x0064a5a0 copies at most 0x40 bytes, and Submit is unconditional."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006072e0",
+      "size": 153,
+      "name": "Unit_SubmitNameText",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Formats the name from 0x00703bf0, or the fallback at 0x00860f68 when the index is below 1 and the name is empty, or the fallback at 0x00860f6c otherwise, with the text argument, and Submit posts that line with the middle pointer; an empty name still reaches Submit.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s: %s",
+          "detail": "0x0064a7f0 formats this string with the chosen name and the third argument, then Submit receives the line and the middle pointer."
+        },
+        {
+          "kind": "call",
+          "at": "0x006072e0",
+          "detail": "An index below 1 selects the empty-name fallback at 0x00860f68; any other index selects 0x00860f6c. Submit is unconditional."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607440",
+      "size": 54,
+      "name": "Unit_ApplyMarkerIfChanged",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00607480 with the DAT_0080c454 value for the new index only when that mapped value differs from the mapped value of the index stored at unit plus 0xcb8, then always stores the raw index there, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00607440",
+          "detail": "The compare is the two DAT_0080c454 slots. 0x00607480 receives the new mapped value, and the store of the raw index is outside that branch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607480",
+      "size": 57,
+      "name": "Unit_SetTalkToMeModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the previous overhead model through 0x006073f0, and when the index is nonzero stores the model 0x00707400 loads from the DAT_00c4d9d8 pair at unit plus 0xb2c and calls 0x006074c0; a zero index leaves that slot clear and returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00607480",
+          "detail": "0x006073f0 always runs. The pair indexed by the argument times 2 is the model pointer in the table 0x005fa430 fills with the TalkToMe paths, and a nonzero index is the only path that calls 0x00707400 and 0x006074c0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607800",
+      "size": 60,
+      "name": "UnitModel_StoreAnimGuids",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores 0x006078d0 and the guid at the descriptor plus 8 into the model at plus 0x70 and plus 0x78 through 0x00711bb0, and stores 0x00607840 with the same guid at plus 0x1f4 and plus 0x1f8 through 0x007133a0; both stores run and this returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00607800",
+          "detail": "Both callees receive a handler and the two guid dwords at the pointer plus 8. 0x00711bb0 writes plus 0x70, plus 0x78, and plus 0x7c. 0x007133a0 writes plus 0x1f4, plus 0x1f8, and plus 0x1fc. Neither call is conditional."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607920",
+      "size": 131,
+      "name": "Unit_WriteMountScaledExtents",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes the id at unit slot 0x317 and the extents at slots 0x319 and 0x31a, each multiplied by virtual plus 0x1c, when UNIT_FIELD_MOUNTDISPLAYID is below 1 or slot 0x37 is zero, and otherwise writes the id at slot 0x330 with the extents at 0x331 and 0x332; it returns through those out pointers.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00607920",
+          "detail": "The branch reads the dword at view plus 0x1fc. Both arms call virtual plus 0x1c once and scale two stored floats into the second out pointer."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_MOUNTDISPLAYID is unit field 0x085, which is view byte 0x1fc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006084f0",
+      "size": 99,
+      "name": "Unit_WrapFacingDelta",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the float unchanged when it is between the two bounds, returns 0x0073f90a minus the upper bound when the float is above that bound, and returns 0x0073f90a plus the upper bound when the float is below the lower bound.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006084f0",
+          "detail": "The only callee is 0x0073f90a, used on the two out-of-range arms. The sole caller 0x00607ed0 passes facing differences of unit slots 0x325 and 0x326."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006086e0",
+      "size": 265,
+      "name": "Nameplate_MoveOrCreate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When a plate already sits at unit plus 0xe60, 0x007cbb40 runs if bit 2 of DAT_00c4da34 is set, and a nonzero XY delta or bit 1 stores the point and calls 0x00608870 and 0x004840c0; a missing plate is created by 0x006087f0, bound by 0x007cb6d0, moved the same way, then passed to 0x00608c00, and this returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006086e0",
+          "detail": "The existing-plate path compares the argument with the floats at plate plus 0x508 and plus 0x50c. The missing-plate path stores 0x006087f0 at unit plus 0xe60 before 0x007cb6d0 and virtual plus 0x88."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00608870",
+      "size": 298,
+      "name": "Nameplate_InsertByDistSq",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks an existing node through 0x006136e0, inserts this plate before the first later node whose 0x006089a0 distance is at least this plate's distance, and otherwise appends the node at DAT_00c4d928, then returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00608870",
+          "detail": "0x006089a0 supplies both distances. The splice writes the links at plus 0x4dc and plus 0x4e0. The append stores the node into DAT_00c4d928."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006089a0",
+      "size": 89,
+      "name": "Nameplate_OffsetDistSq",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "On the first call stores 0.4 and 0.3 and registers 0x00608a00 through 0x00409aef, then returns the squared distance from the point to that bias, and has no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006089a0",
+          "detail": "The one-time flag is bit 0 of DAT_00c4d994. The return is (y minus 0.3) squared plus (x minus 0.4) squared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a050",
+      "size": 97,
+      "name": "GameTime_IsDayWindow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Packs hour 21 minute 0 and hour 5 minute 30 through 0x00642ae0 and 0x00642c30, then calls 0x00642710, whose nonzero result is the day window from hour 5:30 inclusive until hour 21:00 exclusive.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060a050",
+          "detail": "The first pack is immediate 0x15 and the second is immediate 5, each followed by 0x00642c30. 0x00642710 is the last call, and its char is the value the spell check tests."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-light.md",
+          "detail": "0x00642710 is nonzero only when the clock is at or after hour 5 minute 30 and still before hour 21 minute 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a0c0",
+      "size": 65,
+      "name": "Unit_FlushStoreC80Triple",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x006251e0 so a previous nonzero triple at plus 0xc80 is submitted and cleared, stores the three new dwords at plus 0xc80, plus 0xc84, and plus 0xc88, sets bit 8 at plus 0xc58, then calls 0x006251e0 again so the new triple is submitted, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060a0c0",
+          "detail": "0x006251e0 runs before and after the three stores. That callee submits plus 0xc80 through 0x00607260 when the active player exists and then clears plus 0xc80."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a260",
+      "size": 296,
+      "name": "Unit_ReseedMixAfter2000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When 0x0060a390 returns a row and the time is at least the stamp at plus 0xc40, stores that time plus 2000 plus the high half of CRandom_uint32 through 0x00455c70 and mixes DAT_00882664 and DAT_00882668; a missing row or an earlier time returns without writing those globals.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060a260",
+          "detail": "The 2000 addend is immediate. CRandom_uint32 and 0x00455c70 produce the extra delay stored at plus 0xc40. The global mix runs only inside that same successful branch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a390",
+      "size": 55,
+      "name": "Unit_BloodRowForLevel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the UnitBloodLevels row at unit plus 0xb48 is missing or the id at that row plus 4 plus the DAT_00ce8534 index times 4 is outside 0 through DAT_00c0d624; otherwise returns the UnitBlood row indexed by that id.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060a390",
+          "detail": "0x006c5b50 supplies DAT_00ce8534. The id is read from the row at plus 0xb48, and the pointer returned is DAT_00c0d620 plus that id times 4. 0x0053ea60 frees the UnitBloodLevels records at DAT_00c0d62c, and 0x0053eb4f frees the UnitBlood records at DAT_00c0d618."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "UnitBloodLevels is an id plus three violence levels, and UnitBlood is an id, two front spurts, two back spurts, and five ground bloods."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a710",
+      "size": 42,
+      "name": "Item_Class2BowRifleThrown",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the pointer is null or the class byte is not 2, returns 1 when the subclass byte is 2, 16, or 18, and returns 0 for every other subclass.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060a710",
+          "detail": "The class compare is byte 0 against 2. The subclass compare is byte 1 against 2, 0x12, and 0x10."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-anim.md",
+          "detail": "Item class 2 is the weapon class. Subclass 2 stores LoadBow, subclass 18 stores LoadRifle, and subclass 16 stores LoadThrown."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a740",
+      "size": 161,
+      "name": "Vec3_ZInSurfaceSlab",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only when 0x00670630 reports a surface, 0x00670690 leaves flag bit 6 set, and the Z at the point plus 8 is below the surface plus the float at 0x008029d0 and above the surface minus the float at 0x0080abfc; otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060a740",
+          "detail": "A zero from 0x00670630 returns 0. 0x00670690 writes bit 6 of the collision flags at plus 0x90, and that bit must be set before the two Z compares."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-light.md",
+          "detail": "The float at 0x008029d0, bits 0x3c23d70a, is the value this compare adds to the surface height."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ab20",
+      "size": 123,
+      "name": "Unit_DrunkTripleCos",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the constant at 0x007ffd74 when the float argument equals it, and otherwise returns that float times the sum of three cosines whose phase is this unit pointer times the float at 0x007ffaac times the argument; the only caller passes the scaled drunk byte at player fields plus 0x1d.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060ab20",
+          "detail": "Three fcos calls use the unit pointer as the phase. 0x0060a7f0 is the only caller and passes the byte at the active player's field block plus 0x1d after scaling it, the same byte 0x005e2a90 formats for the drunk messages."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060aba0",
+      "size": 62,
+      "name": "Movement_ClampHalfPi",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the positive half-pi constant at 0x00808acc when the argument is above it, returns the negative half-pi constant at 0x0080c5e4 when the argument is below it, and returns the argument when it is already inside that closed range.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060aba0",
+          "detail": "The two compares are the only branches, and each out-of-range arm returns that bound. 0x0060a7f0 applies the result to movement pitch when movement flag 0x200000 is set."
+        },
+        {
+          "kind": "wiki",
+          "at": "re2-move.md",
+          "detail": "The float at 0x00808acc is positive half pi and the float at 0x0080c5e4 is negative half pi, the pitch clamp bounds."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060b1d0",
+      "size": 147,
+      "name": "Unit_Send29BWhenScaleFits",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Passes whether virtual plus 0x1c is below the argument into 0x0060b270, and when that returns 0 writes opcode 0x29b through 0x00418190, sends it with TheSendFanIn, and calls the pointer at PTR_FUN_007ff9e8 unless the buffer id is -1; 0x00607570 runs on every path, including the path that skips the send.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0060b1d0",
+          "detail": "0x0060b270 returning nonzero skips the send. The send path passes immediate 0x29b to 0x00418190, calls TheSendFanIn, and uses the pointer only when the buffer id is not -1. 0x00607570 is after that branch."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

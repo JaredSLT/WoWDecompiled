@@ -1,0 +1,258 @@
+{
+  "batch": "wave9-01",
+  "functions": [
+    {
+      "addr": "0x00458bf0",
+      "size": 86,
+      "name": "SoundInterface_CopyObjectPos",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "certain",
+      "summary": "Looks the guid up through TheTypedLookup at SoundInterface.cpp line 0x4a9, copies the three floats from virtual +0x14 into the output, and returns 1 when that object exists; a miss leaves the output unchanged and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00458bf0", "detail": "TheTypedLookup at line 0x4a9 gates the virtual +0x14 copy, and the returned bool is that pointer compared with 0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\SoundInterface\\SoundInterface.cpp", "detail": "The lookup line belongs to SoundInterface.cpp, and the copied vec3 is the object position the 3D channel callback writes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045c080",
+      "size": 549,
+      "name": "SOUNDDEFINITION_BuildFromEntries",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "certain",
+      "summary": "Grows the SOUNDDEFINITION pointer table, allocates one definition per 0x74-byte sound row, copies the distances at row +0x68 and +0x6c, and indexes it by the row id after TripleString_find_or_insert; a definition whose count at +0x94 stays 0 is freed through 0x007604f0 instead of being stored, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AUSOUNDDEFINITION@@", "detail": "CDataAllocator_Alloc tags each object with SOUNDDEFINITION, and a zero count at +0x94 frees that object."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\SoundInterface\\ISoundInterface.cpp", "detail": "The rebuilt string block is allocated and freed with ISoundInterface.cpp line 0xe0 and line 0xe1."},
+        {"kind": "wiki", "at": "sound.md", "detail": "The definition constructor writes the default distances, and the sound row at +0x68 and +0x6c overwrites +0x80 and +0x84, which is what this copy does."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045cc80",
+      "size": 277,
+      "name": "SOUNDDEFINITION_FreeAll",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "certain",
+      "summary": "Frees every nonzero SOUNDDEFINITION in the pointer table through 0x007604f0, clears the table counts, and frees the string block through 0x00646430 before 0x00760400 releases the allocator; a null slot is skipped, a null string block is not freed, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AUSOUNDDEFINITION@@", "detail": "0x00760400 is called with SOUNDDEFINITION after the pointer table and the secondary list are cleared."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\SoundInterface\\ISoundInterface.cpp", "detail": "The string block is freed with ISoundInterface.cpp line 0x1fc only when the pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00677ff0",
+      "size": 1558,
+      "name": "MapWeather_TickSnowFlakes",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Retires Packet<Flake::Snow> nodes that are expired, too far from the camera, or past the lifetime test, and while byte +1 is clear fills one 0x30030 packet through 0x00677df0 and submits it through 0x00677d40 once the count reaches 0x1800, the age hits +0x94, or the packet expires; a failed 0x006462e0 still stores null and calls 0x00677df0, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AU?$Packet@UFlake@Snow@@$0BIAA@$00@@", "detail": "The new packet is allocated as Packet<Flake::Snow> with size 0x30030, and 0x1800 is the full-packet submit threshold."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapWeather.cpp", "detail": "MapWeather.cpp owns the flake walk, the spawn at +0x90, and the lifetime retire before 0x0067dd30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067be40",
+      "size": 779,
+      "name": "MapWeather_DriveFrame",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Calls 0x0067c150, stores the looked-up player's position and wind heading, and for type 1, 2, or 3 at +0x20 builds rain, snow, or sand through 0x00674620, 0x00677420, or 0x00679140 before storing -1; type 0 builds nothing, a failed allocation stores 0, a missed player skips those stores, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0067be40", "detail": "Type 1 stores 0x00674620 at +0x28, type 2 stores 0x00677420 at +0x2c, type 3 stores 0x00679140 at +0x30, and the type is then set to -1."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapWeather.cpp", "detail": "The player lookup uses MapWeather.cpp line 0x892, and a miss skips the heading, position, and speed stores."},
+        {"kind": "wiki", "at": "re2-light.md", "detail": "Weather type 1 is rain, 2 is snow, and 3 is sand; type 0 selects none of those constructors."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c150",
+      "size": 1380,
+      "name": "MapWeather_SamplePosDelta",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Frees a PosDelta list once its summed sample count passes 0x95, appends a player-position delta and a second position delta when the millisecond tick changes, and writes both averages onto the weather object; a missed player lookup leaves the new samples at 0 and the existing lists are still averaged, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AUPosDelta@@", "detail": "Each new sample is a PosDelta of 0x18 bytes, and a list whose count passes 0x95 is freed with that same type."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapWeather.cpp", "detail": "The player lookup uses MapWeather.cpp line 0x8fe, and the related-object lookup uses line 0x903."},
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x0067c150 is the camera-delta pre-pass that runs before the weather frame driver."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00691b10",
+      "size": 1445,
+      "name": "CMap_InitTerrainChunks",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Calls the map subsystem inits including DetailDoodad setup, loads the terrain pixel shaders, creates CMap::lowDetailIndexPool, and registers WLIGHT through WSOUNDEMITTER through 0x00463920; a failed 0x006462e0 stores a null handler for that chunk, 0x00429b90 may set the final flag, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "CMap::lowDetailIndexPool", "detail": "0x0058a160 creates the low-detail index pool under this name after the terrain shader loads."},
+        {"kind": "assert", "at": "WSOUNDEMITTER", "detail": "The last registered chunk id is WSOUNDEMITTER, after WLIGHT, WCHUNK, WDOODADDEF, and WCHUNKLIQUID."},
+        {"kind": "assert", "at": "Shaders\\Pixel\\terrain1.bls", "detail": "terrain1.bls through terrain4.bls and the shadowed variants are loaded with the terrainp family."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a10e0",
+      "size": 19,
+      "name": "MapMem_Alloc",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Returns the block from 0x006462e0 for the requested size, tagged with MapMem.cpp line 0x24d; that callee's null result is the failure return, and this function adds no other check.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapMem.cpp", "detail": "The only call is 0x006462e0 with MapMem.cpp line 0x24d and a zero flags argument."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a1100",
+      "size": 19,
+      "name": "MapMem_Free",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Passes the pointer to 0x00646430 with MapMem.cpp line 0x253 and returns; this function does not test the pointer itself, so a null argument is the callee's path.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapMem.cpp", "detail": "The only call is 0x00646430 with MapMem.cpp line 0x253 and a zero flags argument."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a36d0",
+      "size": 223,
+      "name": "MapObj_ReleaseLoaded",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Cancels the async node at +0x1d0 through 0x004439b0, drops two refs on each group record through 0x0041aed0, unlinks the children through 0x006a03f0, and frees the file buffer at +0x1c0 through 0x00646430; a null node, empty count, or null buffer skips that step, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapObj.cpp", "detail": "The file buffer at +0x1c0 is freed with MapObj.cpp line 0x11c, and 0x006a3630 then clears the loaded header fields."},
+        {"kind": "assert", "at": "0x006a36d0", "detail": "0x004439b0 and 0x00648730 run only when +0x1d0 is set, and 0x0041aed0 clears the two slots in each group record."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b1a90",
+      "size": 329,
+      "name": "DetailDoodad_IndexGroundEffect",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Rebuilds the detail-doodad pointer table from the GroundEffectDoodad rows, storing the path at row +8 under the index at row +4, and registers 0x006b23c0 through 0x0058aa30; a zero row count skips the alloc loop, a failed 0x006462e0 stores 0 for that index, and the callback is still registered.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\DetailDoodad.cpp", "detail": "Each 0xc node is allocated with DetailDoodad.cpp line 0x49 from the GroundEffectDoodad record base, and the path at row +8 is stored under the dword at row +4."},
+        {"kind": "wiki", "at": "world.md", "detail": "DetailDoodad.cpp is the map source for detail doodads, which open under World\\NoDXT\\Detail\\."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b98c0",
+      "size": 130,
+      "name": "MapObjGroup_ReleaseLoaded",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Cancels the async node at +0x160, closes that file through 0x00648730, releases the two batch pointers through 0x006ba410, and frees the group file buffer at +0x150; a null async node or a null buffer skips that step, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapObjGroup.cpp", "detail": "The buffer at +0x150 is freed with MapObjGroup.cpp line 0x33f, and byte +0x164 is cleared afterward."},
+        {"kind": "assert", "at": "0x006b98c0", "detail": "0x004439b0 and 0x00648730 run only when +0x160 is set, and 0x006ba410 is called on the pointers at +4 and +8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c3890",
+      "size": 246,
+      "name": "MapObjRead_LoadRoot",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Copies the root path, opens the file, and either reads and parses it through 0x006c3990 when the sync flag is set or queues callback 0x006c3840 through 0x00443ae0; both paths return 1, and there is no separate failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapObjRead.cpp", "detail": "The file buffer is allocated with MapObjRead.cpp line 0x39 on the sync path and line 0x4b on the queued path."},
+        {"kind": "assert", "at": "0x006c3890", "detail": "A nonzero sync flag calls 0x006c3990 and returns 1; otherwise 0x004438b0 queues 0x006c3840 and the function still returns 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c3e20",
+      "size": 298,
+      "name": "MapObjRead_LoadGroupWmo",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Replaces the root extension with _%03d and appends .wmo, opens that group file, and either parses it through 0x006c3f80 when the third argument is nonzero or queues 0x006c3f50 through 0x00443ae0; both paths return after the close or the queue, with no separate failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "_%03d", "detail": "The group index is written over the last dot of the root name with this format."},
+        {"kind": "assert", "at": ".wmo", "detail": "The formatted group index is followed by the .wmo extension before the file is opened."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\WorldClient\\MapObjRead.cpp", "detail": "The group buffer is allocated with MapObjRead.cpp line 0x15c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c6d40",
+      "size": 183,
+      "name": "PlayerName_FreeExpiredSlots",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Walks the four child slots and frees a child through 0x006c86a0 when 0x006c86c0 says the label clip has expired, or when the descriptor guid is the active player and the child float at +0xec is under the cutoff; a missed lookup or a zero from 0x00710450 skips the walk, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\PlayerName.cpp", "detail": "The guid lookup uses PlayerName.cpp line 0x83, and 0x00710450 must be nonzero before any slot is freed."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "0x006c7cc0 is the world-text label clip, and 0x006c7900 is the frame render that walks the descriptor list."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c6e00",
+      "size": 86,
+      "name": "PlayerName_SubmitIconQuads",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x006c86d0 on each nonzero child of the four slots so 0x006c7f10 can append an icon quad, and returns nothing; a missed lookup or a zero from 0x00710450 skips every slot.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\PlayerName.cpp", "detail": "The guid lookup uses PlayerName.cpp line 0x99, and only a nonzero child is passed to 0x006c86d0."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "0x006c7f10 is the icon quad, and its texture table is indexed by type minus 5."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c7780",
+      "size": 73,
+      "name": "PlayerName_RefreshPlate",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Looks the descriptor guid up at PlayerName.cpp line 0x62 and calls ThePlateFunction when 0x00710450 returns nonzero; a null descriptor, a missed lookup, or a zero from 0x00710450 returns without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\PlayerName.cpp", "detail": "TheTypedLookup uses PlayerName.cpp line 0x62, and ThePlateFunction runs only after 0x00710450 returns nonzero."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "The plate function at 0x006c6e90 builds the camera-facing world-text quad."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cbea0",
+      "size": 645,
+      "name": "FFXEffects_GlowWaveLut",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Mode 0 allocates and fills the 128 by 128 sine table, packing two truncated sines into each cell, mode 1 writes the table pointer and the row stride to the outputs, and mode 2 frees the table through 0x00646430; any other mode returns without changing the table, and a null allocation is still written by the fill loops.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\FFXEffects.cpp", "detail": "The table is allocated at FFXEffects.cpp line 0x26b and freed at line 0x28d."},
+        {"kind": "assert", "at": "0x006cbea0", "detail": "Both axes run to 0x80 and TheTruncateItCalls packs each sine; a global value of 8 stores a ushort and the other build path stores a shifted uint."},
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x006cbea0 is the glow-wave builder in the full-frame pass cluster."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dad10",
+      "size": 699,
+      "name": "Minimap_PlacePartyBlips",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Writes five 0x50-byte blips for the four party guids and the first nonzero guid at player +0x110, keeping a blip inside when its distance divided by zoom_to_scale is at most the rim ratio and otherwise storing the angle from 0x0047f220; a missed player returns before any write, and a missed unit with no same-map party cache clears that slot.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\Minimap.cpp", "detail": "The player lookup uses Minimap.cpp line 0x431, and each blip object is looked up at line 0x441."},
+        {"kind": "assert", "at": "0x006dad10", "detail": "Slots 0 through 3 come from 0x004e81a0, slot 4 comes from player +0x110, and zoom_to_scale selects the inside flag versus 0x0047f220."},
+        {"kind": "wiki", "at": "ui.md", "detail": "A blip whose distance divided by the zoom scale is at most 0.8 is drawn inside the circle, and a farther blip is clamped to the rim."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,299 @@
+{
+  "batch": "wave9-03",
+  "functions": [
+    {
+      "addr": "0x0045bd90",
+      "size": 89,
+      "name": "SoundDef_InitDefaults",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "evidenced",
+      "summary": "Zeros ten 12-byte SOUNDDEFINITION file slots, stores 1.0 at +0x78, float bits 0x41de38e4 and 0x42a6aaab at +0x80 and +0x84, -1 at +0x8c and +0x90, and 0 at +0x94, and returns with no callee and no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0045bd90", "detail": "The body zeros ten stride-12 slots and then writes 1.0, the two float defaults, two -1 ids, and a zero count at +0x94."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d150",
+      "size": 180,
+      "name": "SoundDef_ConstructFileHash",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "evidenced",
+      "summary": "Constructs the sound-filename hash by self-linking the sentinel at +0x8, unlinking any live chain until the stride at +0x4 is 0xc, installing the vtable, storing mask -1 at +0x24, and returning with no further callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0045d150", "detail": "The empty-list sentinel is stored with the low bit set, the stride is forced to 0xc, and the mask at +0x24 is -1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d770",
+      "size": 23,
+      "name": "REVERBINFO_FreeBuffer",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "certain",
+      "summary": "Frees the REVERBINFO buffer at +0x8 through 0x00646430 when that pointer is nonzero and returns, and a null pointer skips the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUREVERBINFO@@", "detail": "0x00646430 is called with this type tag and the pointer at +0x8 only when that pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d790",
+      "size": 23,
+      "name": "SoundDef_FreePtrBuffer",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "certain",
+      "summary": "Frees the SOUNDDEFINITION pointer buffer at +0x8 through 0x00646430 when that pointer is nonzero and returns, and a null pointer skips the free.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUSOUNDDEFINITION@@", "detail": "0x00646430 is called with this tag and the pointer at +0x8 only when that pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045da70",
+      "size": 255,
+      "name": "SoundDef_ClearFileHash",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "evidenced",
+      "summary": "Clears the sound-filename hash, sets +0x10 to 0, unlinks the head chain through 0x0045e990, calls the vtable on each live bucket node when the argument is 0 and otherwise only unlinks through 0x0045e990, and skips the bucket walk when the count is 0.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0045da70", "detail": "0x0045e990 supplies the next link, and a zero argument selects the virtual call instead of the unlink-only loop."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045ded0",
+      "size": 255,
+      "name": "SheatheSound_ClearHash",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "evidenced",
+      "summary": "Clears the SheatheSoundLookups hash, sets +0x10 to 0, unlinks the head chain through 0x0045e9c0, calls the vtable on each live bucket node when the argument is 0 and otherwise only unlinks, and skips the bucket walk when the count is 0.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0045ded0", "detail": "0x0045e9c0 is the link helper shared with the SheatheSoundLookups insert, and a zero argument selects the virtual destroy."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e400",
+      "size": 226,
+      "name": "SoundDef_GrowPtrArray",
+      "module": "WoW\\Source\\SoundInterface",
+      "confidence": "certain",
+      "summary": "Grows the SOUNDDEFINITION pointer array, aligns the count to the quantum when the third argument is nonzero, reallocates through 0x00646320, and on a null result allocates through 0x006462e0, copies the old pointers, and frees the old block through 0x00646430, leaving a null data pointer when both allocations fail.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUSOUNDDEFINITION@@", "detail": "Both the realloc and the fallback alloc use this tag, and a failed realloc still frees the old block after the copy guard."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00509520",
+      "size": 313,
+      "name": "WorldText_StoreClampedRect",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Clamps the four-float world-text label rect using the screen width from 0x0041ae60 and the height from scaleY, rebuilds it around the center 0x00509720 returns, pulls that center inside the half-extent margin, writes the four floats back, and has 0x00509e20 clamp it again before 0x00509660 appends it, with no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00509520", "detail": "The four floats are rewritten from the clamped center and then passed to 0x00509e20 and 0x00509660."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "The label clip passes its screen rect through this clamp before scaling the midpoint."},
+        {"kind": "wiki", "at": "re4-plate.md", "detail": "0x006c7cc0 passes four corner floats here and does not store a hit rectangle."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fefc0",
+      "size": 17,
+      "name": "Unit_MoveSplineCurve",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns the embedded curve at move-spline +0x2c when the pointer at unit +0xa4c is nonzero, and returns 0 when that pointer is null, with no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005fefc0", "detail": "A null pointer at +0xa4c returns 0; otherwise the return is that object plus 0x2c."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "The move-spline object stores the curve vtable at +0x2c."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "Unit +0xa4c is the pointer whose +0x18 flags select hover."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fefe0",
+      "size": 21,
+      "name": "Unit_MoveSplineElapsed",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns the signed elapsed time at move-spline +0x20 as a float when unit +0xa4c is nonzero, and returns the shared zero float when that pointer is null, with no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005fefe0", "detail": "The signed dword at spline +0x20 is returned as a float, and a null spline pointer returns the shared zero float."},
+        {"kind": "wiki", "at": "re7-move.md", "detail": "Elapsed time is stored at spline +0x20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff000",
+      "size": 46,
+      "name": "Unit_MoveSplineDuration",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns the duration dword at move-spline +0x24 as a float when unit +0xa4c is nonzero, and returns the shared zero float when that pointer is null, with no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ff000", "detail": "The dword at spline +0x24 is returned as a float, and a null spline pointer returns the shared zero float."},
+        {"kind": "wiki", "at": "re7-move.md", "detail": "Spline progress divides by the integer at +0x24."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00674620",
+      "size": 526,
+      "name": "MapWeather_ConstructRain",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Constructs the rain effect from the rain and patter shaders and the raindrop textures, passes intensity 0 to 0x006749e0, and returns the object after 0x0058b360 or a null device slot at +0x28 clears the enabled byte.",
+      "evidence": [
+        {"kind": "string", "at": "Shaders\\Vertex\\rain.bls", "detail": "The rain shader is loaded through 0x0058b2b0, and a failed 0x0058b360 clears the enabled byte."},
+        {"kind": "string", "at": "textures\\Weather\\RainDrop01.blp", "detail": "The drop texture is one of the weather textures passed while the object is built."},
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x00674620 is the rain constructor and is 526 bytes."},
+        {"kind": "wiki", "at": "re2-light.md", "detail": "Weather type 1 calls the rain constructor and stores it at the manager +0x28."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006749e0",
+      "size": 139,
+      "name": "MapWeather_SetRainIntensity",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Stores the rain intensity at +0xd0, writes the scaled emission fields at +0xcc and +0xb4 from the enabled byte, clamps the intensity minus one half to at least 0, and passes twice that value to 0x0067a980, with no other failure path.",
+      "evidence": [
+        {"kind": "callee", "at": "0x006749e0", "detail": "0x0067a980 receives the clamped doubled intensity, and the rain constructor calls this with 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006773d0",
+      "size": 69,
+      "name": "MapWeather_CountRainLive",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Walks the rain list at +0x8c, counts nodes whose expiry at +0x36014 is still above the shared tick, adds the active-emitter count from 0x0067b700, and returns that sum, treating an end-marked or null link as an empty list.",
+      "evidence": [
+        {"kind": "callee", "at": "0x006773d0", "detail": "0x0067b700 is added to the count of nodes whose dword at +0x36014 is still above the tick, and the rain slot is what calls this."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00677420",
+      "size": 424,
+      "name": "MapWeather_ConstructSnow",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Constructs the snow effect from the snowpoint shader and the snowflake texture, passes intensity 0 to 0x006776c0, and returns the object after 0x0058b360 and 0x0058a230 report no shader or a null device slot at +0x28 clears the enabled byte.",
+      "evidence": [
+        {"kind": "string", "at": "Shaders\\Vertex\\snowpoint.bls", "detail": "The snowpoint shader is loaded through 0x0058b2b0, and a missing shader object clears the enabled byte."},
+        {"kind": "string", "at": "textures\\Weather\\SnowFlake01.blp", "detail": "The snowflake texture is passed while the object is built."},
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x00677420 is the snow constructor and is 424 bytes."},
+        {"kind": "wiki", "at": "re2-light.md", "detail": "Weather type 2 calls the snow constructor and stores it at the manager +0x2c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006776c0",
+      "size": 139,
+      "name": "MapWeather_SetSnowIntensity",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Stores the snow intensity at +0xa4, writes the scaled fields at +0xa0 and +0x94 from the enabled byte, clamps the intensity minus one half to at least 0, and passes twice that value to 0x0067a980, with no other failure path.",
+      "evidence": [
+        {"kind": "callee", "at": "0x006776c0", "detail": "0x0067a980 receives the clamped doubled intensity, and the snow constructor calls this with 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00677750",
+      "size": 1516,
+      "name": "MapWeather_PlaceSnowFlake",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Places one snow flake from CRandom_uint32 inside the emitter box, aims its velocity, offsets it by the caller vectors, and on a ground hit from 0x0067c760 stores the impact time at +0x1c, or stores 0 and -0.25 and returns when that trace misses.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00677750", "detail": "CRandom_uint32 picks the position and wind, and a failed virtual trace from 0x0067c760 writes 0 and -0.25."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00677d40",
+      "size": 164,
+      "name": "MapWeather_CopySnowFlakes",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Copies the live snow-flake count at +0x3000c records of 32 bytes into the buffer from 0x0058a080 and then calls 0x0058a0a0, and a zero count skips the copy but still calls 0x0058a0a0 with no failure return.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00677d40", "detail": "0x0058a080 supplies the destination and 0x0058a0a0 runs after the copy, including when the count at +0x3000c is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00677df0",
+      "size": 502,
+      "name": "MapWeather_SpawnSnowFlakes",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Spawns up to the room left under 0x1800 snow flakes by calling 0x00677750 once per rounded count, advances the packet phase at +0x30018, and stores the later of the old expiry and the time from 0x006745d0 at +0x30014, skipping the loop when that count is not positive.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00677df0", "detail": "Each positive rounded count calls 0x00677750, and 0x006745d0 supplies the expiry stored at +0x30014."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006790f0",
+      "size": 69,
+      "name": "MapWeather_CountSnowLive",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Walks the snow list at +0x8c, counts nodes whose expiry at +0x30014 is still above the shared tick, adds the active-emitter count from 0x0067b700, and returns that sum, treating an end-marked or null link as an empty list.",
+      "evidence": [
+        {"kind": "callee", "at": "0x006790f0", "detail": "0x0067b700 is added to the count of nodes whose dword at +0x30014 is still above the tick, and the snow slot is what calls this."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00679140",
+      "size": 334,
+      "name": "MapWeather_ConstructSand",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Constructs the sand effect from the sand shader and the grainy mist texture, passes intensity 0 to 0x00679380, and returns the object after 0x0058b360 and 0x0058a230 report no shader or a null device slot at +0x28 clears the enabled byte.",
+      "evidence": [
+        {"kind": "string", "at": "Shaders\\Vertex\\sand.bls", "detail": "The sand shader is loaded through 0x0058b2b0, and a missing shader object clears the enabled byte."},
+        {"kind": "string", "at": "textures\\Weather\\WeatherMistGrainy01.blp", "detail": "The grainy mist texture is passed while the object is built."},
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x00679140 is the sand constructor and is 334 bytes."},
+        {"kind": "wiki", "at": "re2-light.md", "detail": "Weather type 3 calls the sand constructor and stores it at the manager +0x30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00679380",
+      "size": 103,
+      "name": "MapWeather_SetSandIntensity",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Writes the sand scale at +0x94 and the scaled intensity at +0x9c from the enabled byte, then passes that scaled intensity to 0x0067a980, and returns with no clamp and no failure branch.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00679380", "detail": "0x0067a980 receives the scaled intensity, and the sand constructor calls this with 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067a560",
+      "size": 69,
+      "name": "MapWeather_CountSandLive",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Walks the sand list at +0x8c, counts nodes whose expiry at +0x30014 is still above the shared tick, adds the active-emitter count from 0x0067b700, and returns that sum, treating an end-marked or null link as an empty list.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0067a560", "detail": "0x0067b700 is added to the count of nodes whose dword at +0x30014 is still above the tick, and the sand slot is what calls this."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0045bdf0", "why": "thunk of unnamed 0x0045be00"}
+  ]
+}

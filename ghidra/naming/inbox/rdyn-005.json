@@ -1,0 +1,45 @@
+{
+  "batch": "rdyn-005",
+  "functions": [
+    {
+      "addr": "0x00604140",
+      "size": 175,
+      "name": "SoundDef_ReadU32ThreeFloatsOpen1000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a u32 index with CDataStore_ReadU32, stores three floats from GetFloat, and when both table lookups stay in range and the record at +0x74 is nonzero adds a constant to the third float and calls SoundDef_Open1000_ThreeArgsVol1; a failed lookup skips that callee and the function still returns 1.",
+      "evidence": [{"kind": "call", "at": "0x00604140", "detail": "Stores 0 into three locals, fills them with GetFloat after CDataStore_ReadU32, then on a valid index chain calls SoundDef_Open1000_ThreeArgsVol1 and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5230",
+      "size": 27,
+      "name": "Lua_StrbufAddCStringLen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts bytes of the C string until the terminating zero and passes that length to Lua_StrbufAddlstring, which is the callee that appends the text, then returns void with no separate failure path.",
+      "evidence": [{"kind": "call", "at": "0x006f5230", "detail": "A scan of param_2 until a zero byte feeds ~uVar2-1 into Lua_StrbufAddlstring."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007fc390",
+      "size": 24,
+      "name": "Lua_StrbufAddlstringReturn1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its argument to Lua_StrbufAddlstring, the callee that appends the string, and returns 1 with no test of that callee and no failure path.",
+      "evidence": [{"kind": "call", "at": "0x007fc390", "detail": "Calls Lua_StrbufAddlstring(param_1) and returns 1."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004ac190", "why": "One-call thunk of FrameScript_SignalEvent with no argument or store; thunk_FrameScript_SignalEvent is already used and the listing matches 0x004bce70."},
+    {"addr": "0x004bce70", "why": "One-call thunk of FrameScript_SignalEvent with no argument or store; thunk_FrameScript_SignalEvent is already used and the listing matches 0x004ac190."},
+    {"addr": "0x004bd570", "why": "Calls PetInfo_DispatchPetAction(0,0) and returns with no store; PetInfo_DispatchPetActionArgs00Void is already used and the listing matches 0x004bd5b0."},
+    {"addr": "0x004bd5b0", "why": "Calls PetInfo_DispatchPetAction(0,0) and returns with no store; PetInfo_DispatchPetActionArgs00Void is already used and the listing matches 0x004bd570."},
+    {"addr": "0x004ca5b0", "why": "Calls Lua_PushCStringOrNil with no visible string or store and returns 1, so the pushed value is not identified."},
+    {"addr": "0x004cba50", "why": "Calls FrameScript_SignalEvent only when param_2 is nonzero and returns with no event string; FrameScript_SignalEventIfParam2 is already used and the listing matches 0x004ce2f0."},
+    {"addr": "0x004ce2f0", "why": "Calls FrameScript_SignalEvent only when param_2 is nonzero and returns with no event string; FrameScript_SignalEventIfParam2 is already used and the listing matches 0x004cba50."},
+    {"addr": "0x00747f50", "why": "The listing is only an exception-frame teardown that returns 0 and does not show LCMapStringA, _strncpy, or MultiByteToWideChar."}
+  ]
+}

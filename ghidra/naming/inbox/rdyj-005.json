@@ -1,0 +1,299 @@
+{
+  "batch": "rdyj-005",
+  "functions": [
+    {
+      "addr": "0x005ae2b0",
+      "size": 31,
+      "name": "FriendList_ReadIgnoreGuidsIfC28168",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the dword at 0x00c28168 is nonzero, FriendList_ReadIgnoreGuidList receives the second argument and is the only call that consumes it; a zero global skips that read, and the function always returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ae2b0",
+          "detail": "Tests DAT_00c28168, calls FriendList_ReadIgnoreGuidList(param_2) only when set, and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b97f0",
+      "size": 321,
+      "name": "Grunt_SendCmd11IfReadU32Exact",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when Grunt_LinkHasBytesLeft is clear, and returns 1 when CDataStore_ReadU32_ApplyValues leaves the cursor below the size; otherwise it appends command 0x11 and that u32, WowConnection_LockedSendIfD0 sends the buffer, and the function returns 2.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b97f0",
+          "detail": "Early returns 0 and 1; else CDataStore_AppendU8(0x11), CDataStore_AppendU32_CmsgPing of the read value, WowConnection_LockedSendIfD0, then the two free calls, return 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ba2e0",
+      "size": 272,
+      "name": "Grunt_SendCmd25TwoU32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an inline buffer, appends command 0x25 and both u32 arguments through CDataStore_AppendU32_CmsgPing, and hands that buffer to WowConnection_LockedSendIfD0 before freeing it; the function returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ba2e0",
+          "detail": "Grunt_PointInlineBufAndCap400, AppendU8(0x25), two AppendU32 calls, WowConnection_LockedSendIfD0, then FreeNonInline and FreeBuffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ba3f0",
+      "size": 272,
+      "name": "Grunt_SendCmd28U32U8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an inline buffer, appends command 0x28, one u32, and one u8, and hands that buffer to WowConnection_LockedSendIfD0 before freeing it; the function returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ba3f0",
+          "detail": "AppendU8(0x28), CDataStore_AppendU32_CmsgPing(param_1), CDataStore_AppendU8(param_2), WowConnection_LockedSendIfD0, then the two free calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ba770",
+      "size": 257,
+      "name": "Grunt_SendCmd22OneU32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an inline buffer, appends command 0x22 and one u32, and hands that buffer to WowConnection_LockedSendIfD0 before freeing it; the function returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ba770",
+          "detail": "AppendU8(0x22), CDataStore_AppendU32_CmsgPing(param_1), WowConnection_LockedSendIfD0, then FreeNonInline and FreeBuffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bdb50",
+      "size": 178,
+      "name": "WowConnection_WaitDispatchReleaseLoop",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Optionally calls the code pointer at this+0x654, then loops on SSync_WaitOne(1000) for the slot at argument times 0x30 until byte +0x24 is set; each wake clears the dword at connection+0xe0, WowConnection_DispatchEventBits consumes those bits, and WowConnection_Release drops the object before TheOneByteWake.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005bdb50",
+          "detail": "Wait loop, store 0 at +0xe0, DispatchEventBits, SSync_LockedDec, WowConnection_Release, clear +0x1c, NetThreads_ReleaseSem, TheOneByteWake."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00618940",
+      "size": 43,
+      "name": "Movement_Relink118OrSplineIfIdle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flags at +0x40 masked with 0x20ff are clear and Movement_HasPendingEvent returns 0, Unit_C_SplineBit4OrSend2c9Unlink(1) runs and the function returns; any other case calls Object_RelinkNodeAt118 and returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00618940",
+          "detail": "Test *(param_1+0x40) & 0x20ff, then Movement_HasPendingEvent; zero takes Unit_C_SplineBit4OrSend2c9Unlink(1), else Object_RelinkNodeAt118."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b340",
+      "size": 17,
+      "name": "Gx_ParseIndexValueTokensUnder9_Return1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Gx_ParseIndexValueTokensUnder9, ignores that result, and returns 1; there is no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0063b340",
+          "detail": "Sole call is Gx_ParseIndexValueTokensUnder9; constant return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ce090",
+      "size": 67,
+      "name": "ArrayRelease_ThreeCe9cThenFreeTagI",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ArrayRelease_CallFnN releases the arrays at 0x00ce9c40, 0x00ce9c2c, and 0x00ce9c14 with counts 4, 5, and 6, then SMem3_FreeField8TagI frees the remaining block; the function returns void and has no error branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ce090",
+          "detail": "Three ArrayRelease_CallFnN calls on DAT_00ce9c40/ce9c2c/ce9c14 then SMem3_FreeField8TagI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3030",
+      "size": 55,
+      "name": "lua_newthread",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the GC counters at state+0x10 show the estimate at or below total bytes, lgc_SweepUdataCheckSizesCallGCTM runs; Lua_NewThread_CopyStateFields creates the thread stored in a tag-8 stack slot as top advances 0x10, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f3030",
+          "detail": "Compares +0x24 and +0x28, calls lgc_SweepUdataCheckSizesCallGCTM, stores tag 8 and Lua_NewThread_CopyStateFields result, adds 0x10 to top."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4560",
+      "size": 69,
+      "name": "lua_newuserdata",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the GC counters at state+0x10 show the estimate at or below total bytes, lgc_SweepUdataCheckSizesCallGCTM runs; luaS_newudata supplies the block stored in a tag-7 stack slot, top advances 0x10, and the function returns that block plus 0x10.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f4560",
+          "detail": "GC compare, luaS_newudata, store tag 7, top += 0x10, return iVar3+0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f57f0",
+      "size": 28,
+      "name": "Lua_LoadStringSkipBomThenPcall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts bytes up to the terminating NUL and passes that length and the pointer to Lua_LoadChunkSkipBomThenPcall, which performs the load; the function returns void, and an empty string is passed with length 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f57f0",
+          "detail": "C-string length scan then Lua_LoadChunkSkipBomThenPcall(~uVar2-1, param_2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6a80",
+      "size": 134,
+      "name": "Lua_f_parser_UndumpOrYParser",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After the same GC sweep test, a zero dword at the reader+0xc selects luaY_parser and any other value selects luaU_undump; luaF_newLclosure wraps that proto into a tag-6 stack slot, luaD_growstack runs when fewer than 0x11 bytes remain above top, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f6a80",
+          "detail": "Branch on *(param_2+0xc), luaY_parser versus luaU_undump, luaF_newLclosure, store tag 6, luaD_growstack if room < 0x11."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a67a0",
+      "size": 130,
+      "name": "FmodSound_WalkCf557cStopOrPause",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the list at 0x00cf557c while the node pointer is nonzero and even; bit 1 at node+0x38 skips, bits 0x4000008 call FmodSound_ToggleSlot88PauseStream, and a nonzero argument otherwise calls FmodSound_StopStreamChannelUnlink or FmodSound_StopAndUnlinkFiveLists plus Freelist_PushNodeDecLive, then returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007a67a0",
+          "detail": "Next at +4, flags at +0x38; ToggleSlot88PauseStream, StopStreamChannelUnlink, or StopAndUnlinkFiveLists and Freelist_PushNodeDecLive."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd01f",
+      "size": 13,
+      "name": "FT_Done_Library_IfNonNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Library_DoneRenderersAndFree only when the library pointer is nonzero, and always returns 0; a null argument is the skip path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007cd01f",
+          "detail": "if (param_1 != 0) FT_Library_DoneRenderersAndFree(); return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ddbce",
+      "size": 304,
+      "name": "Outline_CharstringContFromOp4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Continues a charstring at operator 4 by adding the operand pair into the current point, then walks further operators; AppendPointMaybeShift16IncCount and Outline_CloseOnceAppendNearSpan update the outline, a failed outline call returns the status at +0x54, a bad opcode returns 3, and a finished stream returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007ddbce",
+          "detail": "Entry is case 4 point update; calls DropDuplicateEndpointWriteIndex, Outline_CloseOnceAppendNearSpan, thunk_Outline_GrowPointsAndContours_NearSpan, and AppendPointMaybeShift16IncCount; returns 0, 3, or *(esi+0x54)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ddd1a",
+      "size": 339,
+      "name": "Outline_CharstringContFromOpB",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Continues a charstring at operator 0xb by closing the contour and appending three points, then walks further operators; Outline_GrowAppendFlag1NearSpan and AppendPointMaybeShift16IncCount change the outline, a failed outline call returns the status at +0x54, a bad opcode returns 3, and a finished stream returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007ddd1a",
+          "detail": "Entry is case 0xb three-point append; calls Outline_CloseOnceAppendNearSpan, thunk_Outline_GrowPointsAndContours_NearSpan, AppendPointMaybeShift16IncCount, and Outline_GrowAppendFlag1NearSpan; returns 0, 3, or *(esi+0x54)."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004ce2f0",
+      "why": "Calls FrameScript_SignalEvent only when param_2 is nonzero and returns void; the same body is at 0x004cf290, 0x004cf2b0, and 0x004cf2d0, with no store, string, or field that distinguishes them without the address."
+    },
+    {
+      "addr": "0x004cf290",
+      "why": "Identical to 0x004ce2f0: FrameScript_SignalEvent only when param_2 is nonzero, no store or string, so a distinct name would require the address."
+    },
+    {
+      "addr": "0x004cf2b0",
+      "why": "Identical to 0x004ce2f0: FrameScript_SignalEvent only when param_2 is nonzero, no store or string, so a distinct name would require the address."
+    },
+    {
+      "addr": "0x004cf2d0",
+      "why": "Identical to 0x004ce2f0: FrameScript_SignalEvent only when param_2 is nonzero, no store or string, so a distinct name would require the address."
+    },
+    {
+      "addr": "0x00747f50",
+      "why": "The listing only restores the exception frame and returns 0; _strncpy, kernel32_MultiByteToWideChar, and LCMapStringA do not appear, so the conversion is not shown."
+    }
+  ]
+}

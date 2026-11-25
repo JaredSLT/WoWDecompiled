@@ -1,0 +1,248 @@
+{
+  "batch": "rem-065",
+  "functions": [
+    {
+      "addr": "0x00768360",
+      "size": 110,
+      "name": "CLayoutFrame_SetScaleField58",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the float at +0x58 when it differs from the sentinel and from the current value, clears the rect at +0x40 and flag bit 1, then FUN_007680e0 dirties layout and the function returns 1; a sentinel argument makes SErr_SetCachedError(0x57) return 0, and a near-equal value with a zero force flag returns 0 without storing.",
+      "evidence": [{"kind": "callee", "at": "0x00768360", "detail": "SErr_SetCachedError(0x57) is the failure path; the success path stores +0x58 and calls FUN_007680e0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007683d0",
+      "size": 29,
+      "name": "CLayoutFrame_SetField50ClearFlag8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument at +0x50, clears flag bit 8 at +0x3c, calls FUN_007680e0(0) to dirty layout, and returns nothing; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x007683d0", "detail": "Writes +0x50, masks +0x3c with 0xfffffff7, then calls FUN_007680e0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007683f0",
+      "size": 29,
+      "name": "CLayoutFrame_SetField54ClearFlag8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument at +0x54, clears flag bit 8 at +0x3c, calls FUN_007680e0(0) to dirty layout, and returns nothing; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x007683f0", "detail": "Writes +0x54, masks +0x3c with 0xfffffff7, then calls FUN_007680e0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768430",
+      "size": 287,
+      "name": "CLayoutFrame_ResizeToCopiedPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When CLayoutFrame_TestFlag4 is set it dirties via FUN_007680e0, then if both CLayoutFrame_CopyCachedRect calls succeed it releases anchors, CLayoutFrame_SetPoint writes the scaled delta, virtual +0x14 and +0x18 store width and height (filled from the rect when the args are the sentinel), FUN_007680e0(1) dirties, and it returns 1; a failed rect copy returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00768430", "detail": "CLayoutFrame_CopyCachedRect gates CLayoutFrame_ReleaseAnchors and CLayoutFrame_SetPoint; return is 1 only after FUN_007680e0(1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768710",
+      "size": 1331,
+      "name": "CLayoutFrame_MoveClampedByPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads width and height through virtual +0x1c and +0x20, clamps the point-enum delta against the floats at +0x5c through +0x68, and returns whatever CLayoutFrame_ResizeToCopiedPoint returns; point 4 instead adds the delta to the object at +4 and returns 1 after FUN_007680e0(1), or falls through to the resize call when that object is missing.",
+      "evidence": [{"kind": "callee", "at": "0x00768710", "detail": "The switch result is returned from the call that is FUN_00768430, except point 4 which returns 1 after FUN_007680e0(1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768cc0",
+      "size": 47,
+      "name": "CLayoutFrame_SetFlag10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets flag bit 0x10 at +0x3c when the argument is nonzero and clears it otherwise, then FUN_007680e0(0) dirties layout and the function returns; both paths call that callee.",
+      "evidence": [{"kind": "store", "at": "0x00768cc0", "detail": "ORs or ANDs 0x10 on +0x3c, then always calls FUN_007680e0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768cf0",
+      "size": 44,
+      "name": "CLayoutFrame_DirtyList34",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the intrusive list at +0x34 and calls FUN_007680e0(0) on each node, then returns; an empty or odd-tagged head skips the callee.",
+      "evidence": [{"kind": "callee", "at": "0x00768cf0", "detail": "The only callee is FUN_007680e0(0) on each live node of the list at +0x34."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768d20",
+      "size": 252,
+      "name": "CLayoutFrame_ResolveCachedRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_00767a20 fills a rect; on failure flags at +0x3c become bit 8 with bit 1 cleared and the function returns 0, on an unchanged rect it returns 1, and on a change it stores +0x40 through +0x4c, sets bit 1, calls virtual 0 with the old rect, and returns bit 1 of the flags.",
+      "evidence": [{"kind": "callee", "at": "0x00768d20", "detail": "FUN_00767a20 decides the zero return; a changed rect is stored at +0x40 and virtual 0 runs before the flag-bit return."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768ed0",
+      "size": 145,
+      "name": "CLayoutFrame_FlushPendingCf0bf4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks DAT_00cf0bf4 up to 32 passes and calls FUN_00768d20 on each node; a zero result decrements the byte at +0x38, and a zero count or a successful resolve clears flag bit 4 and unlinks the node at DAT_00cf0bec, then the function returns when the list ends.",
+      "evidence": [{"kind": "callee", "at": "0x00768ed0", "detail": "FUN_00768d20 is the only callee; its zero result decrements +0x38 and both outcomes can clear bit 4 and unlink."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00769090",
+      "size": 715,
+      "name": "CSimpleFrame_Construct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Vftable811f4c_ConstructWithLayout builds the base, five CSimpleFrame_ConstructDrawLayer calls fill the layers, vtables 0x0081c498 and 0x0081c46c are stored, CSimpleTop_MoveLinkToCc0Head links the frame, FUN_0076ab10 applies the parent argument, flags at +0x198 through +0xd0 are set, virtual +0x88 runs, and this is returned.",
+      "evidence": [{"kind": "callee", "at": "0x00769090", "detail": "Construct path is Vftable811f4c_ConstructWithLayout, five CSimpleFrame_ConstructDrawLayer calls, CSimpleTop_MoveLinkToCc0Head, then FUN_0076ab10; returns this."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a2f0",
+      "size": 206,
+      "name": "CSimpleFrame_LoadInheritedAndScripts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears +0x114, and when +0xd4 is set FUN_00768060 runs on this, the object at +0xa8, and listed children whose +200 is set; CSimpleFrame_LoadInheritedFrames then applies the two arguments, FrameScript_PushObjectCallHandler runs for +0x118 and, when +0x114 stayed 0, for +0x130, and the function returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0076a2f0", "detail": "CSimpleFrame_LoadInheritedFrames follows the FUN_00768060 passes; FrameScript_PushObjectCallHandler consumes +0x118 and conditionally +0x130."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a400",
+      "size": 111,
+      "name": "CSimpleFrame_PropagateMask2000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CSimpleFrame_SetFlagMaskB4 stores mask 0x2000 from the first argument and mask 0x4000 when the second argument is non-negative; a nonzero first argument calls CSimpleFrame_OrLayerBit for layers 0 through 4, then the same call repeats on each child at +0x300 with the second argument forced to -1, and the function returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0076a400", "detail": "CSimpleFrame_SetFlagMaskB4 takes 0x2000 and 0x4000; CSimpleFrame_OrLayerBit runs five times only when the first argument is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a470",
+      "size": 126,
+      "name": "CSimpleFrame_SetStrataC0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument differs from +0xc0 and the frame is shown at +0xd4, CSimpleTop_UnlinkStrataAndInputs runs, +0xc0 is stored, CSimpleTop_LinkStrataFrame relinks, and the same call walks children at +0x300; an equal strata returns without those callees.",
+      "evidence": [{"kind": "store", "at": "0x0076a470", "detail": "Stores +0xc0 between CSimpleTop_UnlinkStrataAndInputs and CSimpleTop_LinkStrataFrame when +0xd4 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a4f0",
+      "size": 182,
+      "name": "CSimpleFrame_SetLevelC4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps a negative level to 0, and when it differs from +0xc4 unlinks with CSimpleTop_UnlinkStrataAndInputs if shown, adds the delta at +0xc4, relinks with CSimpleTop_LinkStrataFrame, and if the third argument is set repeats on children at +0x300 that share strata +0xc0; an equal level returns without those calls.",
+      "evidence": [{"kind": "store", "at": "0x0076a4f0", "detail": "Adds the level delta at +0xc4 between CSimpleTop_UnlinkStrataAndInputs and CSimpleTop_LinkStrataFrame."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a660",
+      "size": 34,
+      "name": "CSimpleFrame_MoveLayoutA0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the object at +0xa0 plus the three arguments to FUN_00768710 and returns nothing; there is no local failure path.",
+      "evidence": [{"kind": "callee", "at": "0x0076a660", "detail": "The only callee is FUN_00768710 with this taken from +0xa0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076ab10",
+      "size": 249,
+      "name": "CSimpleFrame_Reparent9c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument differs from the parent at +0x9c it unlinks with CSimpleFrame_UnlinkSimpleFrameNode, hides through virtual +0x84 if shown, stores +0x9c, then sets strata, level, and scale via FUN_0076a470, FUN_0076a4f0, and CSimpleFrame_SetInheritedScale from the parent or to defaults, applies FUN_0076a400 from parent flag bit 0x2000, relinks with CSimpleFrame_LinkSimpleFrameNode, and shows through virtual +0x88; an equal parent returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x0076ab10", "detail": "Stores the parent at slot 0x27 (+0x9c) between unlink and the strata, level, and CSimpleFrame_SetInheritedScale calls."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076ac90",
+      "size": 182,
+      "name": "CSimpleFrame_ApplyScaleProduct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies the floats at +0xbc and +0xb8 and, unless the force argument is zero and the product already matches +0x7c, calls FUN_00768360 with that product, virtual +0x10 on each region in the list at +0x1b8, and CSimpleFrame_SetInheritedScale on children at +0x300, then returns 1; the near-equal case returns 0 before those calls.",
+      "evidence": [{"kind": "callee", "at": "0x0076ac90", "detail": "FUN_00768360 receives the +0xbc times +0xb8 product; CSimpleFrame_SetInheritedScale repeats it on the +0x300 list."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076ad50",
+      "size": 184,
+      "name": "CSimpleFrame_HideClearD4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the shown flag at +0xd4 is set, FUN_00768060(1) runs unless +0x114 is set, the flag is cleared, CSimpleTop_UnlinkStrataAndInputs unlinks, FUN_0077fc60 runs on the list at +0x1b8, virtual +0x84 runs on children at +0x300, virtual +0x34 runs, and the function returns 1; an already clear flag skips those calls and still returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0076ad50", "detail": "Clears slot 0x35 (+0xd4) then calls CSimpleTop_UnlinkStrataAndInputs and FUN_0077fc60."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076ae10",
+      "size": 239,
+      "name": "CSimpleFrame_ShowSetD4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless +0xd0 is set and the parent is absent or shown; otherwise if +0xd4 is clear it calls FUN_00768060(0) unless +0x114 is set, stores 1 at +0xd4, links with CSimpleTop_LinkStrataFrame, calls FUN_0077fcb0 on the +0x1b8 list, shows children through virtual +0x88, calls FUN_0076a5b0 when flag bit 1 at +0xb4 is set, runs virtual +0x30, and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0076ae10", "detail": "Stores 1 at slot 0x35 then CSimpleTop_LinkStrataFrame and FUN_0077fcb0; the guarded failure return is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076b3f0",
+      "size": 306,
+      "name": "CSimpleFrame_SortFiveDrawLayers",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the mask at +0x1f8 is set, each of five layers is unlinked with CFrameStrataSlot_UnlinkNode, dirty layers call CSimpleBatchedTexture_ClearRenderCallbacks, virtual +0x44, and CRT_qsort_Records1cWhenCountGt1, then relink; FUN_0076fb00 then runs five times and virtual +0x40 runs on shown children at +0x300 whose flags omit 0x4000, and the function returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0076b3f0", "detail": "Five-layer loop uses CFrameStrataSlot_UnlinkNode, CSimpleBatchedTexture_ClearRenderCallbacks, and CRT_qsort_Records1cWhenCountGt1, then FUN_0076fb00 five times."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076b580",
+      "size": 212,
+      "name": "CLayoutFrame_WriteScaledEdges",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_00768cf0 dirties dependents from the argument, then +0xb4, +0xb8, +0xbc, and +0xc0 are written from the scale at +0x58 and the inset fields; if the argument size differs from the rect by at least the epsilon and +0x188 is set, FUN_0077f0c0 runs and virtual +0x48 receives the edge deltas, then FUN_00764a20 runs and the function returns.",
+      "evidence": [{"kind": "callee", "at": "0x0076b580", "detail": "FUN_00768cf0 runs first; FUN_0077f0c0 and virtual +0x48 run only on a size mismatch, and FUN_00764a20 always follows the stores."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076ce00",
+      "size": 126,
+      "name": "CSimpleFrame_LinkModelEffectRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "M2Model_LinkOrUnlinkAt44(1) links the model, CEffect_GetField2c and FUN_00707680 consume a zeroed triple, FUN_0076cec0 reapplies the index at +0x320 when it is not -1, six dwords from FUN_00713640 are stored at +0x3b4, FUN_007680e0(0) dirties layout, and the function returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0076ce00", "detail": "M2Model_LinkOrUnlinkAt44(1), then FUN_0076cec0 when +800 is not -1, then a 6-dword copy from FUN_00713640 and FUN_007680e0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076cec0",
+      "size": 100,
+      "name": "CSimpleFrame_SetModelAnim320",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When +0x318 is set and FUN_007103d0 succeeds, an index below the FUN_007134d0 count is passed through FUN_00713590 into CSimpleFrame_SwapRef31c and an out-of-range index swaps 0; otherwise the index is stored at +0x320 and the function returns.",
+      "evidence": [{"kind": "callee", "at": "0x0076cec0", "detail": "FUN_007103d0 gates FUN_007134d0 and FUN_00713590 into CSimpleFrame_SwapRef31c; the other path stores the argument at +800."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076d080",
+      "size": 78,
+      "name": "CSimpleFrame_WidthOrModelSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns CLayoutFrame_GetWidth unless that value is the sentinel and +0x2f4 is set, in which case a successful FUN_007103d0(0,0) returns the float at +0x39c minus +0x390 and a failed lookup returns the sentinel width.",
+      "evidence": [{"kind": "callee", "at": "0x0076d080", "detail": "CLayoutFrame_GetWidth is the default return; FUN_007103d0 selects the +0x39c minus +0x390 span."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0076a5b0", "why": "thunk of unnamed 0x007650f0"}
+  ]
+}

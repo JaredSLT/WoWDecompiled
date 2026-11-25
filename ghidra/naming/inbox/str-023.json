@@ -1,0 +1,406 @@
+{
+  "batch": "str-023",
+  "functions": [
+    {
+      "addr": "0x0053f510",
+      "size": 167,
+      "name": "Resistances_BuildRowPointers",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Warns through FUN_0063cd50 when the Resistances row count is not 7, clamps the count to 7, frees or resizes the ResistancesRec pointer array, and stores each row pointer while recording the index whose flag bit is set; a zero count only clears the array and returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Warning: The Resistances table has the wrong number of entries",
+          "detail": "FUN_0063cd50 prints that warning when DAT_00c0d9a0 is not 7, then the count is clamped and each 0x30-byte row is written into the pointer table"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0053f7b0",
+      "size": 92,
+      "name": "Resistances_FreeIndexArrays",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the ResistancesRec pointer block and the following integer block through FUN_00646430 when each pointer is set, then zeroes both triples of globals and returns; a null pointer skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVResistancesRec@@",
+          "detail": "FUN_00646430 frees DAT_00c0d538 with the ResistancesRec RTTI, then a second block is freed and both count triples are cleared"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00554980",
+      "size": 23,
+      "name": "ResistancesRec_FreeStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the pointer at this+8 through FUN_00646430 using the ResistancesRec RTTI and returns; a null pointer skips the free and there is no other result.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVResistancesRec@@",
+          "detail": "The only call is FUN_00646430 on the dword at this+8 tagged ResistancesRec when that dword is nonzero"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005549a0",
+      "size": 133,
+      "name": "ResistancesRec_ResizeStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the ResistancesRec pointer-vector capacity and tries FUN_00646320 for a four-byte-stride block, falling back to FUN_006462e0 plus a copy of the overlapping prefix and a free of the old block when reallocation returns null; it returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVResistancesRec@@",
+          "detail": "FUN_00646320 is tried first and FUN_006462e0 allocates param_2*4 bytes tagged ResistancesRec when that returns null, then the old block is freed with the same RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00554a30",
+      "size": 133,
+      "name": "ItemSubClassRec_ResizeStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the ItemSubClassRec pointer-vector capacity and tries FUN_00646320 for a four-byte-stride block, falling back to FUN_006462e0 plus a copy of the overlapping prefix and a free of the old block when reallocation returns null; it returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVItemSubClassRec@@",
+          "detail": "FUN_00646320 is tried first and FUN_006462e0 allocates param_2*4 bytes tagged ItemSubClassRec when that returns null, then the old block is freed with the same RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00554ac0",
+      "size": 56,
+      "name": "ItemSubClassRec_StorageDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the ItemSubClassRec pointer array at this+8 through FUN_00646430 when it is set, returns this, and operator-deletes this when the low flag bit is set; a null array skips only that first free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVItemSubClassRec@@",
+          "detail": "FUN_00646430 frees the buffer at this+8 with the ItemSubClassRec RTTI, then the same callee frees this with the delete tag if the flag bit is set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00556140",
+      "size": 118,
+      "name": "DBCache_CreatureStats_C_HashNodeDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the CreatureStats_C hash node's callback list, unlinking each node and freeing it as DBCacheCallback, then frees the record strings and the node itself with the CreatureStats DBCache hash RTTI and returns void; an empty callback list skips that loop.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VCreatureStats_C@@HVHASHKEY_INT@@@@",
+          "detail": "After CreatureStats_FreeStrings the node is passed to FUN_00646430 with the CreatureStats_C DBCache hash RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00556200",
+      "size": 239,
+      "name": "DBCache_CreatureStats_C_AllocHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a CreatureStats_C DBCache hash node of the requested size plus 100 bytes with FUN_006462e0, zeroes its fields and callback sentinel when the allocation succeeds, unlinks any previous node, and splices the new node into the caller list; a null allocation relinks the existing header and returns that null pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VCreatureStats_C@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_006462e0 allocates param_2+100 bytes tagged CreatureStats_C DBCache hash and the result is inserted into the intrusive list"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005562f0",
+      "size": 189,
+      "name": "DBCache_CreatureStats_C_ClearBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears a CreatureStats_C DBCache by unlinking the side list, walking every bucket, resetting the mask to -1, calling FUN_00556470 once per bucket, freeing the bucket array with the CreatureStats explicit-list RTTI, and zeroing the count fields; a null bucket pointer skips the free and the function returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VCreatureStats_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at this+0x1c with the CreatureStats_C DBCache explicit-list RTTI after the buckets are reset"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005563b0",
+      "size": 190,
+      "name": "DBCache_CreatureStats_C_TableDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deleting destructor for the CreatureStats_C DBCache table: it installs the base vtable, unlinks the side list and every bucket through FUN_00556670, runs the explicit-list cleanup, and returns this; if the low flag bit is set, FUN_00646430 operator-deletes this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "After the bucket walk and FUN_00556500, FUN_00646430 frees this with the delete tag when the low flag bit is set and the function returns this"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00556500",
+      "size": 135,
+      "name": "TSExplicitList_DBCacheCreatureStats_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each bucket of a TSExplicitList of CreatureStats_C DBCache hash nodes, unlinks nodes with FUN_00556670, then frees the bucket array through FUN_00646430 using that list's RTTI and returns void; a null bucket pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VCreatureStats_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at this+8 with the CreatureStats_C DBCache explicit-list RTTI after each bucket is unlinked"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00556590",
+      "size": 91,
+      "name": "DBCache_UnlinkOptionalDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks this intrusive DBCache node by repairing the neighbor pointers and clearing its own links, then returns this; if the low flag bit is set, FUN_00646430 operator-deletes this, and a null forward pointer skips the unlink.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Neighbor pointers are repaired and both links are cleared, then FUN_00646430 frees this with the delete tag only when the low flag bit is set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00556aa0",
+      "size": 515,
+      "name": "DBCache_CreatureStats_C_GetOrRequest",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Looks up a CreatureStats_C cache id and returns the record body when the ready byte is set; otherwise it allocates a DBCacheCallback, writes the id through FUN_00418190, and TheSendFanIn sends the request, returning 0, while a zero id or a null callback skips the send.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "A missing ready record allocates a 0x20-byte DBCacheCallback, stores the callback and user data, and TheSendFanIn is called before returning 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00557cb0",
+      "size": 124,
+      "name": "DBCache_GameObjectStats_C_HashNodeDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the GameObjectStats_C hash node's callback list, unlinking each node and freeing it as DBCacheCallback, then frees the record strings and the node itself with the GameObjectStats DBCache hash RTTI and returns void; an empty callback list skips that loop.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VGameObjectStats_C@@HVHASHKEY_INT@@@@",
+          "detail": "After GameObjectStats_FreeStrings the node is passed to FUN_00646430 with the GameObjectStats_C DBCache hash RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00557d80",
+      "size": 265,
+      "name": "DBCache_GameObjectStats_C_AllocHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a GameObjectStats_C DBCache hash node of the requested size plus 0xac bytes with FUN_006462e0, zeroes its fields and callback sentinel when the allocation succeeds, unlinks any previous node, and splices the new node into the caller list; a null allocation relinks the existing header and returns that null pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VGameObjectStats_C@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_006462e0 allocates param_2+0xac bytes tagged GameObjectStats_C DBCache hash and the result is inserted into the intrusive list"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00557e90",
+      "size": 189,
+      "name": "DBCache_GameObjectStats_C_ClearBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears a GameObjectStats_C DBCache by unlinking the side list, walking every bucket, resetting the mask to -1, calling FUN_00558010 once per bucket, freeing the bucket array with the GameObjectStats explicit-list RTTI, and zeroing the count fields; a null bucket pointer skips the free and the function returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VGameObjectStats_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at this+0x1c with the GameObjectStats_C DBCache explicit-list RTTI after the buckets are reset"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00557f50",
+      "size": 190,
+      "name": "DBCache_GameObjectStats_C_TableDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deleting destructor for the GameObjectStats_C DBCache table: it installs the base vtable, unlinks the side list and every bucket through FUN_00558160, runs the explicit-list cleanup, and returns this; if the low flag bit is set, FUN_00646430 operator-deletes this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "After the bucket walk and FUN_005580a0, FUN_00646430 frees this with the delete tag when the low flag bit is set and the function returns this"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005580a0",
+      "size": 135,
+      "name": "TSExplicitList_DBCacheGameObjectStats_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each bucket of a TSExplicitList of GameObjectStats_C DBCache hash nodes, unlinks nodes with FUN_00558160, then frees the bucket array through FUN_00646430 using that list's RTTI and returns void; a null bucket pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VGameObjectStats_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at this+8 with the GameObjectStats_C DBCache explicit-list RTTI after each bucket is unlinked"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00558560",
+      "size": 534,
+      "name": "DBCache_GameObjectStats_C_GetOrRequest",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Looks up a GameObjectStats_C cache id and returns the record body when the ready byte is set; otherwise it allocates a DBCacheCallback, writes the id through FUN_00418190, and TheSendFanIn sends the request, returning 0, while a zero id or a null callback skips the send.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "A missing ready record allocates a 0x20-byte DBCacheCallback through FUN_0056d310, stores the callback and user data, and TheSendFanIn is called before returning 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00558bf0",
+      "size": 236,
+      "name": "DBCache_GameObjectStats_C_CancelCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds a GameObjectStats_C cache id and, when the record is not yet ready, unlinks and frees the DBCacheCallback whose function and context match; if the ready byte is set, FUN_0063cd50 logs that CancelCallback was ignored and the function returns without freeing, and a missing id returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "DBCache::CancelCallback ignored for id %016I64X.",
+          "detail": "FUN_0063cd50 prints that message when the ready byte at the hash node is set; otherwise the matching callback is freed with the DBCacheCallback RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005597a0",
+      "size": 118,
+      "name": "DBCache_ItemName_C_HashNodeDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the ItemName_C hash node's callback list, unlinking each node and freeing it as DBCacheCallback, then frees the record string and the node itself with the ItemName DBCache hash RTTI and returns void; an empty callback list skips that loop.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VItemName_C@@HVHASHKEY_INT@@@@",
+          "detail": "After ItemName_FreeString the node is passed to FUN_00646430 with the ItemName_C DBCache hash RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00559840",
+      "size": 213,
+      "name": "DBCache_ItemName_C_AllocHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates an ItemName_C DBCache hash node of the requested size plus 0x34 bytes with FUN_006462e0, zeroes its fields and callback sentinel when the allocation succeeds, unlinks any previous node, and splices the new node into the caller list; a null allocation relinks the existing header and returns that null pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VItemName_C@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_006462e0 allocates param_2+0x34 bytes tagged ItemName_C DBCache hash and the result is inserted into the intrusive list"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00559920",
+      "size": 189,
+      "name": "DBCache_ItemName_C_ClearBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears an ItemName_C DBCache by unlinking the side list, walking every bucket, resetting the mask to -1, calling FUN_00559aa0 once per bucket, freeing the bucket array with the ItemName explicit-list RTTI, and zeroing the count fields; a null bucket pointer skips the free and the function returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VItemName_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at this+0x1c with the ItemName_C DBCache explicit-list RTTI after the buckets are reset"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005599e0",
+      "size": 190,
+      "name": "DBCache_ItemName_C_TableDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deleting destructor for the ItemName_C DBCache table: it installs the base vtable, unlinks the side list and every bucket through FUN_00559bf0, runs the explicit-list cleanup, and returns this; if the low flag bit is set, FUN_00646430 operator-deletes this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "After the bucket walk and FUN_00559b30, FUN_00646430 frees this with the delete tag when the low flag bit is set and the function returns this"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00559b30",
+      "size": 135,
+      "name": "TSExplicitList_DBCacheItemName_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each bucket of a TSExplicitList of ItemName_C DBCache hash nodes, unlinks nodes with FUN_00559bf0, then frees the bucket array through FUN_00646430 using that list's RTTI and returns void; a null bucket pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VItemName_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at this+8 with the ItemName_C DBCache explicit-list RTTI after each bucket is unlinked"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

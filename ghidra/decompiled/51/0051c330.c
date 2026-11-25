@@ -1,0 +1,8 @@
+
+void OnExit_Register_DecGuard_lf2_152(void)
+
+{
+  Crt_AtexitMapOnexitResult(Dec_DAT_00c2a3c4_ReturnIfZero_lf2_152);
+  return;
+}
+

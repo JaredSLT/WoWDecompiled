@@ -1,0 +1,419 @@
+{
+  "batch": "wave8-34",
+  "functions": [
+    {
+      "addr": "0x00403ed0",
+      "size": 119,
+      "name": "Client_AppendLocalZone",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source",
+      "confidence": "certain",
+      "summary": "Appends \"Local Zone: \" through 0x0064a760, asks 0x006703a0 for the area id, and appends the name 0x0067e460 writes into a 0x104 buffer plus the two bytes at 0x0082edfc; an out-of-range id makes 0x0067e460 return 0 after clearing that buffer, and this returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Local Zone: ",
+          "detail": "The first 0x0064a760 append is this prefix, then the area name, then the two-byte string at 0x0082edfc."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00403ed0",
+          "detail": "0x0067e460 zeros the name buffer and returns 0 when the id is outside the area table at DAT_00c0e048."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00403f50",
+      "size": 24,
+      "name": "Client_IsBadPtr",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns whether 0x00646600 is nonzero, and that callee calls IsBadWritePtr when its third argument is nonzero and IsBadReadPtr otherwise; the report callers pass 0 and skip the object dump when this returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00403f50",
+          "detail": "The body returns the 0x00646600 result compared against 0, and 0x00646600 selects IsBadWritePtr or IsBadReadPtr from its third argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00403f70",
+      "size": 139,
+      "name": "Client_AppendObjectGuidPos",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns without formatting when 0x00403f50 returns 0; otherwise writes the position through vtable +0x14, queries vtable +0x70, formats two strings, a 64-bit hex field, and three floats through 0x0064a7f0, and appends that buffer through 0x0064a760.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00403f70",
+          "detail": "The format symbol at 0x0082eee8 is two %s fields, %016I64X, and three %g fields, and a zero probe skips 0x0064a7f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00404d10",
+      "size": 170,
+      "name": "Port_MapXYFinite",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only when 0x0040a1a4 says the first three floats are finite and the fourth float passes both span compares against the floats at 0x007ffab4 and 0x007ffab0, and returns 0 otherwise; port and setrawpos pass x, y, 0, 0 and on 0 call 0x0063cb50 with no send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "simulation.md",
+          "detail": "World x and y must stay inside the map span, and z only has to be finite."
+        },
+        {
+          "kind": "call",
+          "at": "0x00404d10",
+          "detail": "0x0040a1a4 rejects an exponent of 0x7ff, and 0x00404a60 and 0x00405000 pass the parsed x and y with literal zeros."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457dc0",
+      "size": 179,
+      "name": "UnitSound_PlayImpactPlus2",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns at once when the impact count DAT_00b06228 is 0; otherwise 0x00457e80 fills the outs, 0x005d9a50 runs when the byte is 2 or 4, z gains the float 2 at 0x00801628, and 0x00458890 plays that position at volume 1.0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re2-move.md",
+          "detail": "The float at 0x00801628 is 2, bits 0x40000000, and this function adds it to the copied z."
+        },
+        {
+          "kind": "call",
+          "at": "0x00457dc0",
+          "detail": "DAT_00b06228 is the IMPACTSOUNDARRAY count, and the only caller is 0x00623640 in UnitSound_C.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457e80",
+      "size": 58,
+      "name": "ImpactSound_StoreOuts",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores 0 and the dword from 0x0053f8a0 when the source is null; otherwise stores the byte at source +1 and whether 0x005d9a50 is nonzero, and both impact callers pass a local for those two outputs.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00457e80",
+          "detail": "0x005d9a50 returns 1 only when the indexed row exists and bit 0 of byte +4 is set, and a null source uses 0x0053f8a0 instead."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457ec0",
+      "size": 95,
+      "name": "UnitCombat_PlayImpactAtPos",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns at once when DAT_00b06228 is 0; otherwise calls 0x00457e80 and then 0x00458890 with the position, index -1, and volume 1.0, on the UnitCombat attack-tag path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00457ec0",
+          "detail": "0x006247d0 in UnitCombat_C.cpp calls this for the attack tags after a target and weapon exist and bit 0x80000 of unit +0x360 is clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457f20",
+      "size": 60,
+      "name": "UnitCombat_PlayShieldWood",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without 0x00458870 when DAT_00b05fb8 is 0; otherwise plays index -1 at volume 1.0, and that global is the id 0x004575b0 saved for ShieldWoodImpact, reached when the combat record type at +0x29 is 8.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00457f20",
+          "detail": "0x004575b0 stores the SoundEntries id of (DONOTRENAME)ShieldWoodImpact in DAT_00b05fb8, and 0x00624530 calls this from the type-8 arm."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457f60",
+      "size": 70,
+      "name": "UnitCombat_CssPlayScaled",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Returns without 0x00458890 unless its first integer is below 3, then plays the position at volume 0.5 when the third argument is nonzero and at volume 1.0 when it is 0; UnitCombat calls this only from the $CSS tag.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00457f60",
+          "detail": "Volume bits are 0x3f000000 or 0x3f800000, and 0x006247d0 reaches this only for tag 0x53534324 after 0x00624ca0 returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004580f0",
+      "size": 266,
+      "name": "VocalUISounds_CacheSlots",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the 0x44-slot vocal cache and leaves it clear when the second argument is not 0 or 1 or the VocalUISounds count is 0; otherwise each matching 0x1c-byte row copies four sound ids and the +0x94 variation count from 0x0045cda0 into the two banks.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004580f0",
+          "detail": "DAT_00c0d608 and DAT_00c0d604 are the count and rows freed by VocalUISounds_dbc_Unload, and a row is copied only when +4 is below 0x44 and +8 equals the first argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458250",
+      "size": 290,
+      "name": "EnableErrorSpeech_PlayVocal",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns without 0x0045ce60 unless EnableErrorSpeech and MasterSoundEffects are enabled at cvar +0x28, the bank is 0 or 1, and the enum is below 0x44; a failed alternate play clears the mode, and a successful normal play sets mode 1 when the id is 0 or the counter exceeds 3.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "EnableErrorSpeech",
+          "detail": "Both cvar lookups go through 0x0063de30 and require the dword at node +0x28 before any play."
+        },
+        {
+          "kind": "string",
+          "at": "MasterSoundEffects",
+          "detail": "A failed alternate 0x0045ce60 clears the mode, and the normal id at the cache slot is still passed to 0x0045ce60 afterward."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458380",
+      "size": 201,
+      "name": "MasterSoundEffects_PlayInRadius",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns without playing when MasterSoundEffects is missing or its +0x28 is 0, when squared distance from the listener written by 0x007a5f50 exceeds the squared radius from 0x00803140 or 0x00803144, or when 0x00458450 returns 0; otherwise 0x00458890 plays at volume 1.0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "MasterSoundEffects",
+          "detail": "0x0063de30 must return a node whose dword at +0x28 is nonzero or the function returns before the radius test."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "A clear byte uses the float at 0x00803140, bits 0x41a00000 (20); a nonzero byte uses 0x00803144, bits 0x42480000 (50)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458450",
+      "size": 142,
+      "name": "FootstepSnd_ByTerrainType",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the terrain index is out of range, the TerrainType row is null, the footstep mask is -1, or the hash misses; a hit returns the dword at the node array chosen by the third argument, indexed by the row dword at +0x10.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00458450",
+          "detail": "DAT_00c0d684 is the index TerrainType_dbc_Unload frees, and DAT_00b05f6c is the FOOTSTEPSND hash walked by the first argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458530",
+      "size": 216,
+      "name": "SheatheSound_PlayIfMasterOn",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without 0x00458870 when the byte record is null, MasterSoundEffects is missing or disabled, the sheath mask is -1, the hash misses, or byte 2 is not below the node count; a hit calls 0x00458870 with index -1 and volume 1.0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "MasterSoundEffects",
+          "detail": "The cvar node from 0x0063de30 must have a nonzero dword at +0x28 or the sheath hash is not walked."
+        },
+        {
+          "kind": "call",
+          "at": "0x00458530",
+          "detail": "DAT_00b061fc is the SHEATHSOUND hash, the second argument selects node +6 or node +9, and 0x00459ac0 supplies the next pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458610",
+      "size": 60,
+      "name": "UnitCombat_PlayAbsorbGetHit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without 0x00458870 when DAT_00b05fb4 is 0; otherwise plays index -1 at volume 1.0, and that global is the AbsorbGetHit id from 0x004575b0, used when combat flags 0x60 are set or the record type is 7.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00458610",
+          "detail": "0x004575b0 stores the SoundEntries id of (DONOTRENAME)AbsorbGetHit in DAT_00b05fb4, and 0x00624530 calls this from the flags-0x60 or type-7 arm."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458680",
+      "size": 33,
+      "name": "ZoneMusic_SetModeFlag",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the incoming boolean already equals DAT_00835a48; otherwise stores 0 or 1 and calls 0x00460420 plus the thunk of 0x00460b00, whose music id comes from 0x00460bd0 reading this flag.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00458680",
+          "detail": "0x00460bd0 returns DAT_00b06d48 when DAT_00835a48 is greater than 0, and the thunk target 0x00460b00 crossfades to that id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004589a0",
+      "size": 152,
+      "name": "SoundDef_OpenPositioned",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 if 0x0045cda0 or 0x007a5680 is 0; otherwise sets volume 1.0 through 0x00458da0, places the channel with 0x00458ed0, and returns that channel after 0x007a5700 when 0x007a5ac0 is 0 or after 0x00458f10 when it is not.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004589a0",
+          "detail": "0x0045cda0 indexes the SOUNDDEFINITION table, 0x0045bb70 picks a variation, and 0x00458f40 supplies the flags passed to 0x007a5680."
+        },
+        {
+          "kind": "call",
+          "at": "0x004589a0",
+          "detail": "CMissile_StepBySpeedDt stores the channel at missile +0x44, and CEffect_AttachModel calls the same function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458a50",
+      "size": 96,
+      "name": "Spell_PlayIfResistanceRow",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns without 0x00458870 when the object is null, the id misses the Spell table, spell +4 misses the Resistances table, or either row is null; otherwise vtable +0x14 writes the position and 0x00458870 is called with that buffer and -1.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00458a50",
+          "detail": "DAT_00c0d788 is the Spell id index freed by Spell_dbc_destroy, and DAT_00c0d9a4 is the Resistances id index freed by Resistances_FreeTable."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458f70",
+      "size": 19,
+      "name": "SoundDef_VariationCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when 0x0045cda0 is null; otherwise returns the dword at +0x94, which 0x0045bb70 uses as the variation count.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00458f70",
+          "detail": "0x0045bb70 indexes param_1[0x25], the same +0x94 dword, and returns 0 from this function when the definition pointer is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458f90",
+      "size": 32,
+      "name": "Sound_PlayFileAtFull",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0045cf00 with both flag bytes 0 and volume 1.0 and leaves that callee's channel in the return, which is 0 when the sound definition, 0x0045cdf0 on definition +0x84, or 0x007a5490 fails.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00458f90",
+          "detail": "The call is 0x0045cf00(0, 0, sound id, position, other argument, 0x3f800000), and 0x0060c270 and 0x0060c3b0 store the result on the unit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458fb0",
+      "size": 260,
+      "name": "SoundVolume_StartAiDesc",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x0045cfe0 when 0x004590c0 is 0, returns 0 when 0x004590e0 is set or 0x0045cf00 returns 0, and returns 1 after 0x00459120 stores the channel and guid, copying SoundVolume at cvar +0x24 only if the live count was 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SoundVolume",
+          "detail": "The first live slot copies node +0x24 into DAT_00b05f88 and the thunk 0x0042b790 clock into DAT_00b05fc0."
+        },
+        {
+          "kind": "call",
+          "at": "0x00458fb0",
+          "detail": "A clear 0x004590c0 result still calls 0x0045cfe0 and then returns 0, and a duplicate guid from 0x004590e0 returns 0 before play."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004590c0",
+      "size": 24,
+      "name": "SoundDef_FlagBit1Clear",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when 0x0045cda0 is nonzero and bit 1 of the byte at +0x7c is clear, and returns 0 if the definition is null or that bit is set.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004590c0",
+          "detail": "The test is (byte at definition +0x7c & 2) == 0, and 0x00458fb0 is the only caller."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459120",
+      "size": 198,
+      "name": "AiSoundDesc_TakeSlot16",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns an existing 16-byte slot whose first dword is 0, or grows through 0x00459e80, increments the live count, zeros the new slot's first dword, and returns it, or returns 0 if that pointer is null after the increment.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00459120",
+          "detail": "Every index uses stride 0x10, the growth step stores 0x10 in DAT_00b05f3c once the count reaches 0x10, and 0x00459e80 allocates that many 16-byte slots."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00458990",
+      "why": "thunk of unnamed 0x00458900"
+    }
+  ]
+}

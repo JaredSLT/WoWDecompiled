@@ -1,0 +1,251 @@
+{
+  "batch": "rem-071",
+  "functions": [
+    {
+      "addr": "0x0078bba0",
+      "size": 124,
+      "name": "ColorSelect_HsvPackThenExpandRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the dword at +800 is nonzero, zeros a local RGB triple, lets ColorSelect_HsvToRgb and ColorSelect_PackRgbToBgra fill it, then calls the unnamed 0x00770700 helper and CGxDevice_ExpandRectIfDevOrErr57; otherwise it returns without writing the rect.",
+      "evidence": [{"kind": "stores", "at": "0x0078bba0", "detail": "Guards on +800, packs via ColorSelect_PackRgbToBgra, then CGxDevice_ExpandRectIfDevOrErr57; no return value."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2f90",
+      "size": 194,
+      "name": "CLayoutFrame_AnchorScale4PlusRect13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Optionally calls unnamed 0x00768060 when frame flag bit 2 is set, then CLayoutFrame_CopyCachedRect fills a four-float rect and the return is param times the float at +4 plus rect component 1, the midpoint, or component 3 according to the anchor at +0x10; if the copy fails it returns the global at 0x00cf550c.",
+      "evidence": [{"kind": "stores", "at": "0x007a2f90", "detail": "Switch on +0x10 groups 0/3/6, 1/4/7, and 2/5/8 using scale +4 and rect slots 1 and 3."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a3070",
+      "size": 194,
+      "name": "CLayoutFrame_AnchorScale8PlusRect02",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Optionally calls unnamed 0x00768060 when frame flag bit 2 is set, then CLayoutFrame_CopyCachedRect fills a four-float rect and the return is param times the float at +8 plus rect component 2, the midpoint, or component 0 according to the anchor at +0x10; if the copy fails it returns the global at 0x00cf550c.",
+      "evidence": [{"kind": "stores", "at": "0x007a3070", "detail": "Switch on +0x10 groups 0/1/2, 3/4/5, and 6/7/8 using scale +8 and rect slots 0 and 2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b0ac0",
+      "size": 263,
+      "name": "Bitset8_AppendIndexGrowBy40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs bit 1 into the dword at +8 indexed by the argument, grows the pointer buffer at +0x18 to the next multiple of the stride at +0x1c (default 0x40) through unnamed 0x00646320 or, if that returns null, unnamed 0x006462e0 plus SMem3_FreeLockedAlways1 of the old block, then appends the index at +0x14.",
+      "evidence": [{"kind": "stores", "at": "0x007b0ac0", "detail": "Sets +0x10 capacity, copies old dwords on the fallback alloc, then stores param_2 and increments +0x14."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b4840",
+      "size": 760,
+      "name": "CParticleEmitter2_SubmitSortedOrDirect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when +0x90 is zero; if flag 0x10 at +0x1ac is clear it submits each live slot with CParticleEmitter2_SubmitParticleModel, otherwise thunk_CGxDevice_CopyMatrixAtIndex1ac0 and TheProduct build a matrix, unnamed 0x007b63a0 inserts depth keys, and Array8_DecCountIfNonzero pops them before the same submit.",
+      "evidence": [{"kind": "stores", "at": "0x007b4840", "detail": "Identity matrix plus TheProduct when +0x1ac bit 0x10 is set; depth written through the pair buffer before submit."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5230",
+      "size": 674,
+      "name": "CParticleEmitter2_ApplyXformStepDt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the square root from unnamed 0x004549f0 into the global at 0x00cf58e8, copies position +0x22c into +0x248, and StoreXform23cCopyOrInverseProduct updates this node and each child; a near-zero dt only ORs flag 0x80 and returns, otherwise it writes follow velocity, calls the substep at 0x007b5880, ORs flag 0x40, and submits when type +0x28 is 1.",
+      "evidence": [{"kind": "stores", "at": "0x007b5230", "detail": "Flags 0x40000 and 0x400 scale deltas into +0x26c and +600; tiny abs(dt) sets 0x80 and skips the substep."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5880",
+      "size": 395,
+      "name": "CParticleEmitter2_FixedSubstepEmit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps a negative dt to zero, and if the byte at +0xb0 is set clears it and calls M2Model_SetEmitterCellScale once per entry at +0xb8; a short dt copies +0x26c into +0x278, otherwise unnamed 0x0073ff3f splits the interval and the integrate callee at 0x007b5a10 runs for each whole step plus the remainder, then returns.",
+      "evidence": [{"kind": "stores", "at": "0x007b5880", "detail": "Writes scaled +0x278/+0x27c/+0x280 from +0x26c and loops FUN_007b5a10 with DAT_0081d828."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5a10",
+      "size": 566,
+      "name": "CParticleEmitter2_IntegrateLiveParticles",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a non-tiny dt, spawns through CParticleEmitter2_SpawnFromAccumulator when the third argument is zero, ages each live particle, and IntegrateMotion_ReturnCull or Particle_SpinQuatThenIntegrate decides survival; a zero cull result swap-removes the slot, children are spawned and then stepped by the substep at 0x007b5880, and a tiny dt returns without stores.",
+      "evidence": [{"kind": "stores", "at": "0x007b5a10", "detail": "Stride depends on field +0x28; expired particles move from the live list at +0x5c onto the free list at +0x70."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5e60",
+      "size": 245,
+      "name": "ParticleNode_XformPos10Recursive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each live index at +100, Vec3_TransformMat4Copy consumes the incoming matrix and the function then overwrites the particle xyz at +0x10 (stride 0x20 or 0x40 from type +0x28) with that matrix product, recurses over children at +0x7c, and returns without a status code.",
+      "evidence": [{"kind": "stores", "at": "0x007b5e60", "detail": "Stores transformed x/y/z at particle+0x10/+0x14/+0x18 then calls itself per child."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5f60",
+      "size": 59,
+      "name": "ParticleNode_AnySlot100Set",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 immediately when the count at +100 is nonzero, otherwise walks children at +0x7c and returns 1 if any recursive call returns nonzero, and returns 0 when this node and every child are empty.",
+      "evidence": [{"kind": "stores", "at": "0x007b5f60", "detail": "No stores; result is the +100 test or the recursive callee."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5fa0",
+      "size": 53,
+      "name": "ParticleNode_SumSlot100IfType1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the count at +100 only when type +0x28 equals 1, then adds the value returned by the same function on each child at +0x7c, and returns that sum (zero when this node is not type 1 and has no children).",
+      "evidence": [{"kind": "stores", "at": "0x007b5fa0", "detail": "Return is +100 gated by type 1 plus the recursive sum."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b5fe0",
+      "size": 98,
+      "name": "ParticleNode_FindType1Record3c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When type +0x28 is 1 and the caller index is below the count at +100, returns the dword at +0x3c inside the 0x40-byte record at +0x4c; otherwise subtracts that count from the index and returns the first nonzero hit from the recursive walk of children, or 0 if none match.",
+      "evidence": [{"kind": "stores", "at": "0x007b5fe0", "detail": "Writes the residual index through the pointer argument when the local count does not cover it."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b63a0",
+      "size": 157,
+      "name": "OctetPairBuf_GrowAndFillCopies",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 without writes when the requested count is zero; if used+count exceeds capacity at +0x18 it grows by at least the stride at +0x14 via the resize at 0x007bff20 and returns 0 when that callee returns 0 or the stride is 0, otherwise it appends count copies of the 8-byte pair and returns 1.",
+      "evidence": [{"kind": "stores", "at": "0x007b63a0", "detail": "Increments +0x1c and stores both dwords of the pair at +0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b6990",
+      "size": 631,
+      "name": "TrailSeg_StoreCornerVectors",
+      "module": "",
+      "confidence": "structural",
+      "summary": "C3Vector_StoreXYZ repeatedly writes the head-minus-tail delta and the scaled side axes, unnamed 0x004549f0 supplies the length that scales the six floats at +0xac, and the function stores the four corner triples at +0xc4, +0xd0, +0xdc, and +0xe8 with no failure return.",
+      "evidence": [{"kind": "stores", "at": "0x007b6990", "detail": "Length times +0x94..+0xa8 lands at +0xac..+0xc0; corners use +0x20 versus +0x14c and half-width +0x160/+0x15c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b7e60",
+      "size": 593,
+      "name": "Trail28_AgeWrapAndLerpStep",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps dt to the lifetime at +0xf8, retires aged samples with AdvanceIndexWrapAt8, and when flags 4 and 1 are set and the third argument is zero calls the corner store at 0x007b6990 plus Trail28_LerpEndsAndAdvance for each step from unnamed 0x0073ff3f and TheTruncateItCalls; it then advances remaining samples and ORs flag 8 while clearing 0x10 at +0x148.",
+      "evidence": [{"kind": "stores", "at": "0x007b7e60", "detail": "Writes sample ages at +0xc, widths into the 0x28-byte records, and the flag mask at +0x148."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b86a0",
+      "size": 49,
+      "name": "DwordVec_SetCountReallocTagM",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the new count in the first field and, when the old buffer or the new count is nonzero, replaces the buffer at +8 with the pointer from unnamed 0x00646320 sized to count times 4; a zero count with a null buffer skips the alloc and returns.",
+      "evidence": [{"kind": "stores", "at": "0x007b86a0", "detail": "Assigns *param_1 = param_2 and param_1[2] from the alloc callee using tag M."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8890",
+      "size": 817,
+      "name": "CParticleEmitter2_FillParticleDiskNoise",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CRandom::uint32 picks a lifetime into particle+7 and a disk point from +0x290/+0x294, SampleScaledStateNoise sets speed, and unless flag 0x100 is set Vec4_MulMat4 and TransformOfAPoint replace velocity and position with an optional Ramp_StoreLerpSumAt8IfCallback; flag 0x400 then adds the follow velocity at +600, and the function returns void.",
+      "evidence": [{"kind": "stores", "at": "0x007b8890", "detail": "Clears particle byte +3, writes xyz and velocity +4..+6, using field +0x188 as the plane fallback."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9500",
+      "size": 1065,
+      "name": "CParticleEmitter2_FillParticleSphereSpread",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CRandom::uint32 and the callee named t place a birth time and a sample between +0x294 and +0x298, SampleScaledStateNoise sets speed, and SnowFlake_DispatchClampedT plus Mat3_StoreAxisAngle tilt the direction when +0x29c is set; Vec4_MulMat4 and TransformOfAPoint apply unless flag 0x100 is set, flag 0x400 adds follow velocity, and there is no error return.",
+      "evidence": [{"kind": "stores", "at": "0x007b9500", "detail": "Writes particle byte +3, lifetime +7, position, and velocity +4..+6; clears +0x2a4 after using the pending sample."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007bff20",
+      "size": 129,
+      "name": "cmemblock_ResizeSlotAndMaybeFill",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the requested size differs from +0x10, cmemblock_SourceLine362 and cmemblock::SourceFile tag an alloc that unnamed 0x006462e0 performs if +4 is -1 and unnamed 0x00646320 performs otherwise, then stores the new base, end, data, and size; a zero third argument also runs ByteFill_ShortFallOrAlignMiddle, and the function returns 1.",
+      "evidence": [{"kind": "stores", "at": "0x007bff20", "detail": "Updates +4, +8, +0xc, and +0x10 from the alloc result before the optional fill."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c4ea0",
+      "size": 43,
+      "name": "ClearObject104IfFieldD4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ObjectMgr_GetFieldD4OrZero supplies an object pointer; if that pointer and its dword at +0x104 are both nonzero, unnamed 0x0073f285 receives +0x104 and the field is stored as zero, otherwise the function returns without a write.",
+      "evidence": [{"kind": "stores", "at": "0x007c4ea0", "detail": "Only store is clearing object+0x104 after the 0x0073f285 call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5950",
+      "size": 201,
+      "name": "MoveSpline_DropUnlinkClearTransport",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Movement_DropSplineZeroSpeed84 runs first, both intrusive links are unhooked and zeroed, and if a saved node pair remains unnamed 0x00630c10 is called with it; GameObject_Transport_ClearSplineBit then runs and the high bit of the flags at +0x40 is cleared.",
+      "evidence": [{"kind": "stores", "at": "0x007c5950", "detail": "Zeros link pairs at +0 and +8 and fields +0x38/+0x3c, then masks +0x40 with 0x7fffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5cd0",
+      "size": 78,
+      "name": "MoveBasis_Copy10OrientByFlags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the five dwords at +0x10 through +0x20 into +0x44 through +0x54, stores zero at +0x58, lets MoveBasis_OrientByFlags40 apply the passed flags, then calls unnamed 0x006307a0 with the pair at +0x30 and returns.",
+      "evidence": [{"kind": "stores", "at": "0x007c5cd0", "detail": "Snapshot of +0x10..+0x20 into +0x44..+0x54 before MoveBasis_OrientByFlags40."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c61c0",
+      "size": 47,
+      "name": "MoveBasis_Reset40IfMaskClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the object at +0xa4 has flag 0x200 without flag 4, or when local flags at +0x40 intersect 0x203800; otherwise the reset at 0x007c61f0 runs with argument 0 and the function returns 1.",
+      "evidence": [{"kind": "stores", "at": "0x007c61c0", "detail": "No local stores; the only result-changing callee is 0x007c61f0 on the success path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c61f0",
+      "size": 56,
+      "name": "MoveBasis_OrientZero78StoreA0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the snapshot-and-orient function at 0x007c5cd0 with zero, then masks flags at +0x40 with 0xfbdfffff and ORs 0x2000, zeros +0x78, copies +0x18 into +0x7c, stores the argument at +0xa0, and returns.",
+      "evidence": [{"kind": "stores", "at": "0x007c61f0", "detail": "Flag update at +0x40 and stores at +0x78, +0x7c, and +0xa0 after MoveBasis_Copy10OrientByFlags."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0078c000",
+      "why": "thunk of unnamed 0x0078b390"
+    }
+  ]
+}

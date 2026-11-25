@@ -1,0 +1,522 @@
+{
+  "batch": "wave8-09",
+  "functions": [
+    {
+      "addr": "0x005e5720",
+      "size": 492,
+      "name": "Player_C_ApplyPartyMemberStats",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Applies group-update flag bits between the two member records by calling 0x00515e50 for each set bit, and for bit 0x800 looks up both guids at +0x80 before that call; a zero guid on the second record skips flags from 0x1000 up, and the function returns without a value.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "SMSG_PARTY_MEMBER_STATS and SMSG_PARTY_MEMBER_STATS_FULL are a packed guid plus a uint32 of group-update flags."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcodes 0x7e and 0x2f2 are both registered to 0x5e5110."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The bit 0x800 arm asserts through Player_C.cpp at lines 0x450 and 0x454, and 0x005e5110 calls this after reading the group-update flags."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e5910",
+      "size": 126,
+      "name": "Player_C_DispatchVendor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the active player or the typed lookup misses, or when the opcode is not a vendor result; 0x19f returns 0x005db980, 0x1a1 returns 0x005dd1f0, 0x1a4 returns 0x005dced0, and 0x1a5 returns 0x005dcd60.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_LIST_INVENTORY is 0x19f and SMSG_SELL_ITEM is 0x1a1, the two vendor results this switch returns through their callees."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The active-player lookup asserts through Player_C.cpp at line 0x506 and a miss returns 0 before the switch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e59b0",
+      "size": 224,
+      "name": "Player_C_DispatchQuestGiver",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the active player or the typed lookup misses, or when the opcode is not a quest-giver case; each known case returns that callee's result, and 0x195 only posts message 0x99 through 0x00496720 and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The shared quest dispatcher is 0x005e59b0, and opcode 0x018b calls 0x005dc050 after the active player resolves."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "The same switch also covers quest status 0x183, the quest list 0x185, details 0x188, offer reward 0x18d, and quest complete 0x191."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e5f10",
+      "size": 253,
+      "name": "Player_C_TrainerListOrBuyFailed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the active player or the typed lookup misses, or when the opcode is neither 0x1b1 nor 0x1b4; 0x1b1 returns 0x005dca60, and 0x1b4 posts one of the three trainer-service strings through 0x0063cd00 and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Trainer service %d unavailable",
+          "detail": "Buy-failure result 0 is posted with this string through 0x0063cd00, and the function then returns 1."
+        },
+        {
+          "kind": "string",
+          "at": "Not enough money for trainer service %d",
+          "detail": "Result 1 posts this string and returns 1."
+        },
+        {
+          "kind": "string",
+          "at": "Not enough skill points for trainer service %d",
+          "detail": "Result 2 posts this string; any other result still returns 1 without a post."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_TRAINER_LIST is 0x1b1 and the buy failure 0x1b4 uses results 0 unavailable, 1 not enough money, and 2 not enough skill."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e66b0",
+      "size": 117,
+      "name": "Player_C_SmsgEmote",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads the emote id and the unit guid and returns 1; 0x005fcd20 runs only when the lookup hits, the UNIT_FIELD_BYTES_1 byte is not 3, and bit 0x200000 of the movement dword at +0x118+0x40 is clear.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "SMSG_EMOTE is 0x103, an emote id and a guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "The registration row is 0x103 | 0x5e66b0 | 0x5e3010."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e7e00",
+      "size": 396,
+      "name": "Player_C_SpellLogMiss",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a spell id, caster guid, flag byte, and count, then each target guid and miss byte, and returns 1; a set flag reads two floats into 0x006301f0, and a clear flag with spell attribute 0x100 clear calls 0x00494720 and 0x0062bab0, while an out-of-range spell becomes a null row.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x24b is registered to 0x5e7e00."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "Each target lookup asserts through Player_C.cpp at line 0x18ea before 0x00607140."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e84e0",
+      "size": 191,
+      "name": "Player_C_SpellDamageShield",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads the victim guid, caster guid, damage, and school, passes them to 0x0062ca20, and returns 1; a caster lookup miss skips 0x006128b0, and 0x004946b0 still runs on both paths.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x024f is this function: two guids, then two dwords, then 0x0062ca20, an optional 0x006128b0, and 0x004946b0, always returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e85e0",
+      "size": 986,
+      "name": "Player_C_SpellNonMeleeDamageLog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads the nonmelee damage log and returns 1, including the early return when hit-info bit 8 is set and the spell is missing or has attribute 0x100; the periodic byte selects 0x0062d9a0 or 0x0062cd80, and a set extend byte adds the hit-info float pairs through 0x00630200.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_SPELLNONMELEEDAMAGELOG is 0x250: two packed guids, spell, damage, school, absorbed, resisted, periodic, an unused byte, blocked, hit info, and one extend byte."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x250 is registered to 0x5e85e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e8d30",
+      "size": 478,
+      "name": "Player_C_LogDamageCalc",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Prints the DMG attack header and one line per record, then returns 1; a missing target uses Unknown Unit, a missing attacker uses Non-unit, an unknown spell uses None, and a zero result from 0x0064a4c0 prints the NOT VALIDATED line.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "DMG: '%s' attacks '%s' sourceType=%d, spell='%s'",
+          "detail": "The header is printed through 0x0063cd50 with the attacker name, target name, source type, and spell name."
+        },
+        {
+          "kind": "string",
+          "at": "DMG: NOT VALIDATED: Old=%f, New=%f",
+          "detail": "A zero return from 0x0064a4c0 selects this line; a nonzero return prints one of the two total lines."
+        },
+        {
+          "kind": "string",
+          "at": "Unknown Unit",
+          "detail": "A missed target lookup substitutes this string for the unit name."
+        },
+        {
+          "kind": "string",
+          "at": "Non-unit",
+          "detail": "A missed attacker lookup substitutes this string."
+        },
+        {
+          "kind": "string",
+          "at": "None",
+          "detail": "A spell id outside Spell.dbc, or a null row, uses this string instead of the spell name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9440",
+      "size": 70,
+      "name": "Player_C_InviteByGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the typed lookup misses; on a hit it passes the name from 0x00609210 to 0x005e9490, which writes group-invite opcode 0x6e, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "InviteToParty writes opcode 0x6e in 0x005e9490, which this function calls with the resolved name."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The guid lookup asserts through Player_C.cpp at line 0x1ad0 and a miss returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9510",
+      "size": 182,
+      "name": "Player_C_GroupUninvite",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 on both arms; a lookup hit passes the name from 0x00609210 to 0x005e95d0, which writes opcode 0x75, and a miss writes opcode 0x76 with the guid and sends it.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "UninviteFromParty and UninviteFromRaid call 0x005e9510, which writes 0x75 when the lookup hits and 0x76 when it misses."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ea720",
+      "size": 214,
+      "name": "Player_C_CanEquipItemInSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the item lookup misses or a container still has contents outside slots 0x13-0x16 and 0x3f-0x44; otherwise returns 0x005da1d0, whose mask argument is 1 when the row at 0x00c0def4 for the class byte at view +0x79 has a nonzero dword at +0x40.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_BYTES_0 byte 1 is class, and the view byte offset 0x79 is that byte because the view starts six fields past the object block."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ea720",
+          "detail": "EquipCursorItem calls this before moving the item, and a zero return skips the move."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb0a0",
+      "size": 201,
+      "name": "Player_C_QueryQuestGiverStatus",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 on every path; a game object needs GAMEOBJECT_FLAGS bit 2 and 0x005f7fd0 above 1, a unit sends opcode 0x182 through 0x005eafb0 only when UNIT_NPC_FLAGS bit 1 is set and 0x006061e0 is above 1, and an out-of-range unit is cleared through 0x006073f0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_STATUS_QUERY is 0x182 with one guid, which 0x005eafb0 writes on the in-range path."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "View byte 0x234 is UNIT_NPC_FLAGS and view byte 0xc on a game object is GAMEOBJECT_FLAGS, using absolute index 6 plus the view offset divided by 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb220",
+      "size": 133,
+      "name": "Player_C_QueryTaxiNodeStatus",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1; a type-9 unit with UNIT_NPC_FLAGS bit 3 set and 0x006061e0 above 1 sends opcode 0x1aa through 0x005eb170, and a result below 2 clears the marker through 0x006073f0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_TAXINODE_STATUS_QUERY is 0x1aa with one guid, which 0x005eb170 writes before the send."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The dword at view +0x234 is UNIT_NPC_FLAGS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb330",
+      "size": 133,
+      "name": "Player_C_MarkNpcFlagBit7",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1; a type-9 unit with UNIT_NPC_FLAGS bit 7 set and 0x006061e0 above 1 calls 0x005eb2b0, which stores marker 5 or 0 through 0x00607480, and a result below 2 clears the marker through 0x006073f0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The dword at view +0x234 is UNIT_NPC_FLAGS."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The unit lookup asserts through Player_C.cpp at line 0x1e0c and a miss or a non-unit returns 1 with no marker write."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb3f0",
+      "size": 132,
+      "name": "Player_C_RefreshQuestAndTaxiStatus",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1; a unit calls 0x00607380, which clears the marker and can send the quest-status and taxi-status queries, and a game object with GAMEOBJECT_FLAGS bit 2 and 0x005f7fd0 above 1 sends opcode 0x182 through 0x005eafb0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "The game-object arm reaches 0x005eafb0, which writes CMSG_QUESTGIVER_STATUS_QUERY opcode 0x182."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "The unit arm's 0x00607380 can reach 0x005eb170, which writes CMSG_TAXINODE_STATUS_QUERY opcode 0x1aa."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb900",
+      "size": 868,
+      "name": "Player_C_LootResponse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1; method 0 posts a loot-error message through 0x00496720 and clears the loot guid, a guid mismatch can send opcode 0x15f, and a matching open zeros 0x60 slot dwords, fills at most 16 slots, and calls 0x0048f3a0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_LOOT_RESPONSE is 0x160: guid, method, and on method 0 an error byte. CMSG_LOOT_RELEASE is 0x15f with the guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x160 is registered to 0x5e6010."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005eb900",
+          "detail": "0x005e6010 calls this for opcode 0x160, and a guid mismatch writes opcode 0x15f."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebeb0",
+      "size": 103,
+      "name": "Player_C_LootRemoved",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads the slot byte and returns 1; a lookup of the stored loot guid that misses leaves the slot table unchanged, and a hit zeros six dwords of that slot and then calls 0x004c1f00.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_LOOT_REMOVED is 0x162 and its body is the slot byte this reads."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x162 is registered to 0x5e6010."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ebeb0",
+          "detail": "0x005e6010 calls this for opcode 0x162, and the body reads one slot byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec600",
+      "size": 212,
+      "name": "Player_C_ReadItemResult",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On opcode 0xae a lookup hit sets a bit through 0x005d9a80 and then calls 0x004e35b0, and a miss returns; any other opcode reads a reason byte, reason 1 posts 0x126 through 0x00703f50, reason 0 calls 0x004e35b0, and another reason calls 0x00703e50 only when the guid is the open item.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_READ_ITEM is 0xad, a bag and a slot."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x126 is ITEM_TEXT_TRANSLATION, the id the reason-1 arm passes to 0x00703f50."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcodes 0xae and 0xaf are both registered to 0x5e7d90."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ec600",
+          "detail": "0x005e7d90 calls this with the opcode, and the body takes the 0xae arm separately from the reason byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ecb70",
+      "size": 563,
+      "name": "Player_C_AttackSwing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns without opcode 0x141 unless this is the active player and the target checks pass; a failed target calls 0x005ecac0 when 0x0060ecb0 is nonzero, a live spell with attribute bit 2 calls AbortCast, and attribute bit 8 at the spell row +0x54 skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "AttackTarget sends CMSG_ATTACKSWING opcode 0x141 with the target guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "AssistUnit and AssistByName write dword 0x141 in 0x005ecb70 and then send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ecdd0",
+      "size": 131,
+      "name": "Player_C_ApplyTaxiNodeStatus",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads a guid and a status byte and returns; when the lookup hits and UNIT_NPC_FLAGS bit 3 is set, 0x00607480 stores marker 4 for a nonzero byte and clears the marker for zero, and a miss or a clear bit does neither.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_TAXINODE_STATUS is 0x1ab: the guid, then one byte for known or not, which is the pair this reads."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x1ab is registered to 0x5e38c0."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ecdd0",
+          "detail": "Case 0x1ab of 0x005e38c0 calls this after the active player resolves, and the body reads the guid and the status byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed880",
+      "size": 75,
+      "name": "Player_C_FinishPendingEquipSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On a lookup hit, a nonzero flag passes the equipment-slot record from 0x005f0d60 into 0x005ed700, and the hit path always decrements the pending count at +0x1d20; a lookup miss returns without changing that count.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp",
+          "detail": "The lookup asserts through Player_C.cpp at line 0x22f3, and only a hit decrements the dword at +0x1d20."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ed880",
+          "detail": "A nonzero flag passes the record from 0x005f0d60, which returns the slot block for an index below 0x13, into 0x005ed700."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005e6140",
+      "why": "Opcode 0x2ab is registered to this function, but the body only returns 1 when the active player resolves and 0x00605f30 is nonzero, and otherwise forwards the guid to unnamed 0x004963a0. The listing does not show what that guid means."
+    },
+    {
+      "addr": "0x005ec430",
+      "why": "Returns the looked-up object plus 0x318 when virtual +0xb8 reports a count of at least 5 and the guid at the first record hits, and otherwise returns 0 from 0x00625450. The field is not a named behavior."
+    }
+  ]
+}

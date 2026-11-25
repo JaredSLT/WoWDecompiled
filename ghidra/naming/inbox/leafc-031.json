@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-031",
+  "functions": [
+    {
+      "addr": "0x005ec890",
+      "size": 42,
+      "name": "Player_C_RaceLanguageId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Indexes the race byte at descriptor+0x78 into the race table and returns the dword at row+0x20, or 0 when the index is past the table limit or the row is null; ChatFrame_DisplayChatLine, SendChatMessage, and Player_C_PushRaceLanguage use that value.",
+      "evidence": [{"kind": "return", "at": "0x005ec890", "detail": "returns race-row+0x20 or 0; callers DisplayChatLine, SendChatMessage, PushRaceLanguage"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005edf10",
+      "size": 22,
+      "name": "CursorDrop_ObjectIsHeld",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when either cursor-object global is nonzero and 0 when both are zero; INTERFACESOUND_CURSORDROPOBJECT and PickupContainerItem use that flag, and the both-zero case is the only other path.",
+      "evidence": [{"kind": "return", "at": "0x005edf10", "detail": "returns 1 if DAT_00c4d778 or DAT_00c4d77c is nonzero else 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005efe00",
+      "size": 88,
+      "name": "Player_C_RaceFactionSide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Follows the race byte through the race row and a second table and returns 0 when flag bit 2 is set, 1 when only bit 1 is set, and -1 when a row is missing or neither bit matches; click, chat, battlefield, and GetPVPRankInfo callers use that side.",
+      "evidence": [{"kind": "return", "at": "0x005efe00", "detail": "returns 0, 1, or -1 from team-row flags at +0xc; callers ClickUnit, ClickCorpse, LocalizePvpRank"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f0d60",
+      "size": 44,
+      "name": "Player_C_VisibleItemSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the 0x30-byte visible-item record at the equipped base plus 0x118 plus slot times 0x30 when the slot is in 0..18, and returns 0 when the slot is negative or above 18; inventory, tooltip, and equip callers use the pointer.",
+      "evidence": [{"kind": "return", "at": "0x005f0d60", "detail": "returns *(this+0xe68)+0x118+slot*0x30 or 0 if slot not in 0..0x12"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f0e50",
+      "size": 60,
+      "name": "PlayerPendingItemExpiration_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node next pointer is nonzero, splices the tagged or offset neighbor and stores zero into both link words; a null next returns without stores, and PlayerPendingItemExpiration_OwnerDtor uses it while freeing pending-item nodes.",
+      "evidence": [{"kind": "store", "at": "0x005f0e50", "detail": "rewires neighbors then stores 0,0; sole named caller OwnerDtor destroy loop"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f17b0",
+      "size": 60,
+      "name": "PlayerPendingItemExpiration_UnlinkHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the head next pointer is nonzero, splices the tagged or offset neighbor and stores zero into both link words; a null next returns unchanged, and PlayerPendingItemExpiration_OwnerDtor calls it after the pending-item walk and once more.",
+      "evidence": [{"kind": "store", "at": "0x005f17b0", "detail": "rewires neighbors then stores 0,0; sole named caller OwnerDtor after the free loop"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f1aa0",
+      "size": 136,
+      "name": "TSExplicitList_TRADESKILLLINE_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the tradeskill link at this+8 is a nonzero even offset, unlinks each occupied node, then unlinks the head at this+4 and stores zeros; an odd or zero word skips the walk, and Clear, HashResize, and Grow depend on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x005f1aa0", "detail": "unlinks live chain then zeros head link words; callers Clear, HashResize, Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f1d00",
+      "size": 136,
+      "name": "TSExplicitList_PROFICIENCYSPELL_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the proficiency link at this+8 is a nonzero even offset, unlinks each occupied node, then unlinks the head at this+4 and stores zeros; an odd or zero word skips the walk, and TSExplicitList_PROFICIENCYSPELL_Clear is the named caller.",
+      "evidence": [{"kind": "store", "at": "0x005f1d00", "detail": "unlinks live chain then zeros head link words; sole named caller PROFICIENCYSPELL_Clear"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f1f90",
+      "size": 60,
+      "name": "TRADESKILLLINE_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the tradeskill node next pointer is nonzero, splices the tagged or offset neighbor and stores zero into both link words; a null next returns unchanged, and FreeNode, Clear, HashResize, SetCount, and OwnerDtor depend on the cleared node.",
+      "evidence": [{"kind": "store", "at": "0x005f1f90", "detail": "rewires neighbors then stores 0,0; callers FreeNode, Clear, HashResize, SetCount, OwnerDtor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f1fd0",
+      "size": 60,
+      "name": "PROFICIENCYSPELL_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the proficiency node next pointer is nonzero, splices the tagged or offset neighbor and stores zero into both link words; a null next returns unchanged, and Clear, FreeBuckets, SetCount, Realloc0xc, and OwnerDtor depend on the cleared node.",
+      "evidence": [{"kind": "store", "at": "0x005f1fd0", "detail": "rewires neighbors then stores 0,0; callers Clear, FreeBuckets, SetCount, Realloc0xc, OwnerDtor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2040",
+      "size": 25,
+      "name": "TSExplicitList_TRADESKILLLINE_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the tradeskill base plus the given offset when that offset is nonzero, and returns this+1 otherwise; ApplyLearnedSpell, RemoveLearnedSpell, HashResize, Realloc0xc, and OwnerDtor use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x005f2040", "detail": "returns *this+param2 or this+1; callers ApplyLearnedSpell, HashResize, Realloc0xc, OwnerDtor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f22a0",
+      "size": 25,
+      "name": "TSExplicitList_PROFICIENCYSPELL_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the proficiency base plus the given offset when that offset is nonzero, and returns this+1 otherwise; HashDeletingDtor, FreeBuckets, HashGrow, Realloc0xc, and OwnerDtor use the pointer, and a zero offset is the only alternate path.",
+      "evidence": [{"kind": "return", "at": "0x005f22a0", "detail": "returns *this+param2 or this+1; callers HashDeletingDtor, FreeBuckets, Realloc0xc, OwnerDtor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2610",
+      "size": 17,
+      "name": "PlayerPendingItemExpiration_LinkOrEmbedded",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the passed link pointer, or this+4 when that pointer is zero; PlayerPendingItemExpiration_OwnerDtor walks the trailing link array with it, and the zero argument is the only substitute path.",
+      "evidence": [{"kind": "return", "at": "0x005f2610", "detail": "returns param2 or this+4 when param2 is 0; sole named caller OwnerDtor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2630",
+      "size": 41,
+      "name": "TRADESKILLLINE_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the tradeskill link word plus the offset when its low bit is clear and nonzero, recomputing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; HashInsert_Mask3_Chain13 and SetCount use that value and there is no error return.",
+      "evidence": [{"kind": "return", "at": "0x005f2630", "detail": "returns link+offset or link&~1; callers HashInsert_Mask3_Chain13 and SetCount"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2660",
+      "size": 41,
+      "name": "PROFICIENCYSPELL_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the proficiency link word plus the offset when its low bit is clear and nonzero, recomputing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; FreeNode and SetCount use that value and there is no error return.",
+      "evidence": [{"kind": "return", "at": "0x005f2660", "detail": "returns link+offset or link&~1; callers PROFICIENCYSPELL_FreeNode and SetCount"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f7fb0",
+      "size": 27,
+      "name": "GameObject_C_SetQueriedTemplate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the template pointer at this+0x214 and then calls the virtual at +0x60 on the object at this+0x210; BindQueriedTemplate and GameObject_C_Create use it, and the function has no local failure return.",
+      "evidence": [{"kind": "store", "at": "0x005f7fb0", "detail": "stores param at +0x214 then calls vfunc +0x60 on +0x210; callers BindQueriedTemplate and Create"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8100",
+      "size": 20,
+      "name": "GameObject_C_TemplateName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the byte pointer at template+8 when the template at this+0x214 is nonzero, and returns the static empty byte when that pointer is null; UnitName, Tooltip_SetGameObject, and UnitCombatLog_C_ObjectName use the result.",
+      "evidence": [{"kind": "return", "at": "0x005f8100", "detail": "returns *(template+8) or &DAT_00882748 if template at +0x214 is null"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8150",
+      "size": 35,
+      "name": "GameObject_C_TemplateDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at template+0x1c plus index times 4 when the template exists and the index is below 24, and returns 0 when the template is null or the index is 24 or higher; template, page, and meeting-stone callers use that dword.",
+      "evidence": [{"kind": "return", "at": "0x005f8150", "detail": "returns *(template+0x1c+index*4) or 0 if template null or index>=0x18"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f81d0",
+      "size": 135,
+      "name": "GameObject_C_LockTypeMatches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the lock kind matches the state at this+0x27c and, for kinds 0 and 1, descriptor flag bit 1, and returns 0 on a mismatched state or flag; Tooltip_SetGameObject, TryUse, SpellMatchesLock, and PlayerMeetsLock use that result.",
+      "evidence": [{"kind": "return", "at": "0x005f81d0", "detail": "returns 1 or 0 from +0x27c and descriptor flag bit 1; callers TryUse, SpellMatchesLock, PlayerMeetsLock"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8800",
+      "size": 11,
+      "name": "GameObject_C_ModelCursorCode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Jumps to the virtual at +0x14 on the object stored at this+0x210 and returns that callee's result; WorldFrame_ObjectPickCode, Minimap_TrackResource, and GameObject_C_CursorCode use it, and there is no local error path.",
+      "evidence": [{"kind": "return", "at": "0x005f8800", "detail": "indirect call of vfunc +0x14 on *(this+0x210); callers ObjectPickCode, TrackResource, CursorCode"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8cf0",
+      "size": 34,
+      "name": "C3Vector_ScaleByFloat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the three source components each multiplied by the scalar into the destination vector and returns void; CMissile_StepBySpeedDt, ThePerFrameDriver, and M2Scene_RaycastMesh use it, and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x005f8cf0", "detail": "stores scalar times each of three floats; callers StepBySpeedDt, ThePerFrameDriver, RaycastMesh"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8d20",
+      "size": 62,
+      "name": "C33Matrix_StoreNine",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the nine float arguments in order into a 3 by 3 matrix and returns void; GameObject_Transport_SampleOffset and M2Model_CollectBoundTris use it, and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x005f8d20", "detail": "stores nine floats at this+0 through this+8; callers Transport_SampleOffset and CollectBoundTris"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005f94d0",
+      "size": 16,
+      "name": "ShipPath_ClearLeg4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero into four consecutive dwords of the leg record and returns void; ShipPath_ResizeLegs is the only named caller, and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x005f94d0", "detail": "stores 0 into four words; sole named caller ShipPath_ResizeLegs"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fa700",
+      "size": 8,
+      "name": "Unit_C_ClearHealthFlag2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears bit 1 of the unit flag at this+0xc58 with a mask and returns void; Unit_C_OnHealth is the named caller, and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x005fa700", "detail": "stores flags&~2 at +0xc58; named caller Unit_C_OnHealth"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fa710",
+      "size": 18,
+      "name": "Unit_C_SetHealthFlag2IfPresent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets bit 1 of the flag at this+0xc58 when the pointer at this+0xb48 is nonzero and otherwise leaves the flag unchanged; Unit_C_OnHealth is the named caller, and a null pointer is the skip path.",
+      "evidence": [{"kind": "store", "at": "0x005fa710", "detail": "ORs 2 into +0xc58 only if +0xb48 is nonzero; named caller Unit_C_OnHealth"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

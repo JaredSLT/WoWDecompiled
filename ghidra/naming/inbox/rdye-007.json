@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-007",
+  "functions": [
+    {
+      "addr": "0x004471e0",
+      "size": 316,
+      "name": "ProfileSECTION_SetLiveCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows or shrinks the ProfileSECTION slot count stored at +4: TSExplicitList_ProfileSECTION_SetCount rounds and allocates when the request exceeds capacity, new 0xc slots are tagged 0xdddddddd with a low-bit sentinel, and a shrink unlinks extras through ProfileInternal_SECTION_UnlinkNode and ProfileSECTION_ObjectFromLink; returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004471e0",
+          "detail": "Stores the requested count at param_1[1]; grow callee TSExplicitList_ProfileSECTION_SetCount; shrink callees ProfileInternal_SECTION_UnlinkNode and ProfileSECTION_ObjectFromLink; new slots store 0xdddddddd and a self-link with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c140",
+      "size": 255,
+      "name": "CTextureHash_ClearCountAndDrainBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 at the live-count field +0x10, splices the owner link through CTextureHash_ObjectFromLink while it is live, then either virtual-calls each live bucket offset or splices those nodes the same way; returns void and has no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044c140",
+          "detail": "param_1[4] is cleared; CTextureHash_ObjectFromLink rewrites live links; param_2 == 0 takes the virtual call on bucket+8 instead of the splice."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044cb20",
+      "size": 29,
+      "name": "GuardNonNullIndexLt4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the object pointer is non-null and the index is less than 4; otherwise SErr_SetCachedError(0x57) changes the cached error and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044cb20",
+          "detail": "Success is param_1 != 0 && param_2 < 4; the only callee is SErr_SetCachedError(0x57) on the failure path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044d2e0",
+      "size": 50,
+      "name": "FontObj_PackFlags180",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the object is null; otherwise FontObj_GetFlags180 supplies the flags and the function packs bit 0 to bit 0, bit 3 to bit 2, and bit 2 to bit 1 of the returned byte.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044d2e0",
+          "detail": "Null calls SErr_SetCachedError(0x57) and returns 0; FontObj_GetFlags180 bits 1, 8, and 2 become result bits 0, 2, and 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044d340",
+      "size": 18,
+      "name": "GetField20OrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the pointer is null; otherwise returns the dword stored at offset 0x20 and calls no other function.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044d340",
+          "detail": "Null path is SErr_SetCachedError(0x57) and 0; success loads *(param_1 + 0x20)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044d360",
+      "size": 18,
+      "name": "GetField08OrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the pointer is null; otherwise returns the dword stored at offset 8 and calls no other function.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044d360",
+          "detail": "Null path is SErr_SetCachedError(0x57) and 0; success loads *(param_1 + 8)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044d3b0",
+      "size": 73,
+      "name": "HTEXTBLOCK_ApplyXYAndShadow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object, SErr_SetCachedError(0x57) and returns; otherwise copies the two input dwords, HTEXTBLOCK_StoreDividedXY stores the divided pair, and FontGlyph_SetShadowUnlessFlag5cNeg applies the shadow from those locals.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044d3b0",
+          "detail": "Null returns after SErr_SetCachedError(0x57); then HTEXTBLOCK_StoreDividedXY(local pair) and FontGlyph_SetShadowUnlessFlag5cNeg(&local)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044e270",
+      "size": 337,
+      "name": "FONTHASHOBJ_InitFourBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 3 at +0x24 and forces the live bucket count at +0x18 to 4, growing through Pow2Below21OrStoreCap, RoundAllocUpToMultiple, and TSExplicitList_FONTHASHOBJ_SetCount or deleting extras with IntrusiveNode_UnlinkDelete, then seals any bucket whose tag is not 0xc; returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044e270",
+          "detail": "Writes +0x24 = 3 and +0x18 = 4; new nodes get 0xdddddddd via InitLinkOwnerZero and SealLinkAsSelfSentinel; buckets not tagged 0xc are unlinked and resealed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044e4b0",
+      "size": 535,
+      "name": "FONTHASHOBJ_DoubleIfChainOver13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when +0x24 is already at least 0x1fff or the walked bucket chain never pushes +0x10 above 13; otherwise doubles the bucket count, TSExplicitList_FONTHASHOBJ_Grow changes storage, nodes are relinked, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0044e4b0",
+          "detail": "Adjusts +0x10 by -3 or to 0, counts the chain at bucket param_2, and on count > 13 grows to (oldMask+1)*2 via TSExplicitList_FONTHASHOBJ_Grow then returns 1; otherwise returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00453580",
+      "size": 145,
+      "name": "HornerBlend4Vec3_LoadThenEval",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the three output floats, then for four stride-0xc triples at +0x10 loads the point before HornerEvalFloatPolynomial and accumulates weight times xyz; returns void, and that callee is what changes each weight, with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00453580",
+          "detail": "Stores 0 into param_5[0..2]; four iterations load *(+0x10)+index*0xc then call HornerEvalFloatPolynomial and add the scaled triple."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00453640",
+      "size": 131,
+      "name": "HornerBlend4Vec3_EvalThenLoad",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the three output floats, then for four stride-0xc triples at +0x10 calls HornerEvalFloatPolynomial before loading the point and accumulates weight times xyz; returns void, and that callee is what changes each weight, with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00453640",
+          "detail": "Stores 0 into param_5[0..2]; four iterations call HornerEvalFloatPolynomial first, then scale the triple at *(+0x10)+index*0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00453a30",
+      "size": 35,
+      "name": "QuantizeFloat_CountDiv3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the caller sample and the dword at +0xc divided by 3 into QuantizeScaledFloatToByteAndFrac, which writes the byte and fraction outputs, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00453a30",
+          "detail": "Sole callee QuantizeScaledFloatToByteAndFrac(param_2, *(param_1+0xc)/3, param_3, param_4)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00453a60",
+      "size": 40,
+      "name": "SampleSpan_B05e58_CountDiv3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SampleCumulativeSpanIndexAndFrac with the sample, table DAT_00b05e58, and the dword at +0xc divided by 3 so that callee writes the span index and fraction, then returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00453a60",
+          "detail": "Sole callee SampleCumulativeSpanIndexAndFrac(param_2, &DAT_00b05e58, *(param_1+0xc)/3, param_3, param_4)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00453e70",
+      "size": 17,
+      "name": "SumFloatTable20_CountDiv3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SumFloatTableAtOffset20 with the dword at +0xc divided by 3, so that callee performs the sum, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00453e70",
+          "detail": "Sole callee SumFloatTableAtOffset20(*(param_1+0xc)/3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00454380",
+      "size": 36,
+      "name": "SampleSpan_B05e10_CountMinus3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SampleCumulativeSpanIndexAndFrac with the sample, table DAT_00b05e10, and the dword at +0xc minus 3 so that callee writes the span index and fraction, then returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00454380",
+          "detail": "Sole callee SampleCumulativeSpanIndexAndFrac(param_2, &DAT_00b05e10, *(param_1+0xc)-3, param_3, param_4)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004543b0",
+      "size": 31,
+      "name": "QuantizeFloat_CountMinus3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the caller sample and the dword at +0xc minus 3 into QuantizeScaledFloatToByteAndFrac, which writes the byte and fraction outputs, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004543b0",
+          "detail": "Sole callee QuantizeScaledFloatToByteAndFrac(param_2, *(param_1+0xc)-3, param_3, param_4)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004543d0",
+      "size": 13,
+      "name": "SumFloatTable20_CountMinus3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SumFloatTableAtOffset20 with the dword at +0xc minus 3, so that callee performs the sum, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004543d0",
+          "detail": "Sole callee SumFloatTableAtOffset20(*(param_1+0xc)-3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00456f00",
+      "size": 54,
+      "name": "ZeroFourPairsOfLeadingDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ZeroTwoLeadingDwords twice and the five-byte ZeroTwoLeadingDwords twin twice, so those callees clear four pairs of leading dwords, then returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00456f00",
+          "detail": "Two countdown-2 loops: FUN_00456fd0 ZeroTwoLeadingDwords, then thunk_FUN_00456fd0 which the packet names ZeroTwoLeadingDwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457520",
+      "size": 38,
+      "name": "PickPtr835e10IfCopyThirteen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns DAT_00835e10 only when CopyThirteenFromC4e6bc_ReturnC4ec54 returns non-zero and the following compare equals 1; otherwise returns DAT_00835e0c, and that callee is what changes the selection, with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00457520",
+          "detail": "cVar1 = CopyThirteenFromC4e6bc_ReturnC4ec54(); result is &DAT_00835e10 only if cVar1 != 0 and local_20 == 1, else &DAT_00835e0c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458830",
+      "size": 30,
+      "name": "SoundDef_StoreBit9At7c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SoundDef_PtrAtIndexOrZero selects the record and a null record returns 0 with no store; otherwise bit 9 of the dword at +0x7c is written to the output byte and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00458830",
+          "detail": "If SoundDef_PtrAtIndexOrZero returns 0, return 0; else *param_2 = (*(record+0x7c) >> 9) & 1 and return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458c60",
+      "size": 315,
+      "name": "SoundDef_ClampScaledJitterPitch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses the float at +0x78, or when bit 0x800 of +0x7c is set mixes the state and lets GuildTabardEmblem_MulHiU32 adjust that base, multiplies by the argument, and returns the value clamped between the low and high global bounds, with no separate error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00458c60",
+          "detail": "Bit 0x800 of +0x7c selects the GuildTabardEmblem_MulHiU32 term added to +0x78; result times param_2 is clamped to DAT_007ffd74 and _DAT_007ff9d8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458f10",
+      "size": 36,
+      "name": "Sound_SetReverbIf835a4c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when DAT_00835a4c is 0; otherwise LookupRecordName_DAT_00b061c8 supplies the argument that SoundChannel_SetReverbIfFlagged applies, and the function returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00458f10",
+          "detail": "Guarded by DAT_00835a4c != 0; uVar1 = LookupRecordName_DAT_00b061c8(); SoundChannel_SetReverbIfFlagged(uVar1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004591f0",
+      "size": 54,
+      "name": "SoundVolume_ForwardAiDescAt8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the pointer at +8 and passes its first two dwords to SoundVolume_AiDescPairPresent, which consumes the pair, then returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004591f0",
+          "detail": "Sole callee SoundVolume_AiDescPairPresent(**(param_1+8), (*(param_1+8))[1])."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459630",
+      "size": 255,
+      "name": "ResolveTaggedPtr_ClearCountAndDrain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 at the live-count field +0x10, splices the owner link through ResolveTaggedPtrWithAdjust while it is live, then either virtual-calls each live bucket offset or splices those nodes the same way; returns void and has no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00459630",
+          "detail": "param_1[4] is cleared; ResolveTaggedPtrWithAdjust(0xffffffff) rewrites live links; param_2 == 0 takes the virtual call on bucket+8 instead of the splice."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459fc0",
+      "size": 491,
+      "name": "FOOTSTEPSNDCACHE_SetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes the FOOTSTEPSNDCACHE bucket array to the argument, growing with TSExplicitList_FOOTSTEPSNDCACHE_Grow or clearing extras with FOOTSTEPSNDCACHE_ClearBucket, retags each bucket to 4, stores count-1 at +0x24, then FOOTSTEPSNDCACHE_UnlinkChainAndSentinel finishes the chain; returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00459fc0",
+          "detail": "Writes +0x18 = param_2 and +0x24 = param_2-1; grow callee TSExplicitList_FOOTSTEPSNDCACHE_Grow; shrink callee FOOTSTEPSNDCACHE_ClearBucket; buckets not tagged 4 are unlinked."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

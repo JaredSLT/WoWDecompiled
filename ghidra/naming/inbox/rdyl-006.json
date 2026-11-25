@@ -1,0 +1,283 @@
+{
+  "batch": "rdyl-006",
+  "functions": [
+    {
+      "addr": "0x006f5120",
+      "size": 24,
+      "name": "Lua_StrbufFlushConcatReturnBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Lua_PushStrbufAndResetCursor and, only when that returns nonzero, Lua_ConcatUntilLongOrFew, then returns the buffer base at param+0xc with no other failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f5120",
+          "detail": "Lua_PushStrbufAndResetCursor gates Lua_ConcatUntilLongOrFew; the return is param_1+0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5250",
+      "size": 28,
+      "name": "Lua_StrbufConcatSetLevel1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Always calls Lua_PushStrbufAndResetCursor then lua_concat, stores 1 at param+4, and returns void with no test of either callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006f5250",
+          "detail": "After Lua_PushStrbufAndResetCursor and lua_concat, *(param_1+4) is set to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5270",
+      "size": 144,
+      "name": "Lua_StrbufAppendTostringOrFlush",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the lua_tostring length fits before base+0x20c it copies those bytes, advances the cursor, and Lua_lua_settop drops the string; otherwise Lua_PushStrbufAndResetCursor, Lua_lua_insert when that is nonzero, the level at +4 is incremented, and Lua_ConcatUntilLongOrFew runs.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006f5270",
+          "detail": "A fit stores the tostring bytes and adds the length to *param_1; the overflow path does param_1[1] = param_1[1]+1 before Lua_ConcatUntilLongOrFew."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00702770",
+      "size": 50,
+      "name": "Lua_SetTableFromTostringCString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Turns a stack slot into a string with lua_tostring_Index2adr, pushes a key with Lua_PushCStringOrNil, reorders it with Lua_lua_insert, and luaV_settable_Pop20 writes the field, returning 0 with no error branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00702770",
+          "detail": "Call order is lua_tostring_Index2adr, Lua_PushCStringOrNil, Lua_lua_insert, luaV_settable_Pop20, then return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007027b0",
+      "size": 41,
+      "name": "Lua_GetTableAfterTostringCString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls lua_tostring_Index2adr, pushes a key with Lua_PushCStringOrNil, and luaV_gettable_ReplaceSlot replaces the slot, returning 1 with no error branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007027b0",
+          "detail": "lua_tostring_Index2adr, Lua_PushCStringOrNil, then luaV_gettable_ReplaceSlot, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00702df0",
+      "size": 50,
+      "name": "Lua_PushTypenameOrValueExpected",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua_ErrorValueExpected rejects a missing value, then Lua_TypeFromIndex2adr and lua_typename select the type name that Lua_PushCStringOrNil pushes, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00702df0",
+          "detail": "Lua_ErrorValueExpected runs first, then Lua_TypeFromIndex2adr, lua_typename, Lua_PushCStringOrNil, and return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00703540",
+      "size": 44,
+      "name": "Lua_SetCStringFieldNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes a key with Lua_PushCStringOrNil and the integer argument with lua_pushnumber, then luaV_settable_NilIndexPop writes that number and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00703540",
+          "detail": "Lua_PushCStringOrNil, lua_pushnumber of (double)param_1, then luaV_settable_NilIndexPop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00703570",
+      "size": 38,
+      "name": "Lua_SetCStringFieldBoolean",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes a key with Lua_PushCStringOrNil and a boolean with lua_pushboolean, then luaV_settable_NilIndexPop writes the field and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00703570",
+          "detail": "Lua_PushCStringOrNil, lua_pushboolean, then luaV_settable_NilIndexPop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007036b0",
+      "size": 50,
+      "name": "Lua_GetCStringFieldTruthy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes a key with Lua_PushCStringOrNil, luaV_gettable_ReplaceSlot reads the field, Lua_TruthyFromIndex2adr produces the result, and Lua_lua_settop pops the slot before that truth value is returned.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007036b0",
+          "detail": "The returned value is the result of Lua_TruthyFromIndex2adr after Lua_PushCStringOrNil and luaV_gettable_ReplaceSlot, then Lua_lua_settop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007041a0",
+      "size": 73,
+      "name": "FrameScript_SetCStringFieldNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FrameScript_GetLuaState selects the state, lua_pushnumber pushes param_2, Lua_PushCStringOrNil and Lua_lua_insert place the key, and luaV_settable_Pop20 writes the number; the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007041a0",
+          "detail": "FrameScript_GetLuaState, lua_pushnumber of (double)param_2, Lua_PushCStringOrNil, Lua_lua_insert, luaV_settable_Pop20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007043b0",
+      "size": 53,
+      "name": "FrameScript_SetCStringFieldNil",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FrameScript_GetLuaState selects the state, Lua_lua_pushnil supplies the value, Lua_PushCStringOrNil and Lua_lua_insert place the key, and luaV_settable_Pop20 clears the field; the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007043b0",
+          "detail": "FrameScript_GetLuaState, Lua_lua_pushnil, Lua_PushCStringOrNil, Lua_lua_insert, luaV_settable_Pop20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0079f3b0",
+      "size": 97,
+      "name": "Font_PushFileSnapHeightOutline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes a string after FrameScript_BackdropDword1c, snaps the GetScreenWidth_LoadAspectTimes075 value with ThePixelSnap and lua_pushnumber, then pushes the FontOutlineFlags_ToString result and returns 3.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0079f3b0",
+          "detail": "Lua_PushCStringOrNil, GetScreenWidth_LoadAspectTimes075, ThePixelSnap into lua_pushnumber, FontOutlineFlags_ToString, Lua_PushCStringOrNil, return 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0079fcb0",
+      "size": 33,
+      "name": "Font_PushJustifyH",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FrameJustify_MaskToName turns the horizontal justify mask into a name, Lua_PushCStringOrNil pushes that name, and the function returns 1 with no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0079fcb0",
+          "detail": "FrameJustify_MaskToName then Lua_PushCStringOrNil, returning 1; this is the getter beside SetJustifyH, not the vertical twin."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0079fd70",
+      "size": 33,
+      "name": "Font_PushJustifyV",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FrameJustify_MaskToName turns the vertical justify mask into a name, Lua_PushCStringOrNil pushes that name, and the function returns 1 with no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0079fd70",
+          "detail": "FrameJustify_MaskToName then Lua_PushCStringOrNil, returning 1; this is the getter beside SetJustifyV, not the horizontal twin."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ccff0",
+      "size": 47,
+      "name": "FT_AllocLibraryAndAddModules",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 7 when Expat_NewDefaultMemSuite returns 0; otherwise Stream_AllocRecordAnd8k allocates the record and, only when that returns 0, FT_AddEachModuleUntilNull runs, and the alloc result is returned.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007ccff0",
+          "detail": "A null Expat_NewDefaultMemSuite returns 7; Stream_AllocRecordAnd8k == 0 calls FT_AddEachModuleUntilNull; that alloc result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007fbcf0",
+      "size": 62,
+      "name": "Lua_PushCheckedStringLength",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua_CheckStringTag4StoreLen checks the string and stores its length, lua_pushnumber pushes that length, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007fbcf0",
+          "detail": "Lua_CheckStringTag4StoreLen fills local_8, lua_pushnumber pushes (double)local_8, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007fcfa0",
+      "size": 73,
+      "name": "Lua_PushClosureAfterTwoStrings",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Two Lua_CheckStringTag4StoreLen calls check strings without storing a length, Lua_lua_settop trims the stack, lua_pushnumber pushes 0, and lua_pushcclosure with 3 upvalues is the value returned as 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007fcfa0",
+          "detail": "Lua_CheckStringTag4StoreLen(0) twice, Lua_lua_settop, lua_pushnumber(0), lua_pushcclosure(3), return 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00747f50",
+      "why": "The listing only restores ExceptionList and returns 0; LCMapStringA, _strncpy, and MultiByteToWideChar are not in the shown body."
+    }
+  ]
+}

@@ -1,0 +1,405 @@
+{
+  "batch": "rdyh-011",
+  "functions": [
+    {
+      "addr": "0x004d60f0",
+      "size": 184,
+      "name": "Faction_SendSetInactive317",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns immediately when Faction_IdAtIndex is outside 0..63; otherwise SendFactionAtWar_StoreByte records the flag, CDataStore_AppendU32 and CDataStore_AppendU8 write opcode 0x317, the index, and the nonzero byte, TheSendFanIn sends it, Faction_IndexGroupsSortAndSignal rebuilds, and the buffer is freed when the slot is not -1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004d60f0",
+          "detail": "Appends 0x317, the faction index, and a byte, then TheSendFanIn; an index outside 0..63 returns with no send."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_SET_FACTION_INACTIVE is 0x0317, a faction id and a byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8c90",
+      "size": 21,
+      "name": "Trainer_StoreServiceTypeMaskResort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the service-type mask, then Trainer_MarkRowsAndQsort rebuilds the visible rows and FrameScript_SignalEvent notifies the UI; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d8c90",
+          "detail": "DAT_00b73a1c = param_1, then Trainer_MarkRowsAndQsort and FrameScript_SignalEvent. SetTrainerServiceTypeFilter is the caller that writes this mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8cb0",
+      "size": 21,
+      "name": "Trainer_StoreSkillLineMaskResort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the skill-line mask, then Trainer_MarkRowsAndQsort rebuilds the visible rows and FrameScript_SignalEvent notifies the UI; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d8cb0",
+          "detail": "DAT_00b73a20 = param_1, then Trainer_MarkRowsAndQsort and FrameScript_SignalEvent. SetTrainerSkillLineFilter is the caller that writes this mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8cd0",
+      "size": 21,
+      "name": "Trainer_StoreExpandMaskResort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the expand mask, then Trainer_MarkRowsAndQsort rebuilds the visible rows and FrameScript_SignalEvent notifies the UI; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d8cd0",
+          "detail": "DAT_00b73a24 = param_1, then Trainer_MarkRowsAndQsort and FrameScript_SignalEvent. ExpandTrainerSkillLine and CollapseTrainerSkillLine write this mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ded30",
+      "size": 172,
+      "name": "QuestLog_SetHeaderCollapseMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the header index is empty or out of range, stores all-bits or zero from the second argument, otherwise sets or clears that header's bit when the quest id is in the header table and returns with no change when it is missing; QuestWatch_SortAndTrimUnlogged then FrameScript_SignalEvent run on every store path and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ded30",
+          "detail": "DAT_00bb748c is replaced, or one bit is set when param_2 is 0 and cleared when param_2 is nonzero, then QuestWatch_SortAndTrimUnlogged and FrameScript_SignalEvent. A missing header id returns before those calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5de0",
+      "size": 60,
+      "name": "ActionBar_Scan120SlotsForSpell",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the spell argument is 0; otherwise ActionBar_SpellFromSlotTag is called for each of 120 slots and ActionBar_CommitSlotOpcode128 is reached only when the looked-up spell equals the argument and the argument is also 0, so that commit does not run and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004e5de0",
+          "detail": "Loop uVar2 < 0x78 calls ActionBar_SpellFromSlotTag; ActionBar_CommitSlotOpcode128(0) is inside (iVar1 == param_1 && param_1 == 0) after param_1 != 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f1280",
+      "size": 186,
+      "name": "Macro_UpdateFoundRecordRebind",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the macro-id hash misses; on a hit it stores the icon dword, copies the name and body with SStr_CopyCapped, copies the binding with Binding_CopyWalkUtf8Term164, then Macro_BindSlashCastSpell, Macro_RebuildSortedSlotTable, ActionBar_CommitMacroIdMatch128, and ActionBar_RefreshUsableCache run and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004f1280",
+          "detail": "Matching node field 8 stores param_5, fields +9 and +0x19 are copied, DAT_00bdcbf8 is set to 1, then Macro_BindSlashCastSpell, Macro_RebuildSortedSlotTable, ActionBar_CommitMacroIdMatch128, and ActionBar_RefreshUsableCache. A miss returns before those calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f1340",
+      "size": 281,
+      "name": "Macro_UnlinkFoundRecordZeroBar",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the macro-id hash misses; on a hit it decrements the slot counts, unlinks the node, frees it, sets the dirty flag, then ActionBar_ZeroMacroIdMatch128 and Macro_RebuildSortedSlotTable run and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004f1340",
+          "detail": "After unlinking the matched node and storing DAT_00bdcbf8 = 1, calls ActionBar_ZeroMacroIdMatch128 and Macro_RebuildSortedSlotTable. A miss returns before those calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f6be0",
+      "size": 21,
+      "name": "CraftInfo_StoreExpandMaskResort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the craft expand mask, then CraftInfo_CountHeadersAndSort rebuilds the rows and FrameScript_SignalEvent notifies the UI; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004f6be0",
+          "detail": "DAT_0084d0f0 = param_1, then CraftInfo_CountHeadersAndSort and FrameScript_SignalEvent. ExpandCraftSkillLine and CollapseCraftSkillLine write this mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fb120",
+      "size": 8,
+      "name": "thunk_GameUI_EndInteractClearCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GameUI_EndInteractClearCursor and returns 0; that callee is the only work and there is no other failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004fb120",
+          "detail": "Sole call is GameUI_EndInteractClearCursor, then return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fd710",
+      "size": 26,
+      "name": "TradeSkill_StoreSubClassMaskResort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the subclass mask, then TradeSkill_MarkVisibleAndSort rebuilds the visible rows and FrameScript_SignalEvent notifies the UI; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004fd710",
+          "detail": "DAT_0084dd60 = param_1, then TradeSkill_MarkVisibleAndSort and FrameScript_SignalEvent. SetTradeSkillSubClassFilter writes this mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fd730",
+      "size": 26,
+      "name": "TradeSkill_StoreInvSlotMaskResort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the inventory-slot mask, then TradeSkill_MarkVisibleAndSort rebuilds the visible rows and FrameScript_SignalEvent notifies the UI; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004fd730",
+          "detail": "DAT_0084dd64 = param_1, then TradeSkill_MarkVisibleAndSort and FrameScript_SignalEvent. SetTradeSkillInvSlotFilter writes this mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fd750",
+      "size": 26,
+      "name": "TradeSkill_StoreExpandMaskResort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the expand mask, then TradeSkill_MarkVisibleAndSort rebuilds the visible rows and FrameScript_SignalEvent notifies the UI; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004fd750",
+          "detail": "DAT_0084dd68 = param_1, then TradeSkill_MarkVisibleAndSort and FrameScript_SignalEvent. ExpandTradeSkillSubClass and CollapseTradeSkillSubClass write this mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d540",
+      "size": 143,
+      "name": "Vec3_StoreOriginNormDeltaZeroSide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the first point at this+8 and, when the length is at least the epsilon, normalizes the second-minus-first delta before thunk_Vec3_StoreZeroSideAndCross; a short delta is passed unscaled, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0050d540",
+          "detail": "Writes param_2 xyz to this+8,+0xc,+0x10, scales the delta by 1/length when abs(length) is at least the epsilon, then thunk_Vec3_StoreZeroSideAndCross."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d5d0",
+      "size": 193,
+      "name": "Vec3_StoreOriginAngleBasis",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the first point at this+8, normalizes the second-minus-first delta when its length meets the epsilon, builds a cosine and sine of the angle, and Vec3_StoreBasisFromHintPlus14 writes the basis; a short delta is left unscaled and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0050d5d0",
+          "detail": "Writes param_2 xyz to this+8, calls fcos and fsin on param_4, then Vec3_StoreBasisFromHintPlus14 with the delta and that hint."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d6a0",
+      "size": 40,
+      "name": "Vec3_CopyPointZeroSide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies three dwords from the point argument to this+8 and then thunk_Vec3_StoreZeroSideAndCross consumes the third argument; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0050d6a0",
+          "detail": "Stores param_2[0..2] at this+8,+0xc,+0x10, then thunk_Vec3_StoreZeroSideAndCross(param_3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051bd50",
+      "size": 25,
+      "name": "Player_SignalTokensRet1_FieldWalk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_SignalCollectedUnitTokens and returns 1; that callee is the only work and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0051bd50",
+          "detail": "Sole call is Player_SignalCollectedUnitTokens, then return 1. Registered from the unit-field walk, unlike the +0x390 and +0xf0 callbacks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051bd70",
+      "size": 25,
+      "name": "Player_SignalTokensRet1_Field390",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_SignalCollectedUnitTokens and returns 1; that callee is the only work and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0051bd70",
+          "detail": "Sole call is Player_SignalCollectedUnitTokens, then return 1. Registered on field 0x390, distinct from the field-walk and +0xf0 callbacks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051bd90",
+      "size": 25,
+      "name": "Player_SignalTokensRet1_FieldF0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_SignalCollectedUnitTokens and returns 1; that callee is the only work and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0051bd90",
+          "detail": "Sole call is Player_SignalCollectedUnitTokens, then return 1. Registered on field 0xf0, distinct from the field-walk and +0x390 callbacks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00589f60",
+      "size": 11,
+      "name": "thunk_EGxRenderState_RecordDefaultSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls EGxRenderState_RecordDefaultSlots and returns void; that callee is the only work and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00589f60",
+          "detail": "Sole call is EGxRenderState_RecordDefaultSlots."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab000",
+      "size": 197,
+      "name": "NetClient_SendLogout4bOr4a",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns when the pending dword is 0 or the latched byte is set and the third argument is 0; if this is not ClientServices_GetNetConnection it calls NetClient_Clear1b18AndZero1b04 and returns, otherwise SaveTimerHandler_FlushChanged runs, the status bytes are stored, opcode 0x4B or 0x4A is appended, and NetClient_SendBufIfState6 sends the buffer before it is freed.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ab000",
+          "detail": "Appends 0x4b minus (param_3 != 0), then NetClient_SendBufIfState6. A mismatched connection returns through NetClient_Clear1b18AndZero1b04."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMSG_LOGOUT_REQUEST is 0x004B and empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aeb70",
+      "size": 27,
+      "name": "FriendList_DecPendingFriendsQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the pending count at this+0x640 is already 0; otherwise it decrements that count and, only when the result is 0, FriendList_Qsort32SignalUpdate runs and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005aeb70",
+          "detail": "Decrements *(param_1+0x640) and calls FriendList_Qsort32SignalUpdate only when the stored result is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aeb90",
+      "size": 27,
+      "name": "FriendList_DecPendingIgnoreQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the pending count at this+0x718 is already 0; otherwise it decrements that count and, only when the result is 0, FriendList_QsortIgnore19SignalUpdate runs and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005aeb90",
+          "detail": "Decrements *(param_1+0x718) and calls FriendList_QsortIgnore19SignalUpdate only when the stored result is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005af5d0",
+      "size": 124,
+      "name": "FriendList_AddIgnoreGuidAndQuery",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the guid pair in the first empty slot of the 25 ignore entries and returns if none is free or the query flag is 0; when the flag is set, a zero return from NameCache_GetOrQuery increments the pending count at this+0x718, and FriendList_QsortIgnore19SignalUpdate runs only when that count is 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005af5d0",
+          "detail": "Writes the guid at this+0x650 stride 8 while the index is below 0x19. NameCache_GetOrQuery may increment this+0x718. FriendList_QsortIgnore19SignalUpdate runs when that count is 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004fb570",
+      "why": "listing only calls FrameScript_SignalEvent and shows no event id, store, or other callee"
+    }
+  ]
+}

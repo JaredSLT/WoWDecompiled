@@ -1,0 +1,256 @@
+{
+  "batch": "rem-059",
+  "functions": [
+    {
+      "addr": "0x007105a0",
+      "size": 24,
+      "name": "M2Model_StoreCallbackAndRun",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the code pointer at this+0x24 and the second argument at this+0x28, then FUN_00710560 invokes that code on this and each parent at +0x1cc while its live check stays nonzero and clears +0x24, and the function returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x007105a0", "detail": "Writes param_2 at +0x24 and param_3 at +0x28, then the only call is FUN_00710560, which runs *(this+0x24) and walks +0x1cc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007106c0",
+      "size": 951,
+      "name": "M2Model_BlendBaseXformAtBc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes an identity matrix at this+0xbc, then Mat44_AddTransformedOffset and Mat4_ApplyAxisAngleProduct update it, header flags & 3 select a cross-product basis or Eps8029d4_BuildOrthoBasis, and a live sequence blends that basis through Mat4_Scale and Mat4_Add before Mat44_ScaleBasisByVec; a dead model or a rejected sequence skips the blend and still returns.",
+      "evidence": [{"kind": "store", "at": "0x007106c0", "detail": "Stores 1.0 on the diagonal at +0xbc and calls Mat44_AddTransformedOffset, Mat4_ApplyAxisAngleProduct, FUN_00711fe0, FUN_00711a20, Mat4_Scale, Mat4_Add, and Mat44_ScaleBasisByVec."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710de0",
+      "size": 31,
+      "name": "M2Model_GetHeaderDword0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When this+0x10 is 0 it calls FUN_00710520(0), then returns the dword at the animation header (*(this+0x30)+0x130) plus 0xc and writes nothing else.",
+      "evidence": [{"kind": "listing", "at": "0x00710de0", "detail": "Sole callee is FUN_00710520 when +0x10 is 0; return is *(*(*(this+0x30)+0x130)+0xc)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710e00",
+      "size": 25,
+      "name": "M2Model_GetDataPlus20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When this+0x10 is 0 it calls FUN_00710520(0), then returns the pointer *(this+0x30)+0x20, which callers use as the model name, and writes nothing.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "CEffect_FormatFacingTrouble formats the model string returned by 0x00710e00; the listing returns *(this+0x30)+0x20 after FUN_00710520."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710e50",
+      "size": 101,
+      "name": "M2Model_LookupFieldA4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the optional out dword, calls FUN_00710520(0) when this+0x10 is 0, and returns 0 when M2Model_LookupU16OrFFFF yields 0xffff; otherwise it stores the dword at this+0xa4 plus that index times 4 and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00710e50", "detail": "On a non-0xffff lookup, stores *(this+0xa4 + index*4) through the out pointer and returns 1; 0xffff returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00711960",
+      "size": 56,
+      "name": "M2Model_HasAnimId",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, then returns whether M2Model_LookupU16OrFFFF is not -1, which callers treat as acceptance of an animation id, and writes nothing.",
+      "evidence": [{"kind": "wiki", "at": "re7-anim.md", "detail": "0x00711960 accepts an animation id before Submerge or Submerged is stored; the listing returns M2Model_LookupU16OrFFFF() != -1 after FUN_00710520."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00711a20",
+      "size": 392,
+      "name": "M2Model_FillSequenceInfo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After FUN_00710520 when this+0x10 is 0, M2Model_ResolveSeqIndex writes the sequence words and M2Model_LookupU16OrFFFF walks parent records, then the out block receives duration, scaled speed, six floats, and a midpoint from C3Vector_StoreXYZ plus C3Vector_ScaleByFloat(0.5), or zeros when the index is past the sequence count, and the function returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00711a20", "detail": "Stores sequence words at out+0x34, duration as record+8 minus record+4, a scale-length times record+0xc, six floats from record+0x24, and the half-sum from C3Vector_ScaleByFloat, else zeros the block."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00711d20",
+      "size": 68,
+      "name": "M2Model_HasKeyBone",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, returns 1 immediately when the id is -1, and otherwise returns 0 only when M2Model_LookupU16OrFFFF on the key-bone table at header+0x3c yields 0xffff.",
+      "evidence": [{"kind": "wiki", "at": "re7-spell.md", "detail": "0x00711d20 returns 1 for stack 0xffffffff without 0x00710310, and returns 0 only when that lookup on header+0x3c yields 0xffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00711fe0",
+      "size": 172,
+      "name": "M2Model_CopyBoneClock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, uses bone 0 when the id is -1 and otherwise M2Model_LookupU16OrFFFF, then writes bone-block +0xf8, +0xfc, TheTruncateItCalls plus +0xb8, +0xb0, +0xa8, +0xac, and +0xc0 and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00711fe0", "detail": "Seven out dwords come from the 0x118 bone block at this+0x90; the third is TheTruncateItCalls() plus the dword at block+0xb8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00712090",
+      "size": 78,
+      "name": "M2Model_GetBoneF8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, uses index 0 when the id is -1 and otherwise M2Model_LookupU16OrFFFF, and returns the dword at that 0x118 bone block plus 0xf8.",
+      "evidence": [{"kind": "listing", "at": "0x00712090", "detail": "Return is *(this+0x90 + index*0x118 + 0xf8) after M2Model_LookupU16OrFFFF or a forced 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00712cb0",
+      "size": 59,
+      "name": "M2Model_HasAttachment",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, then returns whether M2Model_LookupU16OrFFFF is not -1, which callers use to accept an attachment slot, and writes nothing.",
+      "evidence": [{"kind": "wiki", "at": "re7-world.md", "detail": "0x00608640 calls 0x00712cb0 with attachment index 0x12 or 0x1d and only then calls 0x00712d50; the listing returns the lookup != -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00712cf0",
+      "size": 90,
+      "name": "M2Model_CopyAttachPivot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, indexes the stride-0x30 records at header+0x108 with M2Model_LookupU16OrFFFF, copies the three dwords at that record plus 8 into the out vector, and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00712cf0", "detail": "Copies three dwords from (lookup & 0xffff)*0x30 + 8 + *(header+0x108)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00712d50",
+      "size": 137,
+      "name": "M2Model_TransformAttachPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, looks up the attachment with M2Model_LookupU16OrFFFF, updates bones through FUN_00714000, then TransformOfAPoint writes the point by the palette slot at the record's bone word and again by the matrix at shared+0xdc, and returns the out pointer.",
+      "evidence": [{"kind": "callee", "at": "0x00712d50", "detail": "FUN_00714000 runs, then TransformOfAPoint uses bone ushort at record+4 times 0x40 plus this+0x94, then the matrix at (this+0x2c)+0xdc, and eax is the out pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00712de0",
+      "size": 233,
+      "name": "M2Model_CopyAttachWorldMatrix",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, looks up the attachment, calls FUN_00714000, folds the record pivot at +8 into the bone palette matrix, multiplies by the shared matrix through thunk_FUN_0074a7ad, copies 16 floats to the out pointer, and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00712de0", "detail": "Copies 16 floats from the bone matrix, adds record+8/+0xc/+0x10 into the translation, then thunk_FUN_0074a7ad with (this+0x2c)+0xdc, and stores 16 floats."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007134d0",
+      "size": 34,
+      "name": "M2Model_GetHeaderDword124",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When this+0x10 is 0 it calls FUN_00710520(0), then returns the dword at the animation header plus 0x124 and writes nothing else.",
+      "evidence": [{"kind": "listing", "at": "0x007134d0", "detail": "Sole callee is FUN_00710520 when +0x10 is 0; return is *(header+0x124)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713590",
+      "size": 47,
+      "name": "M2Model_GetElementField80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When this+0x10 is 0 it calls FUN_00710520(0), then returns the dword at this+0x3c4 plus 0x80 plus the index times 0x84 and writes nothing else.",
+      "evidence": [{"kind": "listing", "at": "0x00713590", "detail": "Return is *(this+0x3c4 + 0x80 + param_2*0x84) after FUN_00710520 when the model is not live."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713640",
+      "size": 54,
+      "name": "M2Model_CopyBoundBox",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, then copies the six dwords at the animation header plus 0xb4 into the out pointer and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00713640", "detail": "Six-dword copy from header+0xb4, the min and max pair whose center is computed by 0x00713680."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713680",
+      "size": 128,
+      "name": "M2Model_StoreBoundCenter",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, then stores the half-sums of header +0xb4 with +0xc0, +0xb8 with +0xc4, and +0xbc with +0xc8, plus the radius at header+0xcc, and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00713680", "detail": "out xyz are averages of the two vec3s at header+0xb4 and +0xc0 scaled by the 0.5 global, and out[3] is header+0xcc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713700",
+      "size": 54,
+      "name": "M2Model_CopyBoxAtD0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00710520(0) when this+0x10 is 0, then copies the six dwords at the animation header plus 0xd0 into the out pointer and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00713700", "detail": "Six-dword copy from header+0xd0, the box immediately after the bounding pair at +0xb4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713ea0",
+      "size": 337,
+      "name": "M2Anim_SampleQuaternion",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Anim_KeyframeSearch selects the key bracket, a zero step flag copies four floats and a nonzero flag lerps them, and when the weight at the bone block +0x10c is not zero and the track short is -1 a second Anim_KeyframeSearch plus thunk_FUN_0074d0ee blends the secondary quaternion, then the function returns.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "0x00713ea0 is the quaternion sampler; the listing lerps four floats after Anim_KeyframeSearch and blends through thunk_FUN_0074d0ee when the weight differs from 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00714000",
+      "size": 521,
+      "name": "M2Model_PropagateBoneMatrix",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when this+0x40 already matches the shared frame tag; otherwise it recurses through FUN_00714000, samples the parent with FUN_00714260, and TheProduct or a 16-dword copy writes the world matrix at this+0xfc.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "0x00714000 is bone-matrix propagate; the listing guards on +0x40 versus shared +0x10, calls FUN_00714260, and copies 16 dwords to +0xfc via TheProduct."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00714260",
+      "size": 17703,
+      "name": "M2Model_AnimKernel",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Samples bone, texture-transform, and particle tracks through Anim_KeyframeSearch, FUN_00713ea0, Anim_LerpFloatAt98, and Anim_SampleU8At98, writes the resulting matrices with Mat44_ScaleBasisByVec, Mat44_AddTransformedOffset, and StoreTheProduct16, and returns without a status code.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "0x00714260 is the animation kernel at 17703 bytes; its callees are the quaternion sampler, keyframe search, scalar and byte samplers, and the matrix writers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007187f0",
+      "size": 116,
+      "name": "M2Model_TransformTwoSpans",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the header count at +0x13c calling FUN_007b5e60 with the matrix, then the count at +0x134 calling Vec3x4_TransformRowsAndSpan with that same matrix, and returns without a call when either count is 0.",
+      "evidence": [{"kind": "callee", "at": "0x007187f0", "detail": "Two counted loops: FUN_007b5e60 for *(header+0x13c) and Vec3x4_TransformRowsAndSpan for *(header+0x134)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00718870",
+      "size": 150,
+      "name": "M2Model_ApplyXformAt17c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When this+0x10 is live and the matrix is 0, FUN_007187f0 transforms by the old pointer at +0x17c and that field is cleared; a new matrix is stored at +0x17c and, if none was stored, Mat44_StoreScaledRigidInverse of 1.0 is passed to FUN_007187f0, then children with +0x1d4 not 0xffff recurse through FUN_00718870, and a dead model returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x00718870", "detail": "Stores the matrix argument at +0x17c or clears it, calls FUN_007187f0, and walks +0x1dc through +0x1e4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00718910",
+      "size": 77,
+      "name": "M2Model_StoreMatrix13cApply",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When this+0x10 is live and the source is non-null, sixteen dwords are copied to this+0x13c and FUN_00718870 applies that matrix; a null source calls FUN_00718870(0) instead, and a dead model returns without either call.",
+      "evidence": [{"kind": "store", "at": "0x00718910", "detail": "Eight pairs of dwords are stored at this+0x13c, then FUN_00718870 receives that address, or 0 when the source is null."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

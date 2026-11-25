@@ -1,0 +1,169 @@
+
+uint Crt_wsopen(undefined4 param_1,uint param_2,int param_3,uint param_4)
+
+{
+  byte *pbVar1;
+  uint uVar2;
+  uint uVar3;
+  undefined4 *puVar4;
+  HANDLE hFile;
+  DWORD DVar5;
+  int *piVar6;
+  int iVar7;
+  int iVar8;
+  bool bVar9;
+  undefined4 local_20;
+  undefined4 local_1c;
+  uint local_18;
+  int local_14;
+  undefined4 local_10;
+  undefined4 local_c;
+  byte local_5;
+  
+  bVar9 = (param_2 & 0x80) == 0;
+  local_20 = 0xc;
+  local_1c = 0;
+  if (bVar9) {
+    local_5 = 0;
+  }
+  else {
+    local_5 = 0x10;
+  }
+  local_18 = (uint)bVar9;
+  if (((param_2 & 0x8000) == 0) && (((param_2 & 0x4000) != 0 || (DAT_00cf0834 != 0x8000)))) {
+    local_5 = local_5 | 0x80;
+  }
+  uVar2 = param_2 & 3;
+  if (uVar2 == 0) {
+    local_10 = 0x80000000;
+  }
+  else if (uVar2 == 1) {
+    local_10 = 0x40000000;
+  }
+  else {
+    if (uVar2 != 2) goto LAB_00748121;
+    local_10 = 0xc0000000;
+  }
+  if (param_3 == 0x10) {
+    local_14 = 0;
+  }
+  else if (param_3 == 0x20) {
+    local_14 = 1;
+  }
+  else if (param_3 == 0x30) {
+    local_14 = 2;
+  }
+  else {
+    if (param_3 != 0x40) goto LAB_00748121;
+    local_14 = 3;
+  }
+  uVar2 = param_2 & 0x700;
+  if (uVar2 < 0x401) {
+    if ((uVar2 == 0x400) || (uVar2 == 0)) {
+      local_c = 3;
+    }
+    else if (uVar2 == 0x100) {
+      local_c = 4;
+    }
+    else {
+      if (uVar2 == 0x200) goto LAB_0074813b;
+      if (uVar2 != 0x300) goto LAB_00748121;
+      local_c = 2;
+    }
+  }
+  else {
+    if (uVar2 != 0x500) {
+      if (uVar2 == 0x600) {
+LAB_0074813b:
+        local_c = 5;
+        goto LAB_0074814b;
+      }
+      if (uVar2 != 0x700) {
+LAB_00748121:
+        puVar4 = (undefined4 *)Crt_ErrnoPtr();
+        *puVar4 = 0x16;
+        puVar4 = (undefined4 *)Crt_DosErrnoPtr();
+        *puVar4 = 0;
+        return 0xffffffff;
+      }
+    }
+    local_c = 1;
+  }
+LAB_0074814b:
+  uVar2 = 0x80;
+  if (((param_2 & 0x100) != 0) && ((~DAT_00883920 & param_4 & 0x80) == 0)) {
+    uVar2 = 1;
+  }
+  if ((param_2 & 0x40) != 0) {
+    uVar2 = uVar2 | 0x4000000;
+    local_10 = CONCAT13(local_10._3_1_,0x10000);
+  }
+  if ((param_2 & 0x1000) != 0) {
+    uVar2 = uVar2 | 0x100;
+  }
+  if ((param_2 & 0x20) == 0) {
+    if ((param_2 & 0x10) != 0) {
+      uVar2 = uVar2 | 0x10000000;
+    }
+  }
+  else {
+    uVar2 = uVar2 | 0x8000000;
+  }
+  uVar3 = Crt_alloc_osfhnd();
+  if (uVar3 == 0xffffffff) {
+    puVar4 = (undefined4 *)Crt_ErrnoPtr();
+    *puVar4 = 0x18;
+    puVar4 = (undefined4 *)Crt_DosErrnoPtr();
+    *puVar4 = 0;
+    return 0xffffffff;
+  }
+  hFile = (HANDLE)(*(code *)PTR_FUN_00882460)(param_1,local_10,local_14,&local_20,local_c,uVar2,0);
+  if (hFile != (HANDLE)0xffffffff) {
+    DVar5 = GetFileType(hFile);
+    if (DVar5 != 0) {
+      if (DVar5 == 2) {
+        local_5 = local_5 | 0x40;
+      }
+      else if (DVar5 == 3) {
+        local_5 = local_5 | 8;
+      }
+      Crt_set_osfhnd(uVar3,hFile);
+      iVar8 = (uVar3 & 0x1f) * 0x24;
+      param_1._3_1_ = local_5 & 0x48;
+      *(byte *)((&DAT_00cf7500)[(int)uVar3 >> 5] + 4 + iVar8) = local_5 | 1;
+      if ((((local_5 & 0x48) == 0) && ((local_5 & 0x80) != 0)) && ((param_2 & 2) != 0)) {
+        local_14 = Crt_lseek_SetFilePointer(uVar3,0xffffffff,2);
+        if (local_14 == -1) {
+          piVar6 = (int *)Crt_DosErrnoPtr();
+          if (*piVar6 == 0x83) goto LAB_007482c6;
+        }
+        else {
+          param_3 = 0;
+          iVar7 = Crt_read_TextMode(uVar3,&param_3,1);
+          if ((((iVar7 != 0) || ((short)param_3 != 0x1a)) ||
+              (iVar7 = Crt_chsize(uVar3,local_14), iVar7 != -1)) &&
+             (iVar7 = Crt_lseek_SetFilePointer(uVar3,0,0), iVar7 != -1)) goto LAB_007482c6;
+        }
+        Crt_Close_LockedFd(uVar3);
+        uVar2 = 0xffffffff;
+      }
+      else {
+LAB_007482c6:
+        uVar2 = uVar3;
+        if ((param_1._3_1_ == 0) && ((param_2 & 8) != 0)) {
+          pbVar1 = (byte *)((&DAT_00cf7500)[(int)uVar3 >> 5] + 4 + iVar8);
+          *pbVar1 = *pbVar1 | 0x20;
+        }
+      }
+      goto LAB_007482df;
+    }
+    CloseHandle(hFile);
+  }
+  DVar5 = GetLastError();
+  Crt_DosMapErr(DVar5);
+  uVar2 = 0xffffffff;
+LAB_007482df:
+  CRT_unlock_fhandle(uVar3);
+  return uVar2;
+}
+

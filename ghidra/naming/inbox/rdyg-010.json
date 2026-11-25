@@ -1,0 +1,335 @@
+{
+  "batch": "rdyg-010",
+  "functions": [
+    {
+      "addr": "0x006cb2c0",
+      "size": 42,
+      "name": "FFXGlowWave_ReleaseFourShaders",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores vtable PTR_FUN_008114b4, calls CGxDevice_ReleaseShaderIfLive four times, chains to CGxDevice_DtorSwapVtableZeroOnLast, and returns without a separate failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x006cb2c0",
+          "detail": "PTR_FUN_008114b4 is stored, then CGxDevice_ReleaseShaderIfLive runs in a four-iteration loop before CGxDevice_DtorSwapVtableZeroOnLast."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cbcf0",
+      "size": 261,
+      "name": "FFXGlowWave_CtorSharedTex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FFXBox4_CtorCopyDwords, stores vtable PTR_FUN_008114d8, and if DAT_00ce8998 is already set only increments it and returns this; the first call also runs CGxDevice_PackFlagsClampAc, sets DAT_00ce8994 to 1 when thunk_CGxDevice_ReturnPtr23c sees +0x98 as 10, 3, or 4, calls CGxDevice_AllocTexB8OrErr57, increments the counter, and returns this.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x006cbcf0",
+          "detail": "PTR_FUN_008114d8 is stored and DAT_00ce8998 is incremented; the first construction also stores the 0x80 size globals and DAT_00ce8994 before CGxDevice_AllocTexB8OrErr57."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cd750",
+      "size": 188,
+      "name": "FFX_QuadUvTransform",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resizes the pool slot to 4 through thunk_GxPoolSlot_ResizeStoreDims, fills four records from CGxDevice_CallVfuncA8 by scaling each of four UV pairs and adding the matching offset, then calls CGxDevice_VtableAcThenSetByte1c and thunk_CGxDevice_StoreDeclRecordsDirty with 6, and returns.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "re-view.md names 0x006cd750 the quad UV transform and gives its size as 188 bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cd810",
+      "size": 44,
+      "name": "FFX_QuadDefaultWH8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_GxPoolSlot_ResizeStoreDims with 4, then CGxDevice_VtableB0_DefaultWH_SetByte1c with 8 and 0, then thunk_CGxDevice_StorePtr27ecIfDirty, and returns with no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006cd810",
+          "detail": "The only result-changing calls are thunk_GxPoolSlot_ResizeStoreDims(4), CGxDevice_VtableB0_DefaultWH_SetByte1c(8, 0), and thunk_CGxDevice_StorePtr27ecIfDirty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cfa90",
+      "size": 109,
+      "name": "LightBand_AcosByteScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the float global when the dword at this+0x2c is 0; otherwise CRT_acos_WriteScaledOffset2 fills two locals, TheTruncateItCalls converts each, and the return is the indexed byte at this+0x44 shifted by this+0x20, multiplied by the scale global.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006cfa90",
+          "detail": "A zero dword at +0x2c returns the float global; otherwise the byte selected after CRT_acos_WriteScaledOffset2 and TheTruncateItCalls is scaled and returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d20b0",
+      "size": 343,
+      "name": "SkyM2_ReleaseListAndDevice",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Releases each live M2Model_Release node on the DAT_00ce9a00 list, unlinks its pairs, and calls DAT_00ce99fc, then M2Scene_Release clears DAT_00ce9d54, and a set DAT_00ce9d5c runs CGxDevice_VtableBcThenClearB4, three ReleaseAndDeleteField10IfSet calls, two Gx_Release1cThenDeviceIf4 calls, and M2SceneAndModel_ReleasePair before those globals are stored as 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006d20b0",
+          "detail": "M2Model_Release, M2Scene_Release, and the device release callees run only for nonzero slots, and the scene globals are stored as 0 afterward."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d6160",
+      "size": 16,
+      "name": "LightSlot_ScaleThenMulByGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls LightSlot_ScaleNegateEachCounted and then LightSlot_MulEverySixthByGlobal, and returns with no local store or failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006d6160",
+          "detail": "The body is only LightSlot_ScaleNegateEachCounted followed by LightSlot_MulEverySixthByGlobal."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d7760",
+      "size": 173,
+      "name": "GxMesh_UploadIndexedPosConst3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes through thunk_GxPoolSlot_ResizeStoreDims by the count at this+0x14, copies each indexed 12-byte point from this+4 using the ushort table at this+0xc into the buffer from CGxDevice_CallVfuncA8 and stores the three globals DAT_00ce9dc8, DAT_00ce9dcc, and DAT_00ce9dd0 beside it, then calls CGxDevice_VtableAcThenSetByte1c and CGxDevice_LoadDeclRow10 and returns.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x006d7760",
+          "detail": "Each output record stores the indexed point and then DAT_00ce9dc8, DAT_00ce9dcc, and DAT_00ce9dd0 before CGxDevice_LoadDeclRow10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d7810",
+      "size": 138,
+      "name": "GxMesh_UploadIndexedPosDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes through thunk_GxPoolSlot_ResizeStoreDims by the count at this+0x14, copies each indexed 12-byte point and the extra dword argument into the buffer from CGxDevice_CallVfuncA8, then calls CGxDevice_VtableAcThenSetByte1c and CGxDevice_LoadDeclRow10 and returns.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x006d7810",
+          "detail": "Each four-dword record stores the indexed point and the caller dword before CGxDevice_LoadDeclRow10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d78a0",
+      "size": 79,
+      "name": "GxMesh_FillSerialU16Indices",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes through thunk_GxPoolSlot_ResizeStoreDims by the count at this+0x14, writes the ushort sequence 0 through count-1 into the buffer from CGxDevice_CallVfuncA8, then calls CGxDevice_VtableAcThenSetByte1c and thunk_CGxDevice_StorePtr27ecIfDirty and returns.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x006d78a0",
+          "detail": "The loop stores (short)index at each ushort before thunk_CGxDevice_StorePtr27ecIfDirty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e13e0",
+      "size": 585,
+      "name": "SpellHistory_PickLatestWindow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when the spell id is missing or its class is 0x4e or 0x2f; otherwise ItemStats_GetOrQuery may replace the duration, ServerLink_TruncTickOrTsc is the current tick, the latest history window is stored in the duration and start outs, and the return is whether that end tick differs from now.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006e13e0",
+          "detail": "A rejected spell id returns false; a matching list node updates the duration, start, and flag outs, and the return compares the chosen end tick with ServerLink_TruncTickOrTsc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e3760",
+      "size": 156,
+      "name": "Spell_C_RoundPackedEffectMods",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Spell_C_PackEffectMinMaxMods to fill the two float slots, rounds each doubled value toward the bias constant, stores the halved results through the two out pointers, and returns.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x006e3760",
+          "detail": "Spell_C_PackEffectMinMaxMods writes the two floats, and both out pointers then receive the halved rounded values."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ece10",
+      "size": 23,
+      "name": "LightningObject_StampTickDecRef",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores the result of ServerLink_TruncTickOrTsc at this+0x28, stores byte 0 at this+0x48, calls LightningObject_DecRefDelete, and returns.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "re7-spell.md says 0x006ece10 stores the result of 0x0042c010 at plus 0x28, stores byte 0 at plus 0x48, and jumps to 0x006ed030."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f1490",
+      "size": 101,
+      "name": "FrameXML_DispatchTocLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies each token through SStr_CopyTokenUntilDelim and returns when the token or the remaining source is empty; a token that does not start with # is passed to FrameXML_LoadTocOrXmlFile, and a line that starts with # is skipped.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f1490",
+          "detail": "SStr_CopyTokenUntilDelim fills the line, and FrameXML_LoadTocOrXmlFile runs only when the first byte is not empty and not #."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f16f0",
+      "size": 129,
+      "name": "SSignature_CheckFileName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the first argument is 0; otherwise returns the result of SSignature_Matches.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re6-sign.md",
+          "detail": "re6-sign.md says 0x006f16f0 ends in 0x0066cf10 and a zero return from that check is the failed result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f41a0",
+      "size": 164,
+      "name": "Lua_lua_pcall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves a zero errfunc to 0, a positive index from the top, and the pseudo-indexes at -10001 and -10000 from the globals and registry, then calls luaD_pcall with the slot at top minus nargs plus one and that saved index, and the listing does not store a status.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f41a0",
+          "detail": "The index cases for 0, positive indexes, -10001, and -10000 feed luaD_pcall together with top minus (nargs+1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5690",
+      "size": 67,
+      "name": "Lua_LoadChunkSkipBom",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the length is greater than 2 and the first three bytes are the UTF-8 mark, advances the pointer by 3 and subtracts 3 from the length, then calls Lua_LookaheadThenProtectedParser with that span and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f5690",
+          "detail": "The three-byte prefix check adjusts the span, and Lua_LookaheadThenProtectedParser is the only callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6f80",
+      "size": 89,
+      "name": "Lua_lua_close",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes the thread at global state +0x50, calls luaF_close and luaC_separateudata, clears the error-function slot, repeats luaD_rawrunprotected until it returns 0 while resetting the call frame, then calls lstate_close_state, stores 0 in DAT_00ceeac0 and DAT_00ceeac4, and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f6f80",
+          "detail": "luaF_close and luaC_separateudata run once, luaD_rawrunprotected repeats while nonzero, and lstate_close_state runs after the loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7080",
+      "size": 145,
+      "name": "luaC_callGCTM_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves the hook byte at +0x31, clears it, and walks the userdata list at global state +0x18 onto the list at +0x14, calling luaC_callGCTm for each node, then restores the hook byte and the stack top and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7080",
+          "detail": "Each node moves from +0x18 to +0x14 and luaC_callGCTm is called before the saved byte at +0x31 is restored."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x006caac0",
+      "why": "Only returns whether GxShader_ReadField2c is nonzero; the listing has no store or string that distinguishes it from the other identical checks."
+    },
+    {
+      "addr": "0x006cacf0",
+      "why": "Only returns whether GxShader_ReadField2c is nonzero; the listing has no store or string that distinguishes it from the other identical checks."
+    },
+    {
+      "addr": "0x006cb000",
+      "why": "Only returns whether GxShader_ReadField2c is nonzero; the listing has no store or string that distinguishes it from the other identical checks."
+    },
+    {
+      "addr": "0x006cb2f0",
+      "why": "Only returns whether GxShader_ReadField2c is nonzero; the listing has no store or string that distinguishes it from the other identical checks."
+    },
+    {
+      "addr": "0x006cb910",
+      "why": "Only returns whether GxShader_ReadField2c is nonzero; the listing has no store or string that distinguishes it from the other identical checks."
+    },
+    {
+      "addr": "0x006cbaf0",
+      "why": "Only returns whether GxShader_ReadField2c is nonzero; the listing has no store or string that distinguishes it from the other identical checks."
+    }
+  ]
+}

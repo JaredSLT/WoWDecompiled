@@ -1,0 +1,495 @@
+{
+  "batch": "wave8-49",
+  "functions": [
+    {
+      "addr": "0x005d76f0",
+      "size": 54,
+      "name": "Container_C_BindFields",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Calls Item_C_BindFields on the container's live block and shadow, then stores the container view at +0x348 as that live block plus 0xc0 and the shadow view at +0x34c as the shadow plus 0x23 dwords, and returns nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "A container descriptor is cleared at +0x6e0 for 0x1e8 bytes, and 0x23 is the container shadow arm at byte offset 0xc0, which is ITEM_END."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d76f0",
+          "detail": "0x0047e5d0 returns 0x23, and the stores are values plus 0xc0 at +0x348 and shadow plus that count times 4 at +0x34c after Item_C_BindFields."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d81b0",
+      "size": 51,
+      "name": "Item_C_BindFields",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Stores the live field array at +8 and the shadow at +0xc through 0x00613980, then stores the item view at +0x114 as the live array plus 0x18 and the item shadow at +0x118 as the shadow plus 3 dwords, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The live array is +8, the shadow is +0xc, OBJECT_END is 6 fields, and 3 is the item shadow arm."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d81b0",
+          "detail": "0x0047f2b0 returns 3, and the item create arm passes the inline block at object +0x348 whose clear size is 0xc0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8400",
+      "size": 37,
+      "name": "Item_C_Create",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Runs the object constructor 0x00613af0 and then Item_C_RequestCache, and returns nothing; create types 1 and 2 share this entry, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "Update object types 1 and 2, item and container, are both the constructor at 0x005d8400."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d8400",
+          "detail": "The body calls 0x00613af0 and then Item_C_RequestCache at 0x005d8300."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8c00",
+      "size": 121,
+      "name": "Item_C_HasTrigger0Spell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the item-cache row for OBJECT_FIELD_ENTRY through 0x0055ba30 and returns true when one of the five spell ids at row +0x11c is nonzero and the paired trigger at +0x130 is 0; a miss or no such pair returns false.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "The five item spells are stored as parallel arrays, spell id at +0x11c and trigger at +0x130."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d8c00",
+          "detail": "Item_C_Use returns before the cast when this result is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8c80",
+      "size": 125,
+      "name": "Item_C_Trigger0SpellId",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the item-cache row for OBJECT_FIELD_ENTRY through 0x0055ba30 and returns the first spell id at row +0x11c whose trigger at +0x130 is 0; a miss or no such pair returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "Spell ids are the five dwords at cache +0x11c and triggers are the five dwords at +0x130."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d8c80",
+          "detail": "Item_C_Use indexes the Spell id table at DAT_00c0d788 with this return, and a miss from 0x0055ba30 returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9a50",
+      "size": 39,
+      "name": "Material_dbc_FlagBit0",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the argument indexes a Material.dbc row at DAT_00c0da94 and bit 0 of the flags dword at row +4 is set, and returns 0 when the id is out of range, the row is null, or that bit is clear.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "Material.dbc is material id, flags, and foley sound, and the flags dword is the second field."
+        },
+        {
+          "kind": "field",
+          "at": "0x005d9a50",
+          "detail": "The id index is DAT_00c0da94 with max DAT_00c0da98, and the test is bit 0 of the byte at the row plus 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9a80",
+      "size": 11,
+      "name": "Item_C_OrFlagsBit1",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "ORs 2 into ITEM_FIELD_FLAGS at the item view plus 0x3c and returns nothing; the opcode 0xae read-item hit is the only caller, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The dword at the item view plus 0x3c is ITEM_FIELD_FLAGS."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d9a80",
+          "detail": "Player_C_ReadItemResult calls this only after a typed lookup hit on opcode 0xae."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9c00",
+      "size": 55,
+      "name": "Item_C_SetDurationMs",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the seconds argument is positive, stores thunk_FUN_0042b790 plus that count times 1000 at +0x320 and returns; otherwise stores 0 at +0x320, and opcode 0x1ea is the caller that supplies the seconds.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x1ea is handled by 0x005e4f30, which passes one dword into this store."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d9c00",
+          "detail": "A positive argument is added as seconds times 1000 to the clock from thunk_FUN_0042b790; a non-positive argument writes 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9c60",
+      "size": 40,
+      "name": "Item_C_DurationMsLeft",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns the deadline at +0x320 minus thunk_FUN_0042b790 when that dword is nonzero and still ahead of the clock, and returns 0 when the dword is 0 or the clock has passed it.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005d9c60",
+          "detail": "The compared dword is +800, the same slot Item_C_SetDurationMs writes, and a negative remaining difference returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9cc0",
+      "size": 63,
+      "name": "Item_C_SetSlotDurationMs",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the seconds argument is positive, stores thunk_FUN_0042b790 plus that count times 1000 at +0x324 plus the slot times 4 and returns; otherwise stores 0 in that slot, and opcode 0x1eb supplies the slot and the seconds.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x1eb is handled by 0x005e4f30, which passes the slot dword and the duration dword into this store."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d9cc0",
+          "detail": "A positive duration becomes a millisecond deadline at +0x324 plus the slot index times 4; otherwise that slot is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9d00",
+      "size": 57,
+      "name": "Item_C_SlotDurationMsLeft",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the deadline at +0x324 plus the slot times 4 minus thunk_FUN_0042b790 when that dword is set and still ahead, and returns 0 when it is 0 or already past; GetWeaponEnchantInfo and the inventory alerts read this remaining time.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005d9d00",
+          "detail": "The slot index scales the dword at +0x324, and a clock at or past that deadline returns 0."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d9d00",
+          "detail": "GetWeaponEnchantInfo and Player_C_RefreshInvAlerts both take the remaining time from this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005da1d0",
+      "size": 118,
+      "name": "Item_C_SlotMatchesInvType",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 for slot 0xffffffff only when the cache class is 6, returns 0 for slot 0x11 unless the relic argument matches inventory type 0x1c, returns 1 for a slot above 0x16, and otherwise tests that slot's bit in the mask at 0x00809200 indexed by inventory type; a cache miss uses class 0 and type 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "Cache +0 is the item class, and the sixth dword of the block at +0x18 is inventory type, which is cache +0x2c."
+        },
+        {
+          "kind": "field",
+          "at": "0x005da1d0",
+          "detail": "Slot 0x11 compares inventory type with 0x1c, and every other slot at or below 0x16 tests a bit in the dword at 0x00809200 plus the inventory type times 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005da330",
+      "size": 450,
+      "name": "Item_C_DurabilityRepairCost",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 0 unless the cache row exists, ITEM_FIELD_FLAGS bit 8 is clear, durability at +0xa0 is below max at +0xa4, class 2 or 4 has an in-range DurabilityCosts subclass, and the quality index hits DurabilityQuality; TheTruncateItCalls then supplies the cost, and a 0 product returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Item view +0xa0 is ITEM_FIELD_DURABILITY, +0xa4 is ITEM_FIELD_MAXDURABILITY, and +0x3c is ITEM_FIELD_FLAGS."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "DurabilityCosts is an id, then weapon subclass costs, then armor subclass costs, and DurabilityQuality is an id plus a data float."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dab30",
+      "size": 108,
+      "name": "INVENTORYART_InitBucket",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the argument differs from the dword at +0, unlinks every node, points the link at +4 at itself, sets bit 0 of the previous field, stores the argument at +0, and returns; an equal base returns without changing the bucket.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005dab30",
+          "detail": "Item_C_StoreInventoryArt calls this with 4 on each new bucket after TSExplicitList_INVENTORYART_SetCount of 4."
+        },
+        {
+          "kind": "field",
+          "at": "0x005dab30",
+          "detail": "The clear loop drops links whose previous field is nonzero and even, then the head sentinel is rewritten and the offset word becomes the argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dad20",
+      "size": 41,
+      "name": "INVENTORYART_PrevLink",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the absolute previous-link address and calls no callee: a clear low bit adds the offset to the base, a negative base is this minus the next node's previous field, and a set bit or zero returns the field with bit 0 cleared.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005dad20",
+          "detail": "The previous field at plus 4 is returned with bit 0 cleared, or added to the base when that bit is clear and the value is nonzero."
+        },
+        {
+          "kind": "call",
+          "at": "0x005dad20",
+          "detail": "INVENTORYART::destroy unlinks the node at +4 through this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dad50",
+      "size": 483,
+      "name": "INVENTORYART_RehashLongChain",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the mask at +0x24 is below 0x1fff, decays the counter at +0x10 and walks that bucket, and if the count passes 13 doubles the buckets, sets the mask to the new count minus 1, reinserts the nodes through INVENTORYART_SpliceLink, and returns 1; otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005dad50",
+          "detail": "The chain counter at +0x10 is compared with 13, the mask at +0x24 must be below 0x1fff, and a hit stores count times 2 minus 1 back into the mask."
+        },
+        {
+          "kind": "call",
+          "at": "0x005dad50",
+          "detail": "Item_C_StoreInventoryArt recomputes the bucket only when this return is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005daf60",
+      "size": 33,
+      "name": "INVENTORYART_InitListHead",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores offset 0, points the link at +4 at itself, sets bit 0 of the previous field, and returns nothing; INVENTORYART_RehashLongChain uses this temporary head, and there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005daf60",
+          "detail": "Offset plus 0 is 0, plus 4 points at itself, and plus 8 is that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005daf90",
+      "size": 181,
+      "name": "INVENTORYART_SpliceLink",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks the selected link when its next pointer is nonzero, splices it onto the destination, and returns nothing; a previous field with bit 0 clear is an offset and a set bit is an absolute pointer, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005daf90",
+          "detail": "A zero offset selects the link at plus 4, and the third argument chooses the previous side when it equals 1."
+        },
+        {
+          "kind": "call",
+          "at": "0x005daf90",
+          "detail": "Item_C_StoreInventoryArt inserts the new node with arguments 2 and 0, and the rehash reinserts with the same pair."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005db050",
+      "size": 77,
+      "name": "INVENTORYART_UnlinkChain",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node while the previous field at +8 is nonzero and even, clears each node's next and previous fields, and returns nothing; an empty or sentinel-terminated chain makes no further call.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005db050",
+          "detail": "The walk stops when plus 8 has bit 0 set or is 0, and each removed node stores 0 in both link fields."
+        },
+        {
+          "kind": "call",
+          "at": "0x005db050",
+          "detail": "TSExplicitList_INVENTORYART_Realloc0xc calls this for every element past the new capacity."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005db100",
+      "size": 12,
+      "name": "INVENTORYART_InitLinkSentinel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Points the link at +4 at itself and stores that address with bit 0 set at +8, leaves the offset word unchanged, and returns nothing; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005db100",
+          "detail": "Plus 4 stores its own address and plus 8 stores that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005db110",
+      "size": 316,
+      "name": "TSExplicitList_INVENTORYART_SetCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte element count and returns nothing, rounding capacity up and reallocating through 0x005db250 when the count rises, or unlinking each dropped head when it falls; new heads store 0xdddddddd, and a failed realloc is not a separate return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005db110",
+          "detail": "The count at plus 4 becomes the argument, and each new 0xc-byte head stores 0xdddddddd before its sentinel link."
+        },
+        {
+          "kind": "call",
+          "at": "0x005db110",
+          "detail": "A count past capacity calls 0x005db250, and a shrink walks the dropped heads through INVENTORYART_PrevLink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005db250",
+      "size": 264,
+      "name": "TSExplicitList_INVENTORYART_Realloc0xc",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, unlinking elements past it, then reallocating that count times 0xc bytes through 0x00646320 with the INVENTORYART explicit-list tag; a zero result falls back to 0x006462e0, copies the kept heads, and frees the old buffer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UINVENTORYART@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<INVENTORYART> tag with line 0xfffffffe."
+        },
+        {
+          "kind": "field",
+          "at": "0x005db250",
+          "detail": "Both allocation calls use the requested count times 0xc, and the capacity dword at plus 0 is replaced before the copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005db980",
+      "size": 371,
+      "name": "Player_C_ListInventory",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears 0x80 vendor slots of stride 0x1c, reads the vendor guid and a count, and returns 1; a zero count reads a reason and cases 0 through 4 call ConsoleClient_WriteLine, a nonzero count reads that many 7-dword items, and 0x004facf0 runs when the count is nonzero or the reason is 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_LIST_INVENTORY is opcode 0x019F: vendor guid, a count byte, then that many items of seven fields."
+        },
+        {
+          "kind": "string",
+          "at": "Vendor has no inventory",
+          "detail": "A zero count switches on a reason byte and cases 0 through 4 call ConsoleClient_WriteLine, where these vendor-failure strings are referenced."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dbca0",
+      "size": 113,
+      "name": "Player_C_QuestReasonMessage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads one reason dword, maps 1, 6, 0xc, 0xd, 0x14, and 0x16 to message ids 0x8e, 0x90, 0x92, 0x94, 0x8f, and 0x91 and any other value to 0x93, posts it through Player_C_FormatIndexedMessage, calls 0x00501130, and returns 1; opcode 0x18f is the only caller.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x18f is dispatched through 0x005e59b0, whose case 399 calls this function."
+        },
+        {
+          "kind": "call",
+          "at": "0x005dbca0",
+          "detail": "FUN_00418e30 reads the reason, Player_C_FormatIndexedMessage receives the mapped id, and 0x00501130 follows before the return of 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

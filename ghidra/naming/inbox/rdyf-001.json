@@ -1,0 +1,287 @@
+{
+  "batch": "rdyf-001",
+  "functions": [
+    {
+      "addr": "0x00409c3b",
+      "size": 22,
+      "name": "Crt_SetX87CwExceptDenormal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears bit 0x80000 from the control mask and passes both arguments to Crt_SetX87CwMasked, which writes the x87 control word; the function returns nothing and has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00409c3b",
+          "detail": "Sole callee Crt_SetX87CwMasked receives param_2 masked with 0xfff7ffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d35b",
+      "size": 389,
+      "name": "Crt_InitCtypeAndCaseMaps",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After a code-page query returns 1, fills the 256-byte case map and ctype flags from Crt_GetStringTypeA and two Crt_LCMapStringA calls, marking lead bytes as spaces; if the query is not 1 it stores ASCII A-Z and a-z instead, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040d35b",
+          "detail": "Stores 0x10 or 0x20 into the ctype flags and the mapped byte into the case table; the failed query path stores c+0x20 or c-0x20 for A-Z and a-z."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f1a6",
+      "size": 69,
+      "name": "Crt_SbhAddFreeAndMaybeDecommit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the freed-size byte into the small-block page counter, stores 0 into that byte and 0xf1 into the page state, and calls Crt_SbhDecommitPages(0x10) only when the counter equals 0xf0 and the global tally reaches 0x20; otherwise it returns without decommitting.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040f1a6",
+          "detail": "Stores 0 into *param_3 and 0xf1 into the page descriptor; Crt_SbhDecommitPages(0x10) runs only when the counter is 0xf0 and the tally hits 0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f8ae",
+      "size": 117,
+      "name": "Crt_IsCtypeMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the ctype word for a value below 0x101, or the word filled by Crt_GetStringTypeA for a larger value, masked with param_3; if Crt_GetStringTypeA returns 0 the function returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040f8ae",
+          "detail": "Below 0x101 the word comes from the ctype table; otherwise Crt_GetStringTypeA fills it and a zero result returns 0 before the mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fb04",
+      "size": 140,
+      "name": "Crt_Big96_RoundAndMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the selected 96-bit bit is set and Crt_Big96_BitsAboveClear of the next bit returns 0, returns the carry from Crt_BitsetAddCarryDown; otherwise returns 0, after masking that dword and zeroing the following dwords.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040fb04",
+          "detail": "Crt_BitsetAddCarryDown supplies the only nonzero return; later stores clear bits below the selected bit and the remaining dwords of the three-dword value."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00413111",
+      "size": 124,
+      "name": "Crt_Ld12MulPow10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies the 12-byte value by each nonzero octal digit of the exponent through Crt_Ld12Mul, using the negative-exponent table when the exponent is negative and clearing the first word when param_3 is 0; a zero exponent returns without calling Crt_Ld12Mul.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00413111",
+          "detail": "Crt_Ld12Mul is the only callee and runs once per nonzero octal digit; param_3 == 0 stores 0 into the first word before that loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00415466",
+      "size": 103,
+      "name": "Crt_DupStringPointerList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts a null-terminated pointer vector, allocates a copy with _malloc, and returns that vector after Crt_Strdup of each entry, or NULL when the input is NULL; a failed _malloc calls __amsg_exit(9) and does not return a pointer.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00415466",
+          "detail": "_malloc sizes the copy, Crt_Strdup fills each slot, and __amsg_exit(9) is the failure path when the allocation is NULL."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418430",
+      "size": 53,
+      "name": "Store_AppendCStringOrInvalidParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the source pointer is NULL, SErr_SetCachedError(0x57) and returns this; otherwise SStr_Len supplies the length and Store_AppendBytesOrInvalidParam appends the string plus its terminator, then this is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00418430",
+          "detail": "NULL takes SErr_SetCachedError(0x57); a live pointer uses SStr_Len and Store_AppendBytesOrInvalidParam with length plus one."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418c10",
+      "size": 20,
+      "name": "thunk_Store_AppendBytesOrInvalidParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to Store_AppendBytesOrInvalidParam and returns nothing; that callee performs the append, and this wrapper has no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00418c10",
+          "detail": "One call, Store_AppendBytesOrInvalidParam(param_1, param_2), with no extra store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419c10",
+      "size": 7,
+      "name": "thunk_thunk_FindNode3c_c53f24_c53f30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its argument to thunk_FindNode3c_c53f24_c53f30 and returns nothing; that callee does the lookup, and this wrapper has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00419c10",
+          "detail": "One call, thunk_FindNode3c_c53f24_c53f30(param_1), with no store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419cf0",
+      "size": 15,
+      "name": "TSExplicitList_FlushPrefetchThenTlsFreeAndScalarDelete",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TSExplicitList_FlushPrefetchAndUncachable, then thunk_Import_TlsFree, then ScalarDeleteGlobalObjectAndNull, and returns nothing; the scalar-delete callee clears the global, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00419cf0",
+          "detail": "Fixed sequence TSExplicitList_FlushPrefetchAndUncachable, thunk_Import_TlsFree, ScalarDeleteGlobalObjectAndNull, with no store of its own."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041a1f0",
+      "size": 117,
+      "name": "SStrList_CopyCappedAboveMin",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the destination, walks the odd-pointer-terminated list at this+0xc, and for nodes whose key is at least param_4 copies each string with SStr_CopyCapped while capacity remains, returning the original buffer early when SStr_Len says the next string does not fit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0041a1f0",
+          "detail": "Stores 0 into the first destination byte; SStr_CopyCapped appends while SStr_Len is strictly less than the remaining capacity, and an odd or null link returns the original pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041a270",
+      "size": 70,
+      "name": "SStrList_SumLenAboveMin",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the odd-pointer-terminated list at this+0xc and returns the sum of SStr_Len for nodes whose key is at least param_2, or 0 when the head is null or odd-tagged.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041a270",
+          "detail": "SStr_Len is added only when node[1] is at least param_2; the next node is loaded from this+4 plus 4, and an odd or null pointer ends the sum."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041a350",
+      "size": 338,
+      "name": "StrideQsortCutoff8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stride quicksort that returns immediately when the count is below 2 or the stride is 0; runs of 8 or fewer go through StrideCallbackThenSwapRanges, and larger runs partition with the callback and SwapEqualByteRanges on an explicit stack until that stack is empty.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041a350",
+          "detail": "StrideCallbackThenSwapRanges handles a run of at most 8; SwapEqualByteRanges swaps the pivot and crossed partition elements, and a negative stack index returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041b720",
+      "size": 10,
+      "name": "SSync_WaitOneField32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes this plus 32 to thunk_SSync_WaitOne and returns nothing; that wait is the only callee and there is no failure branch in this wrapper.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041b720",
+          "detail": "Sole callee thunk_SSync_WaitOne receives param_1 + 0x20."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0040b9ff",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bb4d",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bc0d",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bc88",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bd36",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bd95",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bf58",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bfb0",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040da4e",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040dad7",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    }
+  ]
+}

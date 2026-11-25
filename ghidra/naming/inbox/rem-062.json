@@ -1,0 +1,256 @@
+{
+  "batch": "rem-062",
+  "functions": [
+    {
+      "addr": "0x0074210b",
+      "size": 207,
+      "name": "Crt_Strcoll_CompareStringOrStrcmp",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Compares two strings with Crt_CompareStringA under the locale lock when a locale object is set, otherwise returns _strcmp; a zero CompareString result stores errno 0x16 and returns 0x7fffffff, and a successful compare returns the API result minus 2.",
+      "evidence": [{"kind": "assert", "at": "0x0074210b", "detail": "Crt_CompareStringA is used only while DAT_00883b04 is set; failure stores 0x16 and returns 0x7fffffff, else the result is iVar1-2 or _strcmp."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007421da",
+      "size": 266,
+      "name": "Crt_Gmtime_SplitSeconds",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Splits a non-negative second count into year, yday, month, mday, wday, hour, minute, and second fields in the thread block from FUN_0040acbb or the static fallback, allocating 0x24 with _malloc on first use, and returns null when the count is negative.",
+      "evidence": [{"kind": "assert", "at": "0x007421da", "detail": "Negative *param_1 returns null; otherwise seconds are reduced by 0x7861f80 and 0x15180 into a nine-int tm and that pointer is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00742341",
+      "size": 92,
+      "name": "Crt_Flush_PendingWrite",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the FILE is in write mode with a buffer, writes the pending span through FUN_007434c7 and sets the error flag when the written length mismatches, then resets the count and pointer and returns 0 or 0xffffffff.",
+      "evidence": [{"kind": "assert", "at": "0x00742341", "detail": "Write mode bit 2 and buffer bit 0x108 gate FUN_007434c7; a short write ORs flag 0x20 and returns 0xffffffff, then count and ptr are reset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00742596",
+      "size": 97,
+      "name": "Crt_Setmode_BinaryOrText",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears the handle text bit for mode 0x8000 or sets it for mode 0x4000 and returns the previous mode as 0x8000 or 0x4000; any other mode stores errno 0x16 through FUN_004104e6 and returns -1.",
+      "evidence": [{"kind": "assert", "at": "0x00742596", "detail": "0x8000 stores flag & 0x7f and 0x4000 stores flag | 0x80; other values set errno 0x16 and return -1, else the old bit 0x80 selects the return."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007426e9",
+      "size": 194,
+      "name": "Crt_Loctotime_CalendarToTime",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a time value from year, month, day, hour, minute, second, and a dst flag after FUN_00414561, adding DAT_00832754 when dst is forced or FUN_0041482c reports daylight, and returns -1 when the year offset is outside 0x46 through 0x8a.",
+      "evidence": [{"kind": "assert", "at": "0x007426e9", "detail": "Year-0x76c outside 0x46..0x8a returns -1; otherwise the packed seconds add DAT_00832754 only when param_7 is 1 or FUN_0041482c is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007427ab",
+      "size": 93,
+      "name": "Crt_Close_LockedFd",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the fd is in range and open, locks it, returns the FUN_00742808 close result, and unlocks; otherwise FUN_004104e6 stores errno 9, FUN_004104ef stores doserrno 0, and the function returns 0xffffffff.",
+      "evidence": [{"kind": "assert", "at": "0x007427ab", "detail": "Open-bit check gates FUN_0074687b, FUN_00742808, and CRT_unlock_fhandle; the failure path stores 9 and 0 and returns 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00742808",
+      "size": 131,
+      "name": "Crt_CloseLk_CloseHandle",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Closes the OS handle from FUN_00746792 unless fd 1 and 2 share that handle, clears the ioinfo slot through FUN_00746713, and returns 0, or 0xffffffff after FUN_00410473 maps a failed CloseHandle error.",
+      "evidence": [{"kind": "assert", "at": "0x00742808", "detail": "CloseHandle is skipped when handles 1 and 2 match; a failed close passes GetLastError to FUN_00410473 and returns 0xffffffff after the flag byte is cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007428b6",
+      "size": 368,
+      "name": "Crt_Openfile_ModeFlags",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses an r, w, or a mode string plus binary, text, commit, and share letters into open flags, calls FUN_007476ee, and returns null on a bad mode or a negative open; otherwise it stores the fd and flags and returns the FILE.",
+      "evidence": [{"kind": "assert", "at": "0x007428b6", "detail": "First letter must be a, r, or w or the function returns null; FUN_007476ee below 0 also returns null, else the FILE flag, count, and fd fields are stored."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00742a26",
+      "size": 200,
+      "name": "Crt_Getstream_FindFreeIob",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under lock 2, finds a free iob slot, allocates 0x38 and initializes its critical section when the slot is empty, clears the FILE fields, and returns that pointer, or null when every slot is busy.",
+      "evidence": [{"kind": "assert", "at": "0x00742a26", "detail": "An empty slot is filled by _malloc(0x38) and InitializeCriticalSection; a slot whose flag byte has no 0x83 bits is claimed, then count, base, and fd are zeroed."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00742b7b",
+      "size": 42,
+      "name": "Crt_Freebuf_ClearFlag10",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the base pointer is nonzero and FILE flag bit 0x10 is set, flushes through FUN_00742341, clears bits 0x11, and zeroes the buffer size, pointer, and base; otherwise it returns without writing.",
+      "evidence": [{"kind": "assert", "at": "0x00742b7b", "detail": "The only callee is FUN_00742341, and only then are flag byte 0xd masked with 0xee and fields 6, 0, and 2 stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007432e6",
+      "size": 53,
+      "name": "Crt_Output_WriteOneChar",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores one byte in the stream buffer or calls FUN_007433af when the count is exhausted, increments the written counter, and sets that counter to -1 when the store or flush result is 0xffffffff.",
+      "evidence": [{"kind": "assert", "at": "0x007432e6", "detail": "A negative remaining count replaces the byte with FUN_007433af; 0xffffffff stores -1 in *param_3, otherwise *param_3 is incremented."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074331b",
+      "size": 49,
+      "name": "Crt_Output_RepeatChar",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Repeats FUN_007432e6 for the same character until the requested count is exhausted or the written counter becomes -1, and returns without a value.",
+      "evidence": [{"kind": "assert", "at": "0x0074331b", "detail": "The loop decrements param_2 and calls only FUN_007432e6, stopping when the count is below 1 or *param_4 is -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074334c",
+      "size": 56,
+      "name": "Crt_Output_WriteCountedString",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks a string and passes each character to FUN_007432e6 until the requested count is exhausted or the written counter becomes -1, and returns without a value.",
+      "evidence": [{"kind": "assert", "at": "0x0074334c", "detail": "Each loop loads one char and calls only FUN_007432e6, stopping when param_2 drops below 1 or *param_4 is -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007433af",
+      "size": 280,
+      "name": "Crt_Flsbuf_WriteByte",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Commits a writable FILE buffer through FUN_007434c7, allocating one with _getbuf when needed, and returns the stored byte when the write length matches; a non-writable stream or a short write sets the error flag and returns 0xffffffff.",
+      "evidence": [{"kind": "assert", "at": "0x007433af", "detail": "Flags without write bit 2 or with bit 0x40 set OR 0x20 and return 0xffffffff; success returns param_1 & 0xff only when FUN_007434c7 wrote the full count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007434c7",
+      "size": 101,
+      "name": "Crt_Write_LockedFd",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the fd is in range and open, locks it, returns the FUN_0074352c write result, and unlocks; otherwise FUN_004104e6 stores errno 9, FUN_004104ef stores doserrno 0, and the function returns 0xffffffff.",
+      "evidence": [{"kind": "assert", "at": "0x007434c7", "detail": "The open-bit check gates FUN_0074687b, FUN_0074352c, and CRT_unlock_fhandle; the failure path stores 9 and 0 and returns 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074352c",
+      "size": 395,
+      "name": "Crt_WriteLk_TextOrBinary",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes a buffer with WriteFile, seeking to end when the append bit is set and inserting CR before LF in text mode, and returns the transferred count minus inserted CRs, or -1 after mapping GetLastError through FUN_00410473 or errno 9 or 0x1c.",
+      "evidence": [{"kind": "assert", "at": "0x0074352c", "detail": "A zero length returns 0; text mode stores CR before LF and WriteFile failures of 5 set errno 9, while a zero transfer sets errno 0x1c and returns -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074378a",
+      "size": 305,
+      "name": "Crt_Except1_ScaleAndReport",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Classifies the x87 value on the caller frame, scales denormal and overflow cases, and calls FUN_00747aa8 with the exception record; it returns immediately when DAT_00883918 is set or the relevant status bit is clear.",
+      "evidence": [{"kind": "assert", "at": "0x0074378a", "detail": "DAT_00883918 nonzero returns before any store; denormal stores type 4, exponent 0x7ff0 stores type 3, status bit 0x20 stores type 8, then FUN_00747aa8 is the only callee."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744e21",
+      "size": 2597,
+      "name": "Crt_Input_ParseScanf",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses a scanf format, skips spaces with FUN_007458ae, reads conversions with FUN_0074587d, and returns the assignment count, or -1 when the first conversion sees end of input after crt_ungetc_UnlessMinus1.",
+      "evidence": [{"kind": "assert", "at": "0x00744e21", "detail": "A '%' format walks width, *, h, l, and I64 flags, then numeric, string, and scanset paths; EOF with no assignments stores local_38 = -1 and returns it."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074587d",
+      "size": 26,
+      "name": "Crt_GetcLk_ByteOrFill",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Decrements the FILE count and returns the next buffered byte when the count stays non-negative, otherwise returns the byte or failure value from FUN_00745946.",
+      "evidence": [{"kind": "assert", "at": "0x0074587d", "detail": "A non-negative count returns the byte at *ptr and advances it; a negative count returns only FUN_00745946(param_1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007458ae",
+      "size": 36,
+      "name": "Crt_Input_SkipWhitespace",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Increments a consumed-count and calls FUN_0074587d until Crt_isspace returns zero, then returns that non-space character, which the caller can push back.",
+      "evidence": [{"kind": "assert", "at": "0x007458ae", "detail": "The loop increments *param_1, reads through FUN_0074587d, and stops when Crt_isspace returns 0, returning that character."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745946",
+      "size": 220,
+      "name": "Crt_Filbuf_FillAndPop",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Refills a readable FILE, calling _getbuf when it has no buffer and FUN_007460e8 for the read, and returns the first byte; a write-only stream or a failed read sets the error or EOF flag and returns 0xffffffff.",
+      "evidence": [{"kind": "assert", "at": "0x00745946", "detail": "Flag bit 2 sets the error flag and returns 0xffffffff; a zero or -1 read ORs EOF or error, and a good read returns the first buffer byte."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745a22",
+      "size": 405,
+      "name": "Crt_Mbsicmp_LowerMap",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Compares two strings case-insensitively, returning FUN_00414240 when not multibyte, otherwise mapping lead bytes with Crt_LCMapStringA under lock 0x19 and returning the ordered difference, or 0x7fffffff if the map fails.",
+      "evidence": [{"kind": "assert", "at": "0x00745a22", "detail": "DAT_00cf72cc == 0 returns FUN_00414240; a Crt_LCMapStringA result other than 1 or 2 leaves the lock and returns 0x7fffffff, and unequal mapped units return -1 or 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745bb7",
+      "size": 114,
+      "name": "Crt_Mbsrchr_MbcsOrStrrchr",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the last match of a character, using _strrchr when not multibyte and otherwise scanning lead-byte pairs under lock 0x19, or null when no byte or pair matches.",
+      "evidence": [{"kind": "assert", "at": "0x00745bb7", "detail": "DAT_00cf72cc == 0 returns _strrchr; the multibyte loop keeps the last single-byte or lead-pair match and returns that pointer or null."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745c29",
+      "size": 67,
+      "name": "Crt_Getdrive_CurrentDirectory",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls GetCurrentDirectoryA into a stack buffer and, when the second character is a colon, returns FUN_0041089b of the drive letter minus 0x40; a failed query or a path without a drive colon returns 0.",
+      "evidence": [{"kind": "assert", "at": "0x00745c29", "detail": "GetCurrentDirectoryA must be nonzero and local_107 must be ':' before FUN_0041089b(local_108)-0x40 is returned; otherwise the result stays 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745d5a",
+      "size": 149,
+      "name": "Crt_Mbspbrk_MbcsOrStrpbrk",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns Crt_Strpbrk when not multibyte; otherwise under lock 0x19 scans the subject for a charset hit that treats ctype bit 4 as a lead byte and returns that pointer, or null when the subject is exhausted.",
+      "evidence": [{"kind": "assert", "at": "0x00745d5a", "detail": "DAT_00cf72cc == 0 returns Crt_Strpbrk; the locked scan returns the subject pointer only while *param_1 is nonzero after a charset match, else null."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

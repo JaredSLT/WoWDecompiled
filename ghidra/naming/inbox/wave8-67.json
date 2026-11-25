@@ -1,0 +1,324 @@
+{
+  "batch": "wave8-67",
+  "functions": [
+    {
+      "addr": "0x0061a750",
+      "size": 24,
+      "name": "Movement_ApplyFallLandHeartbeat",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Applies fall-land 0xc9 and heartbeat 0xee by calling 0x00618f20 with the time, the movement block, state 0x25, and 0; that callee returns 1 after 0x007c6310 when 0x00618c30 accepts the time, and returns 0 after 0x006176a0 when it does not.",
+      "evidence": [
+        {"kind": "call", "at": "0x0061a750", "detail": "The only call is 0x00618f20 with the two arguments plus the constants 0x25 and 0, and opcodes 0xc9 and 0xee are the only cases that reach it."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Fall land is opcode 0x00c9 and uses the shared movement block."},
+        {"kind": "wiki", "at": "protocol.md", "detail": "Move heartbeat is opcode 0x00ee."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061ab90",
+      "size": 24,
+      "name": "Movement_AddSkippedTime",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Adds the argument to the movement timestamp at +0xac and returns, with no callee and no failure path; opcode 0x319 passes the skipped-time dword in as that argument.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061ab90", "detail": "The body adds the argument to the dword at this +0xac and returns."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Server opcode 0x0319 is a packed guid plus the skipped time."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00603b40 reads one dword after the packed guid and passes it to 0x00601560."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b310",
+      "size": 281,
+      "name": "PendingLootRoll_Create48",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Opcode 0x2a1 allocates a 0x48-byte PendingLootRoll, links it, reads the guid and five uint32s, and when 0x0055ba30 finds the item calls 0x0061b430 to fire START_LOOT_ROLL, then returns 1; there is no other return.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUPendingLootRoll@@", "detail": "0x006462e0 is called with size 0x48 and this RTTI string, and the node is linked at 0x00c4dc00."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x1f9, fired by 0x0061b430, is START_LOOT_ROLL."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x02a1 builds the 0x48-byte pending record and can fire event 0x01f9."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b5f0",
+      "size": 72,
+      "name": "PendingLootRoll_FindGuidSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the pending-roll list from 0x00c4dc04 and returns the node whose guid at +0x10 and slot at +0x18 match the arguments, or 0 when the list ends; it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061b5f0", "detail": "The walk follows +4 until the low bit is set and matches +0x10, +0x14, and +0x18."},
+        {"kind": "call", "at": "0x0061b5f0", "detail": "0x0061b500 and 0x0061b870 pass the looted guid and use a null result to allocate a new 0x48-byte roll."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061c550",
+      "size": 269,
+      "name": "MasterLoot_ReadCandidateGuids",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Opcode 0x2a4 clears 0x50 dwords at 0x00c4dc38, reads a count byte, and stores that many guids for GetMasterLootCandidate, placing a grouped guid in an empty slot of a five-wide window below index 0x28, then returns 1; a zero count returns 1 before any guid read.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061c550", "detail": "TheByteReader supplies the count and GetInt64 supplies each guid, and both the zero-count path and the finished loop return 1."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x02a4 is this function and fills the guid pairs at 0x00c4dc38."},
+        {"kind": "call", "at": "0x0061c550", "detail": "GetMasterLootCandidate and GiveMasterLoot read the stored pairs through 0x0061c660."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061cc70",
+      "size": 82,
+      "name": "CMissile_PoolAlloc",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Allocates a missile from the CMissile pool through 0x00463a60, clears it with 0x0061ccf0 when the holder byte at +4 is 0, stores the pool id at +0x88, and returns the object; a zero result from 0x00463a60 returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061cc70", "detail": "A zero return from 0x00463a60 returns 0, and a live object is cleared and returned."},
+        {"kind": "wiki", "at": "re4-actor.md", "detail": "The object returned by 0x0061cc70 is the missile that later receives the spell speed at +0x1c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061ccf0",
+      "size": 116,
+      "name": "CMissile_ClearFields",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Zeroes the missile dwords through +0x84, sets the attachment id at +0x3c to -1, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061ccf0", "detail": "The stores clear the record and the only nonzero store is -1 at index 0xf, which is +0x3c."},
+        {"kind": "call", "at": "0x0061ccf0", "detail": "0x0061cc70 calls this on a new pool object before the missile is filled."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061d720",
+      "size": 74,
+      "name": "CMissile_ApplyMissReasonFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When bit 0 of missile +0x38 is clear, ORs a flag from the miss reason at +0x48, with 1, 3, and 6 setting 8, 2, 7, and 8 setting 0x20, 4 rewriting the reason to 9 and setting 0x40, 5 setting 0x10, and 0xb setting 0x80, then returns; bit 0 set returns with no change and there is no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061d720", "detail": "The switch is on +0x48 and the ORs land in +0x38, and bit 0 of +0x38 returns first."},
+        {"kind": "wiki", "at": "combat.md", "detail": "A spell-go miss reason of 0xb is a distinct reason, matching the 0xb arm of this switch."},
+        {"kind": "call", "at": "0x0061d720", "detail": "CMissile_BeginFlight calls this before copying the start position."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061dc20",
+      "size": 37,
+      "name": "Unit_C_HasAuraSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the argument equals one of the 48 UNIT_FIELD_AURA spell ids at unit view +0xa4, and returns 0 when none match; it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061dc20", "detail": "The loop compares 0x30 dwords at unit +0x110 +0xa4 with the argument and returns 1 on a hit."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURA is index 0x2F and holds 48 spell ids, which is view +0xa4."},
+        {"kind": "wiki", "at": "re4-actor.md", "detail": "Unit +0x110 is the field view, and a view offset is absolute index 6 plus that offset divided by 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061dc50",
+      "size": 245,
+      "name": "CMissile_ImpactOnTarget",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Plays a death or hit reaction from UNIT_FIELD_HEALTH, plays the SpellVisual impact kit at +0xc and the state kit at +0x10 when 0x0061dc20 finds the aura, and returns 1 when 0x0061e7c0 keeps the model for 5000 ms; otherwise 0x0061ccd0 releases the missile and this returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061dc50", "detail": "Health below 1 calls 0x0060ea30, the live path calls 0x0060ea70, and the kits are visual +0xc with type 1 and visual +0x10 with type 2."},
+        {"kind": "wiki", "at": "characters.md", "detail": "SpellVisual field order puts the impact kit at +0xc and the state kit at +0x10."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_HEALTH is index 0x16, which is unit view +0x40."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061e1d0",
+      "size": 197,
+      "name": "CMissile_OnArrival",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Places the impact vec3 from +0x2c, fades the sound at +0x44 through 0x007a5a10, and returns through 0x0061d870 when the target is null and both records exist, through 0x0061dc50 when flag bit 0 is set, or through Resist_Immune_Effect_m2 on every other path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061e1d0", "detail": "The three returns are 0x0061d870, 0x0061dc50, and 0x0061dd50, after the spell id at +0x18 is resolved."},
+        {"kind": "wiki", "at": "re4-actor.md", "detail": "The short-distance arm of the missile step calls 0x0061e1d0 unless bit 2 of +0x38 is set."},
+        {"kind": "call", "at": "0x0061e1d0", "detail": "0x006ec1e0 turns the spell row into the SpellVisual record passed to the impact callees."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061fa10",
+      "size": 193,
+      "name": "CEffect_SpawnLootableModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Builds the flag-8 lootable effect on attachment 0x13 from the SpellVisualEffectName id at 0x00c4df40, links it through 0x00620360, and returns; a null model from 0x00707350 calls 0x0061f520 and deletes the effect.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "The null model path passes this string to 0x00646430 after 0x0061f520."},
+        {"kind": "assert", "at": "0x0061fa10", "detail": "The effect dword at +0x2c is set to 8 and the attachment at +0x24 is set to 0x13 before the model create."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_DYNFLAG_LOOTABLE is 0x0001."},
+        {"kind": "call", "at": "0x0061fa10", "detail": "0x006005d0 queues this effect when that lootable bit is set and no effect already has flag 8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061fec0",
+      "size": 220,
+      "name": "CEffect_LinkKitSound",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Links the effect onto the unit through 0x00620360, stores the ids and the position, and starts the kit sound through 0x004589a0 while setting flag 0x800, or returns immediately when the unit is null; a null sound skips 0x007a57e0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061fec0", "detail": "A null unit returns before the link, and both position arms OR 0x800 into +0x2c after 0x004589a0."},
+        {"kind": "call", "at": "0x0061fec0", "detail": "0x0060edf0 calls this when the kit sound id at +0x34 is nonzero and the kit flag bit 0 is set."},
+        {"kind": "wiki", "at": "tables.md", "detail": "A SpellVisualKit sound id sits after the world effect, which is record +0x34."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620300",
+      "size": 83,
+      "name": "CEffect_BindChainGuids",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the type-1 attachment from 0x00712f00, registers 0x0061f780 as the model callback through 0x00710db0, and copies both guids onto the effect; it returns void, and a null attachment still copies the guids.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00620300", "detail": "0x00712f00 is called with 1, and the callback stored by 0x00710db0 is 0x0061f780."},
+        {"kind": "call", "at": "0x00620300", "detail": "0x00612650 stores this effect at unit +0xb4c only when a type-1 attachment exists, and the registered callback is the $CCH fill at 0x0061f780."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620360",
+      "size": 49,
+      "name": "CEffect_InsertInList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Unlinks the effect through 0x006203a0, inserts it at the head pointer using +0x88 and +0x8c, and points the old head back at this node; it returns void and has no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00620360", "detail": "After 0x006203a0, +0x88 stores the head slot, +0x8c stores the old head, and the head is replaced with this."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00620360 calls 0x006203a0, stores the pointer at +0x88, and links the old head through +0x8c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006208e0",
+      "size": 79,
+      "name": "CEffect_FinishSameSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the effect list at +0xb4 and calls 0x006203e0 for each node whose effect id and attachment match the arguments, then returns; an attachment of -1 matches nothing, and an empty list makes no call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006208e0", "detail": "The node is retired only when +0x20's id matches, the attachment argument is not -1, and +0x24 equals that attachment."},
+        {"kind": "call", "at": "0x006208e0", "detail": "0x006203e0 moves the matched effect off the unit list and sets the finished flags."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620930",
+      "size": 190,
+      "name": "CEffect_FacingMatrixFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns bit 0 when 0x0040a1b8 says any of the 16 matrix floats is non-finite, bit 1 when the squared length of the first three is non-finite, and bit 2 or 3 when that length is below or equal to zero; a finite matrix with a positive length returns 0 in the low byte.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00620930", "detail": "Sixteen 0x0040a1b8 tests set bit 0, the squared length sets bit 1, and the compare with the zero epsilon sets bit 2 or bit 3."},
+        {"kind": "call", "at": "0x00620930", "detail": "0x00620a90 treats a nonzero low byte as a bad facing matrix and logs it."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006209f0",
+      "size": 147,
+      "name": "CEffect_FormatFacingTrouble",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Formats the trouble-in-facing text from the 16 matrix floats and the model string returned by 0x00710e00 into a 0x400 buffer through 0x0064a7f0 and returns; a null buffer or format makes that callee report error 0x57, which this function ignores.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006209f0", "detail": "0x0064a7f0 receives a 0x400 local, the trouble-in-facing format, the sixteen matrix dwords, and the 0x00710e00 result."},
+        {"kind": "call", "at": "0x006209f0", "detail": "0x00620a90 calls this only after 0x00620930 reports a bad matrix."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620a90",
+      "size": 326,
+      "name": "CEffect_BuildFacingMatrix",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Builds an identity matrix, translates it by the effect position, yaws it by unit virtual +0x18, scales it by virtual +0x1c or by 1 when that scale is below zero, and copies the 16 floats out; each step calls 0x006209f0 when 0x00620930 reports a bad matrix.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00620a90", "detail": "The matrix starts as identity, 0x007bdc40 consumes the vec3 at +0x48, and the two virtuals are +0x18 and +0x1c."},
+        {"kind": "wiki", "at": "simulation.md", "detail": "The base scale virtual returns 1, which is the fallback stored when the scale result is below zero."},
+        {"kind": "call", "at": "0x00620a90", "detail": "CEffect_AttachModel builds the unit matrix through this function before placing the model."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006221e0",
+      "size": 43,
+      "name": "Item_C_ClearBit0ForEntry",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Scans inventory slots through 0x006223f0 for the item entry and the slot mask, and the predicate clears +0x314 bit 0 when the entry matches and the guid is outside the seven-guid table; it returns void, and a mask that selects no slot changes nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006221e0", "detail": "The call passes predicate 0x00622210, the entry paired with 0, and the slot mask."},
+        {"kind": "call", "at": "0x006221e0", "detail": "0x00622210 clears bit 0 at item +0x314 when 0x004bfd20 misses the item guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006222b0",
+      "size": 33,
+      "name": "Player_FindItemByEntry",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the item whose entry matches by scanning slots through 0x00622420, which writes the container guid and slot on a hit, or 0 after that callee zeroes both outputs when no slot matches.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006222b0", "detail": "The only call is 0x00622420 with predicate 0x006222a0, which compares the item entry at +0xc."},
+        {"kind": "call", "at": "0x006222b0", "detail": "0x004e5ee0 uses a null return to stop and a hit to pass the written guid and slot onward."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006223a0",
+      "size": 44,
+      "name": "Player_FindBagFamilyItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the item whose cache bag-family at +0x1d0 equals the argument by scanning slots under the mask through 0x00622420, or 0 when that callee finds none; the guid buffer is local and discarded.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006223a0", "detail": "The predicate is 0x006223d0, which compares 0x005da050 with the family argument, and the mask is the second argument."},
+        {"kind": "wiki", "at": "town.md", "detail": "Bag family is the last field of the item record, and 0x005da050 returns the cache dword at +0x1d0 that this predicate compares."},
+        {"kind": "call", "at": "0x006223a0", "detail": "Player_HasBagFamily9 calls this with family 9 and slot mask 0x4f and pushes 1 only on a hit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006230a0",
+      "size": 17,
+      "name": "UnitSound_FootstepId",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the sound id at the record +0x38 plus the index times 4 for footstep events $FD1 through $FD4, and returns 0 when the record is null or the index is not below 4; it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006230a0", "detail": "A null record or an index of 4 or more returns 0, and any smaller index returns the dword at +0x38 plus the index times 4."},
+        {"kind": "call", "at": "0x006230a0", "detail": "0x00623440 plays a nonzero result, and $FD1 through $FD4 pass indices 0 through 3 into that caller."},
+        {"kind": "wiki", "at": "sound.md", "detail": "UnitSound_C plays footsteps from CreatureSoundData and FootstepTerrainLookup."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0061ce40",
+      "why": "thunk of unnamed 0x0061ce50"
+    }
+  ]
+}

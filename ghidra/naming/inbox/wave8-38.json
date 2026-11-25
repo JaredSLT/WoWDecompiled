@@ -1,0 +1,289 @@
+{
+  "batch": "wave8-38",
+  "functions": [
+    {
+      "addr": "0x0047eb10",
+      "size": 103,
+      "name": "ObjectMgr_SkipMovementInfo",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Reads the movement-info flags through 0x00418eb0, skips the rest of the record through 0x00419ac0 from a base of 0x14 grown by bits 0x02000000, 0x00200000, 0x00002000, and 0x04000000, and returns those flags; there is no failure path.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0047eb10", "detail": "0x00418eb0 reads the flag dword and 0x00419ac0 advances the data-store cursor by the flag-selected size."},
+        {"kind": "wiki", "at": "re7-move.md", "detail": "After the flags dword the skip starts at 0x14, bit 0x02000000 replaces it with 0x2c, bit 0x00200000 adds 4, bit 0x00002000 selects 0x14 instead of 4, and bit 0x04000000 adds 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047eba0",
+      "size": 264,
+      "name": "MovementInfo_ReadRecord",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fills the movement-info record and returns the first argument: 0x00418eb0 reads flags and fall time, 0x00418fb0 reads time, and GetFloat and GetInt64 read position, facing, and the transport, pitch, jump, and spline-elevation fields for bits 0x02000000, 0x00200000, 0x00002000, and 0x04000000; clear bits store zero and there is no failure return.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0047eba0", "detail": "Flags land at +0x10, the transport guid at +8 only when bit 0x02000000 is set, pitch at +0x34 for bit 0x00200000, jump floats for bit 0x00002000, and spline elevation at +0x4c for bit 0x04000000."},
+        {"kind": "wiki", "at": "re5-step.md", "detail": "0x0047eb10 is the skip twin of this reader and uses the same flag bits to size the movement-info tail."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047ede0",
+      "size": 151,
+      "name": "ObjectMgr_SkipLivingMove",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Skips a living movement block and returns: 0x0047eb10 consumes the movement info, 0x00419ac0 always skips 0x18 bytes of speeds, and flag bit 0x00400000 also skips the spline header and (count * 3 + 3) * 4 bytes; there is no other return.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0047ede0", "detail": "The spline tail is taken only when the flags returned by 0x0047eb10 have bit 0x00400000, with extra 0xc, 8, or 4 bytes for bits 0x10000, 0x20000, and 0x40000."},
+        {"kind": "wiki", "at": "re7-move.md", "detail": "0x0047ede0 skips another 0x18 bytes, the six speeds, after 0x0047eb10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047f050",
+      "size": 333,
+      "name": "ObjectMgr_ReadLivingMove",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Reads a living movement block and returns the first argument: 0x0047eba0 fills the movement info, GetFloat reads six speeds, and flag bit 0x00400000 reads the spline, stores the 0x0042c010 tick minus a timestamp, and passes a nonzero point blob to TaxiArcLength; a clear bit returns after the speeds.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0047f050", "detail": "Speeds are stored at +0x50 through +0x64, spline flags at +0x80, and a nonzero point count is skipped by 0x00419ac0 then passed to TaxiArcLength."},
+        {"kind": "wiki", "at": "re7-update.md", "detail": "Create and update flag bit 0x20 calls 0x0047f050 for the living movement block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00481ee0",
+      "size": 16,
+      "name": "WorldFrame_Set338",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at this+0x338 and returns; WorldFrame_Construct is the only caller and passes 5, and there is no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x00481ee0", "detail": "The body writes the argument to this+0x338 and returns."},
+        {"kind": "caller", "at": "0x00481ee0", "detail": "WorldFrame_Construct at 0x00481960 calls this with 5 after storing the world frame at 0x00b4b2bc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004826e0",
+      "size": 90,
+      "name": "WorldFrame_CursorForGameObj",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Sets the game-object cursor and returns: a zero code from 0x005f8760 calls 0x00523d30 to clear it, any other code is passed to 0x00523c20, and code 0x29 formats a 0x104 cursor path through 0x005f8790 and loads it through 0x00523c40.",
+      "evidence": [
+        {"kind": "callee", "at": "0x004826e0", "detail": "0x005f8760 returns 0x29 for a nonempty cursor string, and only that code reaches 0x005f8790 and 0x00523c40."},
+        {"kind": "caller", "at": "0x004826e0", "detail": "WorldFrame_ClickWorldObject calls this for object type 0x21."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Game-object type includes mask 0x20, so type 0x21 is a game object."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004840c0",
+      "size": 8,
+      "name": "WorldFrame_MarkSpellVisuals",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "ORs 1 into this+0x3f0 and returns; the world-frame draw at 0x00483460 calls the spell-visual walker 0x00608ce0 when that bit is set and then clears it, and there is no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x004840c0", "detail": "The body ors 1 into the dword at this+0x3f0."},
+        {"kind": "caller", "at": "0x004840c0", "detail": "0x006086e0 updates the spell visual at world-frame +0xe60 and then calls this, and 0x00483460 consumes bit 1 by calling 0x00608ce0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048f3a0",
+      "size": 54,
+      "name": "Player_C_PresentLoot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When bit 3 of the object type at this+8 is set, selects that guid through igCharacterSelect, then always calls LootFrame_SetLoot at 0x004c1cb0 with the slot argument and returns; a clear unit bit skips the select and still fills the loot frame.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0048f3a0", "detail": "The type dword is tested with shift 3, and 0x004c1cb0 runs on both arms."},
+        {"kind": "caller", "at": "0x0048f3a0", "detail": "The loot-response reader at 0x005eb900 fills at most 16 slots and then calls this."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Bit 3 of the object type dword is the unit bit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048f3e0",
+      "size": 20,
+      "name": "Player_C_PostResurrectRequest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts event 0x117 through 0x00703f50 with the format at 0x0082e280 and the name argument, then returns; this function has no failure branch.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0048f3e0", "detail": "The only call is 0x00703f50 with immediate 0x117, the bytes at 0x0082e280, and the name."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x117 is RESURRECT_REQUEST."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "The bytes at 0x0082e280 are the format %s."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00490ce0",
+      "size": 301,
+      "name": "Player_C_ClearLeaveWorldHandlers",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears leave-world handler lists and returns, calling the registered releasers and 0x00704160 on an 8-byte stride through 0x6c0; Player_C_LeaveWorld is the only caller, and there is no failure return.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00490ce0", "detail": "The body calls the list releasers, then 0x00704160 while a counter steps by 8 until 0x6c0."},
+        {"kind": "caller", "at": "0x00490ce0", "detail": "Player_C_LeaveWorld at 0x00490bd0 is the only caller."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00491940",
+      "size": 30,
+      "name": "Raid_GuidByIndex",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the guid at the raid pointer table 0x00b712a8 when the index is below the count at 0x00b713e0 and the pointer is nonzero, and returns 0 otherwise; it has no callee.",
+      "evidence": [
+        {"kind": "field", "at": "0x00491940", "detail": "The index is compared with 0x00b713e0 and the guid is read through the pointer at 0x00b712a8."},
+        {"kind": "caller", "at": "0x00491940", "detail": "0x00515c50 formats raid%d from this return."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "UninviteFromRaid takes the index from the table at 0x00b712a8 when it is below the count at 0x00b713e0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004920f0",
+      "size": 58,
+      "name": "Player_C_FireCorpseRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the argument equals the corpse-range state at 0x00b4e324; otherwise it stores the argument and calls 0x00703e50, which re7-world.md records as events 0x018d, 0x018e, or 0x018f.",
+      "evidence": [
+        {"kind": "field", "at": "0x004920f0", "detail": "An equal value at 0x00b4e324 returns before the store; a stored zero and a stored nonzero each call 0x00703e50."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x004920f0 fires event 0x018d when the corpse maps match, 0x018e when they differ, and 0x018f when the value is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492290",
+      "size": 75,
+      "name": "Player_C_SetSpiritHealerTime",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Calls Player_C_CorpseRangeCheck, then when the guid matches 0x00b4e330 and 0x00b4e334 and the time is positive, stores the 0x0042c010 tick plus that time at 0x00b4e338, or 1 if the sum is 0, and calls 0x00703e50; a mismatch or a nonpositive time returns after the range check.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00492290", "detail": "0x004923b0 always runs, and the deadline at 0x00b4e338 is written only for a matching guid and a positive time."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x02e4 requires the guid at 0x00b4e330 and 0x00b4e334 and a positive time, stores the deadline at 0x00b4e338, and fires event 0x020f."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "SMSG_AREA_SPIRIT_HEALER_TIME is opcode 0x02E4 and carries the guid plus the next resurrect time."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492c90",
+      "size": 73,
+      "name": "Player_C_GroundClick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Handles a terrain click and returns 1: button field +0xc equal to 4 or a nonzero cursor flag at 0x00b4b41c calls INTERFACESOUND_CURSORDROPOBJECT, then Player_C_WorldMouseClick runs, and a zero result with deselectOnClick at 0x00b4e2b8 plus 0x28 set clears the target through igCharacterSelect.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00492c90", "detail": "0x00492580 is Player_C_WorldMouseClick, and igCharacterSelect(0, 0) runs only when that returns 0 and the cvar value at +0x28 is nonzero."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "deselectOnClick is the cvar object at 0x00b4e2b8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492ce0",
+      "size": 68,
+      "name": "Player_C_ClickPickedObject",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Handles an object-hit click and returns 1: a nonzero cursor flag at 0x00b4b41c calls INTERFACESOUND_CURSORDROPOBJECT, record word 2 equal to 1 calls Player_C_ObjectClickPrimary, and any other value calls Player_C_ObjectClickAlternate.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00492ce0", "detail": "Both click arms receive the guid halves and return 1 after 0x004925d0 or 0x00492820."},
+        {"kind": "caller", "at": "0x00492ce0", "detail": "Player_DispatchClickByPickCode uses this for pick code 2, the object-hit result."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493c60",
+      "size": 208,
+      "name": "Player_C_MatchGroupName",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 and stores the guid when 0x0064a4c0 reports an exact name closer than +0x24; when +0xc is 0, a longer or closer case-insensitive prefix from 0x0041089b updates the guid, the length at +0x20, and the distance, and a null name or a rejected prefix returns 1.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00493c60", "detail": "An exact 0x0064a4c0 match stores the guid at +0x18 and +0x1c and returns 0; the prefix walk uses 0x0041089b and returns 1."},
+        {"kind": "caller", "at": "0x00493c60", "detail": "Player_C_FindGroupMemberByName at 0x00493aa0 stops and returns the guid when this returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004945e0",
+      "size": 18,
+      "name": "GameUI_SetMouseoverHighlight",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00614550 with bit index 1, which sets that bit on the object at +0xb8, when both arguments are nonzero, and returns; a zero argument skips the call.",
+      "evidence": [
+        {"kind": "callee", "at": "0x004945e0", "detail": "The only call is 0x00614550(1), and both arguments must be nonzero."},
+        {"kind": "caller", "at": "0x004945e0", "detail": "GameUI_MouseoverObject calls this after a successful mouseover lookup and calls 0x006144f0(1) on the previous object."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004946d0",
+      "size": 77,
+      "name": "UnitCombat_PostRecord",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Forwards the combat-record fields at +0x14 and +0x18 and the hit flags at +0x10 to 0x00494600, which posts event 0xb6, and returns; this function has no failure branch.",
+      "evidence": [
+        {"kind": "callee", "at": "0x004946d0", "detail": "The only call passes +0x14, +0x18, and +0x10 into 0x00494600."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00494600 calls 0x00703f50 with immediate 0xb6."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0xb6 is UNIT_COMBAT."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00494df0",
+      "size": 22,
+      "name": "Player_C_DropSpellCursor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the cursor mode at 0x00b4d900 is 3, calls INTERFACESOUND_CURSORDROPOBJECT, which clears mode 3 and the spell id at 0x00b4e2f4, and returns; any other mode returns without that call.",
+      "evidence": [
+        {"kind": "callee", "at": "0x00494df0", "detail": "The body compares 0x00b4d900 with 3 and calls 0x00495190 only on a match."},
+        {"kind": "caller", "at": "0x00494df0", "detail": "0x00494d20 is what stores mode 3 and the spell id at 0x00b4e2f4, and case 3 of 0x00495190 clears that id before the mode is set to 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004958a0",
+      "size": 61,
+      "name": "Player_C_TakeControl",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets the has-control dword at 0x00b4b3e4 to 1, passes the guid from TheActivePlayerGetter to Unit_C_SetActiveMover, and returns; there is no null check and no failure return.",
+      "evidence": [
+        {"kind": "callee", "at": "0x004958a0", "detail": "The store of 1 at 0x00b4b3e4 is followed by TheActivePlayerGetter and 0x006006e0."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x006006e0 is the opcode 0x026a active-mover send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004958e0",
+      "size": 54,
+      "name": "Player_C_SetHasControl",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the argument already equals the has-control dword at 0x00b4b3e4; a different nonzero value is stored and then 0x00703e50 and 0x004b31c0 run, and a zero value first calls 0x00495920, which drops the cursor and calls AbortCast(0x1c), before those two calls.",
+      "evidence": [
+        {"kind": "field", "at": "0x004958e0", "detail": "The equal case returns before any call; the stored zero arm calls 0x00495920 first."},
+        {"kind": "callee", "at": "0x004958e0", "detail": "0x00495920 calls INTERFACESOUND_CURSORDROPOBJECT and AbortCast(0x1c), and both change arms then call 0x00703e50 and 0x004b31c0."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0048f390", "why": "thunk of unnamed 0x004c1f00"},
+    {"addr": "0x00491930", "why": "thunk of unnamed 0x004e81d0"},
+    {"addr": "0x00496240", "why": "stores the argument at 0x00b4e33c; no reader and opcode 0x21e is unnamed, so the field is not identified"}
+  ]
+}

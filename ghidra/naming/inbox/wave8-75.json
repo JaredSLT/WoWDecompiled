@@ -1,0 +1,314 @@
+{
+  "batch": "wave8-75",
+  "functions": [
+    {
+      "addr": "0x006e6f10",
+      "size": 24,
+      "name": "SpellScriptBindings_Unregister",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0x28, clearing the five spell script bindings registered by 0x006e6ef0, and returns; Player_C_ClearLeaveWorldHandlers is the caller and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e6f10", "detail": "The counter adds 8 and stops below 0x28, and each step calls 0x00704160, the nil counterpart of 0x006e6ef0."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The five spell script bindings are SpellIsTargeting, SpellCanTargetUnit, SpellTargetUnit, SpellStopTargeting, and SpellStopCasting."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e8660",
+      "size": 456,
+      "name": "ItemCooldownHash_Insert",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Inserts or updates the node keyed by the first argument in the hash at DAT_00ceca7c, setting the mask to 3 and building four buckets through 0x006eb270 when the mask is -1, and calling 0x006eaf90 once a chain passes 13 while the mask is below 0x1fff; an existing key overwrites plus 0x18, plus 0x1c, and plus 0x20 only, and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e8660", "detail": "DAT_00ceca84 is stored as 3, 0x006eb270 receives 4, the walk stops after the count passes 0xd, and 0x006eaf90 receives mask times 2 plus 2 before the virtual plus 4 insert."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The spell-manager hash mask starts at -1 and is then set to 3, and a separate item-cooldown hash node exists beside the spell-history lists."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e8cb0",
+      "size": 90,
+      "name": "Spell_C_PlayReflectVisual",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "When the unit, the visual holder, and the third argument are nonzero and the SpellVisual id at the holder plus 0xc is in range, plays that row through 0x0060edf0 with mode 1 and, if 0x006ea280 returns 2, plays the hit react through 0x0060ea70 with 0; a null argument, an id above DAT_00c0d750, or a null row returns without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e8cb0", "detail": "0x0060edf0 receives the SpellVisual row and mode 1, and 0x0060ea70 runs only when 0x006ea280 returns 2."},
+        {"kind": "wiki", "at": "combat.md", "detail": "On spell go, miss reason 0xb carries one extra byte, and the only caller invokes this when that miss is 0xb and the extra byte is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9be0",
+      "size": 54,
+      "name": "SpellRec_EffectAppliesAura",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when any of the three effect dwords at plus 0xf4 equals 6, 0x23, 0x77, 0x80, or 0x81, and returns 0 when all three miss; it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9be0", "detail": "The loop reads three dwords from plus 0xf4 and returns 1 on 6, 0x23, 0x77, 0x80, or 0x81."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x006e9be0 returns 1 when any effect dword equals 6, 0x23, 0x77, 0x80, or 0x81, and those dwords are the spell record plus 0xf4, plus 0xf8, and plus 0xfc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9c80",
+      "size": 28,
+      "name": "Unit_C_FindStunMechanic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the out pointer when it is non-null, calls 0x006e9ca0 for aura type 12, and returns that result, so a usable stun aura leaves a SpellMechanic id and a miss leaves 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9c80", "detail": "The out dword is cleared, then 0x006e9ca0 is called with immediate 0xc."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit_C_CheckAttackTarget uses this when UNIT_FIELD_FLAGS bit 0x40000 is set and reports the SpellMechanic name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9ca0",
+      "size": 203,
+      "name": "Unit_C_FindAuraMechanic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the 48 UNIT_FIELD_AURA ids at the view plus 0xa4, and when an aura slot matches the requested type and 0x006e9d70 returns 0 writes the dword at plus 0x13c plus the slot times 4, or the dword at plus 0x14 when that is 0, and returns 0; a match rejected by 0x006e9d70 returns 1, and no match returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9ca0", "detail": "The walk starts at view plus 0xa4, steps by 4 until 0x164, compares three dwords at spell plus 0x16c, and writes plus 0x13c or plus 0x14 only when 0x006e9d70 returns 0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURA is 48 spell ids, and the unit view at plus 0x110 places that array at plus 0xa4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9d70",
+      "size": 168,
+      "name": "SpellRec_ImmunityBlocksAura",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when an apply-aura effect is 6, its aura is 0x26, 0x27, 0x29, or 0x4d, and the misc value matches the other spell's aura, school bit, dispel, or mechanic, and returns 0 when plus 0x1c lacks bit 0x8000, the other spell has attribute 0x20000000, or none of the three slots match.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9d70", "detail": "The switch on the aura at plus 0x16c compares the misc value at plus 0x1a8 with the other spell's plus 0x16c, school bit from plus 4, dispel at plus 0x10, or mechanic at plus 0x14 and plus 0x13c."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Spell effect 6 is tested at plus 0xf4 and the paired aura dwords are plus 0x16c, plus 0x170, and plus 0x174."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9e60",
+      "size": 95,
+      "name": "Unit_C_FindSilenceMechanic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the out pointer, then returns 1 when 0x006e9ca0 returns nonzero for aura 0x1b, 0xc, or 0x3c, and returns 0 when all three return 0, leaving a SpellMechanic id if one of those calls wrote it.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9e60", "detail": "The out dword is cleared, and 0x006e9ca0 is tried with 0x1b, then 0xc, then 0x3c, returning 1 on the first nonzero result."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "The cast gate calls this when prevention type is 1 and UNIT_FIELD_FLAGS bit 0x2000 is set, and a zero return fails the cast with the mechanic."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9ec0",
+      "size": 95,
+      "name": "Unit_C_FindPacifyMechanic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the out pointer, then returns 1 when 0x006e9ca0 returns nonzero for aura 0x19, 0xc, or 0x3c, and returns 0 when all three return 0, leaving a SpellMechanic id if one of those calls wrote it.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9ec0", "detail": "The out dword is cleared, and 0x006e9ca0 is tried with 0x19, then 0xc, then 0x3c, returning 1 on the first nonzero result."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit_C_CheckAttackTarget uses this when UNIT_FIELD_FLAGS bit 0x20000 is set and reports the SpellMechanic name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9f20",
+      "size": 28,
+      "name": "Unit_C_FindFearMechanic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the out pointer when it is non-null, calls 0x006e9ca0 for aura type 7, and returns that result, so a usable fear aura leaves a SpellMechanic id and a miss leaves 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9f20", "detail": "The out dword is cleared, then 0x006e9ca0 is called with immediate 7."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit_C_CheckAttackTarget uses this when UNIT_FIELD_FLAGS bit 0x800000 is set and reports the SpellMechanic name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9f40",
+      "size": 28,
+      "name": "Unit_C_FindConfuseMechanic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the out pointer when it is non-null, calls 0x006e9ca0 for aura type 5, and returns that result, so a usable confuse aura leaves a SpellMechanic id and a miss leaves 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9f40", "detail": "The out dword is cleared, then 0x006e9ca0 is called with immediate 5."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit_C_CheckAttackTarget uses this when UNIT_FIELD_FLAGS bit 0x400000 is set and reports the SpellMechanic name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9f60",
+      "size": 98,
+      "name": "Unit_C_FindCharmMechanic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the out pointer, then returns 1 when 0x006e9ca0 returns nonzero for aura 6, 0xb1, or 2, and returns 0 when all three return 0, leaving a SpellMechanic id if one of those calls wrote it.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006e9f60", "detail": "The out dword is cleared, and 0x006e9ca0 is tried with 6, then 0xb1, then 2, returning 1 on the first nonzero result."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit_C_CheckAttackTarget uses this when UNIT_FIELD_CHARMEDBY is set and is not the active player."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ea1d0",
+      "size": 7,
+      "name": "Spell_C_SetAutorepeatAux",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the argument at DAT_00cecad8, the spell-manager auto-repeat auxiliary, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ea1d0", "detail": "The only store writes the argument to DAT_00cecad8."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Spell-manager plus 0x78, absolute 0xcecad8, is the auto-repeat auxiliary."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eae50",
+      "size": 181,
+      "name": "ItemCooldownHash_LinkNode",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "structural",
+      "summary": "Unlinks the node when it is already linked, then inserts it after the anchor, or before the anchor when the third argument is 1, and returns; a zero anchor uses the list head at plus 4, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006eae50", "detail": "A nonzero existing link is cleared, and the third argument selects the before-insert path versus the after-insert path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eaf10",
+      "size": 77,
+      "name": "ItemCooldownHash_UnlinkBucket",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "structural",
+      "summary": "Walks a bucket while the link at plus 8 has bit 0 clear and is nonzero, unlinking each node and clearing its two link dwords, and returns when the walk ends; it has no callee and does not free the nodes.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006eaf10", "detail": "The loop continues while plus 8 is nonzero and its low bit is clear, then stores 0 into both link dwords of the removed node."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eaf90",
+      "size": 491,
+      "name": "ItemCooldownHash_Rehash",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Moves every live chain onto a side list, grows or destroys buckets through 0x006eb400 and 0x006eb1b0 until the count matches the argument, reinitializes each bucket through 0x006eb180 and 0x006eb260, stores the argument minus 1 as the mask, and calls 0x006ea980; a zero argument sets the mask to all bits and does not allocate.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006eaf90", "detail": "0x006eb400 receives the added bucket count, 0x006eb1b0 receives 0 while shrinking, the mask at plus 0x24 becomes the argument minus 1, and 0x006ea980 runs last."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eb180",
+      "size": 33,
+      "name": "ItemCooldownHash_InitBucket",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "structural",
+      "summary": "Writes 0 at plus 4 and plus 8, points plus 4 at itself, stores 0xdddddddd at the base, and sets plus 8 to that self pointer with bit 0 set, then returns; it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006eb180", "detail": "The head stores 0xdddddddd, the link at plus 4 points at itself, and plus 8 is that address with bit 0 set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eb1b0",
+      "size": 176,
+      "name": "ItemCooldownHash_DestroyBucket",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node in the bucket and the head link, and when bit 0 of the argument is set passes this to 0x00646430 with the delete string, then returns this; a null this skips the free.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "0x00646430 is called with the delete string only when bit 0 of the argument is set and this is non-null."},
+        {"kind": "assert", "at": "0x006eb1b0", "detail": "The walk clears both link dwords of each node before the optional free, and the function returns this."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eb260",
+      "size": 12,
+      "name": "ItemCooldownHash_InitSentinel",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "structural",
+      "summary": "Stores this plus 4 at this plus 4 and that address with bit 0 set at this plus 8, forming the empty-list sentinel, and returns; it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006eb260", "detail": "Plus 4 receives this plus 4, and plus 8 receives that address ored with 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eb270",
+      "size": 316,
+      "name": "TSExplicitList_ITEMCOOLDOWNHASHNODE_SetCount",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Grows the bucket array through 0x006eb540 when the request exceeds both the count and the capacity, initializes each new 0xc-byte slot with 0xdddddddd and a self sentinel, or unlinks surplus slots through 0x006eadf0 and 0x006eaf60 when shrinking, then stores the new count; an equal count returns without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006eb270", "detail": "New slots are 0xc bytes, store 0xdddddddd, and self-link plus 4, and a shrink walks plus 8 and calls 0x006eadf0 before 0x006eaf60."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The spell-manager bucket array is the item-cooldown hash storage, and each bucket slot is 0xc bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eb400",
+      "size": 319,
+      "name": "TSExplicitList_ITEMCOOLDOWNHASHNODE_Grow",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "When the count plus the added amount exceeds capacity, rounds that capacity up by the stride at plus 0xc, reallocates the new count times 0xc through 0x00646320 and, on a null result, through 0x006462e0, copies the kept 0xc-byte buckets, and frees the old block with 0x00646430; a capacity that already fits returns without allocating.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UITEMCOOLDOWNHASHNODE@@$0?CCCCCCCD@@@", "detail": "Both 0x00646320 and 0x006462e0 allocate the new count times 0xc under this list type, and 0x00646430 frees the old block with the same string."},
+        {"kind": "assert", "at": "0x006eb400", "detail": "The copy loop steps by 0xc, calls 0x006eaf10 and 0x006eadf0 on each kept bucket, and runs only when 0x00646320 returned 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006eb540",
+      "size": 264,
+      "name": "TSExplicitList_ITEMCOOLDOWNHASHNODE_Realloc0xc",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Sets the capacity to the argument and reallocates that count times 0xc through 0x00646320, falling back to 0x006462e0 when that returns 0, then copies the kept buckets, unlinks the old chains through 0x006eae30 and 0x006eadf0, and frees the old block with 0x00646430; a null old pointer skips the copy and the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UITEMCOOLDOWNHASHNODE@@$0?CCCCCCCD@@@", "detail": "0x00646320 and 0x006462e0 allocate the argument times 0xc under this list type, and 0x00646430 frees the previous block with the same string."},
+        {"kind": "assert", "at": "0x006eb540", "detail": "The capacity store is the argument, the copy steps by 0xc, and surplus buckets are unlinked through 0x006eaf10 and 0x006eadf0 before the allocation."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ec220",
+      "size": 296,
+      "name": "Spell_C_PlaySpellCastVisual",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns immediately when the object is null or is not a unit; an id outside Spell.dbc logs NOSPELLIDFOUND|%d through 0x0044cbd0, a failed 0x0060d450 logs SPELLVISUALIDNOTFOUND|%d, and a hit stores the spell id through 0x0060d020, plays the kit through 0x0060edf0 with mode 4, and calls 0x0060fed0 when attribute 0x400000 and the cast-flag bit are set.",
+      "evidence": [
+        {"kind": "string", "at": "NOSPELLIDFOUND|%d", "detail": "0x0044cbd0 logs this string with the spell id when the id is negative or above DAT_00c0d78c."},
+        {"kind": "string", "at": "SPELLVISUALIDNOTFOUND|%d", "detail": "0x0044cbd0 logs this string when 0x0060d450 returns 0, and that path skips 0x0060edf0."},
+        {"kind": "assert", "at": "0x006ec220", "detail": "A successful fill calls 0x0060d020 with the spell id and 0x0060edf0 with the SpellVisual row and mode 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ec6f0",
+      "size": 138,
+      "name": "SpellVisual_GetChainAttachPos",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns the virtual plus 0x14 position when the model pointer at plus 0xd8 is null; a hit from 0x007130e0 on attachment 0x4c534324 returns the 0x007131b0 position, and otherwise adds the height at plus 0x90 times the scale at plus 0xbc times the float at 0x008012cc to the Z of that virtual position.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ec6f0", "detail": "A null dword at plus 0xd8 returns virtual plus 0x14, 0x007130e0 is tried with 0x4c534324, and the fallback adds plus 0x90 times plus 0xbc times the float at 0x008012cc to Z."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The chain visual uses an attachment position, and the only caller is the chain update for its first segment."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

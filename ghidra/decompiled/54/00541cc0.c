@@ -1,0 +1,101 @@
+
+void __fastcall CharVariations_Load(int *param_1)
+
+{
+  int *piVar1;
+  undefined4 uVar2;
+  int iVar3;
+  undefined4 *puVar4;
+  uint uVar5;
+  int iVar6;
+  int iVar7;
+  int local_1c;
+  int local_18;
+  int local_14;
+  int local_10;
+  int local_c;
+  undefined4 local_8;
+  
+  iVar6 = 0;
+  if (param_1[4] == 0) {
+    puVar4 = &local_8;
+    uVar2 = CharVariations_dbc(puVar4);
+    iVar3 = thunk_SFile2_OpenFile(uVar2,puVar4);
+    if (iVar3 == 0) {
+      uVar2 = CharVariations_dbc();
+      SErr_FatalViaStack0c(0x85100079,s_Unable_to_open__s_0082e4c8,uVar2);
+    }
+    SFile_ReadSyncOrEnqueueByKind(local_8,&local_14,4,0,0,0);
+    if (local_14 != 0x43424457) {
+      SFile_CloseAndFreeFile(local_8);
+      return;
+    }
+    piVar1 = param_1 + 1;
+    SFile_ReadSyncOrEnqueueByKind(local_8,piVar1,4,0,0,0);
+    if (*piVar1 == 0) {
+      SFile_CloseAndFreeFile(local_8);
+      return;
+    }
+    SFile_ReadSyncOrEnqueueByKind(local_8,&local_18,4,0,0,0);
+    if (local_18 != 6) {
+      uVar2 = CharVariations_dbc(local_18,6);
+      SErr_FatalViaStack0c(0x85100079,s__s_has_wrong_number_of_columns___0082e490,uVar2);
+    }
+    SFile_ReadSyncOrEnqueueByKind(local_8,&local_1c,4,0,0,0);
+    if (local_1c != 0x18) {
+      uVar2 = CharVariations_dbc(local_1c,0x18);
+      SErr_FatalViaStack0c(0x85100079,s__s_has_wrong_row_size__found__i__0082e460,uVar2);
+    }
+    SFile_ReadSyncOrEnqueueByKind(local_8,&local_10,4,0,0,0);
+    iVar3 = SMem3_AllocThenZeroIfFlag8(*piVar1 * 0x1c + local_10,s_______DB_WowClientDB_h_0085580c,0x4c,0);
+    iVar7 = *piVar1 * 0x1c + iVar3;
+    *param_1 = iVar3;
+    param_1[3] = 0;
+    local_c = 0;
+    if (0 < *piVar1) {
+      do {
+        if (*param_1 + iVar6 != 0) {
+          CharVariations_dbc_Construct();
+        }
+        CharVariations_dbc_Copy(local_8,iVar7);
+        *(int *)(iVar6 + 0x18 + *param_1) = local_c;
+        iVar3 = *(int *)(iVar6 + 0x18 + *param_1);
+        if (iVar3 <= param_1[3]) {
+          iVar3 = param_1[3];
+        }
+        param_1[3] = iVar3;
+        local_c = local_c + 1;
+        iVar6 = iVar6 + 0x1c;
+      } while (local_c < param_1[1]);
+    }
+    iVar6 = SFile_ReadSyncOrEnqueueByKind(local_8,iVar7,local_10,0,0,0);
+    if (iVar6 == 0) {
+      uVar2 = CharVariations_dbc();
+      SErr_FatalViaStack08(s__s__Cannot_read_string_table_0082e440,uVar2);
+    }
+    SFile_CloseAndFreeFile(local_8);
+    puVar4 = (undefined4 *)SMem3_AllocThenZeroIfFlag8(param_1[3] * 4 + 4,s_______DB_WowClientDB_h_0085580c,0x61,0)
+    ;
+    param_1[2] = (int)puVar4;
+    for (uVar5 = param_1[3] * 4 + 4U >> 2; uVar5 != 0; uVar5 = uVar5 - 1) {
+      *puVar4 = 0;
+      puVar4 = puVar4 + 1;
+    }
+    for (iVar6 = 0; iVar6 != 0; iVar6 = iVar6 + -1) {
+      *(undefined1 *)puVar4 = 0;
+      puVar4 = (undefined4 *)((int)puVar4 + 1);
+    }
+    iVar6 = 0;
+    if (0 < param_1[1]) {
+      iVar3 = 0;
+      do {
+        *(int *)(param_1[2] + *(int *)(*param_1 + 0x18 + iVar3) * 4) = *param_1 + iVar3;
+        iVar6 = iVar6 + 1;
+        iVar3 = iVar3 + 0x1c;
+      } while (iVar6 < param_1[1]);
+    }
+    param_1[4] = 1;
+  }
+  return;
+}
+

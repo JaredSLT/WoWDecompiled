@@ -1,0 +1,371 @@
+{
+  "batch": "rdyg-019",
+  "functions": [
+    {
+      "addr": "0x004fbd00",
+      "size": 33,
+      "name": "InterfaceCursor_BlitBe2c2cIfMode11",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0; when InterfaceCursor_GetMode equals 0x11 it calls InterfaceCursor_SetMode and then GxPalette_StoreBe2c2cThenBlit, and any other mode skips both and still returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004fbd00",
+          "detail": "GetMode compared with 0x11; only that arm calls SetMode and GxPalette_StoreBe2c2cThenBlit; eax is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500ee0",
+      "size": 10,
+      "name": "thunk_FrameScript_SignalEvent_NoArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent with no arguments and returns; that callee is the only result change, and there is no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00500ee0",
+          "detail": "One call to FrameScript_SignalEvent and a return; no store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a6c0",
+      "size": 93,
+      "name": "Mat33_CtorIdentityAndZeroAngles",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores an identity 3x3, float 1 at slot 0x11, and three angle constants, sets the vtable, calls Mat33_StoreThreeAngleProduct with three zeros, and returns the object; that callee is the only call and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0050a6c0",
+          "detail": "Slots 5, 9, and 0xd get 0x3f800000, off-diagonals 0, slot 0xe is 0x3de38e39, 0xf is 0x438ae38e, 0x10 is 0x3fc90fdb, then Mat33_StoreThreeAngleProduct(0,0,0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a780",
+      "size": 18,
+      "name": "thunk_Vec3_StoreZeroSideAndCross",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Vec3_StoreZeroSideAndCross and returns; that callee writes the result, and this wrapper has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0050a780",
+          "detail": "Single call to Vec3_StoreZeroSideAndCross then return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a930",
+      "size": 22,
+      "name": "Vec3_StoreBasisFromHintPlus14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Vec3_StoreBasisFromHint on this plus 0x14 and returns; that callee writes the basis, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0050a930",
+          "detail": "Only call is Vec3_StoreBasisFromHint(param_1 + 0x14)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050ca10",
+      "size": 54,
+      "name": "M2Cache_StampTickAndCommand",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores ServerLink_TruncTickOrTsc at this plus 0x4c, calls M2Cache_GetOrCreateScene and M2Cache_SetFieldAndExpireIdle with 0, then CommandOpcode with a 1.0 argument and 1, and returns; CommandOpcode is the last result change and there is no error branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0050ca10",
+          "detail": "param_1+0x4c receives the tick; then M2Cache_GetOrCreateScene(0), M2Cache_SetFieldAndExpireIdle(0), and CommandOpcode(-1,0,-1,0,0x3f800000,0,1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514490",
+      "size": 47,
+      "name": "InputControl_FlushMoveKeysIfArg10Zero",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the argument plus 0x10 is 0, clears bits 4 through 11 at this plus 4 and calls InputControl_FlushMoveKeys with ServerLink_TruncTickOrTsc; a nonzero field returns with no store.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re3-ui.md",
+          "detail": "0x00514490 returns without a store when the pushed object's +0x10 is nonzero; a zero value ANDs +4 with 0xfffff00f and calls 0x00514640 with the tick from 0x0042c010."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00515ea0",
+      "size": 61,
+      "name": "Lua_PushScaledTruncTick",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes ServerLink_TruncTickOrTsc times the global at 0x00801608 through lua_pushnumber and returns 1; lua_pushnumber is the result change, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00515ea0",
+          "detail": "Tick widened to double, multiplied by _DAT_00801608, passed to lua_pushnumber; return is 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005376d0",
+      "size": 21,
+      "name": "Tls_SetValueUnlessCachedErrorMatches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_SErr_TlsGetOrCachedError and, when that result differs from the dword at 0x00c0d454, calls thunk_Import_TlsSetValue and returns; a match returns without the set.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005376d0",
+          "detail": "TlsGet compared with DAT_00c0d454; only the unequal arm calls TlsSetValue."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00589e8e",
+      "size": 16,
+      "name": "thunk_EGxRenderState_StoreVec3IfChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to EGxRenderState_StoreVec3IfChanged and returns; that callee decides whether the vector is stored, and this wrapper adds no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00589e8e",
+          "detail": "Single call EGxRenderState_StoreVec3IfChanged(param_1, param_2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058aaf0",
+      "size": 28,
+      "name": "CGxDevice_AllocTexB8FromFields8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CGxDevice_AllocTexB8OrErr57 with the dwords at this plus 8, 0xc, 0x10, and 0x14 plus the second argument, and returns; that callee is the allocation result, including its error 0x57 path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0058aaf0",
+          "detail": "Only call passes *(this+8) through *(this+0x14) and param_2 into CGxDevice_AllocTexB8OrErr57."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b0a0",
+      "size": 13,
+      "name": "thunk_GxMatrix_Copy16FromF90Scale20IfNoDword1fc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its argument to GxMatrix_Copy16FromF90Scale20IfNoDword1fc and returns; that callee copies the matrix only when its dword condition holds, and this wrapper adds no check.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0058b0a0",
+          "detail": "Single call GxMatrix_Copy16FromF90Scale20IfNoDword1fc(param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00593e60",
+      "size": 423,
+      "name": "EGxRenderState_RecordDefaultSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Records default floats, ints, dwords, and a unit vec3 across EGx render-state slots, including eight sampler groups, through the RecordFloat, RecordInt, RecordDword, RecordPtr, and StoreVec3 callees, and returns; none of those calls is tested as a failure.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00593e60",
+          "detail": "Slot 0 float 0, slot 1 int -1, slot 0xb float 1, slot 0xd int 0xffff0000, slots 0x1f through 0x26, then vec3 (1,0,0) at slot 0x42 via EGxRenderState_StoreVec3IfChanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aac50",
+      "size": 279,
+      "name": "NetClient_SendCharCreate",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Logs status 5 and 0x2d, and when this plus 0x1b00 is 0 calls NetClient_LogStatusCodeFlagOff with 4 and returns; otherwise appends opcode 0x36, the name, and nine bytes from the record plus 0x30, sends through NetClient_SendBufIfState6, and frees the buffer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re2-ui.md",
+          "detail": "0x005aac50 opens a buffer with opcode immediate 0x36, writes the record front, then the bytes at +0x30 through +0x38."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aaf80",
+      "size": 108,
+      "name": "NetClient_SendOpcode4eClear1b1d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends opcode 0x4e, sends the buffer through NetClient_SendBufIfState6, stores 0 at this plus 0x1b1d, and frees the buffer when the local handle is not -1; SendBufIfState6 is the send, and a handle of -1 skips the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005aaf80",
+          "detail": "CDataStore_AppendU32(0x4e), NetClient_SendBufIfState6, then byte 0 at param_1+0x1b1d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab100",
+      "size": 155,
+      "name": "NetClient_SendCharDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Logs status 7 and 0x38, and when this plus 0x1b00 is 0 calls NetClient_LogStatusCodeFlagOff with 4 and returns; otherwise appends opcode 0x38 and the guid through CDataStore_Append8_SendIgnoredGuid, sends with NetClient_SendBufIfState6, and frees the buffer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMSG_CHAR_DELETE is 0x0038 and the guid only; the listing appends 0x38 then CDataStore_Append8_SendIgnoredGuid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005adee0",
+      "size": 113,
+      "name": "NetClient_SendWhoisName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends opcode 0x64 and the name through Store_AppendCStringOrInvalidParam, sends through TheSendFanIn, frees the buffer when the handle is not -1, and returns 1; TheSendFanIn is the send, and a handle of -1 skips the free.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_WHOIS (0x0064) is a name; the listing appends 100 then Store_AppendCStringOrInvalidParam and TheSendFanIn, and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ae670",
+      "size": 119,
+      "name": "NetClient_FinishTutorialSendOpcode69",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TutorialTimer_FinishOrSend, appends opcode 0x69 and a C string, sends through TheSendFanIn, and frees the buffer when the handle is not -1; TheSendFanIn is the send, and a handle of -1 skips the free.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ae670",
+          "detail": "TutorialTimer_FinishOrSend, CDataStore_AppendU32(0x69), Store_AppendCStringOrInvalidParam, TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ae850",
+      "size": 28,
+      "name": "FriendList_Qsort32SignalUpdate",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sorts 0x32 records of stride 0x20 with CRT_qsort and then calls FrameScript_SignalEvent for FRIENDLIST_UPDATE; the sort changes the list order and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "0x005ae850 pushes comparator, stride 0x20, count 0x32, and the object, calls 0x0073f727, and jumps to 0x00703e50 with ecx 0x15f, which is FRIENDLIST_UPDATE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ae910",
+      "size": 34,
+      "name": "FriendList_QsortIgnore19SignalUpdate",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sorts 0x19 qwords at this plus 0x650 with CRT_qsort and then calls FrameScript_SignalEvent for IGNORELIST_UPDATE; the sort changes that list and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "0x005ae910 adds 0x650, pushes comparator, stride 8, count 0x19, calls 0x0073f727, and jumps to 0x00703e50 with ecx 0x160, which is IGNORELIST_UPDATE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005afae0",
+      "size": 252,
+      "name": "AccountData_SendCompressedSlot020b",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opens the account slot through WTF_Account_OpenFile and, unless that returns -1, reads the file, compresses it with SComp_Deflate113, appends opcode 0x020b, the slot, the size, and the bytes, and sends through TheSendFanIn; a failed open returns without a send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-saved.md",
+          "detail": "0x005afae0 pushes 0x020b, writes the slot and the file-size dword, appends the buffer from 0x006605a0, and sends through 0x005ab630; a failed open returns first."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005afc60",
+      "size": 207,
+      "name": "AccountData_ApplyUpdate020c",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the slot and a size; a nonzero size inflates the remaining span with SComp_Inflate113 and writes it through WTF_Account_OpenFile when the open is not -1, then clears the slot flag and calls WTF_Account_StoreOrRunSlotCallback when the slot callback is set, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "gaps.md",
+          "detail": "Opcode 0x020c reads two dwords in 0x005afc60; a nonzero second dword is the bytes between the cursor and the end, then the slot callback runs."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0051bd50",
+      "why": "Calls Player_SignalCollectedUnitTokens and returns 1, identical to 0x0051bd70 and 0x0051bd90, with no store or string that distinguishes it."
+    },
+    {
+      "addr": "0x0051bd70",
+      "why": "Calls Player_SignalCollectedUnitTokens and returns 1, identical to 0x0051bd50 and 0x0051bd90, with no store or string that distinguishes it."
+    },
+    {
+      "addr": "0x0051bd90",
+      "why": "Calls Player_SignalCollectedUnitTokens and returns 1, identical to 0x0051bd50 and 0x0051bd70, with no store or string that distinguishes it."
+    }
+  ]
+}

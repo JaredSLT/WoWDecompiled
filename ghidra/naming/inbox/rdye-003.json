@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-003",
+  "functions": [
+    {
+      "addr": "0x00421570",
+      "size": 708,
+      "name": "EvtSched_ReheapOnCountChange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the new id at +0x3c and the count at +0x54, flags a large delta at +0x58, and either rebalances the node inside the indexed slot or moves it to the lighter slot before bubbling it up the pointer heap; PtrVec_PAX_HeapUpdate runs only when the id changes, and the function returns without a value after SSync_LockedDec.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00421570",
+          "detail": "PtrVec_PAX_HeapUpdate follows the +0x3c store; PtrVec_PAX_EnsureIndex and EvtContext_StampNodeOwner rewrite the destination heap, and PtrVec_PAX_Reserve grows the original slot when the index is still below DAT_00883f10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422030",
+      "size": 90,
+      "name": "EvtSched_SignalIndexedEvents",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Signals the shared event, returns immediately when DAT_00883f0c is nonzero, and otherwise walks DAT_00883f18 up to DAT_00883f10 under the critical section, calling Import_SetEvent_2 on each nonzero slot before Import_LeaveCriticalSection_3.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00422030",
+          "detail": "Import_SetEvent_2 is the first call and the per-slot call; the early return is the DAT_00883f0c test before Import_EnterCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004238f0",
+      "size": 10,
+      "name": "OsInput_SendNumLockThenClearMasks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls OsInput_SendNumLockAndSetMouseSpeed and then ClearKeyModifierAndMouseButtonMasks, and returns with no other result.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004238f0",
+          "detail": "The body is only OsInput_SendNumLockAndSetMouseSpeed followed by ClearKeyModifierAndMouseButtonMasks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424050",
+      "size": 94,
+      "name": "EvtInput_DispatchFloatPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a stack record from DAT_00883f30, DAT_00883f40, and DAT_00883f34, stores InputModeFlagAsTwoOrZero plus the two integer arguments converted to floats and the fourth argument, then returns after Dispatch of that record.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424050",
+          "detail": "InputModeFlagAsTwoOrZero supplies the mode dword and Dispatch receives the record that holds the two float stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424200",
+      "size": 78,
+      "name": "EvtInput_DispatchStoredMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes a nine-dword record, stores the second argument into both DAT_00883f30 and the record, copies DAT_00883f40 and DAT_00883f34, stores InputModeFlagAsTwoOrZero, and returns after Dispatch of that record.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424200",
+          "detail": "The DAT_00883f30 store precedes InputModeFlagAsTwoOrZero, and Dispatch is the call that consumes the record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424510",
+      "size": 114,
+      "name": "EvtContext_LockedFindNode8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the context is null; otherwise walks the masked list at +0x1d0 through +0x1c8 under the critical section and returns 1 when a live node's dword at +8 equals the second argument, or 0 when the walk ends.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424510",
+          "detail": "SErr_SetCachedError(0x57) is the null path; the compare is the store-free walk of +8, bracketed by Import_EnterCriticalSection and Import_LeaveCriticalSection_3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424710",
+      "size": 95,
+      "name": "EvtContext_SwitchKeyOpcode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when the context is null; otherwise switches on the message dword and calls EvtContext_ClearKeyQueue for 2, EvtKeyDown_SyncQueue for 8 or 9, and OrOrClearBitsAtOffset1c4 with a true argument only when the dword is 0xb.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424710",
+          "detail": "The switch selects EvtContext_ClearKeyQueue, EvtKeyDown_SyncQueue, or OrOrClearBitsAtOffset1c4; the null path is SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424ad0",
+      "size": 298,
+      "name": "EvtMessage_TakeListAndDispatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when the context is null or the list header at +0x1b8 does not match; otherwise splices the +0x1bc chain onto a local list under the critical section via EvtMessage_NextObject, then Dispatch and EvtMessage_Free each taken node.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424ad0",
+          "detail": "SErr_SetCachedError(0x57) covers the null and header mismatch paths; EvtMessage_NextObject rewrites the splice and Dispatch consumes each node before EvtMessage_Free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424c00",
+      "size": 197,
+      "name": "EvtMessage_CopyIntoQueue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when the context is null; otherwise EvtMessage_Alloc creates the node, the type is stored at +0xc, the caller bytes are copied to +0x10, and the node is linked at +0x1bc under the critical section.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424c00",
+          "detail": "EvtMessage_Alloc supplies the node before the +0xc store and the byte copy; the null path is SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00425610",
+      "size": 119,
+      "name": "CSimpleTop_PostScaledEvent_400500c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source fields into a stack object, calls CSimpleTop_StoreScaledXY with the pair at +0x14 and +0x18, stores event id 0x400500c8, invokes virtual slot +0x14 on the second argument, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00425610",
+          "detail": "CSimpleTop_StoreScaledXY fills the scaled pair and the following store writes 0x400500c8 before the virtual +0x14 call that returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00425690",
+      "size": 119,
+      "name": "CSimpleTop_PostScaledEvent_400500c9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source fields into a stack object, calls CSimpleTop_StoreScaledXY with the pair at +0x14 and +0x18, stores event id 0x400500c9, invokes virtual slot +0x14 on the second argument, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00425690",
+          "detail": "CSimpleTop_StoreScaledXY fills the scaled pair and the following store writes 0x400500c9 before the virtual +0x14 call that returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00425710",
+      "size": 119,
+      "name": "CSimpleTop_PostScaledEvent_400500ca",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source fields into a stack object, calls CSimpleTop_StoreScaledXY with the pair at +0x14 and +0x18, stores event id 0x400500ca, invokes virtual slot +0x14 on the second argument, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00425710",
+          "detail": "CSimpleTop_StoreScaledXY fills the scaled pair and the following store writes 0x400500ca before the virtual +0x14 call that returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00425790",
+      "size": 119,
+      "name": "CSimpleTop_PostScaledEvent_400500cd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source fields into a stack object, calls CSimpleTop_StoreScaledXY with the pair at +0x14 and +0x18, stores event id 0x400500cd, invokes virtual slot +0x14 on the second argument, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00425790",
+          "detail": "CSimpleTop_StoreScaledXY fills the scaled pair and the following store writes 0x400500cd before the virtual +0x14 call that returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00425810",
+      "size": 119,
+      "name": "CSimpleTop_PostScaledEvent_400500cb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source fields into a stack object, calls CSimpleTop_StoreScaledXY with the pair at +0x14 and +0x18, stores event id 0x400500cb, invokes virtual slot +0x14 on the second argument, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00425810",
+          "detail": "CSimpleTop_StoreScaledXY fills the scaled pair and the following store writes 0x400500cb before the virtual +0x14 call that returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00425890",
+      "size": 119,
+      "name": "CSimpleTop_PostScaledEvent_400500cc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source fields into a stack object, calls CSimpleTop_StoreScaledXY with the pair at +0x14 and +0x18, stores event id 0x400500cc, invokes virtual slot +0x14 on the second argument, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00425890",
+          "detail": "CSimpleTop_StoreScaledXY fills the scaled pair and the following store writes 0x400500cc before the virtual +0x14 call that returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004270b0",
+      "size": 208,
+      "name": "EventReg_UnlinkMatchOrAllAt24",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the callback list at +0x24 and, for a matching id or a zero id, clears the node id; when the low bits of +0x18 are zero it unlinks through TSLink_IsNotLiveNode and Freelist_PushNodeDecLive, otherwise it sets bit 0x80000000, and it returns after one match when the id is nonzero.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004270b0",
+          "detail": "TSLink_IsNotLiveNode chooses the unlink predecessor and Freelist_PushNodeDecLive frees the node; the alternate path only ORs 0x80000000 into +0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004271a0",
+      "size": 239,
+      "name": "EventReg_ReleaseMatchOrAllAt30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the dispatch list at +0x30 and, for a matching object or a zero argument, drops the object's reference and clears the slot; when the low bits of +0x18 are zero, EventReg_Dispatch_NextObject unlinks the node and Freelist_PushNodeDecLive frees it, otherwise bit 0x80000000 is set, and a nonzero argument returns after one match.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004271a0",
+          "detail": "EventReg_Dispatch_NextObject rewrites the link and Freelist_PushNodeDecLive frees the node only when the low bits of +0x18 are zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427290",
+      "size": 168,
+      "name": "EventReg_FreeZeroNodesAt24",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the callback list at +0x24 and, for each node whose id at +8 is already zero, clears +8 and +0xc, unlinks it through TSLink_IsNotLiveNode, and returns after Freelist_PushNodeDecLive under the critical section.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00427290",
+          "detail": "The +8 zero test gates TSLink_IsNotLiveNode and Freelist_PushNodeDecLive; nodes with a nonzero id are left linked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427340",
+      "size": 149,
+      "name": "EventReg_FreeZeroNodesAt30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the dispatch list at +0x30 and, for each node whose object pointer at +8 is already zero, stores -1 at +0xc, unlinks through EventReg_Dispatch_NextObject, and returns after Freelist_PushNodeDecLive under the critical section.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00427340",
+          "detail": "The +8 zero test gates the -1 store, EventReg_Dispatch_NextObject, and Freelist_PushNodeDecLive."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427460",
+      "size": 239,
+      "name": "EventReg_RunCallbacksUntilFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the depth at +0x18, splices a local node onto the list at +0x20, calls each live function at +0x24, and returns 1 when any call returns nonzero, otherwise 0, after EventReg_Callback_NextObject unlinks the local node and the depth is decremented.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00427460",
+          "detail": "EventReg_Callback_NextObject unlinks the temporary node; the returned dword is the flag stored when a callback returns nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427d80",
+      "size": 491,
+      "name": "EventReg_ResetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Detaches live bucket chains, grows with TSExplicitList_EventReg_Grow and OffsetLink_FillDeadAndSelfLink or destroys extras with ExplicitListHead_DeletingDtor, stores the requested count at +0x18 and count-1 at +0x24, resets each bucket through EventReg_UnlinkNode, and returns after EventReg_Bucket_UnlinkAll.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00427d80",
+          "detail": "TSExplicitList_EventReg_Grow or ExplicitListHead_DeletingDtor changes the slot count, and EventReg_Bucket_UnlinkAll runs after the +0x18 and +0x24 stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00428060",
+      "size": 316,
+      "name": "TSExplicitList_EventReg_ResizeSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the explicit list through TSExplicitList_EventReg_SetCount and marks new 12-byte slots with 0xdddddddd and a self-linked head, or shrinks it by unlinking each dropped slot through EventReg_UnlinkNode and OffsetLink_ResolveMaskedPrev, then stores the new count at +4 and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00428060",
+          "detail": "TSExplicitList_EventReg_SetCount changes capacity on growth; EventReg_UnlinkNode and OffsetLink_ResolveMaskedPrev clear slots on shrink before the +4 store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00428720",
+      "size": 98,
+      "name": "EvtContext_NonnegDeltaOrNeg1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the context is null; otherwise, under the critical section, returns 0xffffffff when +0x1f8 is zero, or the nonnegative difference of the dword at +0x10 of the object reached through +0x1fc minus the second argument.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00428720",
+          "detail": "SErr_SetCachedError(0x57) is the null path; the returned value is the clamped subtraction, or 0xffffffff when +0x1f8 is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a1c0",
+      "size": 337,
+      "name": "Process_SetProtectedDacl",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a world SID and the current process token user, writes a deny ACE and an allow ACE into a new ACL, and returns 1 only when SetSecurityInfo accepts that ACL on the current process; any failed step leaves the result 0 after CloseHandle and FreeSid.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042a1c0",
+          "detail": "SetSecurityInfo is the call that changes the process security, and the returned byte stays 0 unless that call returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a460",
+      "size": 107,
+      "name": "OsFile_CreateFileWUtf8Path",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 when the path, access, or disposition is missing or the disposition is not below 6; otherwise SDir_Utf8ToWide fills a wide path and the function returns the handle from delayload_kernel32_CreateFileW.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042a460",
+          "detail": "SDir_Utf8ToWide produces the wide path and delayload_kernel32_CreateFileW supplies the returned handle; the failed argument check returns 0xffffffff."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,290 @@
+{
+  "batch": "wave10-13",
+  "functions": [
+    {
+      "addr": "0x004aff30",
+      "size": 23,
+      "name": "StationeryInfo_FreeArray",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the StationeryInfo pointer block at this+8 through FUN_00646430 when it is nonzero and returns; a null block skips the free and there is no other result.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUStationeryInfo@@", "detail": "The only branch frees the pointer at this+8 with this record name and size 0xfffffffe."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aff50",
+      "size": 56,
+      "name": "StationeryInfo_Destroy",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the StationeryInfo pointer block at this+8 when it is nonzero, frees this through FUN_00646430 with the delete tag when bit 0 of the flag is set, and returns this; a clear flag leaves the object allocated.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUStationeryInfo@@", "detail": "The buffer at this+8 is freed with this record name before the flag is tested."},
+        {"kind": "string", "at": "delete", "detail": "Bit 0 of the flag frees this with the delete tag and size 0xffffffff, and the function returns this."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b0330",
+      "size": 133,
+      "name": "StationeryInfo_Resize",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new count and asks FUN_00646320 for that many StationeryInfo pointers; a null result allocates with FUN_006462e0, copies the lesser of the old and new counts, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUStationeryInfo@@", "detail": "Both the resize and the fresh allocation pass this record name, and each copied slot is one pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b03c0",
+      "size": 226,
+      "name": "MailboxItemInfo_Grow",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When capacity is below the current count plus the added count, rounds that sum by the stored step or by the power-of-two step capped at 0x40, then reallocates that many MailboxItemInfo pointers through FUN_00646320, falling back to FUN_006462e0, a copy, and FUN_00646430; a fit returns without allocating.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUMailboxItemInfo@@", "detail": "The rounded count times 4 is passed to FUN_00646320 and, if that returns 0, to FUN_006462e0, both with this record name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b04b0",
+      "size": 57,
+      "name": "MailboxItemInfo_GrowthStep",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the mailbox-item growth step, the highest power of two at most the count, or 1 when the count is 0, while the count is below 0x40; otherwise stores 0x40 at this+0xc and returns 0x40.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b04b0", "detail": "The MailInfo rebuild calls this with 8 when the mailbox grain is 0, then rounds 8 up and passes that capacity to the MailboxItemInfo resize."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b04f0",
+      "size": 133,
+      "name": "MailboxItemInfo_Resize",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new count and asks FUN_00646320 for that many MailboxItemInfo pointers; a null result allocates with FUN_006462e0, copies the lesser of the old and new counts, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUMailboxItemInfo@@", "detail": "Both the resize and the fresh allocation pass this record name, and each copied slot is one pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b0f40",
+      "size": 50,
+      "name": "ChatBubbleFrame_DestroyFreeList",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "While the free-list head at DAT_00b6f06c is a real pointer, calls its virtual destructor with 0 and frees the node through FUN_00646430 as CGChatBubbleFrame, then stores 0 at DAT_00b6effc; a tagged or null head only clears that flag.",
+      "evidence": [
+        {"kind": "string", "at": ".?AVCGChatBubbleFrame@@", "detail": "Each real free-list node is freed with this class name after the virtual call with 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b22e0",
+      "size": 188,
+      "name": "SpellBook_FreeSkillInfo",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Deletes each SpellBookSkillInfo in the table at DAT_00b71160, frees that pointer array, clears the tab counts, frees the buffer at DAT_00b710f8 through FUN_00423510 when it is set, and frees the array at DAT_00b700ac; a zero count skips the per-slot delete and a null array skips its free.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUSpellBookSkillInfo@@", "detail": "After each occupied slot is deleted, the pointer table itself is freed with this record name."},
+        {"kind": "string", "at": "delete", "detail": "Each nonzero skill pointer is freed with the delete tag before the table counts are cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5380",
+      "size": 15,
+      "name": "Tutorial_ClearTimers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_004b58e0, which frees every live TUTORIALTIMER node and clears the ProcessTutorialTimers flag, then clears one handler slot through FUN_005ab670 and returns; there is no other branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b5380", "detail": "The body calls FUN_004b58e0 and then FUN_005ab670, and FUN_004b58e0 walks the timer list tagged TUTORIALTIMER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6c50",
+      "size": 311,
+      "name": "UIBindings_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Builds the binding manager on this by installing the hash sentinel and the vtable at +8, initializing four child maps of stride 0x28 from +0x30, and clearing the header and tail, draining a live hash through FUN_004b8900 or FUN_004b88c0 first; it finishes that init and has no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b6c50", "detail": "The UIBindings allocator stores this result at DAT_00b71290, and the four child loops call FUN_004b9b20, FUN_004b9340, and FUN_004b88c0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ba1d0",
+      "size": 71,
+      "name": "RaidInfo_FreeMembers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Clears two handler slots through FUN_005ab670, deletes each of the 40 raid-member pointers at DAT_00b712a8 through FUN_00646430, stores 0 in those slots, and returns; a null slot skips that delete.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "The 0xa0-byte walk frees each nonzero pointer with the delete tag and then stores 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bc7b0",
+      "size": 40,
+      "name": "PetInfo_ClearHandlers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "structural",
+      "summary": "Clears four pet-info handler slots through FUN_005ab670 and returns; each call zeros one callback slot on the client object, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004bc7b0", "detail": "The body is four FUN_005ab670 calls, matching the four FUN_005ab650 calls that follow the pet-guid clear beside PetInfo_SetPetTarget."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bfcf0",
+      "size": 37,
+      "name": "TradeFrame_ReleaseItemLocks",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Walks the seven trade-item guid pairs at DAT_00b716d0 and calls FUN_00495420 for each nonzero pair, which clears bit 0 at the looked-up object plus 0x314 and fires FUN_00703e50, then returns; a zero guid skips that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004bfcf0", "detail": "The walk stops at DAT_00b71708 and passes each nonzero pair to FUN_00495420."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Trade statuses 3, 8, and 12 call 0x004bfcf0 before the trade window is closed."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bfd70",
+      "size": 65,
+      "name": "TradeFrame_CloseErrorId",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0xc0 or 0xc1 for reason 4, 0xc2 or 0xc3 for reason 0x11, and 0xd3 or 0x1d1 for reason 0x1c, with the second argument selecting the higher id, and otherwise returns the id from FUN_00622630.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004bfd70", "detail": "Reasons 4, 0x11, and 0x1c return before FUN_00622630, and the second argument chooses between each pair of ids."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Trade status 12 calls 0x004bfd70 and posts that return, and a zero second argument on the 0x1c path yields 0xd3."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c3e90",
+      "size": 20,
+      "name": "Prize_ClearHandlers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "structural",
+      "summary": "Clears two prize handler slots through FUN_005ab670 and returns; each call zeros one callback slot on the client object, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c3e90", "detail": "The body is two FUN_005ab670 calls, matching the two FUN_005ab650 calls in the prize init beside Prize_ClearPendingPair."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c4c50",
+      "size": 20,
+      "name": "Minigame_ClearHandlers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "structural",
+      "summary": "Clears two minigame handler slots through FUN_005ab670 and returns; each call zeros one callback slot on the client object, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c4c50", "detail": "The body is two FUN_005ab670 calls, matching the two FUN_005ab650 calls in the init that sits ahead of MakeMinigameMove."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c55b0",
+      "size": 155,
+      "name": "WorldStateUI_Shutdown",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears DAT_00b71ebc, unlinks the world-state chain through FUN_004c6450 and FUN_004c6410, calls the bucket virtual at DAT_00b71eac, frees the UI-id array at DAT_00b71e7c, and zeros that header; a tagged head, a zero bucket count, or a null array skips only that part.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c55b0", "detail": "GetWorldStateUIInfo reads the count at DAT_00b71e78 and the ids at DAT_00b71e7c, which this function frees and then clears."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c6e30",
+      "size": 10,
+      "name": "InvAlert_ClearHandler",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "structural",
+      "summary": "Clears one inventory-alert handler slot through FUN_005ab670 and returns; that call zeros the callback slot on the client object, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c6e30", "detail": "The body is one FUN_005ab670 call, and the preceding function frees the INV_ALERT_STATUS array before this slot is cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9fb0",
+      "size": 50,
+      "name": "MeetingStoneInfo_ClearHandlers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "structural",
+      "summary": "Clears five meeting-stone handler slots through FUN_005ab670 and returns; each call zeros one callback slot on the client object, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c9fb0", "detail": "The body is five FUN_005ab670 calls, matching the five FUN_005ab650 calls that clear DAT_00b72038 ahead of the MeetingStoneInfo sends."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ca1c0",
+      "size": 98,
+      "name": "MeetingStone_SendInfo",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x296 through FUN_00418190, sends the empty store with TheSendFanIn, and calls the buffer cleanup when the store id is not -1; that id starts at 0, so the cleanup runs unless the send stores -1, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004ca1c0", "detail": "FUN_00418190 is called with 0x296, TheSendFanIn follows, and the cleanup runs when the first buffer dword is not -1."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_MEETINGSTONE_INFO is opcode 0x0296 and is an empty client send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004caaf0",
+      "size": 20,
+      "name": "StableInfo_ClearHandlers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "structural",
+      "summary": "Clears two stable-info handler slots through FUN_005ab670 and returns; each call zeros one callback slot on the client object, and there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004caaf0", "detail": "The body is two FUN_005ab670 calls, matching the two FUN_005ab650 calls beside StableInfo_ZeroCurrentPet0x19."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cc300",
+      "size": 284,
+      "name": "AuctionHouse_FreeRows",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Clears eight handler slots through FUN_005ab670, deletes the 50 browse, owner, and bid row pointers, deletes each OutbidItemInfo, frees that pointer array, and zeros the outbid header; a null pointer skips its delete and a null array skips the array free.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUOutbidItemInfo@@", "detail": "After the outbid entries are deleted, the pointer table at DAT_00b72594 is freed with this record name."},
+        {"kind": "string", "at": "delete", "detail": "The 50-slot walk deletes the three row pointers, and the outbid walk deletes each occupied entry, all with the delete tag."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d07d0",
+      "size": 57,
+      "name": "OutbidItemInfo_GrowthStep",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the outbid-list growth step, the highest power of two at most the count, or 1 when the count is 0, while the count is below 0x40; otherwise stores 0x40 at this+0xc and returns 0x40.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d07d0", "detail": "AuctionHouse_AppendOutbidPair calls this when the outbid grain is 0, then rounds the doubled count and resizes the OutbidItemInfo table."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004c1c50", "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."}
+  ]
+}

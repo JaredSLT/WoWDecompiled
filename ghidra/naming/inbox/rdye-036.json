@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-036",
+  "functions": [
+    {
+      "addr": "0x007da9a0",
+      "size": 25,
+      "name": "thunk_FT_Mem_FreeAndClear_OneArg25",
+      "module": "",
+      "confidence": "structural",
+      "summary": "This one-argument thunk passes its argument to FT_Mem_FreeAndClear and returns void, with no other store or error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007da9a0",
+          "detail": "The body is a single call to FT_Mem_FreeAndClear of the only argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007db3a0",
+      "size": 205,
+      "name": "Raster_RelinkProfilesInsertYTurns",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the profile count at +0x58 is below 2 it stores 0 at +0x60 and returns 0; otherwise it rewrites each profile link and offset, and Raster_InsertYTurn makes it return 1 if either call is nonzero, else 0 when the chain ends.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007db3a0",
+          "detail": "Count below 2 stores 0 at +0x60; each node stores next at +4 and adjusted offset at +8 before two Raster_InsertYTurn calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dbe90",
+      "size": 118,
+      "name": "Raster_BezierDown",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Negates the control deltas on the current profile, calls Raster_BezierUp with negated extents, and if byte +0x5a clears it negates the y stored through +0x5c, then restores the first delta and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007dbe90",
+          "detail": "Three or four deltas are negated, Raster_BezierUp is called with negated y arguments, then the first delta is negated again."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dc460",
+      "size": 76,
+      "name": "WalkList_SortAscendingByHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WalkListCopyPtrAdvanceCount, then walks the list at *param and swaps a node forward while its key is smaller than the previous node, returning when the next pointer is null.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007dc460",
+          "detail": "After WalkListCopyPtrAdvanceCount, a smaller *next is spliced ahead of the current node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dc580",
+      "size": 47,
+      "name": "PointList_ZeroOrWriteMinMaxOnTag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores four zeros in the output record and calls PointList_WriteMinMax only when param_2+0x48 equals param_1+0x18; otherwise the zeros remain and it returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dc580",
+          "detail": "Four dwords of the output are stored as 0, then PointList_WriteMinMax runs only on a matching tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dc5b0",
+      "size": 384,
+      "name": "Raster_RenderOutlineIntoBits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 6 when the tags at param_2+0x48 and param_1+0x18 differ and 0x13 for the mismatched renderer pointer; otherwise PointList_AddXY and PointList_WriteMinMax size the span, FT_Mem_FreeAndClear drops a flagged buffer, FT_Mem_AllocZero allocates it, and the callback at +0x40 renders, storing 0x62697473 on success and returning that code.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dc5b0",
+          "detail": "Early returns are 6 and 0x13; success stores pitch, rows, pixel mode, flag bit 1, and 0x62697473 at param_2+0x48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dc9f0",
+      "size": 162,
+      "name": "RasterPool_AllocTwoSetDeadbeef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the third argument at slot 8, and FT_Mem_AllocZero fills slots 6 and 7; on success it clears the counts, stores the second argument and 0xdeadbeef, installs four callbacks, and returns 0, otherwise FT_Mem_FreeAndClear releases the first block and the alloc error is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dc9f0",
+          "detail": "Success stores 0xdeadbeef at slot 3 and four function pointers; failure calls FT_Mem_FreeAndClear and returns the alloc result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dcbd0",
+      "size": 55,
+      "name": "RasterPool_FreeThreeIfDeadbeef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the dword at +0xc equals 0xdeadbeef, three FT_Mem_FreeAndClear calls release the buffers and that dword is stored as 0; otherwise it returns without freeing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dcbd0",
+          "detail": "The compare is the 0xdeadbeef bit pattern; on match three FT_Mem_FreeAndClear calls run and +0xc is stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dcc70",
+      "size": 228,
+      "name": "Span_ScanWordOrBracketToken",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the three-dword result, calls SkipSpaceTabCrLfInSpan, then stores a bare word as kind 1 or a nested paren, bracket, or brace span as kind 2 or 3, and a missing closer zeros the result before the cursor is advanced; it returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dcc70",
+          "detail": "Kind 2 is parentheses, kind 3 is brackets or braces, kind 1 is a word; a zero end pointer clears the start and kind."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dd240",
+      "size": 8,
+      "name": "thunk_ParseSignedDecimalFromSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "This thunk calls ParseSignedDecimalFromSpan and returns that result, with no extra store or error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007dd240",
+          "detail": "The body is a single call to ParseSignedDecimalFromSpan."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dd400",
+      "size": 122,
+      "name": "GlyphLoad_BindOutlineCopyVtable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the two flag bytes, copies the owner and outline base, calls Outline_ZeroCountsAndCopy when the outline argument is set, copies two optional fields, zeros six counters, and copies eight function pointers; it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dd400",
+          "detail": "Flags at +0x50 and +0x51 are stored, Outline_ZeroCountsAndCopy runs for a nonzero outline, and eight pointers are copied from PTR_FUN_0081fc18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007df6d0",
+      "size": 37,
+      "name": "SfntModule_InvokeVtable20OrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls sfnt_FindModuleByName and, when the module is non-null, returns the result of vtable slot +0x20; a null module returns 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007df6d0",
+          "detail": "sfnt_FindModuleByName null returns 0; otherwise the call through vtable+0x20 is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e0d70",
+      "size": 105,
+      "name": "GlyphLoad_BindOutlineZeroCounts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the two flag bytes, copies the owner and outline base, calls Outline_ZeroCountsAndCopy when the outline argument is set, copies two optional fields, and zeros six counters; it returns void and does not copy a function table.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e0d70",
+          "detail": "Same outline binding stores as the vtable variant, but it stops after zeroing six counters and never copies function pointers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e0e10",
+      "size": 116,
+      "name": "Glyph_CopyCachedRangeMetrics",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses the base record at +0xe0, or the slot chosen by LookupCachedOrScannedRangeByte when the flag at +0x310 is set, copies four metric dwords, and stores the Return6b46bOr8000By4d8And846c result at +0x318; it returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e0e10",
+          "detail": "Stores +0x228, +0x22c, the Return6b46bOr8000By4d8And846c result, and +0x208/+0x20c into the glyph record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e2850",
+      "size": 310,
+      "name": "MulFix_ScaleSnapDeltaBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies 0x24 dwords, Fixed16_MulFix scales the counted rows and five delta pairs, snaps steps below 0x20 to 0 and larger steps onto 0x20 or 0x40 grids with the source sign, then stores the two arguments at +0x124 and +0x128 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e2850",
+          "detail": "Fixed16_MulFix results are stored into the copied block; the two trailing arguments are stored at +0x124 and +0x128."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e3430",
+      "size": 693,
+      "name": "Contour_BuildModePairBandRecords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "StoreModePairIntoRecord1cAnd20 runs before each pass while 0xe-dword band records are filled from linked contours and the count is stored at +0x40 and then +0x48; it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e3430",
+          "detail": "Each emitted record is 0xe dwords and the written count is stored through the pointer that starts at param+0x40."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e3780",
+      "size": 390,
+      "name": "Contour_LinkClosestOppositeRecords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "StoreModePairIntoRecord1cAnd20 runs before each of two passes that store the closest opposite 0xe-dword record and then clear links whose back-pointer does not match; it returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e3780",
+          "detail": "A chosen neighbor stores the distance and pointer, increments the neighbor link count, then unmatched back-links are stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e3910",
+      "size": 24,
+      "name": "thunk_FT_Mem_FreeAndClear_OneArg24",
+      "module": "",
+      "confidence": "structural",
+      "summary": "This one-argument thunk passes its argument to FT_Mem_FreeAndClear and returns void, with no other store or error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e3910",
+          "detail": "The body is a single call to FT_Mem_FreeAndClear of the only argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e3e40",
+      "size": 690,
+      "name": "MulFix_InsertSortSpanGroups",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fixed16_MulFix scores each 0x38-byte record against a 0x10 cap and inserts or shifts a 0x30-byte group, then the direction and side links are stored, and the pass repeats for the second array pair; it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e3e40",
+          "detail": "Fixed16_MulFix decides insert versus shift; the group count and a direction of 4, the pass id, its negation, or 0 are stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4100",
+      "size": 291,
+      "name": "MulFix_PickNearestOfFiveSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks 0x30-byte records and Fixed16_MulFix keeps the smaller score among five candidates at param_2+0x6c, storing the winning pointer at +0x2c when one exists; it returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e4100",
+          "detail": "Fixed16_MulFix scores are capped at 0x10 and the winning candidate pointer is stored at record+0x2c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e44f0",
+      "size": 150,
+      "name": "SnapDelta_StoreSignedStep18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ReturnNearestOrClampBy21 turns the absolute delta at +0x14 into a step that is clamped or biased by the flag at param_1+4 and by param_4, then sign times that step plus the base at +0x18 is stored at param_3+0x18; it returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e44f0",
+          "detail": "The only store is sign times the ReturnNearestOrClampBy21 step plus param_2+0x18 into param_3+0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4c30",
+      "size": 21,
+      "name": "thunk_FT_Mem_FreeAndClear_SecondArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "This thunk ignores its first argument, passes the second to FT_Mem_FreeAndClear, and returns void with no other store or error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e4c30",
+          "detail": "The body is a single FT_Mem_FreeAndClear call of the second argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e5670",
+      "size": 260,
+      "name": "BuildOrthonormalFrameFromVec3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies three floats, scales them to unit length, builds a side vector, calls NormalizeTwoFloatsInPlace unless the product is within the small epsilon in which case it stores the unit axis, then writes the cross product into the next three slots and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007e5670",
+          "detail": "NormalizeTwoFloatsInPlace runs only above the epsilon; otherwise slots 4 through 6 become 0, 1, 0, and slots 8 through 10 receive the cross product."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ec990",
+      "size": 174,
+      "name": "Expat_DtdInitPoolsAndHashes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Expat_StringPool_Init on the two pools and ClearFourFieldsAndStoreCallback on five tables, then zeros the remaining counters and sets the byte at +0x80 to 1; it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007ec990",
+          "detail": "Pools at +0x50 and +0x68 are inited, five hash headers are cleared, and byte +0x80 is stored as 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ecb90",
+      "size": 195,
+      "name": "Expat_DtdReleaseTablesAndPools",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks entries with SetCursorSpanToBasePlusCountTimes4 and ReturnNextNonzeroDwordOrZero and frees a nonzero +0x10 payload through the callback at param_2+0x14, then ReleaseSlotsAndBaseViaCallback8 and ReleaseTwoChainsViaCallback8 drop the tables and pools, and if param_2+0x284 is 0 the same callback frees the pointers at +0xb8 and +0xa4; it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007ecb90",
+          "detail": "ReturnNextNonzeroDwordOrZero drives the free loop; five ReleaseSlotsAndBaseViaCallback8 calls and two ReleaseTwoChainsViaCallback8 calls follow."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

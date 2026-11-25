@@ -1,0 +1,489 @@
+{
+  "batch": "wave10-08",
+  "functions": [
+    {
+      "addr": "0x004ba0b0",
+      "size": 136,
+      "name": "RaidInfo_InitRoster",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Registers the two RaidInfo packet handlers through FUN_005ab650, zeroes the roster counters, the eight target guids, and the ready-check timer, and allocates forty 0x160-byte member rows through FUN_006462e0; it returns nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004ba0b0",
+          "detail": "Two FUN_005ab650 calls, then forty FUN_006462e0 allocations of 0x160 bytes while the index steps by 4 below 0xa0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x321 handler 0x4ba220 and opcode 0x322 handler 0x4ba360 are both registered from 0x4ba0b0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ba220",
+      "size": 313,
+      "name": "RaidInfo_ReadTargetUpdate",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x321 by clearing the eight target guids when TheByteReader's first byte is nonzero, then stores each index below 8 with its guid and notifies the old and new units through FUN_00608a90, and returns 1 after FUN_00703e50; an index of 8 or more skips that slot.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004ba220",
+          "detail": "A nonzero first byte clears eight guids, then each later index byte below 8 replaces one slot and FUN_00608a90 runs on the old and new units."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x321 is handled by 0x4ba220, registered from 0x4ba0b0."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "Raid target opcode 0x0321 carries an update-type byte and then index-and-guid pairs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ba550",
+      "size": 150,
+      "name": "RaidInfo_ClearRoster",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the member count is nonzero, posts message 0x195 through FUN_00496720, clears the count, and calls FUN_00703e50, then clears the eight target guids and notifies each live unit through FUN_00608a90 before a second FUN_00703e50; it returns nothing, and a zero count skips the message.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004ba550",
+          "detail": "A nonzero member count calls FUN_00496720 with 0x195 and zeroes the count before the eight target guids are cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ba5f0",
+      "size": 1754,
+      "name": "RaidInfo_ApplyRoster",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Rebuilds the raid rows from the caller guid and flag arrays, posts 0x194, 0x196, and 0x197 through FUN_00496720, sends 0x27f through TheSendFanIn for each added guid TheTypedLookup misses and 0x321 with byte 0xff when the raid was empty, calls FUN_00703e50 when no name is missing, and returns nothing; a leader ready-check after someone leaves calls FUN_004bb310.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004ba5f0",
+          "detail": "Joined names get message 0x196, removed names get 0x197, an empty old raid gets 0x194, a missed new guid is sent as opcode 0x27f, and a previously empty raid sends opcode 0x321 with byte 0xff."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_REQUEST_PARTY_MEMBER_STATS is 0x027f and is a guid, and raid-target opcode 0x0321 uses byte 0xff to request the current icons."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004baf30",
+      "size": 151,
+      "name": "RaidInfo_MatchMemberSummon",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the guid is a live raid member's charm, or its summon when that charm guid is zero, or the cached guid at member plus 0x90 when the member is missing and flag bit 0 is set; a zero guid, an empty raid, or no match returns 0, and TheTypedLookup chooses the live path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004baf30",
+          "detail": "The member guid itself is not compared; a live hit uses the view guid at plus 0, or plus 8 when that guid is zero, and a miss uses member plus 0x90 only with flag bit 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_CHARM is the view guid at plus 0 and UNIT_FIELD_SUMMON is the next guid at plus 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bafd0",
+      "size": 164,
+      "name": "RaidInfo_MatchMemberOrSummon",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the guid equals a raid-member guid, that member's charm or its summon when the charm is zero, or the cached guid at plus 0x90 for a missing member with flag bit 0; TheTypedLookup selects the live path, and a zero guid or an empty raid returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004bafd0",
+          "detail": "The member record guid is tested first, then the same charm-or-summon and offline plus 0x90 tests as the summon-only matcher."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_CHARM is the view guid at plus 0 and UNIT_FIELD_SUMMON is the next guid at plus 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bcea0",
+      "size": 195,
+      "name": "PetInfo_SpellAuraActive",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when TheTypedLookup finds the pet, the spell id is in range, the row dword at plus 0x1d8 is nonzero, and that id is one of the 48 auras at view plus 0xa4 with the low bit at plus 0x164 set; a missing pet, a null row, or no aura match returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004bcea0",
+          "detail": "The aura walk stops at index 0x30 and tests the low bit of the nibble at view plus 0x164."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_AURA is 48 ints at field 0x02F, view plus 0xa4, and UNIT_FIELD_AURAFLAGS starts at view plus 0x164."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bd840",
+      "size": 324,
+      "name": "PetInfo_SendRename",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When TheTypedLookup finds a pet owned by TheActivePlayerGetter and UNIT_FIELD_FLAGS bit 0x10 is set, formats the name and sends opcode 0x177 through TheSendFanIn, then frees the store unless its first dword is -1, and returns nothing; a missing pet, another owner, a clear bit, or an empty name returns after FUN_00496720 with 0xf3, 0xf4, 0xf5, or 0xf6.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004bd840",
+          "detail": "Opcode 0x177 is written with the pet guid and the formatted name only after the owner guid matches and the flag byte at view plus 0xa0 has bit 0x10."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_PET_RENAME is 0x0177 on 1.12 and carries the pet guid and the name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be500",
+      "size": 114,
+      "name": "PetCanBeAbandoned",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through FUN_006f3810 and returns 1 when TheTypedLookup finds a pet owned by TheActivePlayerGetter with UNIT_FIELD_FLAGS bit 0x20 set; otherwise FUN_006f37f0 pushes nil and it still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004be500",
+          "detail": "The same owner test as the rename sender, using bit 0x20 of the flag byte at view plus 0xa0 instead of bit 0x10."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The byte at view plus 0xa0 is the low byte of UNIT_FIELD_FLAGS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be580",
+      "size": 114,
+      "name": "PetCanBeRenamed",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through FUN_006f3810 and returns 1 when TheTypedLookup finds a pet owned by TheActivePlayerGetter with UNIT_FIELD_FLAGS bit 0x10 set; otherwise FUN_006f37f0 pushes nil and it still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004be580",
+          "detail": "Bit 0x10 of the flag byte at view plus 0xa0 is the same bit PetInfo_SendRename requires before opcode 0x177."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The byte at view plus 0xa0 is the low byte of UNIT_FIELD_FLAGS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be670",
+      "size": 141,
+      "name": "HasPetUI",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 when TheTypedLookup finds a pet whose type bit 4 is clear and UNIT_FIELD_PETNUMBER is nonzero, then pushes 1.0 or nil from FUN_006116e0 and returns 2; a missing pet, type bit 4, or a zero pet number pushes nil and then nil.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004be670",
+          "detail": "Every path returns 2: the success path pushes 1.0 and then the FUN_006116e0 result, and the reject path pushes nil twice."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_PETNUMBER is field 0x08B, the dword at view plus 0x214."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be700",
+      "size": 134,
+      "name": "GetPetLoyalty",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes the PetLoyalty row string through FUN_006f3890 and returns 1 when TheTypedLookup finds the pet, FUN_006116e0 accepts it, and byte 1 of UNIT_FIELD_BYTES_1 indexes a row; a missing pet, a failed check, a zero byte, or a null row pushes nil through FUN_006f37f0 and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004be700",
+          "detail": "The byte at view plus 0x211 indexes the PetLoyalty id table freed by PetLoyalty_FreeTable, and FUN_006f3890 runs only for a nonzero row."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Byte 1 of UNIT_FIELD_BYTES_1 is pet loyalty, at view plus 0x211."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "PetLoyalty is an id plus a localized name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be790",
+      "size": 166,
+      "name": "GetPetTrainingPoints",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes the high and low ushorts of UNIT_TRAINING_POINTS through FUN_006f3810 and returns 2 when FUN_006116e0 accepts the pet; a missing pet from TheTypedLookup or a failed check pushes two zeros and still returns 2.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004be790",
+          "detail": "The success path pushes the ushort at view plus 0x23e and then the ushort at view plus 0x23c."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_TRAINING_POINTS is field 0x095, type TWO_SHORT, at view plus 0x23c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be840",
+      "size": 180,
+      "name": "GetPetExperience",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Pushes UNIT_FIELD_PETEXPERIENCE and UNIT_FIELD_PETNEXTLEVELEXP through FUN_006f3810 and returns 2 when FUN_006116e0 accepts the pet; a missing pet from TheTypedLookup or a failed check pushes two zeros and still returns 2.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004be840",
+          "detail": "The success path pushes the uint at view plus 0x21c and then the uint at view plus 0x220."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui-script.md",
+          "detail": "GetPetExperience returns current XP and the XP required for the next level."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_PETEXPERIENCE is field 0x08D and UNIT_FIELD_PETNEXTLEVELEXP is field 0x08E."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be900",
+      "size": 268,
+      "name": "GetPetHappiness",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Pushes the count of PetPersonality thresholds UNIT_FIELD_POWER5 has reached and, when that count is nonzero, the two floats beside it, returning 3 when FUN_006116e0 accepts the pet; a zero count or a failed lookup, check, or row still returns 3 after FUN_006f3810 pushes 100 and 0, and the failed path pushes nil through FUN_006f37f0 first.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "0x004be900 is the Lua function GetPetHappiness: creature plus 0x24 selects the PetPersonality row, a missing row falls back to row 1, and three thresholds are compared with UNIT_FIELD_POWER5."
+        },
+        {
+          "kind": "assert",
+          "at": "0x004be900",
+          "detail": "A nonzero count returns 3 after the count and the two floats; every other path returns 3 after 100 and 0, with nil pushed only on the failed path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bea10",
+      "size": 243,
+      "name": "GetPetFoodTypes",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Walks ItemPetFood rows for a pet FUN_006116e0 accepts and pushes each name whose bit is set in the CreatureFamily food mask at plus 0x1c, returning that count; a missing pet from TheTypedLookup, a failed check, or no family row returns 0 and pushes nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004bea10",
+          "detail": "Each ItemPetFood record is 0x28 bytes, and bit (id minus 1) of the CreatureFamily dword at plus 0x1c selects a FUN_006f3890 push."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui-script.md",
+          "detail": "GetPetFoodTypes returns several food-type strings."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "CreatureFamily stores the pet food mask before its localized name, and ItemPetFood is an id plus a localized name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004beb10",
+      "size": 119,
+      "name": "PetInfo_PushCreatureFamily",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes one CreatureFamily string through FUN_006f3890 and returns 1 when TheTypedLookup finds the pet, FUN_006116e0 accepts it, and FUN_006055e0 indexes a row; otherwise FUN_006f37f0 pushes nil and it returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004beb10",
+          "detail": "FUN_006055e0 supplies the id into the CreatureFamily table freed by CreatureFamily_FreeTable, and a nonzero row is the only path that calls FUN_006f3890."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "CreatureFamily rows carry a localized name and an icon file after the pet food mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d5290",
+      "size": 200,
+      "name": "ReputationInfo_InitFactions",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Registers five faction opcodes through FUN_005ab650, grows the faction table to 0x61 through FUN_004d6ce0 when the count is not already 0x61, allocates one 0x14-byte record per slot and thirty-two 8-byte records through FUN_006462e0, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004d5290",
+          "detail": "Five FUN_005ab650 calls, then 0x61 records of 0x14 bytes and a loop that allocates 8 bytes thirty-two times."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcodes 0x122, 0x123, 0x124, 0x2a5, and 0x313 are registered from 0x4d5290."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501130",
+      "size": 241,
+      "name": "QuestFrame_CloseGiver",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the giver guid is nonzero and the second argument is nonzero, TheTypedLookup finds the giver and sends opcode 0x276 with that guid and byte 3 through TheSendFanIn, freeing the store unless its first dword is -1, and when the first argument is zero it clears the giver and calls FUN_004931c0 and FUN_00703e50; a zero giver returns without a send.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00501130",
+          "detail": "Opcode 0x276, the giver guid, and byte 3 are sent only when the second argument is nonzero and the lookup hits; a zero first argument clears the giver guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "0x00501130 sends opcode 0x0276 with the guid pair at 0x00be0810 and 0x00be0814, then byte 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00502230",
+      "size": 212,
+      "name": "GetQuestBackgroundMaterial",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes the PageTextMaterial name through FUN_006f3890 and returns 1 when the quest giver's type bit 1 yields a FUN_0055ba30 record plus 0x1a4 in range, or type bit 5 yields a FUN_005f5950 id in range; a missing giver, any other type, or a bad id pushes nil through FUN_006f37f0 and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00502230",
+          "detail": "The id is the item record plus 0x1a4 when type bit 1 is set, or the FUN_005f5950 result when type bit 5 is set, and it indexes the table freed by PageTextMaterial_FreeTable."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "PageTextMaterial is an id and a name string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00506f70",
+      "size": 298,
+      "name": "QuestTextParser_ExpandTokens",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Copies the marked text into the caller buffer, expanding each token through FUN_005070a0, and returns true when every token expands; a failed token appends the fallback bytes and makes the return false, and a missing unit uses FUN_0055f080 for the name.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00506f70",
+          "detail": "FUN_005070a0 expands each marker, a zero result appends the fallback bytes and forces a false return, and a missed lookup uses FUN_0055f080 as the name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00524cd0",
+      "size": 308,
+      "name": "PortraitButton_DropReady",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Walks the portrait-watch list and, when TheTypedLookup misses the unit or both model pointers are null and the follow-up checks pass, unlinks the node onto the free list and calls FUN_00515e50 twice; it returns nothing when FUN_0058a260 or FUN_0058a280 is zero, and any other node stays linked.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00524cd0",
+          "detail": "A dropped node is unlinked from the active list, pushed onto the free list, and passed to FUN_00515e50 twice; a node that fails the compound test stays linked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00524e10",
+      "size": 321,
+      "name": "PortraitButton_WatchGuid",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns the existing portrait-watch node when the guid is already listed; otherwise FUN_006462e0 allocates 0x10 bytes when the free list is empty, the node is linked and the guid stored, the matching hash byte is set, and the hash index is returned, which may be 0xffffffff, and a null allocation is still written.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00524e10",
+          "detail": "A matching guid at node plus 8 returns that node; the insert path allocates 0x10 bytes at PortraitButton.cpp line 0xc4, stores the guid, and returns the hash index."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

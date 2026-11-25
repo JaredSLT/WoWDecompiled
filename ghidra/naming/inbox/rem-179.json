@@ -1,0 +1,239 @@
+{
+  "batch": "rem-179",
+  "functions": [
+    {
+      "addr": "0x007391a0",
+      "size": 47,
+      "name": "Bz2_bzwrite",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007384b0 to compress param_3 bytes from the buffer into the bzFile and overwrites the status slot; returns the original length when that status is 0 and returns -1 on any other status.",
+      "evidence": [{"kind": "stores", "at": "0x007391a0", "detail": "Saves the length, calls FUN_007384b0, and returns that length only when the written status is 0, else -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007391e0",
+      "size": 100,
+      "name": "Bz2_bzclose",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes a bzFile by FUN_00738990 when the write flag at +0x4e4 is clear, otherwise FUN_00738630 and a second abandon call if the status is nonzero, then FUN_0073f285 unless the FILE is a standard iob slot; returns void.",
+      "evidence": [{"kind": "stores", "at": "0x007391e0", "detail": "Branches on the byte at param+0x4e4, retries FUN_00738630 with flag 1 when the status is nonzero, and skips FUN_0073f285 for the two standard FILE pointers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00739290",
+      "size": 487,
+      "name": "Bz2_compressBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Folds the block checksum into the combined word, calls FUN_0073d450, then emits the block header, checksum, origin, and MTF tables through Bz2_BsPutUChar, Bz2_BsPutUInt32, FUN_00739560, and Bz2_SendMtfValues; on the last-block flag it writes the trailer and drains the bit buffer, and returns with no value.",
+      "evidence": [{"kind": "stores", "at": "0x00739290", "detail": "Updates the two checksum dwords, calls FUN_0073d450 only when the block count is positive, and on the last-block argument stores shifted bit-buffer bytes while decrementing the bit count by 8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00739560",
+      "size": 456,
+      "name": "Bz2_generateMTFValues",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After FUN_00739730, walks the block and stores move-to-front symbols plus run codes 0 and 1 into the MTF buffer, counting each symbol at +0x278; returns void after appending the end symbol and storing the MTF length at +0x274.",
+      "evidence": [{"kind": "stores", "at": "0x00739560", "detail": "Stores shorts 0 or 1 for run bits, increments frequency dwords at +0x278, and writes the final MTF count to +0x274."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073d450",
+      "size": 315,
+      "name": "Bz2_blockSort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sorts a block with FUN_0073dca0 when the block is at least 10000 bytes and the budget stays nonnegative, otherwise with FUN_0073d590, then stores the index of pointer 0 at +0x1c; FUN_00736d60 runs if that index stays -1, and the function returns void.",
+      "evidence": [{"kind": "stores", "at": "0x0073d450", "detail": "Clamps the work factor to 1..100, calls FUN_0073dca0 or FUN_0073d590, and stores the first zero pointer index at +0x1c before FUN_00736d60 if it remains -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073d9c0",
+      "size": 562,
+      "name": "Bz2_fallbackQSort3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Three-way quicksorts index ranges by uint keys, calling InsertionSortIndicesByUintKeys when a span is 10 or less and FUN_00736d60 if the explicit stack passes 99; returns void once the stack drains.",
+      "evidence": [{"kind": "stores", "at": "0x0073d9c0", "detail": "Keeps a 100-deep lo/hi stack, swaps equal keys into the middle partition, and calls InsertionSortIndicesByUintKeys for spans of 10 or less."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073dca0",
+      "size": 1625,
+      "name": "Bz2_mainSort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the 65536 two-byte bucket counts, copies the 34-byte overshoot, places indices into buckets, then calls FUN_0073e300 for unsorted runs and FUN_00736d60 on an ordering failure; returns void, and a negative budget from FUN_0073e300 aborts the sort early.",
+      "evidence": [{"kind": "stores", "at": "0x0073dca0", "detail": "Zeros and prefix-sums 0x10001 frequency dwords, copies 0x22 overshoot bytes, and calls FUN_0073e300 while the budget pointer stays nonnegative."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073e300",
+      "size": 927,
+      "name": "Bz2_mainQSort3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Three-way quicksorts a pointer range by the byte at the current depth, using MedianOfThreeBytes as the pivot and FUN_0073e6a0 when the span is at most 20 or depth is at least 15; FUN_00736d60 runs if the stack exceeds 99, and a negative budget returns immediately.",
+      "evidence": [{"kind": "stores", "at": "0x0073e300", "detail": "Uses a 100-deep stack of lo, hi, and depth, partitions on MedianOfThreeBytes, and calls FUN_0073e6a0 unless both the span exceeds 0x13 and depth is below 15."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073ebf0",
+      "size": 738,
+      "name": "Bz2_HuffmanHeapCodeLengths",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a weight-heap from symbol frequencies, repeatedly merges the two lightest nodes, and stores each symbol's parent-chain length; FUN_00736d60 runs if the heap exceeds 0x103, and weights are halved and the heap rebuilt while any length exceeds the max.",
+      "evidence": [{"kind": "stores", "at": "0x0073ebf0", "detail": "Scales each frequency by 256, sifts a heap, and calls FUN_00736d60 when the node count exceeds 0x103 before writing parent-chain lengths."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f030",
+      "size": 25,
+      "name": "Crt_ctime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0073f125 on the time pointer and, when that returns nonzero, returns crt_asctime of that broken-down time; returns 0 when FUN_0073f125 returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0073f030", "detail": "Returns crt_asctime of the FUN_0073f125 result, or 0 when that callee returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f436",
+      "size": 175,
+      "name": "Crt_setvbuf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rejects a buffering mode other than 0, 4, or 0x40 and a size outside 2..0x7fffffff, then locks the FILE, flushes with FUN_00742341, frees the old buffer with __freebuf, and stores the new base, pointer, and size; returns -1 if _malloc fails and 0 after CRT_unlock_file otherwise.",
+      "evidence": [{"kind": "stores", "at": "0x0073f436", "detail": "Clears FILE flags with mask 0xc2f3, sets _IONBF with the 2-byte charbuf when mode bit 4 is set, and stores _cnt 0, _bufsiz, _base, and _ptr."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f574",
+      "size": 47,
+      "name": "Crt_fwrite",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks the FILE with FUN_00741d45, returns the item count from Crt_fwrite_nolock, and always unlocks with CRT_unlock_file; a short write is reported only by that callee's return value.",
+      "evidence": [{"kind": "callee", "at": "0x0073f574", "detail": "Brackets FUN_0073f5a3 with FUN_00741d45 and CRT_unlock_file and returns the callee result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f5a3",
+      "size": 266,
+      "name": "Crt_fwrite_nolock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes count times size bytes by Crt_memmove into the FILE buffer, FUN_007433af for a single byte, or FUN_007434c7 for a full buffer, flushing first with FUN_00742341; returns the requested count, or the partial count after setting flag 0x20 when a write returns -1 or a short count.",
+      "evidence": [{"kind": "stores", "at": "0x0073f5a3", "detail": "ORs FILE flag 0x20 and returns (requested - remaining) / size when FUN_007434c7 or FUN_007433af fails."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f914",
+      "size": 30,
+      "name": "Crt_fmod_FpremLoop",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reduces ST1 modulo ST0 by subtracting the truncated quotient, or by FUN_0074450c when DAT_0088391c is 1, and repeats while FPU status bit 0x400 is set; returns the remainder in ST1.",
+      "evidence": [{"kind": "callee", "at": "0x0073f914", "detail": "Loops on status bit 0x400 and uses FUN_0074450c only when DAT_0088391c equals 1, then returns ST1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007400d8",
+      "size": 13,
+      "name": "Crt_srand",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0040acbb for the per-thread data and stores the seed at offset 0x14; returns void with no local failure path.",
+      "evidence": [{"kind": "stores", "at": "0x007400d8", "detail": "Stores the argument at offset 0x14 of the FUN_0040acbb result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740679",
+      "size": 14,
+      "name": "Crt_mktime_ZeroFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the calendar pointer to FUN_00740687 with a second argument of 0 and returns that callee's result; an out-of-range year is reported only by FUN_00740687.",
+      "evidence": [{"kind": "callee", "at": "0x00740679", "detail": "Single call FUN_00740687(param, 0) with no other stores."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007419b9",
+      "size": 26,
+      "name": "Crt_UnwindRegNodeToState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00746eb1 with the registration node at +0x18, a zero cookie, the function info at +0x28, and the target state at +0x1c so that callee runs destructors down to that state; returns void.",
+      "evidence": [{"kind": "callee", "at": "0x007419b9", "detail": "Passes fields +0x18, +0x28, and +0x1c to FUN_00746eb1 with a constant 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741a27",
+      "size": 37,
+      "name": "Crt_CxxFrameHandler",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches a C++ exception by calling FUN_00746b5c with the registration fields at +0xc, +8, and +0x10 and two zero flags; returns void, and a bad magic or empty try map is handled only inside that callee.",
+      "evidence": [{"kind": "callee", "at": "0x00741a27", "detail": "Calls FUN_00746b5c(param_1, reg+0xc, param_3, 0, reg+8, reg+0x10, reg, 0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741a4c",
+      "size": 182,
+      "name": "Crt_CallSeTranslator",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs Crt_CatchGuardHandler as the local exception filter, calls FUN_0040acbb, and invokes the function pointer stored at offset 0x68; returns 0, and restores ExceptionList when the nested frame sets the unwind flag.",
+      "evidence": [{"kind": "stores", "at": "0x00741a4c", "detail": "Stores FUN_00741b02 as the handler, calls the code pointer at FUN_0040acbb()+0x68, and returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741b02",
+      "size": 109,
+      "name": "Crt_CatchGuardHandler",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On exception flags 0x66 stores 1 at the guard +0x24 and returns 1; otherwise calls FUN_00746b5c with a final flag of 1, calls crt_RtlUnwind_ClearUnwinding when +0x24 is still 0, and returns the result of the continuation at +0x18.",
+      "evidence": [{"kind": "stores", "at": "0x00741b02", "detail": "Stores 1 at param_2+0x24 when flags include 0x66; otherwise calls FUN_00746b5c and crt_RtlUnwind_ClearUnwinding before the indirect call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741b77",
+      "size": 123,
+      "name": "Crt_GetRangeOfTrysToCheck",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the 0x14-byte try-map entries backward from the count at +0xc and stores the first and last indexes whose range contains the state; returns the address of the first match, or calls FUN_00747445 if the count is -1 or the recorded range is inverted.",
+      "evidence": [{"kind": "stores", "at": "0x00741b77", "detail": "Compares the state with fields +4 and +8 of each 0x14-byte record, writes the two indexes through the out pointers, and calls FUN_00747445 on an inverted range."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741bf2",
+      "size": 41,
+      "name": "Crt_ungetc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks the FILE with FUN_00741d45, returns the character result of _ungetc, and always unlocks with CRT_unlock_file; a failed pushback is whatever _ungetc returns.",
+      "evidence": [{"kind": "callee", "at": "0x00741bf2", "detail": "Brackets _ungetc with FUN_00741d45 and CRT_unlock_file and returns the _ungetc result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741c89",
+      "size": 168,
+      "name": "Crt_InitStdioIobTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Chooses 0x200 or 0x14 ioinfo slots, allocates the pointer table with FUN_0040d9b5, and stores the 20 standard FILE objects plus -1 for invalid os handles; if both allocations fail it calls __amsg_exit(0x1a) and does not return.",
+      "evidence": [{"kind": "stores", "at": "0x00741c89", "detail": "Stores FILE pointers from PTR_DAT_00875f38 stride 8 dwords into the allocated table and writes -1 into FILE slots whose os handle is 0 or -1; __amsg_exit(0x1a) on allocation failure."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00741725", "why": "thunk of unnamed 0x007416f4"},
+    {"addr": "0x00741983", "why": "thunk of unnamed 0x00746b5c"}
+  ]
+}

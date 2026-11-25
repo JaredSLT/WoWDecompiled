@@ -1,0 +1,311 @@
+{
+  "batch": "rdyg-017",
+  "functions": [
+    {
+      "addr": "0x00496320",
+      "size": 32,
+      "name": "CorpseReclaim_MsUntilDeadline",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the positive milliseconds left until the corpse-reclaim deadline at DAT_00b4e348 after ServerLink_TruncTickOrTsc, and returns 0 when that deadline is clear or the difference is not positive.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_CORPSE_RECLAIM_DELAY is 0x0269 and stores a uint32 deadline that this function subtracts from ServerLink_TruncTickOrTsc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496380",
+      "size": 32,
+      "name": "RaidHomebind_MsUntilDeadline",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the positive milliseconds left until the raid-homebind deadline at DAT_00b4e34c after ServerLink_TruncTickOrTsc, and returns 0 when that deadline is clear or the difference is not positive.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Player_ArmRaidHomebindDeadline stores the clock plus a duration at 0x00b4e34c; this function returns the positive remainder."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004963e0",
+      "size": 32,
+      "name": "SummonConfirm_MsUntilDeadline",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the positive milliseconds left until the summon-confirm deadline at DAT_00b4e350 after ServerLink_TruncTickOrTsc, and returns 0 when that deadline is clear or the difference is not positive.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Player_ArmSummonConfirm adds its duration to the clock at 0x00b4e350; this function returns the positive remainder."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aa200",
+      "size": 336,
+      "name": "BattlefieldInfo_ResolveClassSortSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00b6ebd4 is clear, classifies each battlefield entry through NameCache_GetOrQuery, counts the filter matches, sorts the pointer list with CRT_qsort, and calls FrameScript_SignalEvent; a nonzero pending count returns without those calls.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004aa200",
+          "detail": "NameCache_GetOrQuery writes the class-flag key at +0x18, CRT_qsort orders DAT_00b6e880, and FrameScript_SignalEvent runs only after the pending count is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aa5c0",
+      "size": 168,
+      "name": "BattlefieldInfo_Send2e9Every5s",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the selected battlefield slot is live and the 5000 ms gate at DAT_00b6ebe0 has elapsed, appends opcode 0x2e9, sends it through TheSendFanIn, and stores the next gate; an invalid selection clears DAT_00b6ebdc and a live gate returns without a send.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004aa5c0",
+          "detail": "ServerLink_TruncTickOrTsc gates the send; CDataStore_AppendU32 writes 0x2e9 and TheSendFanIn emits it, then DAT_00b6ebe0 becomes now plus 5000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ab6d0",
+      "size": 94,
+      "name": "BattlefieldInfo_PushPortRemainMs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the milliseconds left until DAT_00b6ebb8 through lua_pushnumber when that confirm-port deadline is still ahead of ServerLink_TruncTickOrTsc, otherwise pushes 0, and returns 1 in both cases.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ab6d0",
+          "detail": "A future DAT_00b6ebb8 is pushed as deadline minus ServerLink_TruncTickOrTsc; a clear or elapsed deadline pushes 0 and both paths return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ab730",
+      "size": 86,
+      "name": "BattlefieldInfo_PushWaitedMs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes ServerLink_TruncTickOrTsc minus the confirm wait base DAT_00b6ebbc through lua_pushnumber when that base is nonzero, otherwise pushes 0, and returns 1 in both cases.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ab730",
+          "detail": "A nonzero DAT_00b6ebbc is subtracted from ServerLink_TruncTickOrTsc and pushed; a zero base pushes 0 and both paths return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aded0",
+      "size": 10,
+      "name": "MailInfo_ClearLockAndEndInteract_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls MailInfo_ClearLockAndEndInteract and returns 0, with no store and no separate failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004aded0",
+          "detail": "MailInfo_ClearLockAndEndInteract is the only callee and the return is the constant 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aeab0",
+      "size": 209,
+      "name": "MailInfo_SendGetMailList23a",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the mailbox guid is set and DAT_00b6efc8 is clear, sends CMSG_GET_MAIL_LIST 0x23a plus that guid through TheSendFanIn and arms a 60000 ms gate, returning 0; a set flag, an empty guid, or an unelapsed gate returns 0, and the gate path only calls FrameScript_SignalEvent.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GET_MAIL_LIST is 0x023A and the mailbox guid; this function appends 0x23a and the guid at DAT_00b6ef88."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b2fd0",
+      "size": 100,
+      "name": "SpellBook_QsortListsThenSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sorts the known-spell pointer lists with CRT_qsort when the matching argument is nonzero, using SpellBook_CmpTabNameThenRank for two of the lists, then always calls FrameScript_SignalEvent and returns; a zero argument skips that list and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004b2fd0",
+          "detail": "CRT_qsort orders DAT_00b71160, DAT_00b700f0, and DAT_00b6f098, and FrameScript_SignalEvent follows every path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b30c0",
+      "size": 228,
+      "name": "SpellBook_CmpTabNameThenRank",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two spell rows by SpellBook_TabIndexForSpell, then SStr_CmpN on the localized name, then Locale204_ParseDigitsOrField74, and returns that order, or 0 when either row is missing and a failed rank parse falls through to the second SStr_CmpN.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004b30c0",
+          "detail": "Unequal SpellBook_TabIndexForSpell results return first; equal names continue to Locale204_ParseDigitsOrField74, and a null row returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5a00",
+      "size": 8,
+      "name": "TutorialFlags_FillOnesAndSendFf_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TutorialFlags_FillOnesAndSendFf and returns 0, with no store and no separate failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004b5a00",
+          "detail": "TutorialFlags_FillOnesAndSendFf is the only callee and the return is the constant 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5a10",
+      "size": 8,
+      "name": "TutorialFlags_FillZeroAndSend100_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TutorialFlags_FillZeroAndSend100 and returns 0, with no store and no separate failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004b5a10",
+          "detail": "TutorialFlags_FillZeroAndSend100 is the only callee and the return is the constant 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b60b0",
+      "size": 76,
+      "name": "UIBindings_SetKey3FromToken",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the command string is empty; otherwise copies one token with SStr_CopyTokenUntilDelim, passes slot 3 and the remainder to UIBindings_SetKey, and returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004b60b0",
+          "detail": "An empty first byte returns 0; SStr_CopyTokenUntilDelim splits the string and UIBindings_SetKey is called with 3, the token, and the rest."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bb2f0",
+      "size": 28,
+      "name": "ReadyCheck_MsUntilGate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the milliseconds left until the ready-check gate at DAT_00b713f4 when ServerLink_TruncTickOrTsc is still before it, and returns 0 when the gate is clear or already reached.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004bb2f0",
+          "detail": "ServerLink_TruncTickOrTsc is subtracted from a nonzero future DAT_00b713f4; every other case returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bd5f0",
+      "size": 58,
+      "name": "PetFollow_Dispatch7000001",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes action 0x7000001 and calls PetInfo_DispatchPetAction, then returns; it does not walk a unit, and a blocked pet action stays inside that callee.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "PetFollow's handler 0x004be490 only calls 0x004bd5f0, which writes 0x7000001 and calls 0x004bd1d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be600",
+      "size": 97,
+      "name": "PetInfo_PushTargetDeadlineOrNil",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the pet-target deadline DAT_00b714a8 is nonzero, pushes its difference from ServerLink_TruncTickOrTsc, or 0 when the two clocks match, through lua_pushnumber; a clear deadline calls Lua_lua_pushnil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004be600",
+          "detail": "A nonzero DAT_00b714a8 is reduced by ServerLink_TruncTickOrTsc and pushed; a zero deadline calls Lua_lua_pushnil and the function returns 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0049fef0",
+      "why": "One-call thunk of EnableLogFile_Logs; thunk_EnableLogFile_Logs is already used and this body has no extra store or string."
+    },
+    {
+      "addr": "0x004ac190",
+      "why": "One-call thunk of FrameScript_SignalEvent with no argument or store; thunk_FrameScript_SignalEvent is already used and the body matches 0x004bce70."
+    },
+    {
+      "addr": "0x004bce70",
+      "why": "One-call thunk of FrameScript_SignalEvent with no argument or store; thunk_FrameScript_SignalEvent is already used and the body matches 0x004ac190."
+    },
+    {
+      "addr": "0x004bd530",
+      "why": "Calls PetInfo_DispatchPetAction with the same listing arguments as 0x004bd570 and 0x004bd5b0, so the action constant is not visible and PetInfo_DispatchPetAction_Args00 is already used."
+    },
+    {
+      "addr": "0x004bd570",
+      "why": "Calls PetInfo_DispatchPetAction with the same listing arguments as 0x004bd530 and 0x004bd5b0, so the action constant is not visible and PetInfo_DispatchPetAction_Args00 is already used."
+    },
+    {
+      "addr": "0x004bd5b0",
+      "why": "Calls PetInfo_DispatchPetAction with the same listing arguments as 0x004bd530 and 0x004bd570, so the action constant is not visible and PetInfo_DispatchPetAction_Args00 is already used."
+    },
+    {
+      "addr": "0x004c06e0",
+      "why": "Calls Trade_SetAcceptState and returns 0; the listing has no argument or store that distinguishes it from 0x004c06f0."
+    },
+    {
+      "addr": "0x004c06f0",
+      "why": "Calls Trade_SetAcceptState and returns 0; the listing has no argument or store that distinguishes it from 0x004c06e0."
+    }
+  ]
+}

@@ -1,0 +1,470 @@
+{
+  "batch": "wave8-51",
+  "functions": [
+    {
+      "addr": "0x005e01a0",
+      "size": 118,
+      "name": "Player_SendBattlemasterHello",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes opcode 0x2d7 and the argument guid through FUN_00418370, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_BATTLEMASTER_HELLO is 0x02D7 and the client sends one guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e01a0",
+          "detail": "FUN_00418190 writes 0x2d7, FUN_00418370 writes the two guid dwords, and TheSendFanIn follows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0220",
+      "size": 118,
+      "name": "Player_SendAuctionHello",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes opcode 0x255 and the argument guid through FUN_00418370, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "MSG_AUCTION_HELLO is 0x0255 and the client sends the auctioneer guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e0220",
+          "detail": "FUN_00418190 writes 0x255, FUN_00418370 writes the two guid dwords, and TheSendFanIn follows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e02a0",
+      "size": 118,
+      "name": "Player_SendListStabledPets",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes opcode 0x26f and the argument guid through FUN_00418370, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "MSG_LIST_STABLED_PETS is 0x026F and the client sends the npc guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e02a0",
+          "detail": "FUN_00418190 writes 0x26f, FUN_00418370 writes the two guid dwords, and TheSendFanIn follows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e03f0",
+      "size": 594,
+      "name": "Player_SendSaveGuildEmblem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "FUN_00496720 posts 299 for an out-of-range field, 300 on a FUN_00560e30 miss, 0x1b3 when the five fields match, 0x12d when the dword at plus 0xe68 plus 0x10 is nonzero, or 0x25 when money is below FUN_006d6de0, and those paths return; the send writes opcode 0x1f1, the guid, and five uint32s, calls TheSendFanIn, sets DAT_00c4d780, calls FUN_00703e50, and releases the buffer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x01f1 writer 0x005e03f0 sends two uint32 values and then five uint32 values."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e03f0",
+          "detail": "Range, cache, duplicate, rank, and money failures call FUN_00496720; the success path writes 0x1f1 and calls TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e07d0",
+      "size": 91,
+      "name": "Player_RefreshGuildTabardComponent",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the pointer at player plus 0xd30 is nonzero, stores 1 at that component's bytes plus 0xa and plus 0xc and calls FUN_00477860 with 1; it always calls thunk_FUN_00524e10 and returns, and a null pointer skips those stores.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005e07d0",
+          "detail": "A nonzero plus 0xd30 stores two bytes and calls FUN_00477860 with 1, then thunk_FUN_00524e10 always runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0ae0",
+      "size": 107,
+      "name": "Player_SendCmsgRepopRequest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without sending when FUN_00605f30 returns 0; otherwise it writes empty opcode 0x15a, calls TheSendFanIn, and releases the buffer when its id is not -1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_REPOP_REQUEST is 0x015A and the client sends it empty."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e0ae0",
+          "detail": "A nonzero FUN_00605f30 is required before FUN_00418190 writes 0x15a and TheSendFanIn runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1110",
+      "size": 245,
+      "name": "Player_AllocPendingItemSlot20",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the index of the first 0x20-byte pending record whose first two dwords are 0, or appends one through FUN_005f2570 when capacity is short, zeroing that record and storing 0xffffffff at plus 0x10 and plus 0x14; there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005e1110",
+          "detail": "The walk steps eight dwords, and a new slot is zeroed with plus 0x10 and plus 0x14 set to 0xffffffff before the index returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e12e0",
+      "size": 203,
+      "name": "Player_SendAutostoreBagItem",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "A nonzero source guid is mapped by FUN_005e13b0, and a destination bag of 0xff that is not the player releases the buffer without sending; any other nonzero source writes opcode 0x10b and three bytes before TheSendFanIn, and a zero source guid calls TheSendFanIn with no opcode.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_AUTOSTORE_BAG_ITEM is 0x010B and its body is source bag, source slot, and destination bag."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e12e0",
+          "detail": "FUN_00418190 writes 0x10b and three FUN_00418070 bytes follow unless the destination bag is 0xff and the guid is not the player."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1ad0",
+      "size": 112,
+      "name": "Player_SendAutostoreLootItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x108 and one byte through FUN_00418070, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_AUTOSTORE_LOOT_ITEM is 0x0108 and the body is the slot byte."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "0x005e1ad0 pushes 0x108 into FUN_00418190 and TheSendFanIn follows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e22d0",
+      "size": 441,
+      "name": "AreaTriggerRow_ContainsPoint",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the row continent differs from DAT_00c4c498; a zero radius returns 1 only when TransformOfAPoint leaves the point strictly inside the half extents from FUN_007bdc40, FUN_007bdd60, and FUN_007bd700, and any other radius returns 1 when radius squared is at least the squared distance.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x005e22d0 returns 0 on a continent mismatch and 1 when the point is inside the box or the radius."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables.md",
+          "detail": "AreaTrigger.dbc stores continent, position, radius, box length, width, height, and yaw."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9490",
+      "size": 119,
+      "name": "Player_SendGroupInvite",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Calls FUN_004b54c0, which sends opcode 0xfe for its ecx when that bit is clear, then writes opcode 0x6e and the C string through FUN_00418430, calls TheSendFanIn, and releases the buffer when its id is not -1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "InviteToParty writes dword 0x6e in 0x005e9490 and sends with TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GROUP_INVITE is 0x006E and the body is one name."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e9490",
+          "detail": "FUN_004b54c0 runs first, then FUN_00418190 writes 0x6e and FUN_00418430 appends the name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e95d0",
+      "size": 109,
+      "name": "Player_SendGroupUninvite",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes opcode 0x75 and the C string through FUN_00418430, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GROUP_UNINVITE is 0x0075 and the body is a name."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e95d0",
+          "detail": "FUN_00418190 writes 0x75, FUN_00418430 appends the argument, and TheSendFanIn follows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e96c0",
+      "size": 95,
+      "name": "Player_SendCmsgGroupAccept",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes empty opcode 0x72, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GROUP_ACCEPT is 0x0072 and empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9720",
+      "size": 95,
+      "name": "Player_SendCmsgGroupDecline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes empty opcode 0x73, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GROUP_DECLINE is 0x0073 and empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9780",
+      "size": 95,
+      "name": "Player_SendEmptyOpcode7b",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes empty opcode 0x7b, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005e9780",
+          "detail": "FUN_00418190 writes 0x7b with no further body append, and TheSendFanIn follows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9870",
+      "size": 98,
+      "name": "Player_SendCmsgGuildAccept",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes empty opcode 0x84, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GUILD_ACCEPT is 0x0084 and empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e98e0",
+      "size": 98,
+      "name": "Player_SendCmsgGuildDecline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes empty opcode 0x85, calls TheSendFanIn, and releases the buffer when its id is not -1; it returns void and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GUILD_DECLINE is 0x0085 and empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e99b0",
+      "size": 229,
+      "name": "Player_ReturnActiveToCharacterSelect",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the guid is the active player, bit 8 at player plus 0x1028 selects FUN_00496280 or FUN_00496250, then igCharacterSelect, FUN_004931c0, FUN_0048f200, FUN_005eb070, and AbortCast of 0x1c run, and flag bit 0x100000 calls FUN_005e0ae0; another player posts message 0x4c through FUN_00496720 when thunk_FUN_004e7f70 is nonzero and otherwise returns.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005e99b0",
+          "detail": "The active-player arm calls igCharacterSelect with 0,0, AbortCast with 0x1c, and FUN_005e0ae0 when view plus 0xa0 has bit 0x100000 set."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_REPOP_REQUEST is 0x015A and the client sends it empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9c20",
+      "size": 955,
+      "name": "Player_ApplyLearnedSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "An id above DAT_00c0d78c returns after FUN_0044cbd0 logs NOSPELLIDFOUND|%d, and a negative id or a null row returns; a nonzero fifth argument calls SpellBook_LearnSpell, bit 0x20 appends into the hash at plus 0x1c90, and the other path stores effect 0x2f, calls FUN_006ea1d0, or appends a tab, then FUN_004d7d40 and FUN_004f2f10 run and effect 0x28 stores DAT_00c4d770.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NOSPELLIDFOUND|%d",
+          "detail": "FUN_0044cbd0 logs this format and returns when the spell id is above DAT_00c0d78c."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x012b passes the learned spell words to 0x005e9c20 with the two trailing arguments set to 1."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e9c20",
+          "detail": "Bit 0x20 uses the hash at plus 0x1c90, effect 0x2f stores plus 0x1d10, and the tail calls FUN_004d7d40 and FUN_004f2f10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9fe0",
+      "size": 730,
+      "name": "Player_RemoveLearnedSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "An id past DAT_00c0d78c returns after FUN_0044cbd0 logs NOSPELLIDFOUND|%d, and a negative id or a null row returns; bit 0x20 removes the id from the hash at plus 0x1c90, a low tab posts 0x14a through FUN_00496720, then SpellBook_RemoveSpell and FUN_004e5e20 run, param_3 of 0 calls FUN_004d7d40 and FUN_004f2f10, a match clears DAT_00c4d770, and FUN_00494e10 matching calls FUN_00494df0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NOSPELLIDFOUND|%d",
+          "detail": "FUN_0044cbd0 logs this format and returns when the spell id is above DAT_00c0d78c."
+        },
+        {
+          "kind": "call",
+          "at": "0x005e9fe0",
+          "detail": "The bit 0x20 arm compacts the plus 0x1c90 list, FUN_00496720 posts 0x14a for a low tab, and FUN_004b2c50 follows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ea2c0",
+      "size": 111,
+      "name": "Player_FindSpellListAt1c90",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the list header at the matching node plus 0x18 from the hash at player plus 0x1c90, and returns 0 when the mask at plus 0x1c98 is 0xffffffff, the bucket is empty, or no key equals the argument; it has no callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ea2c0",
+          "detail": "The walk uses the mask at plus 0x1c98 and the buckets at plus 0x1c90, and a key hit returns the node plus 6 dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ea330",
+      "size": 35,
+      "name": "Player_SpellbookTabHeader",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the header at (tab plus 0x1cd) times 0x10 plus the player when the tab is 1, 2, or 3, and returns 0 for tab 0 or a tab of 4 or more; it has no callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ea330",
+          "detail": "The return is (param_2 plus 0x1cd) times 0x10 plus the player, and any other tab returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ea360",
+      "size": 28,
+      "name": "Player_SpellIdAt1d10",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the dword at player plus 0x1d10 plus the index times 4 when the index is 0 through 3, and returns 0 when the index is above 3; it has no callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ea360",
+          "detail": "An index above 3 returns 0, and a lower index reads player plus 0x1d10 plus that index times 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ea800",
+      "size": 180,
+      "name": "Unit_AttackStopIfBeyondReach",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_005ecdb0 and returns when the other object is null; otherwise it sums both view floats at plus 0x1f0 with the float at 0x0080b058, raises that sum to the float at 0x0080a1e8, multiplies by the float at 0x0080306c, and calls FUN_00624370 when the squared distance is greater, which sends empty opcode 0x142 and stores 1 at plus 0xc54.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_ATTACKSTOP is 0x0142 and the client sends it empty."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ea800",
+          "detail": "A null other returns after FUN_005ecdb0; a larger squared distance calls FUN_00624370, which writes opcode 0x142."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "rdy-001",
+  "functions": [
+    {
+      "addr": "0x00403c70",
+      "size": 40,
+      "name": "SFile2_CloseOpenedTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the opened-handle count and calls SFile2_CloseOpened on each non-null table slot, then returns nothing; a null slot skips that close and there is no other failure path.",
+      "evidence": [{"kind": "call", "at": "0x00403c70", "detail": "The only callee is SFile2_CloseOpened, and the store loop passes the pointer at the table slot only when it is non-null."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004069e0",
+      "size": 111,
+      "name": "Registration_ImageBaseFive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Registration five times with 0 and the image base 0x41000000, then returns nothing; Registration is the only callee and the body has no failure path.",
+      "evidence": [{"kind": "call", "at": "0x004069e0", "detail": "Five identical stores of the arguments 0 and 0x41000000 are passed to Registration."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004073f0",
+      "size": 29,
+      "name": "TheTileLoader_InitOrReleaseVerts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when SegmentCount and then TheTileLoader both return nonzero; otherwise DYNAMICELEMENTVERT_ReleaseTable runs and the function returns 0.",
+      "evidence": [{"kind": "call", "at": "0x004073f0", "detail": "SegmentCount gates TheTileLoader, and either zero result falls through to DYNAMICELEMENTVERT_ReleaseTable before returning 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00407c80",
+      "size": 286,
+      "name": "LoadingScreenRibbon_FillVertices",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Fills one ribbon vertex strip per sample by calling t for the clamped parameter, adding that point to each ship-template corner, and copying the matching UV, then returns nothing; a non-positive sample count skips the loop.",
+      "evidence": [{"kind": "wiki", "at": "re-world.md", "detail": "Ribbon vertices are 0x00407c80, each position is the spline point plus a ship-template corner, and the UV is copied from the paired records."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00408d00",
+      "size": 128,
+      "name": "CLoadingScreenShipInfo_LOADINGSCREENTAXIPATHINFO_Append",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the record array through CLoadingScreenShipInfo_LOADINGSCREENTAXIPATHINFO::SetCapacity when the next count exceeds capacity, stores two zero dwords in the new 8-byte slot, and returns that slot, or 0 when the slot pointer is null.",
+      "evidence": [{"kind": "call", "at": "0x00408d00", "detail": "SetCapacity receives the rounded capacity, then the count at plus 4 is incremented and the slot at plus 8 is cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040a2d7",
+      "size": 9,
+      "name": "crt_amsg_exit_msg19",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reports runtime message 0x19 through __amsg_exit and returns nothing; __amsg_exit is the only callee and there is no separate failure path.",
+      "evidence": [{"kind": "call", "at": "0x0040a2d7", "detail": "The body passes the constant 0x19 to __amsg_exit."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040aa26",
+      "size": 444,
+      "name": "crt_ioinit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates 0x20 ioinfo slots through _malloc, copies inherited handles from GetStartupInfoA when GetFileType accepts them, attaches the three standard handles, calls SetHandleCount, and returns nothing; a null first _malloc calls __amsg_exit with 0x1b.",
+      "evidence": [{"kind": "call", "at": "0x0040aa26", "detail": "The first _malloc of 0x480 failing is the __amsg_exit path, and SetHandleCount receives the final slot count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040b218",
+      "size": 57,
+      "name": "crt_FF_MSGBANNER",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the error mode is console, calls crt_emit_VCRuntimeLibrary_message with 0xfc, an optional stored routine, then the same callee with 0xff, and returns nothing; any other error mode skips both writes.",
+      "evidence": [{"kind": "call", "at": "0x0040b218", "detail": "crt_emit_VCRuntimeLibrary_message is called with 0xfc and then 0xff only if the mode is 1 or the mode is 0 and the app type is 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040eef3",
+      "size": 324,
+      "name": "crt_sbh_new_region",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reserves a 4MB small-block region, commits the first 64KB, links the header, and returns it after _memset clears that page; HeapAlloc failure returns 0, and a failed VirtualAlloc frees a non-static header through HeapFree before returning 0.",
+      "evidence": [{"kind": "call", "at": "0x0040eef3", "detail": "_memset clears 0x10000 bytes of the committed region, and VirtualFree or HeapFree runs only on the failure paths."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00410425",
+      "size": 9,
+      "name": "crt_amsg_exit_float",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reports runtime message 2 through __amsg_exit and returns nothing; __amsg_exit is the only callee and there is no separate failure path.",
+      "evidence": [{"kind": "call", "at": "0x00410425", "detail": "The body passes the constant 2 to __amsg_exit."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041540e",
+      "size": 88,
+      "name": "crt_findenv",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the environment-slot index whose prefix __mbsnbicoll matches for the given length and whose next byte is '=' or 0, or the negated end index when a null string ends the table.",
+      "evidence": [{"kind": "call", "at": "0x0041540e", "detail": "__mbsnbicoll is the only comparison, and a zero result still requires the following byte to be '=' or 0 before the index is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00419e30",
+      "size": 150,
+      "name": "CStatus_Dtor_UnlinkList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs the clearing vtable, calls CStatus::Clear, unlinks every even non-zero node and then this object, and returns nothing; a null node pointer skips that unlink.",
+      "evidence": [{"kind": "call", "at": "0x00419e30", "detail": "CStatus::Clear runs before the link walk, and each unlinked node stores 0 into both link dwords."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041f5e0",
+      "size": 24,
+      "name": "thunk_EvtContext_Create",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its three arguments to EvtContext_Create and returns nothing; EvtContext_Create is the only callee and there is no failure path.",
+      "evidence": [{"kind": "call", "at": "0x0041f5e0", "detail": "The body is a single call to EvtContext_Create with the three incoming arguments."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041fc90",
+      "size": 14,
+      "name": "Registration_GlobalSecond",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Registration with 0 and the global second argument, then returns nothing; Registration is the only callee and there is no failure path.",
+      "evidence": [{"kind": "call", "at": "0x0041fc90", "detail": "The only call is Registration with a zero first argument and the stored global as the second."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00421860",
+      "size": 365,
+      "name": "PtrVec_PAX_HeapUpdate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Removes the indexed node from the pointer heap, sifts the last entry down through the virtual comparator, then calls PtrVec_PAX_Reserve to grow by one and sifts the removed node back up, returning nothing; a null heap pointer returns immediately.",
+      "evidence": [{"kind": "call", "at": "0x00421860", "detail": "PtrVec_PAX_Reserve is the growth callee, and the index and parent fields are stored after each swap."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00421f40",
+      "size": 240,
+      "name": "PtrVec_PAX_HeapRemoveAt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the indexed node's parent and index, moves the last pointer into that hole, calls PtrVec_PAX_Reserve only if the new count exceeds the old count, sifts down by the virtual comparator, and returns nothing; an equal final index skips the sift.",
+      "evidence": [{"kind": "call", "at": "0x00421f40", "detail": "PtrVec_PAX_Reserve receives the count delta, then the heap count is stored and child indexes are chosen by the virtual compare."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004233d0",
+      "size": 250,
+      "name": "PtrVec_PAX_HeapRemoveIndexed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses the heap pointer at plus 4 and the index at plus 8 to clear that node, shrink the count, and sift the last entry down, calling PtrVec_PAX_Reserve only when the new count exceeds the old count, then returns nothing; a null heap returns immediately.",
+      "evidence": [{"kind": "call", "at": "0x004233d0", "detail": "The index comes from this plus 8, and PtrVec_PAX_Reserve is the only named callee before the virtual compare loop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423bb0",
+      "size": 43,
+      "name": "Dispatch_WithGlobalFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a three-dword record from the second argument, the global flag, and the third argument, passes it to Dispatch, and returns nothing; Dispatch is the only callee and there is no failure path.",
+      "evidence": [{"kind": "call", "at": "0x00423bb0", "detail": "The local record stores the global flag between the two arguments before Dispatch receives its address."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423be0",
+      "size": 77,
+      "name": "Dispatch_UshortSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Dispatch once per ushort in the span, each time with that value, the global flag, and 1, then returns nothing; a non-positive count skips Dispatch.",
+      "evidence": [{"kind": "call", "at": "0x00423be0", "detail": "Dispatch receives a local record whose first dword is the next ushort and whose third dword is the constant 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423c30",
+      "size": 55,
+      "name": "Dispatch_WithACP",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the three arguments plus the code page from GetACP into one record, passes that record to Dispatch, and returns nothing; GetACP is what fills the code-page field and there is no failure path.",
+      "evidence": [{"kind": "call", "at": "0x00423c30", "detail": "GetACP runs immediately before Dispatch, and its result is the last dword of the record."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423c70",
+      "size": 35,
+      "name": "Dispatch_Pair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the second and third arguments as a pair and passes that record to Dispatch, then returns nothing; Dispatch is the only callee and there is no failure path.",
+      "evidence": [{"kind": "call", "at": "0x00423c70", "detail": "The two arguments are written into adjacent locals and Dispatch receives their address."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423d00",
+      "size": 76,
+      "name": "Dispatch_SetFlagBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is below 3, ORs that bit into the global flag, then passes the index, the flag, and the two remaining arguments to Dispatch and returns nothing; an index of 3 or more leaves the flag unchanged before Dispatch.",
+      "evidence": [{"kind": "call", "at": "0x00423d00", "detail": "The flag store is a left shift of 1 by the index, and Dispatch receives the record that includes the updated flag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423d50",
+      "size": 86,
+      "name": "Dispatch_ClearFlagBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is below 3, clears that bit in the global flag, then passes the index, the flag, and the two remaining arguments to Dispatch and returns nothing; an index of 3 or more leaves the flag unchanged before Dispatch.",
+      "evidence": [{"kind": "call", "at": "0x00423d50", "detail": "The flag store clears the shifted bit, and Dispatch receives the record that includes that flag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429d10",
+      "size": 16,
+      "name": "thunk_Cpu_ClassifyVendorFeatures",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its argument to Cpu_ClassifyVendorFeatures and returns nothing; that callee is the only call and there is no failure path.",
+      "evidence": [{"kind": "call", "at": "0x00429d10", "detail": "The body is a single call to Cpu_ClassifyVendorFeatures with the incoming argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431430",
+      "size": 11,
+      "name": "OsGuiWnd_Dtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the window vtable and then calls OsGuiWnd_Destroy, returning nothing; OsGuiWnd_Destroy is the only callee and there is no failure path.",
+      "evidence": [{"kind": "call", "at": "0x00431430", "detail": "The vtable is stored at this before the only call, OsGuiWnd_Destroy."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

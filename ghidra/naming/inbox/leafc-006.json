@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-006",
+  "functions": [
+    {
+      "addr": "0x00439fc0",
+      "size": 31,
+      "name": "OsNet_ShutdownTCPLISTEN_PostZeroCompletion",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the listen object has a completion port at +0x610 and a nonzero count at +0xc, posts a zero completion with PostQueuedCompletionStatus and returns; otherwise it returns without posting.",
+      "evidence": [{"kind": "store", "at": "0x00439fc0", "detail": "PostQueuedCompletionStatus on HANDLE at +0x610 only when count at +0xc is nonzero; caller OsNet_ShutdownTCPLISTEN"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a160",
+      "size": 76,
+      "name": "OsNet_ShutdownTCPLISTEN_WaitCloseHandles",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the handle count at +0xc is nonzero, waits on the whole set with WaitForMultipleObjects, closes each handle, stores zero back to the count, and returns; a zero count returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x0043a160", "detail": "WaitForMultipleObjects then CloseHandle loop then store 0 to +0xc; caller OsNet_ShutdownTCPLISTEN"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c750",
+      "size": 110,
+      "name": "OsNet_LOOPCONN_InitCritTickAndAddr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the construct arguments, installs two vtables, zeros link fields, initializes the critical section at +0x44, stores GetTickCount at +0x5c, copies eight dwords from the source, and returns the object; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0043c750", "detail": "InitializeCriticalSection, GetTickCount stored at +0x5c, eight-dword copy; callers LOOPCONN::Construct and NETCONN::ConstructUdp"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cb40",
+      "size": 32,
+      "name": "OsNet_LOOPCONN_DecRefOrDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "InterlockedDecrement on the refcount at +0x14 returns the new count, and when that count is zero it calls virtual +0x10 with 1; a nonzero count returns without the virtual call.",
+      "evidence": [{"kind": "store", "at": "0x0043cb40", "detail": "InterlockedDecrement(param+5); zero calls vfunc +0x10(1); callers OsNet_Destroy_PAX and LOOPCONN::FreeInputNodes"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cb60",
+      "size": 44,
+      "name": "OsNet_UdpRecvFrom_CopyOrZeroAddr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the field at +4 is not -1, copies eight dwords from +0x18 into the caller buffer and returns; when it is -1, stores eight zeros into that buffer and returns.",
+      "evidence": [{"kind": "store", "at": "0x0043cb60", "detail": "eight-dword copy from +0x18 or eight zero stores; caller OsNet::UdpRecvFromOrError10"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d260",
+      "size": 115,
+      "name": "OsNet_LOOPCONN_UnlinkInputNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the intrusive pair at this+2 and then the pair at this by writing each next into the previous neighbor and zeroing both links, then returns; a null next skips that pair.",
+      "evidence": [{"kind": "store", "at": "0x0043d260", "detail": "clears two next/prev pairs; caller OsNet::LOOPCONN::FreeInputNodes"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e040",
+      "size": 195,
+      "name": "OsNet_NETCONN_PostTcpRead",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears the overlapped fields, then posts ReadFile or the optional receive pointer for the remaining 0x5b4-byte window and returns on success or error 0x3e5; any other failure calls virtual +0x24 and +0x18.",
+      "evidence": [{"kind": "store", "at": "0x0043e040", "detail": "zeros overlapped, ReadFile or DAT_00885020, GetLastError or Ordinal_111 compared to 0x3e5; caller NETCONN::ConstructTcpIocp"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e300",
+      "size": 89,
+      "name": "OsNet_TcpIoDispatch_RecvOrError",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls Ordinal_16 for the remaining 0x5b4 window; a positive count goes to virtual +0x20, a zero count or a -1 whose Ordinal_111 result is not 0x2733 calls virtual +0x24 and returns, and 0x2733 returns without that call.",
+      "evidence": [{"kind": "store", "at": "0x0043e300", "detail": "Ordinal_16 length capped at 0x5b4; Ordinal_111 == 0x2733 skips vfunc +0x24; caller OsNet::TcpIoDispatchOrError13"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f4d0",
+      "size": 32,
+      "name": "Grunt_OnServerConnected_StorePortReturnAddr",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the out pointer is non-null, stores Ordinal_15 of the word at +2 into it; always returns the dword at +4, and a null out pointer skips the store.",
+      "evidence": [{"kind": "store", "at": "0x0043f4d0", "detail": "Ordinal_15 of word at +2 stored to *param_2; return dword at +4; caller Grunt_OnServerConnected"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f6e0",
+      "size": 60,
+      "name": "OsNet_DestroyOutputInputLists_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link next is non-null, writes it into the previous neighbor, stores the previous field into that next's prev, zeros both fields, and returns; a null next returns without stores.",
+      "evidence": [{"kind": "store", "at": "0x0043f6e0", "detail": "single intrusive unlink then stores 0 to next and prev; caller OsNet::DestroyOutputInputLists"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ff10",
+      "size": 60,
+      "name": "OsNet_FreeNETCONN_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link next is non-null, splices this node out of its intrusive list and stores zero to next and prev, then returns; a null next returns without changing the neighbors.",
+      "evidence": [{"kind": "store", "at": "0x0043ff10", "detail": "unlink stores zero next and prev; callers OsNet_Destroy_PAX and OsNet_FreeNETCONN"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004400e0",
+      "size": 181,
+      "name": "OsNet_LOOPCONN_RelinkInputNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node at offset param_2, then inserts it before the node at param_4, or as the head when param_3 is 1, and returns; a null next skips the unlink stores.",
+      "evidence": [{"kind": "store", "at": "0x004400e0", "detail": "clears old next/prev then writes new prev and next; caller OsNet::LOOPCONN::FreeInputNodes"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440210",
+      "size": 216,
+      "name": "OsNet_Destroy_PAX_DeleteEightCrits",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs vtable 0x00802544, deletes eight critical sections, then unlinks eight intrusive lists and stores zero into each head link, and returns; an empty link skips that pair.",
+      "evidence": [{"kind": "store", "at": "0x00440210", "detail": "vtable store, eight DeleteCriticalSection calls, eight unlink loops; caller OsNet_Destroy_PAX"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004402f0",
+      "size": 181,
+      "name": "OsNet_Destroy_PAX_RelinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node at offset param_2, then links it before the node at param_4, or as the head when param_3 is 1, and returns; a null next skips the unlink stores.",
+      "evidence": [{"kind": "store", "at": "0x004402f0", "detail": "same relink stores as a list splice; caller OsNet_Destroy_PAX"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440400",
+      "size": 163,
+      "name": "OsNet_Destroy_PAX_DeleteCritAndDrain",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs vtable 0x00802548, deletes the critical section at +0x10, drains relative-offset links, unlinks the head at +8 and stores zero, then returns; a null next skips the final unlink.",
+      "evidence": [{"kind": "store", "at": "0x00440400", "detail": "vtable store, one DeleteCriticalSection, drain while next bit0 is clear, then zero head link; caller OsNet_Destroy_PAX"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440a30",
+      "size": 120,
+      "name": "OsTcp_ListenThread_UnlinkTwoLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the intrusive pair at +0xc and then the pair at +4, storing zero into each next and prev, and returns; a null next skips that pair.",
+      "evidence": [{"kind": "store", "at": "0x00440a30", "detail": "two unlink pairs at +0xc and +4; callers OsTcp_ListenThread and OsNet_NETSELSOCKPTR_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440ae0",
+      "size": 60,
+      "name": "OsNet_CompleteFileOutput_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link next is non-null, splices this node out and stores zero to next and prev, then returns; a null next returns without stores.",
+      "evidence": [{"kind": "store", "at": "0x00440ae0", "detail": "single unlink zeros next and prev; callers DestroyOutputInputLists and CompleteFileOutput"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440b20",
+      "size": 41,
+      "name": "OsNet_EnqueueInput_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the previous neighbor: if the prev field is nonzero and its low bit is clear, returns that offset plus the base, otherwise returns the field with bit 0 cleared; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00440b20", "detail": "returns prev+base or prev&~1; callers DestroyOutputInputLists and EnqueueInput"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440b50",
+      "size": 60,
+      "name": "OsNet_EnqueueInput_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link next is non-null, splices this node out and stores zero to next and prev, then returns; a null next returns without stores.",
+      "evidence": [{"kind": "store", "at": "0x00440b50", "detail": "single unlink zeros next and prev; callers DestroyOutputInputLists and EnqueueInput"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440d50",
+      "size": 33,
+      "name": "OsTcp_ListenThread_InitLinkSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0xdddddddd into the head, points the link at itself, and sets the low bit on the next field, then returns; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00440d50", "detail": "stores 0xdddddddd, self next, next|1; caller OsTcp_ListenThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440d80",
+      "size": 136,
+      "name": "OsTcp_ConnectionPump_DrainSelSockList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drains every relative-offset link, then unlinks the head at this+1 and stores zero into that next and prev, and returns; a null head next skips the final unlink.",
+      "evidence": [{"kind": "store", "at": "0x00440d80", "detail": "drain while next bit0 clear then zero the +1 link; callers OsTcp_ConnectionPump, NETSELSOCKPTR destroy, ClearNetSelSockExplicitList, Reserve"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440f40",
+      "size": 60,
+      "name": "OsTcp_ConnectionPump_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link next is non-null, splices this node out and stores zero to next and prev, then returns; a null next returns without stores.",
+      "evidence": [{"kind": "store", "at": "0x00440f40", "detail": "single unlink zeros next and prev; callers OsTcp_ConnectionPump and OsNet_Destroy_PAX"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440f80",
+      "size": 41,
+      "name": "OsNet_FreeNETCONN_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the previous neighbor: a nonzero prev with bit 0 clear is added to the base, otherwise the field is returned with bit 0 cleared; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00440f80", "detail": "returns prev+base or prev&~1; callers OsNet_FreeNETCONN, OsTcp_ServiceThread, LOOPCONN_RecycleOrDelete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440fe0",
+      "size": 60,
+      "name": "OsTcp_ServiceThread_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link next is non-null, splices this node out and stores zero to next and prev, then returns; a null next returns without stores.",
+      "evidence": [{"kind": "store", "at": "0x00440fe0", "detail": "single unlink zeros next and prev; callers OsNet_Destroy_PAX, OsTcp_ServiceThread, LOOPCONN::Start"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441080",
+      "size": 77,
+      "name": "OsNet_Destroy_PAX_DrainRelativeLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the next field is a nonzero relative offset, unlinks that node and stores zero into its next and prev, then returns; a bit-0 or null next ends the loop.",
+      "evidence": [{"kind": "store", "at": "0x00441080", "detail": "loop unlinks while next bit0 is clear; caller OsNet_Destroy_PAX"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

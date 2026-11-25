@@ -1,0 +1,447 @@
+{
+  "batch": "wave8-37",
+  "functions": [
+    {
+      "addr": "0x00467050",
+      "size": 240,
+      "name": "ObjectMgr_PrepassUnitMovement",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "On update type 1, a nonzero pass flag returns after FUN_00467140 skips the block; otherwise FUN_0047f050 decodes movement, FUN_005ff030 applies it when the guid differs from DAT_00c4da98 and FUN_00464530 hits, and a match or a miss unlinks through FUN_00468b20 and releases the record through FUN_00469b30.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Updating unit movement",
+          "detail": "Packet string on this type-1 pre-pass arm, which decodes and applies a movement block."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "The pre-pass calls 0x00467050 for the movement update type."
+        },
+        {
+          "kind": "call",
+          "at": "0x00467050",
+          "detail": "A nonzero pass flag returns through FUN_00467140; the other arm calls FUN_0047f050 and either FUN_005ff030 or FUN_00469b30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00467140",
+      "size": 30,
+      "name": "ObjectMgr_SkipMovementBlock",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Advances the cursor 8 bytes through FUN_00419ac0 and then consumes movement flags and an optional spline through FUN_0047ede0, returning nothing; a short span makes FUN_00419ac0 set the error cursor, and this function still calls FUN_0047ede0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00467140",
+          "detail": "The body is FUN_00419ac0 of 8 bytes followed by FUN_0047ede0, which reads the same movement tail the apply path stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00467160",
+      "size": 203,
+      "name": "ObjectMgr_PrepassUnitValues",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "On update type 0, reads a packed guid and, when the pass flag matches the high-nibble 6 or 8 test, writes values through FUN_00466590 on a FUN_00464530 hit or discards them through FUN_00465bb0 on a miss; a flag mismatch also returns after FUN_00465bb0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Updating unit data",
+          "detail": "Packet string on this type-0 values pre-pass, separate from the existing-unit update that shares the text."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "The pre-pass calls 0x00467160 for the first update type."
+        },
+        {
+          "kind": "call",
+          "at": "0x00467160",
+          "detail": "A nibble match calls FUN_00466590 only after FUN_00464530 hits; every other path calls FUN_00465bb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00467230",
+      "size": 179,
+      "name": "ObjectMgr_PrepassNearObjects",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "On update type 5, reads a count through FUN_00418eb0 and returns how many guids are not TheActivePlayerGetter and match the pass flag's high-nibble 6 or 8 test, calling FUN_004644f0 for each; a zero count or only the active player returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "The pre-pass calls 0x00467230 for the near-object update type."
+        },
+        {
+          "kind": "call",
+          "at": "0x00467230",
+          "detail": "Each counted guid is skipped when it equals TheActivePlayerGetter, and a nibble match is what calls FUN_004644f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00467d10",
+      "size": 34,
+      "name": "ObjectMgr_ProbeSpan0xe0",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the manager at DAT_00b41414 is non-null and FUN_00646600 reports its 0xe0-byte span inaccessible, probing writes if the argument is nonzero and reads if it is zero; a null manager or an accessible span returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "The object manager object is 0xe0 bytes, the size passed to the probe."
+        },
+        {
+          "kind": "call",
+          "at": "0x00467d10",
+          "detail": "A null DAT_00b41414 returns 0; otherwise the result is 1 only when FUN_00646600 of that pointer and 0xe0 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004682f0",
+      "size": 132,
+      "name": "ObjectMgr_QueueLookedUpNode",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "On a FUN_00464890 hit whose link dword under the manager +0xa4 list is 0, unlinks that node and inserts it on the list at +0xa8; a miss or a nonzero link dword returns without moving the node.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004682f0",
+          "detail": "FUN_00464890 is the only callee, and the insert runs only when the looked-up node's link at manager +0xa4 + 4 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00468410",
+      "size": 70,
+      "name": "Object_StageWhenIdleFlag10",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "After FUN_00464890 finds the guid, calls FUN_00614f10(0) and then FUN_00464920 only when FUN_00614f00 returns 0 and FUN_00614f40 is nonzero; a missed guid, a nonzero hold at +0xe8, or a clear bit 0x10 of +0xe4 returns without FUN_00464920.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00468410",
+          "detail": "FUN_00464920 runs only after the lookup hits, FUN_00614f10(0), a zero FUN_00614f00 result, and a nonzero FUN_00614f40 result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00468b20",
+      "size": 60,
+      "name": "ObjectMgr_UnlinkLinkPair",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks one intrusive pair and returns nothing: a zero first dword returns without writing, and otherwise the odd-bit neighbor is repaired and both link dwords are cleared, with no callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00468b20",
+          "detail": "The body tests the first link dword, repairs the neighbor when the second dword's low bit is clear, and then stores 0 to both dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00468c00",
+      "size": 39,
+      "name": "ObjectMgr_ReadPosition3",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Reads three floats through GetFloat at the pointer, plus 4, and plus 8, and always returns its first argument; it has no branch of its own when a read fails.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00468c00",
+          "detail": "Three GetFloat calls cover param_2, param_2+4, and param_2+8, and the return is param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00469080",
+      "size": 337,
+      "name": "ObjectMgr_InitHashMask3",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Sets the guid-hash mask at +0x24 to 3, grows the bucket array to four 0xc slots through FUN_00469dc0 or destroys extras through FUN_004691e0, then resets every bucket whose first dword is not 0x1c, and returns nothing; a count already equal to 4 skips both the grow and the shrink.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "The first guid-hash insert stores mask 3, which is four buckets of 12 bytes."
+        },
+        {
+          "kind": "call",
+          "at": "0x00469080",
+          "detail": "The mask store is 3, the new slot count is 4, and each reset bucket receives first dword 0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00469290",
+      "size": 535,
+      "name": "ObjectMgr_GrowHashPast13",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "While the mask at +0x24 is below 0x1fff, walks the chosen bucket and, once the chain counter passes 13, doubles the bucket count, sets the mask to that count minus 1, reinserts through FUN_00468940, and returns 1; a mask already at 0x1fff or a shorter chain returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Each insert adjusts a counter, and when it passes 13 with the mask still below 0x1fff the bucket count doubles and growth stops at mask 0x1fff."
+        },
+        {
+          "kind": "call",
+          "at": "0x00469290",
+          "detail": "The return 1 path doubles the bucket count, calls FUN_00468f10(0x1c) once per new bucket, and stores mask = count - 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00469b70",
+      "size": 61,
+      "name": "Movement_C_ZeroExcept4",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the movement-record dwords at +0 and at +8 through +0x4c, leaves +4 untouched, and returns nothing; it has no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00469b70",
+          "detail": "The stores cover index 0 and indexes 2 through 0x13 and skip index 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00469bc0",
+      "size": 69,
+      "name": "Movement_C_InitInfoVtable",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Zeroes movement-info offsets +8 through +0x10 and +0x34 through +0x40, clears four more dwords through FUN_00469c10, stores vtable 0x007ffd84 at +0x2c and 1 at +0x54, zeroes +0x58 through +0x68, and returns this.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-flags.md",
+          "detail": "The 0x70-byte movement record stores vtable 0x007ffd84 at +0x2c, 1 at +0x54, and zeroes the same offsets this initializer writes."
+        },
+        {
+          "kind": "call",
+          "at": "0x00469bc0",
+          "detail": "FUN_00469c10 runs before the vtable store at +0x2c and the 1 stored at +0x54, and the return is this."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00469d60",
+      "size": 57,
+      "name": "ObjectMgr_HashPow2Clamp",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "When the argument is below 0x15, returns the largest power of two not above it, or 1 if that value collapses to 0; at 0x15 or above it stores 0x15 at this+0xc and returns 0x15, with no callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00469d60",
+          "detail": "Arguments below 0x15 are reduced by clearing low bits until one bit remains, and the other arm writes 0x15 to this+0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00469da0",
+      "size": 31,
+      "name": "ObjectMgr_HashAlignUp",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Rounds the first argument up to a multiple of the second and returns it, adding the remainder's complement when the modulo is nonzero; an exact multiple is returned unchanged and there is no callee or failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00469da0",
+          "detail": "The only operation is param_1 += param_2 - (param_1 % param_2) when the remainder is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00478bd0",
+      "size": 150,
+      "name": "CharComponent_ClearEquipDisplay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Maps equipment indexes 0, 2 through 9, 0xe, and 0x12 onto body-slot arguments 0 through 8, 10, and 9 and calls FUN_00478960 to clear that display pointer, then returns; any other index returns without the call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-sim.md",
+          "detail": "Body-slot display pointers sit at component +0x4a8, and slot 10 is the cloak, which this switch reaches from equipment index 0xe."
+        },
+        {
+          "kind": "call",
+          "at": "0x00478bd0",
+          "detail": "The switch calls FUN_00478960 for those indexes only, and 0xe passes 10 while 0x12 passes 9."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00479f40",
+      "size": 294,
+      "name": "Item_LoadAmmoOrWeaponModel",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "When both component strings are nonempty and the selector is 0x18 or 0x19, formats an Ammo or Weapon path with %s%s, opens it through FUN_00707350, and returns that handle after FUN_00479700 if FUN_00449d90 is nonzero; bad arguments, a failed open, or a zero FUN_00449d90 return 0, and that zero path calls FUN_007103a0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Item\\ObjectComponents\\Ammo\\",
+          "detail": "Selector 0x18 formats this directory with the two component strings."
+        },
+        {
+          "kind": "string",
+          "at": "Item\\ObjectComponents\\Weapon\\",
+          "detail": "Selector 0x19 replaces the Ammo directory with this Weapon directory."
+        },
+        {
+          "kind": "string",
+          "at": "%s%s",
+          "detail": "Both component paths are formatted with this pattern into 0x104-byte buffers before FUN_00707350."
+        },
+        {
+          "kind": "call",
+          "at": "0x00479f40",
+          "detail": "A nonzero FUN_00449d90 leads to FUN_00479700 and the open handle; a zero result calls FUN_007103a0 and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047a860",
+      "size": 31,
+      "name": "CharComponent_MarkFlags0x18",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the byte at +0xc is nonzero, clears it, sets the byte at +0xa, frees attach slots from index 4 downward through FUN_0047a5c0, and ORs +0x10 with 0x18; a zero byte at +0xc returns without that call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0047a860",
+          "detail": "The nonzero +0xc arm calls FUN_0047a5c0(4) and then ORs the dword at +0x10 with 0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047bf00",
+      "size": 18,
+      "name": "AttackStart_StoreVictimGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the two dwords of the SMSG_ATTACKSTART victim guid at this and this+4 and returns nothing; it has no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_ATTACKSTART 0x0143 carries the attacker guid and then the victim guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x0047bf00",
+          "detail": "The body writes the two arguments to this[0] and this[1] and does not set a flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047bf70",
+      "size": 25,
+      "name": "AttackSwing_SetTargetActive",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the CMSG_ATTACKSWING target guid at this and this+4, sets this+8 to 1, and returns nothing; it has no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_ATTACKSWING is opcode 0x0141 and carries the target guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x0047bf70",
+          "detail": "The body writes the two guid dwords and then stores 1 at this[2]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047cff0",
+      "size": 16,
+      "name": "Object_Field3cEquals13",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns a low byte of 1 when the dword at the caller's pointer plus 0x3c equals 0x13, and a low byte of 0 otherwise; there is no callee and no other branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0047cff0",
+          "detail": "The return low byte is the comparison of the dword at (*argument)+0x3c with 0x13."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047d540",
+      "size": 11,
+      "name": "ObjectMgr_SelfPlayerFieldCount",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Returns FUN_0047db10 plus 0x3aa, the 0x454 value-slot count the self-player allocator multiplies by 4; both callees are pure adds and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "0x0047d540 returns 0x454 by adding 0x3aa to 0x0047db10, and that count times 4 is part of the 0x6818 self-player allocation."
+        },
+        {
+          "kind": "call",
+          "at": "0x0047d540",
+          "detail": "The body returns FUN_0047db10() + 0x3aa and has no other branch."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00468630",
+      "why": "The listing is an empty return with no callees, so it shows no object, movement, missile, or spell behavior."
+    },
+    {
+      "addr": "0x00469bb0",
+      "why": "The listing is an empty return with no callees, so it shows no object, movement, missile, or spell behavior."
+    }
+  ]
+}

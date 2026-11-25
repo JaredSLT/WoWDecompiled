@@ -1,0 +1,221 @@
+{
+  "batch": "rem-178",
+  "functions": [
+    {
+      "addr": "0x0072c5f0",
+      "size": 54,
+      "name": "Dbg_OutputDebugStringA_fmt_0x400",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats the variadic argument through FUN_0064a7f0 into a 0x400 stack buffer and hands that buffer to OutputDebugStringA, then returns; FUN_0064a7f0 is what fills the text and there is no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x0072c5f0", "detail": "FUN_0064a7f0 writes local_404 with size 0x400, then OutputDebugStringA consumes that buffer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007338a0",
+      "size": 638,
+      "name": "zlib_deflate_stored_max_0xffff",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the window in chunks capped at 0xffff or w_size-5 with no match search, calling zlib_deflate_fill_window when lookahead is under 2 and FUN_00735780 to emit the stored block; it returns 0 when the flush is none or the output buffer is empty, otherwise 1 or 3 when flush is finish.",
+      "evidence": [{"kind": "store", "at": "0x007338a0", "detail": "local_c starts at 0xffff and is clamped to block size minus 5; lookahead under 2 calls zlib_deflate_fill_window and a full chunk calls FUN_00735780."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00733cb0",
+      "size": 1019,
+      "name": "zlib_deflate_fast_lookahead_0x106",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Runs the non-lazy deflate loop: zlib_deflate_fill_window until lookahead reaches 0x106, FUN_007340b0 or FUN_00734220 sets the match, and a match shorter than 3 stores a literal while a longer match stores distance and length before FUN_00735780; it returns 0 if the flush is none or the pending output buffer is empty, else 1, 2, or 3.",
+      "evidence": [{"kind": "store", "at": "0x00733cb0", "detail": "lookahead compared to 0x106, match length compared to 3, hash chain stored at field 0x10, and FUN_00735780 flushes when the literal buffer is full."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007342c0",
+      "size": 1356,
+      "name": "zlib_deflate_slow_lazy_field_0x18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Runs the lazy deflate loop, keeping the previous match in field 0x1c and the match-available flag in field 0x18, choosing FUN_007340b0 or FUN_00734220 only when strategy is under 2 or the distance is 1, then FUN_00735780 emits the block; it returns 0 when more input or output space is required and 1, 2, or 3 once the finish flush is flushed.",
+      "evidence": [{"kind": "store", "at": "0x007342c0", "detail": "field 0x18 is the saved-literal flag and field 0x1c is compared with the new match from FUN_007340b0 before FUN_00735780."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00735780",
+      "size": 1381,
+      "name": "zlib_tr_flush_block_static_or_dyn",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Chooses a stored, static, or dynamic deflate block by comparing the byte lengths after FUN_00735cf0 builds the trees and FUN_007361f0 scans them, then either calls zlib_tr_stored_block or sends a 3-bit header of flush+2 or flush+4; it returns void, and a zero input pointer forces the stored path.",
+      "evidence": [{"kind": "callee", "at": "0x00735780", "detail": "FUN_00735cf0 runs three times, then zlib_tr_stored_block is the stored alternative to the static and dynamic bit headers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00735cf0",
+      "size": 1052,
+      "name": "zlib_build_tree_heap_0x1448",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a Huffman tree by pushing nonzero frequencies onto the heap at field 0x1448, forcing at least two nodes, then calling FUN_00736110 to assign lengths; it returns void and a zero-frequency symbol is stored with length 0 instead of entering the heap.",
+      "evidence": [{"kind": "store", "at": "0x00735cf0", "detail": "heap count is stored at 0x1448 and heap slots at 0xb54, and FUN_00736110 is the only callee after the heap is filled."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00736da0",
+      "size": 412,
+      "name": "BZ2_bzCompressInit_nblock_100000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes a bzip compress state, rejecting a failed Leaf_NoArg_ReturnOne with -9 and a block size outside 1..9 or a work factor outside 0..250 with -2, allocating three arrays through the malloc callback and storing nblock max as blockSize*100000-19; it returns 0 after FUN_00736fb0 and FUN_00736f80, or -3 if an allocation is null.",
+      "evidence": [{"kind": "store", "at": "0x00736da0", "detail": "field 0x12 stores param_2*100000-0x13, modes 2 and 2 are stored, and a null alloc returns 0xfffffffd."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00736f70",
+      "size": 12,
+      "name": "BZ2_default_bzfree_skip_null",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Default bzip free callback installed at stream+0x28: if the pointer is nonzero it calls FUN_0040beee and returns, and a null pointer returns without calling the free.",
+      "evidence": [{"kind": "callee", "at": "0x00736f70", "detail": "FUN_0040beee is called only when param_2 is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00736fc0",
+      "size": 334,
+      "name": "BZ2_bzCompress_action_0_to_2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches a bzip compress action of 0, 1, or 2 against the stream mode, calling FUN_00737140 to advance the block and returning 1, 2, 3, or 4 when a flush or finish completes; a null stream or an action that does not match the mode returns -2 or -1.",
+      "evidence": [{"kind": "callee", "at": "0x00736fc0", "detail": "FUN_00737140 is the only progress callee; action 0 stays in mode 2, action 1 stores mode 3, action 2 stores mode 4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00737140",
+      "size": 247,
+      "name": "BZ2_handle_compress_mode_1_or_2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Alternates bzip input and output while the state mode is 1 or 2: FUN_00737500 copies input, FUN_00736f80 prepares a block, and FUN_00737240 plus FUN_00739290 finish it before FUN_00737360 emits output; it returns 0 when both sides made no progress and 1 when progress was made or the block ended.",
+      "evidence": [{"kind": "store", "at": "0x00737140", "detail": "mode field 2 toggles between 1 and 2; FUN_00737360, FUN_00737500, and FUN_00737240 are the callees that change progress flags bVar4 and bVar5."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00737240",
+      "size": 25,
+      "name": "BZ2_flush_RL_ch_lt_0x100",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Flushes the bzip run-length pair when the saved input character at +0x34 is below 0x100 by calling EmitRepeatByte_DAT_008750e8, then always calls FUN_00736fb0 to reset the run and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00737240", "detail": "Compares the dword at +0x34 with 0x100 before EmitRepeatByte_DAT_008750e8, then calls FUN_00736fb0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738360",
+      "size": 334,
+      "name": "BZ2_bzWriteOpen_file_0x13cc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates a 0x13cc-byte bzip write file, stores the FILE pointer and a writing flag, and calls FUN_00736da0 with block size, verbosity, and work factor defaulting to 0x1e; it returns the object or null, writing -2 for a bad argument, -6 when the file error bit 0x20 is set, and -3 when _malloc fails.",
+      "evidence": [{"kind": "callee", "at": "0x00738360", "detail": "_malloc(0x13cc) then FUN_00736da0 at offset 0x4e5; a nonzero init code is stored at 0x4f1 and the block is freed."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007384b0",
+      "size": 374,
+      "name": "BZ2_bzWrite_run_buf_5000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a buffer by setting avail_in and calling FUN_00736fc0 with action 0, then FUN_0073f574 copies each 5000-byte output chunk to the FILE; it returns void and stores 0 on success, -2 for a null or negative length, -1 when the writing flag is clear, and -6 on a short write or the file error bit.",
+      "evidence": [{"kind": "callee", "at": "0x007384b0", "detail": "FUN_00736fc0(stream, 0) fills a 5000-byte buffer and FUN_0073f574 writes 5000 minus the remaining count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738660",
+      "size": 457,
+      "name": "BZ2_bzWriteClose64_abandon",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes a bzip write file, and unless abandon is set calls FUN_00736fc0 with action 2 until it returns 4 while FUN_0073f574 drains the 5000-byte buffer, then copies the 64-bit in and out counts, calls FUN_00737550 and FUN_0040beee, and returns void; a clear writing flag stores -1 and a short write stores -6.",
+      "evidence": [{"kind": "callee", "at": "0x00738660", "detail": "FUN_00736fc0 with action 2, FUN_0073f574 of the remainder, then FUN_00737550 and FUN_0040beee; counts come from fields 0x4e7, 0x4e8, 0x4eb, and 0x4ec."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738830",
+      "size": 347,
+      "name": "BZ2_bzReadOpen_unused_lt_0x1389",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates a 0x13cc-byte bzip read file, copies up to 5000 unused bytes, clears the writing flag, and calls BZ2_bzDecompressInit with verbosity and the small flag; it returns the object or null, storing -2 for a bad argument, -6 when file error bit 0x20 is set, and -3 when _malloc fails.",
+      "evidence": [{"kind": "callee", "at": "0x00738830", "detail": "unused length must be below 0x1389, _malloc(0x13cc), then BZ2_bzDecompressInit at offset 0x4e5."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738990",
+      "size": 116,
+      "name": "BZ2_bzReadClose_writing_0x1390",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes a bzip read file: a null object clears the error and returns, a set writing byte at +0x1390 stores -1 and returns, otherwise a set init flag calls zlib_stream_release_state at +0x1394 and FUN_0040beee frees the object.",
+      "evidence": [{"kind": "store", "at": "0x00738990", "detail": "byte +0x1390 selects the -1 path; byte +0x13c8 gates zlib_stream_release_state before FUN_0040beee."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738a10",
+      "size": 481,
+      "name": "BZ2_bzRead_refill_5000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads into the caller buffer by calling BZ2_bzDecompress and, when input is empty, FUN_00738c00 plus FUN_00740c97 refill up to 5000 bytes; it returns the byte count consumed, stores 4 on stream end, 0 when the request length is 0, -7 when input ends early, -6 on the file error bit, and -1 if the writing flag is set.",
+      "evidence": [{"kind": "callee", "at": "0x00738a10", "detail": "BZ2_bzDecompress drives the loop and FUN_00740c97 refills 5000 bytes only after FUN_00738c00 returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738c00",
+      "size": 35,
+      "name": "BZ2_myfeof_fgetc_ungetc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests end of file by calling FUN_007416f4 and returning 0xffffff01 when that result is -1, otherwise calling FUN_00741bf2 to push the byte back and returning that value with the low byte cleared so the caller sees zero.",
+      "evidence": [{"kind": "callee", "at": "0x00738c00", "detail": "FUN_007416f4 result -1 returns 0xffffff01; otherwise FUN_00741bf2 is masked with 0xffffff00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738cd0",
+      "size": 293,
+      "name": "BZ2_bzBuffToBuffCompress_work_0x1e",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compresses one buffer by calling FUN_00736da0 then FUN_00736fc0 with action 2, storing the consumed output size on stream end; a bad size or block size returns -2, a work factor of 0 is replaced with 0x1e, a finish-ok result returns -8 after FUN_00737550, and any other non-end result is returned after that same cleanup.",
+      "evidence": [{"kind": "callee", "at": "0x00738cd0", "detail": "FUN_00736da0 then FUN_00736fc0 action 2; result 3 returns -8, result 4 returns 0 after FUN_00737550, and work factor 0 becomes 0x1e."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00738f60",
+      "size": 473,
+      "name": "BZ2_bzopen_or_bzdopen_mode_rws",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a mode string for r, w, s, and a block-size digit, opens the path or descriptor, then calls FUN_00738360 for write or FUN_00738830 for read and returns that file object; a null mode returns 0, a block size is clamped to 1..9, and a failed open returns 0 without calling either init.",
+      "evidence": [{"kind": "callee", "at": "0x00738f60", "detail": "Mode bytes 0x72, 0x77, and 0x73 select the path; write calls FUN_00738360 and read calls FUN_00738830."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00739160",
+      "size": 58,
+      "name": "BZ2_bzread_lastErr_eq_4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads through FUN_00738a10 and returns 0 immediately when the last error at +0x13c4 is already 4; after the call it returns the byte count when the status is 0 or 4 and -1 for any other status.",
+      "evidence": [{"kind": "store", "at": "0x00739160", "detail": "Field +0x13c4 compared with 4, then FUN_00738a10; a status other than 0 or 4 is replaced with -1."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0072d170", "why": "thunk of unnamed 0x0072dc30"},
+    {"addr": "0x00738630", "why": "thunk of unnamed 0x00738660"},
+    {"addr": "0x00738f40", "why": "thunk of unnamed 0x00738f60"},
+    {"addr": "0x00739140", "why": "thunk of unnamed 0x00738f60"}
+  ]
+}

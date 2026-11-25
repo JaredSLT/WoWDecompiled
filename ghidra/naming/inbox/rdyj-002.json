@@ -1,0 +1,352 @@
+{
+  "batch": "rdyj-002",
+  "functions": [
+    {
+      "addr": "0x005bc140",
+      "size": 263,
+      "name": "Grunt_SendRealmListIfState6",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the dword at +0x80 is 6, points an inline 0x400 buffer, appends opcode byte 0x10 and a zero uint32, sends that store through WowConnection_LockedSendIf194, then frees a non-(-1) buffer; any other state returns without sending.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005bc140",
+          "detail": "State +0x80 must be 6; CDataStore_AppendU8(0x10) and CDataStore_AppendU32_CmsgPing(0) run before WowConnection_LockedSendIf194."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMD_REALM_LIST is client opcode 0x10 followed by four zero bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e9bc0",
+      "size": 81,
+      "name": "Unit_C_Copy210DeathThudEnterIfActive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the byte at object+0x110+0x210 into +0x1d68, clears +0x1d20, and always calls Unit_C_BiasClearMissilesThenDeathThud; if the guid at **(+8) is not TheActivePlayerGetter it returns, otherwise CMirrorHandler_PushFixedOffsetRanges and Player_C_EnterWorldOnce run.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005e9bc0",
+          "detail": "Stores the 0x210 byte, calls Unit_C_BiasClearMissilesThenDeathThud, and only the active-player guid continues into the mirror and enter-world callees."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064dca0",
+      "size": 28,
+      "name": "thunk_CrashReport_WriteGuardedTraceDump",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Forwards its three arguments to CrashReport_WriteGuardedTraceDump and returns; that callee is the only call and this wrapper has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0064dca0",
+          "detail": "The body is a single call to CrashReport_WriteGuardedTraceDump with the three incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a0c0",
+      "size": 217,
+      "name": "StormLog_OpenNamedSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Opens a storm-log slot: a null or empty name or a null out-pointer makes SErr_SetCachedError(0x57) and returns 0; bit 2 swaps in a fixed path and clears bit 0, bit 1 fails closed when OsFile_WriteCreateASeekEndIfBit2 returns 0, and StormLog_FindOrAlloc failure clears the id and returns 0, otherwise the slot stores -1, the copied name, the flags, and 1 at +0x120, StormLog_LeaveSlotCs runs, and i.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0065a0c0",
+          "detail": "Error 0x57, OsFile_WriteCreateASeekEndIfBit2, StormLog_FindOrAlloc, SStr_CopyCapped into slot+8, and StormLog_LeaveSlotCs set the handle result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a930",
+      "size": 50,
+      "name": "StormLog_CreateFileIfSlot10cNeg1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the dword at +0x10c is -1, calls OsFile_WriteCreateASeekEndIfBit2 with the flags at +0x110 and, when that returns 0, clears the byte at +8 and returns 0; otherwise returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0065a930",
+          "detail": "The only callee is OsFile_WriteCreateASeekEndIfBit2, gated on +0x10c equaling -1, and a zero result stores 0 at +8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00671ac0",
+      "size": 100,
+      "name": "CMapLight_UnlinkBothListsThenRelease",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the even non-null links at +0x20 through the base at +0x18 and calls CMapLight_UnlinkDecShortAndFree on each, then walks +0x84 through +0x7c calling LightRec_Unlink7cThenReleaseChunk, then calls ObjectAlloc_Unlink10V0ReleaseChunk and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00671ac0",
+          "detail": "Two link walks call CMapLight_UnlinkDecShortAndFree and LightRec_Unlink7cThenReleaseChunk before ObjectAlloc_Unlink10V0ReleaseChunk."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3690",
+      "size": 78,
+      "name": "lua_tostring_Index2adr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves a stack index with Lua_index2adr and returns 0 if that is null; a type-4 value returns its string bytes at +0x10, otherwise luaV_tostring decides between that pointer and 0, and lgc_SweepUdataCheckSizesCallGCTM runs when the GC threshold is already met.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f3690",
+          "detail": "Lua_index2adr null returns 0; type tag 4 or a successful luaV_tostring returns the TString bytes at +0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3840",
+      "size": 78,
+      "name": "lua_pushstring",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the GC total meets the threshold it calls lgc_SweepUdataCheckSizesCallGCTM, then writes a type-4 slot whose string object comes from luaS_newlstr and advances the stack top by 0x10; it returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f3840",
+          "detail": "Stores tag 4 and the luaS_newlstr result at top, then adds 0x10 to the top pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f38c0",
+      "size": 46,
+      "name": "lua_pushvfstring",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sweeps with lgc_SweepUdataCheckSizesCallGCTM when the GC threshold is met, then passes the format argument to luaO_pushvfstring, which performs the push, and returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f38c0",
+          "detail": "After the threshold check the only result callee is luaO_pushvfstring of the explicit format argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f38f0",
+      "size": 42,
+      "name": "lua_pushfstring",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sweeps with lgc_SweepUdataCheckSizesCallGCTM when the GC threshold is met, then calls luaO_pushvfstring on the variadic stack arguments and returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f38f0",
+          "detail": "The body checks the GC threshold and calls luaO_pushvfstring with the address of the stack arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3920",
+      "size": 193,
+      "name": "lua_pushcclosure",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After a threshold sweep, luaF_newCclosure allocates the closure, stores the C function at +0xc, copies n popped upvalues into it, and pushes a type-6 slot pointing at that closure; it returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f3920",
+          "detail": "luaF_newCclosure receives the function pointer, n stack values are copied backward, and tag 6 is pushed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3c90",
+      "size": 66,
+      "name": "lua_newtable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sweeps when the GC threshold is met, then pushes a type-5 slot whose table object is the result of luaH_new(0) and advances the top by 0x10; it returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f3c90",
+          "detail": "Stores tag 5 and the luaH_new result on the stack top, then adds 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3f60",
+      "size": 186,
+      "name": "lua_rawseti",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls luaH_SetNumKeyIfGetnumNil with the numeric key, copies the top stack value into that slot, drops the top by 0x10, and returns; there is no separate failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f3f60",
+          "detail": "luaH_SetNumKeyIfGetnumNil supplies the destination and the four words at top-0x10 are stored before the pop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4400",
+      "size": 43,
+      "name": "lua_setgcthreshold",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument shifted left by 10 into the GC threshold, or all-bits if the argument is at least 0x400000, and if that threshold is already less than or equal to the byte total calls lgc_SweepUdataCheckSizesCallGCTM and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f4400",
+          "detail": "Writes global+0x24 from the shifted limit and calls the sweep callee only when total bytes meet the new threshold."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f44e0",
+      "size": 113,
+      "name": "lua_concat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After a threshold sweep, a count above 1 calls luaV_concat and rewinds the top to one result, a count of 0 pushes an empty string from luaS_newlstr, and a count of 1 leaves the stack unchanged; it returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f44e0",
+          "detail": "param_2 greater than 1 uses luaV_concat; zero uses luaS_newlstr and pushes tag 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6200",
+      "size": 361,
+      "name": "lua_PushTableWithNCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pads the stack to the requested count with nils, calling luaD_growstack when space is short, builds a table with luaH_new, copies the extra values through luaH_SetNumKeyIfGetnumNil, stores the extra count under a length-1 string via luaV_settable_tableindexisnil, and replaces those slots with the type-5 table.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006f6200",
+          "detail": "luaH_new, numeric luaH_SetNumKeyIfGetnumNil stores, luaS_newlstr plus luaV_settable_tableindexisnil, then a tag-5 push."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076f870",
+      "size": 60,
+      "name": "FrameScript_HashFindFourOrSibling_cf0c8c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when FrameScript_HashFindAndPushFour finds the list at DAT_00cf0c8c; otherwise returns whatever FrameScript_HashOrSibling_cf4d38 returns for the two arguments.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0076f870",
+          "detail": "A nonzero FrameScript_HashFindAndPushFour of DAT_00cf0c8c returns 1; the miss path returns the sibling callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00772e50",
+      "size": 41,
+      "name": "CLayoutFrame_FontBatchIfE0AndText",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CLayoutFrame_FontBatchIfRectOk on this frame only when +0xe0 is nonzero and the string at +0xf0 is non-null and non-empty; otherwise it returns without that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00772e50",
+          "detail": "The sole callee CLayoutFrame_FontBatchIfRectOk is gated on +0xe0 and a nonempty +0xf0 string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00782c90",
+      "size": 60,
+      "name": "FrameScript_HashFindFourOrSibling_cf4e14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when FrameScript_HashFindAndPushFour finds the list at DAT_00cf4e14; otherwise returns whatever FrameScript_HashOrSibling_cf4d38 returns for the two arguments.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00782c90",
+          "detail": "A nonzero FrameScript_HashFindAndPushFour of DAT_00cf4e14 returns 1; the miss path returns the sibling callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078dc90",
+      "size": 60,
+      "name": "FrameScript_HashFindFourOrSibling_cf512c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when FrameScript_HashFindAndPushFour finds the list at DAT_00cf512c; otherwise returns whatever FrameScript_HashOrSibling_cf4d38 returns for the two arguments.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0078dc90",
+          "detail": "A nonzero FrameScript_HashFindAndPushFour of DAT_00cf512c returns 1; the miss path returns the sibling callee."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x006cacf0",
+      "why": "bool wrapper of GxShader_ReadField2c identical to four siblings; no unique string, field, or store to disambiguate a name"
+    },
+    {
+      "addr": "0x006cb000",
+      "why": "bool wrapper of GxShader_ReadField2c identical to four siblings; no unique string, field, or store to disambiguate a name"
+    },
+    {
+      "addr": "0x006cb2f0",
+      "why": "bool wrapper of GxShader_ReadField2c identical to four siblings; no unique string, field, or store to disambiguate a name"
+    },
+    {
+      "addr": "0x006cb910",
+      "why": "bool wrapper of GxShader_ReadField2c identical to four siblings; no unique string, field, or store to disambiguate a name"
+    },
+    {
+      "addr": "0x006cbaf0",
+      "why": "bool wrapper of GxShader_ReadField2c identical to four siblings; no unique string, field, or store to disambiguate a name"
+    }
+  ]
+}

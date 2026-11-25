@@ -1,0 +1,208 @@
+{
+  "batch": "wave1-01",
+  "functions": [
+    {
+      "addr": "0x00527010",
+      "size": 333,
+      "name": "ITEMPORTRAIT_Insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Inserts a new string-key node and returns it, creating four buckets through 0x00528300 when the mask at plus 0x24 is -1 and calling 0x00528040 when that mask is below 0x1fff and the chain passes 13; the virtual allocator and the 0x0064a620 copy are not tested, and an equal string at plus 0x14 skips the free at stpl.h line 0x8c2.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "The node string is freed at stpl.h line 0x8c2 and copied at line 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x00527010",
+          "detail": "The mask at plus 0x24 starts at 3, the chain counter at plus 0x10 grows past 13, and the node stores the hash at offset 0 and the string at plus 0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00527430",
+      "size": 181,
+      "name": "ITEMPORTRAIT_SpliceLink",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Unlinks the selected link when its next pointer is nonzero, splices it into the destination list, and returns nothing; a previous field with bit 0 clear is an offset and a set bit is an absolute pointer, and there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00527430",
+          "detail": "A zero offset selects the link at plus 4, and the third argument chooses the previous side when it equals 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00527db0",
+      "size": 12,
+      "name": "ITEMPORTRAIT_InitLinkSentinel",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Returns nothing and calls no callee: the link at plus 4 points at itself and plus 8 is that address with bit 0 set, the offset word is left unchanged, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00527db0",
+          "detail": "Plus 4 stores its own address and plus 8 stores that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00528040",
+      "size": 477,
+      "name": "ITEMPORTRAIT_Rehash",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Resizes the bucket count to the argument and returns nothing, detaching chains, growing through 0x00528690 or clearing extra buckets through 0x00528250 with flag 0, then setting each bucket offset to 4 and the mask at plus 0x24 to the count minus 1; 0x00527160 runs last and a failed allocation is not tested.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00528040",
+          "detail": "The count at plus 0x18 becomes the argument and the mask at plus 0x24 becomes that count minus 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00528220",
+      "size": 33,
+      "name": "ITEMPORTRAIT_InitListHead",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Returns nothing and calls no callee: the offset word becomes 0xdddddddd, the next pointer points at the head, and the previous pointer is that address with bit 0 set, with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00528220",
+          "detail": "Offset plus 0 is 0xdddddddd, plus 4 points at itself, and plus 8 is that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00528250",
+      "size": 176,
+      "name": "ITEMPORTRAIT_DestroyBucket",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node and the head link, frees this through 0x00646430 with the delete tag when the flag's low bit is set, and returns this pointer; a clear flag skips that free and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit of the flag frees this through 0x00646430 with the delete tag and line 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00528300",
+      "size": 317,
+      "name": "TSExplicitList_ITEMPORTRAIT_SetCount",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte element count and returns nothing, growing through 0x005287d0 and building each new head with offset 0xdddddddd when the count rises, or unlinking each dropped head through 0x00528440 when it falls; a failed grow has no separate return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00528300",
+          "detail": "The count at plus 4 becomes the argument, and each new 0xc-byte head stores 0xdddddddd before its sentinel link."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00528440",
+      "size": 41,
+      "name": "ITEMPORTRAIT_PrevLink",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Returns the absolute previous-link address and calls no callee: a clear low bit adds the offset to the base, a negative base is this minus the next node's previous field, and a set bit or zero returns the field with bit 0 cleared, with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00528440",
+          "detail": "The previous field at plus 4 is returned with bit 0 cleared, or added to the base when that bit is clear and the value is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00528690",
+      "size": 319,
+      "name": "TSExplicitList_ITEMPORTRAIT_Grow",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Grows the bucket array by the added count and returns nothing, rounding up to the step at plus 0xc when asked and reallocating the new capacity times 0xc bytes through 0x00646320 with the ITEMPORTRAIT explicit-list tag; a zero result falls back to 0x006462e0 and is not returned as a failure.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AV?$TSExplicitList@UITEMPORTRAIT@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<ITEMPORTRAIT> tag with line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005287d0",
+      "size": 264,
+      "name": "TSExplicitList_ITEMPORTRAIT_Realloc",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, unlinking elements past it, then reallocating the 0xc-byte buffer through 0x00646320 with the ITEMPORTRAIT explicit-list tag; a zero result falls back to 0x006462e0, the old buffer is freed, and the count is left unchanged.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AV?$TSExplicitList@UITEMPORTRAIT@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<ITEMPORTRAIT> tag with line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648c30",
+      "size": 59,
+      "name": "SFile2_CreateEvent",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Allocates 4 bytes through 0x006462e0 at SFile2.cpp line 0x5ce and stores the pointer 0x00659a70(1, 0) returns at plus 4 when that allocation is nonzero; a null allocation stores 0, skips 0x00659a70, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile2.cpp",
+          "detail": "The 4-byte allocation passes SFile2.cpp line 0x5ce, and only a nonzero result is passed to 0x00659a70."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006efce0",
+      "size": 148,
+      "name": "FrameFactoryNode_Clear",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Frees the string at plus 0x14 through 0x00646430 at stpl.h line 0x8b3 when it is nonzero, unlinks the lists at plus 0xc and plus 4, and returns nothing; it does not free this and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The string at plus 0x14 is freed at stpl.h line 0x8b3."
+        },
+        {
+          "kind": "caller",
+          "at": "0x006efce0",
+          "detail": "The only caller 0x006ef730 frees this with the FrameFactoryNode type tag after both lists are cleared."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

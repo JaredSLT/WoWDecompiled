@@ -1,0 +1,227 @@
+{
+  "batch": "rem-146",
+  "functions": [
+    {
+      "addr": "0x00665f90",
+      "size": 277,
+      "name": "LimbVec_StoreNotFromIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies each source limb from the index at plus 0x10 into the destination at its own index as a bitwise not, growing the destination through 0x004291f0 and then setting the destination count and shrinking capacity through 0x00429340 when the new count exceeds both count and capacity, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00665f90",
+          "detail": "each written dword is the bitwise not of the source limb, missing limbs are stored as zero, and the destination count is set to the index plus the copied length"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006660d0",
+      "size": 311,
+      "name": "LimbVec_StoreOrFromIndexes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs one limb from each of two sources, treating a limb past that source count as zero, stores the result at the destination index, and grows through 0x004291f0; once both sources are exhausted it sets the destination count and may shrink through 0x00429340, then returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006660d0",
+          "detail": "the stored dword is local source A or local source B, and the early return writes only the destination count after both indexes are past their counts"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666230",
+      "size": 335,
+      "name": "LimbVec_ExpBySquaring",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the base limb vector, using a scratch slot at the context index when the destination aliases the base and resizing through 0x00646320, then while the power-of-two width of the exponent stays above 1 calls 0x00664f50 and also calls it when that bit is set, copies the scratch back through 0x006673e0, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666230",
+          "detail": "the exponent is reduced to its highest power of two and halved each step, and the destination count, step, and index are copied from the scratch after the last 0x00664f50 call"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006663c0",
+      "size": 654,
+      "name": "LimbVec_ScratchConstDivPrep",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates scratch limb vectors, trims leading zeros through 0x00428fb0, writes eight constant bytes through 0x006670d0, then loops a bit-width count calling 0x00664f50, 0x00664560, 0x006632a0, and 0x006643e0 before 0x00663a10 writes the result and 0x00663e20 or 0x00667220 copies scratch indexes back, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006663c0",
+          "detail": "eight bytes from 0x0080fd48 and eight from 0x0080fd50 are stored into two scratch buffers, and the context index at plus 0x140 is decremented as scratch slots are released"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666710",
+      "size": 219,
+      "name": "LimbObj_ExportE_AfterCountClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x006667f0, then copies the byte span at plus 0x160 with length plus 0x15c into the destination, appending after a grow through GfxTex_Pow2ClampOrStore256, UInt_RoundUpToMultiple, and 0x005268b0 when the third argument is nonzero, or replacing the buffer through 0x00646320 when it is zero, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666710",
+          "detail": "each destination byte is copied from plus 0x160, the destination count becomes the old count plus plus 0x15c on the append path, and the replace path sets capacity to that length"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666950",
+      "size": 51,
+      "name": "LimbObj_PtrAndLenAfterCountClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x006667f0, stores the pointer at plus 0x160 into the first out argument, and when the second out pointer is nonzero stores the length at plus 0x15c there, then returns void with no other failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666950",
+          "detail": "the first out dword is plus 0x160 and the optional second out dword is plus 0x15c after 0x006667f0 returns"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666990",
+      "size": 219,
+      "name": "LimbObj_ExportD_AfterDecimal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x00666a70 on the limb vector at plus 0x14, then copies the byte span at plus 0x160 with length plus 0x15c, appending after FloorPow2Under100_ElseStore100At0c, AlignUp_ModuloSecondArg, and 0x00446a20 when the third argument is nonzero, or replacing the buffer through 0x00646320 when it is zero, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666990",
+          "detail": "bytes come from plus 0x160 after 0x00666a70, append adds plus 0x15c to the destination count, and the replace path sets capacity to that length"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666a70",
+      "size": 302,
+      "name": "LimbVec_AppendDecimalDigits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes a scratch slot, copies the source through 0x00667220, and appends digit characters from repeated 0x00663ea0 by 10 and 0x00667300 until 0x00666ba0 returns zero, then swaps the new digits, grows for a NUL through UInt_RoundUpToMultiple and 0x005268b0, stores 0, releases the scratch, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666a70",
+          "detail": "each appended byte is the remainder plus the character 0, the new span is reversed in place, and a trailing 0 byte is stored after the count is increased"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666ba0",
+      "size": 129,
+      "name": "LimbVec_TrimThenCmpSmall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops trailing zero limbs, calling 0x004291f0 only when the reduced count would exceed the stored count, then returns 1 when more than one limb remains, returns the signed comparison of the second argument with the last limb when one limb remains, and returns 0 when the span is empty or that limb is zero.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00666ba0",
+          "detail": "a span longer than one limb returns 1, a single nonzero limb returns (-(arg < limb) & 2) - 1, and an empty or zero limb returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666c30",
+      "size": 49,
+      "name": "LimbObj_CopyDecimalCapped",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x00666a70 on the limb vector at plus 0x14, then copies the resulting pointer at plus 0x160 into the caller buffer through SStr_CopyCapped using the third argument as the cap, and returns void with no other failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666c30",
+          "detail": "SStr_CopyCapped receives the destination, the pointer at plus 0x160, and the caller cap after 0x00666a70 returns"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666c70",
+      "size": 40,
+      "name": "LimbObj_StoreDecimalPtr160",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x00666a70 on the limb vector at plus 0x14, stores the pointer at plus 0x160 into the caller out pointer, and returns void with no other failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666c70",
+          "detail": "the out dword is plus 0x160 and is written only after 0x00666a70 returns"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666ca0",
+      "size": 219,
+      "name": "LimbObj_ExportE_AfterTripleRefresh",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x00666d80, then copies the byte span at plus 0x160 with length plus 0x15c, appending after a grow through GfxTex_Pow2ClampOrStore256, UInt_RoundUpToMultiple, and 0x005268b0 when the third argument is nonzero, or replacing the buffer through 0x00646320 when it is zero, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00666ca0",
+          "detail": "bytes come from plus 0x160 after 0x00666d80, append adds plus 0x15c to the destination count, and the replace path sets capacity to that length"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00666d80",
+      "size": 32,
+      "name": "LimbObj_ResetThenTwoBytePasses",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x006667f0, then 0x00666da0, then 0x00666800, and returns void; this function stores nothing itself and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00666d80",
+          "detail": "the body is exactly those three calls in that order and then a return"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00665ed0", "why": "thunk of unnamed 0x00664f00"},
+    {"addr": "0x00665f70", "why": "thunk of unnamed 0x00665f90"},
+    {"addr": "0x006660b0", "why": "thunk of unnamed 0x006660d0"},
+    {"addr": "0x00666210", "why": "thunk of unnamed 0x00666230"},
+    {"addr": "0x006663a0", "why": "thunk of unnamed 0x006663c0"},
+    {"addr": "0x00666650", "why": "thunk of unnamed 0x00665360"},
+    {"addr": "0x00666670", "why": "thunk of unnamed 0x006654c0"},
+    {"addr": "0x00666680", "why": "thunk of unnamed 0x00664370"},
+    {"addr": "0x00666690", "why": "thunk of unnamed 0x006643e0"},
+    {"addr": "0x006666b0", "why": "thunk of unnamed 0x00664560"},
+    {"addr": "0x006666d0", "why": "thunk of unnamed 0x006655a0"},
+    {"addr": "0x006666f0", "why": "thunk of unnamed 0x00664210"}
+  ]
+}

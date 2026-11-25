@@ -1,0 +1,371 @@
+{
+  "batch": "rdyf-024",
+  "functions": [
+    {
+      "addr": "0x004376a0",
+      "size": 42,
+      "name": "SErr_TlsReturnNotLinkC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the enable flag is clear, SErr_TlsGetOrCachedError returns null, or the linked record is null; otherwise it returns the complement of the dword at that record plus 0xc, and that callee is what selects the record.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004376a0",
+          "detail": "SErr_TlsGetOrCachedError selects the record; the return is the complement of linked+0xc, or 0 when the flag, TLS, or link is missing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004376d0",
+      "size": 102,
+      "name": "SErr_TlsAdvanceMatchSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the enable flag, SErr_TlsGetOrCachedError, and the linked record are all set, increments the sequence at plus 0x14 and, if the indexed slot matches, advances plus 0x4018 and raises plus 0x4520; otherwise it returns without a store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004376d0",
+          "detail": "After SErr_TlsGetOrCachedError, linked+0x14 increments and a matching slot advances +0x4018 and may raise +0x4520."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437a00",
+      "size": 204,
+      "name": "SErr_TlsPushTripleSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the flag is clear, SErr_TlsGetOrCachedError is null, or the index at plus 0x1818 is at least 0x200; otherwise it stores the two arguments in the next 12-byte slot, may append a 5-byte trace, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00437a00",
+          "detail": "SErr_TlsGetOrCachedError gates a push at +0x1818 of two dwords and an optional 5-byte trace; overflow or a null TLS returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437ad0",
+      "size": 49,
+      "name": "SErr_TlsPopTripleSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the flag is clear or SErr_TlsGetOrCachedError is null; otherwise it decrements the index at plus 0x1818 and returns the dword stored in that 12-byte slot.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00437ad0",
+          "detail": "SErr_TlsGetOrCachedError gates a decrement of +0x1818 and the return of the slot dword; a missing TLS returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437b10",
+      "size": 267,
+      "name": "SErr_TlsStoreDword5Byte",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag, SErr_TlsGetOrCachedError, the linked record, and the trace gates are set, stores the argument in the next 5-byte slot and updates the dword at plus 0xc and the counters at plus 0x4524 and plus 0x4520; otherwise it returns without a store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00437b10",
+          "detail": "SErr_TlsGetOrCachedError gates stores of the argument into a 5-byte slot and of the updated dword at linked+0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ce50",
+      "size": 377,
+      "name": "OsNet_FeedBuf5b4CallCode1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the field at plus 0x68 is set, copies the caller byte count into the 0x5b4 buffer and lets OsNet_SeqlockFn_CallCode1 consume a prefix, sliding the remainder with Crt_Memmove_Alt; a zero result from that callee calls virtual plus 0x24 and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043ce50",
+          "detail": "OsNet_SeqlockFn_CallCode1 consumes the 0x5b4 buffer; a zero result calls virtual +0x24, and Crt_Memmove_Alt slides a partial remainder."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f3d0",
+      "size": 110,
+      "name": "OsNet_ParseHostFillSockaddr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes address family 2, the Ordinal_9 port, and the Ordinal_10 address into the 16-byte out buffer and zeroes the tail; if SStr_Chr finds a split, SStr_CopyCapped and SStr_AtoiSigned replace the host and port first, and nothing checks those calls.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043f3d0",
+          "detail": "The out buffer receives 2, Ordinal_9 of the port, Ordinal_10 of the host, and two zero dwords after an optional SStr_Chr split."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004427e0",
+      "size": 14,
+      "name": "SStr_CopyIntoCap16Slot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SStr_CopyCapped to store the argument into the fixed 16-byte slot and returns; that callee performs the copy and this wrapper has no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004427e0",
+          "detail": "Sole call is SStr_CopyCapped into the fixed slot with cap 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004427ee",
+      "size": 15,
+      "name": "SStr_CopyFromCap16Slot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SStr_CopyCapped to copy the fixed slot into the caller buffer using the caller cap and returns; that callee performs the copy and this wrapper has no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004427ee",
+          "detail": "Sole call is SStr_CopyCapped from the fixed slot into the caller buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004431b0",
+      "size": 15,
+      "name": "SSync_CreateManualResetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_CreateAnonEvent with manual-reset 1 and initial state 0, then returns; that callee creates the event and this wrapper has no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004431b0",
+          "detail": "Sole call is SSync_CreateAnonEvent(1, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004431f0",
+      "size": 15,
+      "name": "SSync_CreateAutoResetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_CreateAnonEvent with manual-reset 0 and initial state 0, then returns; that callee creates the event and this wrapper has no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004431f0",
+          "detail": "Sole call is SSync_CreateAnonEvent(0, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00448b60",
+      "size": 111,
+      "name": "CGxDevice_HalveDimsUntilCap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies 0x38 dwords from thunk_CGxDevice_ReturnPtr23c and, when the dword at plus 0x60 is 0, calls SErr_SetCachedError(0x57); otherwise it right-shifts the two sizes and increments the third value until both fit that cap.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00448b60",
+          "detail": "thunk_CGxDevice_ReturnPtr23c supplies the cap; a zero cap calls SErr_SetCachedError(0x57), else the sizes are halved."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00448c10",
+      "size": 212,
+      "name": "CTextureCache_CommitUnder2mb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the count at DAT_00b05d1c is 0, walks the list and, for nodes that fit the remaining 0x200000, stores them into the byte arena, sets the byte at plus 0x1d, and calls WorkList8568c_RelinkHeadOrTailSetEvent; a full budget skips the node.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00448c10",
+          "detail": "Nodes within the 0x200000 budget are stored into the arena and WorkList8568c_RelinkHeadOrTailSetEvent runs; a nonzero DAT_00b05d1c returns immediately."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00448ec0",
+      "size": 309,
+      "name": "CTextureCache_ReleaseStaleGrid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the 5-by-5 table and, when an entry is older than 30000, calls CGxDevice_VtableBcIfPtr, clears that pointer, unlinks the node, and pushes it onto the free list; a younger or empty entry is left unchanged.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00448ec0",
+          "detail": "CGxDevice_VtableBcIfPtr runs for a grid entry older than 30000, then the pointer is cleared and the node is relinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00449580",
+      "size": 15,
+      "name": "Texture_ZeroByteFromChrR",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SStr_ChrR_KeepLast and, when that pointer is non-null, stores 0 there and returns; a null result leaves the buffer unchanged.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00449580",
+          "detail": "SStr_ChrR_KeepLast supplies the byte that is stored as 0; a null pointer skips the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044a790",
+      "size": 321,
+      "name": "CGxDevice_MapFmtFromPtr23c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a format pair chosen from the switch and the capability dwords at plus 0x40, plus 0x44, and plus 0x48 of thunk_CGxDevice_ReturnPtr23c; the default case stores nothing and there is no error callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0044a790",
+          "detail": "thunk_CGxDevice_ReturnPtr23c caps at +0x40, +0x44, and +0x48 select the two stored format codes; the default case does not store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044ae50",
+      "size": 24,
+      "name": "CTexture_Flag110Bit0OrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the object is null; otherwise returns bit 0 of the dword at plus 0x110 and does not call that error callee.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0044ae50",
+          "detail": "A null object calls SErr_SetCachedError(0x57) and returns 0; otherwise the return is (object+0x110) bit 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044b410",
+      "size": 18,
+      "name": "CTexture_NameAtCOrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the object is null; otherwise returns the pointer at plus 0xc and does not call that error callee.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0044b410",
+          "detail": "A null object calls SErr_SetCachedError(0x57) and returns 0; otherwise the return is object+0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044d380",
+      "size": 38,
+      "name": "CGxFont_StoreScaledSizeY",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the float from CGxFont_Size24cOverScaleOrError after passing it to CSimpleTop_StoreScaledXY with a null first argument; the font callee supplies the value and this wrapper has no separate error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0044d380",
+          "detail": "CGxFont_Size24cOverScaleOrError supplies the returned float, which is then passed to CSimpleTop_StoreScaledXY."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044eb20",
+      "size": 48,
+      "name": "CRndSeed_MixStringLen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the folded mix of the bytes whose count SStr_Len supplies, and there is no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0044eb20",
+          "detail": "SStr_Len supplies the byte count and the function returns the folded mix of those bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004500d0",
+      "size": 25,
+      "name": "GuildTabardEmblem_LenThenShuffle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SStr_Len on the first argument and then GuildTabardEmblem_ShuffleBytes on the second, which is the callee that changes the bytes, and returns with no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004500d0",
+          "detail": "SStr_Len runs on the first argument, then GuildTabardEmblem_ShuffleBytes runs on the second."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004500f0",
+      "size": 16,
+      "name": "thunk_GuildTabardEmblem_ShuffleBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GuildTabardEmblem_ShuffleBytes with the argument and returns; that callee changes the bytes and this thunk has no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004500f0",
+          "detail": "Sole call is GuildTabardEmblem_ShuffleBytes."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00443190",
+      "why": "thunk of unnamed 0x006599a0"
+    },
+    {
+      "addr": "0x004431d0",
+      "why": "thunk of unnamed 0x006599a0"
+    },
+    {
+      "addr": "0x00443210",
+      "why": "thunk of unnamed 0x006599a0"
+    }
+  ]
+}

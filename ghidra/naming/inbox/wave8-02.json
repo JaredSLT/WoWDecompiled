@@ -1,0 +1,300 @@
+{
+  "batch": "wave8-02",
+  "functions": [
+    {
+      "addr": "0x0061f6f0",
+      "size": 106,
+      "name": "CEffect_OnSndHit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the callback guid and, for anim tag $SND, plays sound through 0x00458870 at scale 1, or for $HIT when bit 3 of the object flags is set calls 0x0060ea70 with 0; a null lookup at Effect_C.cpp line 0xd1 returns before either call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0xd1 and returns without a call when the object is null."
+        },
+        {
+          "kind": "field",
+          "at": "0x0061f6f0",
+          "detail": "Immediate 0x444e5324 is $SND and 0x54494824 is $HIT; $HIT also requires bit 3 at the looked-up object plus 8 plus 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061f780",
+      "size": 649,
+      "name": "CEffect_FillCch65",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the model carries anim tag $CCH, writes 65 ribbon points from that attachment toward the looked-up target with a sine offset and submits them through 0x0058a140; a missing tag or a null lookup at Effect_C.cpp line 0xee returns without submitting.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0xee on the guid at the argument plus 0x10."
+        },
+        {
+          "kind": "field",
+          "at": "0x0061f780",
+          "detail": "0x007130e0 and 0x007131b0 take 0x48434324 ($CCH), the loop runs while the index is below 0x41, and 0x0058a140 is called with 0x41."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061fae0",
+      "size": 281,
+      "name": "CEffect_AddHardcodedSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For a slot below 14 whose attachment is not 0x25, stores the guid, loads the hardcoded visual through 0x00707350, and links the effect; a null lookup at line 0x131, a high slot, or attachment 0x25 returns with no model, and a rejected attachment is stored as 0x13.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x131 and the function returns when that lookup is null or the slot is not below 0xe."
+        },
+        {
+          "kind": "field",
+          "at": "0x0061fae0",
+          "detail": "Attachment ids come from 0x0080c968, visual ids from 0x00c4df30, and 0x00712cb0 failure replaces the attachment with 0x13 before 0x00707350."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061fc00",
+      "size": 233,
+      "name": "CEffect_AddSlotAtPos",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores a world position and the hardcoded visual for the slot, loads that model through 0x00707350, and links the effect with flags ored by 2; a null lookup at Effect_C.cpp line 0x156 returns without storing, and a null model skips the anim callback.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x156 and a null result skips every store."
+        },
+        {
+          "kind": "field",
+          "at": "0x0061fc00",
+          "detail": "The visual id is 0x00c4df30 indexed by the slot, the position is stored at plus 0x48, and flags at plus 0x2c are ored with 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061fcf0",
+      "size": 219,
+      "name": "CEffect_AddRecordAtPos",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the supplied visual record, world position, and two ids, loads the model through 0x00707350, and links the effect with flags ored by 2; a null lookup at line 0x174 returns without storing, and a null model skips the anim callback.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x174 and a null result skips every store."
+        },
+        {
+          "kind": "field",
+          "at": "0x0061fcf0",
+          "detail": "The record pointer is stored at plus 0x20, the position at plus 0x48, and the two ids at plus 0x18 and plus 0x1c before 0x00707350."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061fdd0",
+      "size": 235,
+      "name": "CEffect_AddEffect",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the attachment id, both guids, and the visual record, loads the model through 0x00707350, and links the effect; a null lookup at line 0x195 returns without storing, and an attachment of -1 passes the CEffect::AddEffect string to 0x004420b0 before continuing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x195 and a null result skips every store."
+        },
+        {
+          "kind": "field",
+          "at": "0x0061fdd0",
+          "detail": "Attachment -1 passes s______CEffect__AddEffect_called_w_008619c8 to 0x004420b0, then the id is stored at plus 0x24 and the model is created by 0x00707350."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061ffa0",
+      "size": 112,
+      "name": "CEffect_LinkFlag800",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Links the effect through 0x00620360, stores the spell id, the second pointer, and the guid, and ors the caller flags with 0x800; a null lookup at Effect_C.cpp line 0x1df returns without linking or changing flags.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x1df and a null result returns before 0x00620360."
+        },
+        {
+          "kind": "field",
+          "at": "0x0061ffa0",
+          "detail": "Plus 0x2c is ored with the caller flags and 0x800, plus 0x18 receives the spell id, and plus 0x84 is incremented after the link."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620010",
+      "size": 114,
+      "name": "CEffect_LinkAt70",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Links the effect through 0x00620360 and stores the time at plus 0x58, ids at plus 0x18 and plus 0x1c, the guid, and the pair at plus 0x70 and plus 0x74; a null lookup at Effect_C.cpp line 500 returns without those stores.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 500 and a null result returns before 0x00620360."
+        },
+        {
+          "kind": "field",
+          "at": "0x00620010",
+          "detail": "After the link, plus 0x84 increments and the two extra arguments are the only writes at plus 0x70 and plus 0x74."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620090",
+      "size": 102,
+      "name": "CEffect_LinkAt58",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Links the effect through 0x00620360 and stores the time at plus 0x58, the id at plus 0x18, the pointer at plus 0x1c, and the guid; a null lookup at Effect_C.cpp line 0x20a returns without linking or storing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x20a and a null result returns before 0x00620360."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-spell.md",
+          "detail": "Spell-visual kit procs 0 and 12 call 0x00620090 and then 0x006210e0, and this body does not or the flags at plus 0x2c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620100",
+      "size": 196,
+      "name": "CEffect_ClampScale94",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Links the effect, clamps the float between the constants at 0x0080c9a4 and 0x0080c9a0 onto the looked-up object plus 0x94, and stores the 0x0042c010 clock at that object plus 0xa0 and the expiry at plus 0x5c; a null lookup at line 0x21d writes nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x21d and a null result returns before 0x00620360."
+        },
+        {
+          "kind": "field",
+          "at": "0x00620100",
+          "detail": "The clamped float is stored at the lookup plus 0x94 and the clock from 0x0042c010 is stored at the lookup plus 0xa0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006201d0",
+      "size": 301,
+      "name": "CEffect_LinkAnimScale",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Links the effect, reads sequence scales from the models at plus 0xd8 and plus 0xdc through 0x00712150 into plus 0x60, plus 0x64, and plus 0x68, applies them with 0x00712910, and ors flag 4; a null lookup at line 0x234 stores nothing, and a missing model stores 1.0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at line 0x234 and a null result returns before 0x00620360."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-spell.md",
+          "detail": "Kit proc 11 calls 0x006201d0, and the body ors 4 into plus 0x2c after storing the 1.0 fallback or the 0x00712150 scales."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006203e0",
+      "size": 307,
+      "name": "CEffect_Finish",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Moves the effect onto the list at 0x00c4dee4, ors flags 0x900, restores sequence scales and calls 0x005fd9e0 when flag 4 is set, fades the sound at plus 0x28 through 0x007a5a10, and clears model callbacks; a null lookup at line 0x29a skips the restore, and a null model skips the detach.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "The flag-4 arm calls TheTypedLookup on this path at line 0x29a and skips the scale restore when that lookup is null."
+        },
+        {
+          "kind": "field",
+          "at": "0x006203e0",
+          "detail": "0x00620360 receives 0x00c4dee4, plus 0x2c is ored with 0x900, and a nonzero plus 0x28 is passed to 0x007a5a10 with 0.15 then cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620580",
+      "size": 803,
+      "name": "CEffect_UpdateTick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00620be0 unless flags 0x900 are set, follows the target when flag 0x4000 and the move exceeds the epsilon, and calls 0x006203e0 once the 0x0042c010 clock passes plus 0x58 or plus 0x5c; a null lookup at line 0x30c or 0x321 returns without finishing on that arm.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "The expiry arms call TheTypedLookup on this path at lines 0x30c and 0x321 and return when the lookup is null."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00620580",
+          "detail": "0x00620be0 runs only when plus 0x2c masked with 0x900 is 0, and both deadline arms call 0x006203e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620be0",
+      "size": 1269,
+      "name": "CEffect_AttachModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "ORs 0x800, builds the unit matrix through 0x00620a90, and places the model on the attachment through 0x00712d50, or returns after 0x004420b0 reports Unknown Model when the unit model is missing or the attachment is rejected; an existing model whose 0x007103d0 returns 0 returns first.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "Unknown Model",
+          "detail": "A zero unit model pointer, or a zero return from 0x00712cb0, passes Unknown Model or the model name to 0x004420b0 and returns."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Effect_C.cpp",
+          "detail": "TheTypedLookup uses this path at lines 0x3fd, 0x3ff, and 0x406 while resolving the target, caster, and attachment owner."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

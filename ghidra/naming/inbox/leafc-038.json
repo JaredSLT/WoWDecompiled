@@ -1,0 +1,239 @@
+{
+  "batch": "leafc-038",
+  "functions": [
+    {
+      "addr": "0x0065e750",
+      "size": 41,
+      "name": "RGN_NextLinkOrMasked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For RGN_AllocExtraAndLink and the RGN dtors, returns the link word plus the offset when that word is even and nonzero, using the object-relative offset when the argument is negative, and otherwise returns the word with its low bit cleared.",
+      "evidence": [{"kind": "listing", "at": "0x0065e750", "detail": "RGN_AllocExtraAndLink and RGN_ContainerUnlink_scalar_dtor call this; an even nonzero link word is added to the offset, else the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e780",
+      "size": 14,
+      "name": "RGN_LivePrevOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For RGN_GlobalStaticDtor and RGN_Locked_scalar_dtor, returns the dword at offset 4 when it is even and nonzero, and returns 0 when that word is odd or zero.",
+      "evidence": [{"kind": "listing", "at": "0x0065e780", "detail": "RGN_Locked_scalar_dtor calls this; an odd or zero value at this+4 becomes 0, otherwise that value is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e790",
+      "size": 60,
+      "name": "RGN_UnlinkAndClearLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For RGN_FreeNodeParts and TSExplicitList_RGN_Reset, writes this node out of the intrusive list and stores 0 in both link words when next is nonzero, and returns without writing when next is already 0.",
+      "evidence": [{"kind": "listing", "at": "0x0065e790", "detail": "RGN_FreeNodeParts and TSExplicitList_RGN_Reset call this; a nonzero next is written through and both link words become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e870",
+      "size": 16,
+      "name": "RGN_AllocNodeRelink_ClearFour0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "RGN_AllocNodeRelink calls this first of the two clears; it stores 0 into the first four dwords and returns, with no failure path.",
+      "evidence": [{"kind": "listing", "at": "0x0065e870", "detail": "RGN_AllocNodeRelink calls this; offsets 0, 4, 8, and 0xc are stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e980",
+      "size": 16,
+      "name": "RGN_AllocNodeRelink_ClearFour1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "RGN_AllocNodeRelink calls this second of the two clears; it stores 0 into the first four dwords and returns, with no failure path.",
+      "evidence": [{"kind": "listing", "at": "0x0065e980", "detail": "RGN_AllocNodeRelink calls this after the other four-dword clear; offsets 0, 4, 8, and 0xc are stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ec20",
+      "size": 25,
+      "name": "RGN_LinkAtOffsetOrSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For RGN_Base_scalar_dtor and TSExplicitList_RGN_FreeBuckets, returns the list base plus the offset when the offset is nonzero, and returns the embedded sentinel at this+4 when the offset is 0.",
+      "evidence": [{"kind": "listing", "at": "0x0065ec20", "detail": "RGN_Base_scalar_dtor and TSExplicitList_RGN_FreeBuckets call this; a zero offset returns this+4, otherwise base plus the offset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ec40",
+      "size": 77,
+      "name": "TSExplicitList_RGN_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For TSExplicitList_RGN_Grow and TSExplicitList_RGN_Resize, unlinks every live node hanging from the head word and returns; the loop stops when that word is odd or zero and does not clear the sentinel.",
+      "evidence": [{"kind": "listing", "at": "0x0065ec40", "detail": "TSExplicitList_RGN_Grow and TSExplicitList_RGN_Resize call this; each even nonzero head offset is unlinked until the head word is odd or zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00661da0",
+      "size": 36,
+      "name": "MD5_InitState",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the four MD5 initialization constants into the first four dwords, clears the two length words at offsets 0x10 and 0x14, and returns; Login_SendCdKeyInfo and the other callers share this init and there is no failure path.",
+      "evidence": [{"kind": "listing", "at": "0x00661da0", "detail": "Login_SendCdKeyInfo, Addon_LoadTocAndSavedVars, and ServerLink_HandleServerName call this; the four MD5 IV constants are stored and the two count words are cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00662a90",
+      "size": 34,
+      "name": "OsHandleStream_CloseAndBaseVtable",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "OsHandleStream_DeletingDtor calls this to set the stream vtable, CloseHandle the handle at offset 0xc, store 0 there, and then set the base vtable; it returns void with no separate failure path.",
+      "evidence": [{"kind": "listing", "at": "0x00662a90", "detail": "OsHandleStream_DeletingDtor calls this; CloseHandle consumes the handle at offset 0xc, that slot becomes 0, and the vtable is swapped."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667a80",
+      "size": 19,
+      "name": "ZipFileArchive_ClearHeaderFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ZipFileArchive_Open calls this to store 0 at offsets 0, 4, 8, and 0x10c and then return, with no failure path.",
+      "evidence": [{"kind": "listing", "at": "0x00667a80", "detail": "ZipFileArchive_Open calls this; dwords at 0, 4, 8, and 0x10c are stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667e00",
+      "size": 22,
+      "name": "SZip_SlashToBackslash",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SZip_IndexCentralFile calls this to replace each '/' with '\\' until the terminating NUL and then return; an empty string leaves the buffer unchanged.",
+      "evidence": [{"kind": "listing", "at": "0x00667e00", "detail": "SZip_IndexCentralFile calls this; each '/' is stored as '\\' and the scan stops on a zero byte."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668280",
+      "size": 26,
+      "name": "ZipFileDirEntry_ClearLinksAndTail",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ZipFileDirEntry_AllocLink and SZip_IndexCentralFile call this to store 0 at offsets 4, 8, 0xc, 0x10, 0x14, and 0x11c and then return, with no failure path.",
+      "evidence": [{"kind": "listing", "at": "0x00668280", "detail": "ZipFileDirEntry_AllocLink calls this; six dwords from offset 4 through 0x14 and the dword at 0x11c are stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006682a0",
+      "size": 120,
+      "name": "ZipFileDirEntry_UnlinkBoth",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ZipFileDirEntry_Free calls this to unlink the intrusive pairs at offsets 0xc and 4, storing 0 into each pair that has a nonzero next, and a zero next skips that pair before the function returns.",
+      "evidence": [{"kind": "listing", "at": "0x006682a0", "detail": "ZipFileDirEntry_Free calls this; live links at this+0xc and this+4 are written through and both words of each pair become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668ff0",
+      "size": 60,
+      "name": "ZipFileDirList_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For ZipFileDirList_Clear, FreeBuckets, and Resize, writes this node out of the intrusive list and stores 0 in both link words when next is nonzero, and returns without writing when next is already 0.",
+      "evidence": [{"kind": "listing", "at": "0x00668ff0", "detail": "ZipFileDirList_Clear and ZipFileDirList_Resize call this; a nonzero next is written through and both link words become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00669030",
+      "size": 136,
+      "name": "ZipFileDirList_UnlinkAllAndSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ZipFileDirList_Clear and ZipFileDirList_StaticDtor call this to unlink every live head node and then unlink the sentinel at this+4, storing 0 into the sentinel words; an odd or zero head ends the loop.",
+      "evidence": [{"kind": "listing", "at": "0x00669030", "detail": "ZipFileDirList_Clear calls this; live head links are unlinked, then the sentinel at this+4 is unlinked and its two words become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006690c0",
+      "size": 108,
+      "name": "ZipFileDirList_RebaseAndResetSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SZip_IndexCentralFile calls this to unlink live nodes, store the sentinel address at this+4, store that address ORed with 1 at this+8, and store the new base, returning immediately when the base already matches.",
+      "evidence": [{"kind": "listing", "at": "0x006690c0", "detail": "SZip_IndexCentralFile calls this; after the unlink loop, this+4 stores the sentinel, this+8 stores that pointer ORed with 1, and the base is replaced."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006691c0",
+      "size": 41,
+      "name": "ZipFileArchive_NextLinkOrMasked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ZipFileArchive_Open calls this to return the link word plus the offset when that word is even and nonzero, using the object-relative offset when the argument is negative, and otherwise returns the word with its low bit cleared.",
+      "evidence": [{"kind": "listing", "at": "0x006691c0", "detail": "ZipFileArchive_Open calls this; an even nonzero link word is added to the offset, else the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006691f0",
+      "size": 25,
+      "name": "ZipFileDirList_LinkAtOrSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For SZip_IndexCentralFile and ZipFileDirList_Resize, returns the list base plus the offset when the offset is nonzero, and returns the embedded sentinel at this+4 when the offset is 0.",
+      "evidence": [{"kind": "listing", "at": "0x006691f0", "detail": "SZip_IndexCentralFile and ZipFileDirList_FreeBuckets call this; a zero offset returns this+4, otherwise base plus the offset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00669210",
+      "size": 181,
+      "name": "ZipFileDirList_UnlinkThenInsert",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SZip_IndexCentralFile calls this to unlink the node at the source offset, treating 0 as the sentinel, then insert it before the target when the mode is not 1 or onto the previous link when the mode is 1, and it returns after those stores.",
+      "evidence": [{"kind": "listing", "at": "0x00669210", "detail": "SZip_IndexCentralFile calls this; the source link is cleared when next is nonzero, then the node is stored into the target link for mode 1 or the other insert path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006694f0",
+      "size": 77,
+      "name": "ZipFileDirList_Resize_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ZipFileDirList_Resize calls this to unlink every live node hanging from the head word and return; the loop stops when that word is odd or zero and does not clear the sentinel.",
+      "evidence": [{"kind": "listing", "at": "0x006694f0", "detail": "ZipFileDirList_Resize calls this; each even nonzero head offset is unlinked until the head word is odd or zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066acb0",
+      "size": 37,
+      "name": "WNDREC_FindNodeByField8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "WNDREC_Destroy calls this to walk the window-record list and return the node whose dword at offset 8 matches the argument, or 0 when the head is odd or zero or no node matches.",
+      "evidence": [{"kind": "listing", "at": "0x0066acb0", "detail": "WNDREC_Destroy calls this; a live node is returned when offset 8 equals the argument, and an odd or zero link returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ae80",
+      "size": 6,
+      "name": "Error_ReturnDialogWindow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Error_ShowCrashDialog calls this to return the stored window global and there is no other write or failure path.",
+      "evidence": [{"kind": "listing", "at": "0x0066ae80", "detail": "Error_ShowCrashDialog calls this; the function returns the window global and writes nothing."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b300",
+      "size": 41,
+      "name": "WNDREC_NextLinkOrMasked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "WNDREC_Destroy calls this to return the link word plus the offset when that word is even and nonzero, using the object-relative offset when the argument is negative, and otherwise returns the word with its low bit cleared.",
+      "evidence": [{"kind": "listing", "at": "0x0066b300", "detail": "WNDREC_Destroy calls this; an even nonzero link word is added to the offset, else the low bit is masked off."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00667710", "why": "listing only stores the halfword back onto itself"},
+    {"addr": "0x00667720", "why": "listing only stores the dword back onto itself"}
+  ]
+}

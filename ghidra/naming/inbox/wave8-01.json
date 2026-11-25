@@ -1,0 +1,321 @@
+{
+  "batch": "wave8-01",
+  "functions": [
+    {
+      "addr": "0x004ce590",
+      "size": 478,
+      "name": "GetAuctionSellItemInfo",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the auction sell-slot item's name, %s%s%s icon, stack count at the item info +0x20, the record dword +0x1c or -1 when +0x2c is 0, 1.0 when 0x005ea930 accepts the player or else nil, and count times the record dword +0x28, and returns 6; a null sell guid or a failed item lookup pushes nil, nil, 1, -1, nil, and 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\AuctionHouse.cpp",
+          "detail": "Reads the same sell-slot guid globals StartAuction uses and pushes six script values through 0x006f3890 and 0x006f3810."
+        },
+        {
+          "kind": "string",
+          "at": "%s%s%s",
+          "detail": "The second pushed value is the icon string built by 0x0053f810 and 0x005d88b0, which falls back to INV_Misc_QuestionMark."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e53a0",
+      "size": 513,
+      "name": "ActionBarFrame_IsCurrentAction",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when action slot 0..0x77 is in progress and 0 otherwise: an 0x80000000 item matches the entry of the guid from 0x006e3d20, effect 0x4e is current when the player qword at +0xc48 is nonzero, and other spells match 0x006e3d10, 0x006e48e0, or the shapeshift form; an empty or out-of-range slot returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ActionBarFrame.cpp",
+          "detail": "The only caller is the IsCurrentAction script wrapper, which pushes 1.0 when this returns nonzero and nil otherwise."
+        },
+        {
+          "kind": "call",
+          "at": "0x004e53a0",
+          "detail": "Compares the slot at 0x00bc6980 with the cast id, the repeat id, and aura 0x24 against the player form byte at +0x212."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e62e0",
+      "size": 1414,
+      "name": "ActionBarFrame_PlaceAction",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes the cursor spell, the item entry ored with 0x80000000, or the macro id ored with 0x40000000 into action slot 0..0x77, clearing the previous contents, playing the cursor-drop sound, and calling 0x004e58e0; it returns immediately when the slot is out of range, 0x00494a50 is 0, the spell row is missing, or bit 0x40 rejects the spell through 0x00496720.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ActionBarFrame.cpp",
+          "detail": "PlaceAction truncates its slot argument and calls this, and the cursor-drop paths call it when a cursor id is present."
+        },
+        {
+          "kind": "call",
+          "at": "0x004e62e0",
+          "detail": "Stores the spell id raw, the item id with 0x80000000, or the macro id with 0x40000000 at 0x00bc6980 indexed by the slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00504540",
+      "size": 1538,
+      "name": "DressUpModelFrame_TryOn",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the item id up through 0x0055ba30 and dresses that inventory type onto the model, using 0x00478960 and 0x00478aa0 for armor slots and 0x0047a0c0 for weapons, and returns without a change when the item row, the model pointer, or an unsupported type fails; the default arm reports error 0x13 through 0x00496720.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\DressUpModelFrame.cpp",
+          "detail": "The DressUpModel script method truncates one argument and calls this, and the item-cache callback calls it again once the row exists."
+        },
+        {
+          "kind": "call",
+          "at": "0x00504540",
+          "detail": "The switch on the item record +0x2c maps head, shoulder, chest, robe, and the other paper-doll types onto model slots 0 through 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5420",
+      "size": 283,
+      "name": "DynamicObject_C_Create",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Builds a dynamic object through 0x00613af0, registers the anim-event and sequence callbacks on the visual when the pointer at +0xd8 or +0xdc is set, and calls 0x005d55c0; it then calls 0x005ee270 only when the caster is the active player and the object guid matches the pair at the player field block +0x830, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "Create type 6, Creating dynamic object, calls this constructor."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\DynamicObject_C.cpp",
+          "detail": "Stores 0x005d5540 and 0x005d5580 on the model through 0x007133a0 and 0x00711bb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5540",
+      "size": 59,
+      "name": "DynamicObject_C_OnAnimEvent",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Forwards a model animation event to 0x005d58c0, which plays $SND, shakes on $SHK, and logs any other fourcc, and returns nothing; a failed typed lookup of the dynamic-object guid skips 0x005d58c0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\DynamicObject_C.cpp",
+          "detail": "DynamicObject_C_Create stores this function as the model callback at +0x1f4."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d5540",
+          "detail": "Calls 0x005d58c0 with the event arguments only after TheTypedLookup of the stored guid succeeds."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5580",
+      "size": 50,
+      "name": "DynamicObject_C_OnAnimZero",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When its second argument is 0, looks up the dynamic object and calls 0x005d5950, which queues animation 0x9e through CommandOpcode if bit 2 at object +400 is set and otherwise queues animation 0; any other argument, or a failed lookup, returns without queueing an animation.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\DynamicObject_C.cpp",
+          "detail": "DynamicObject_C_Create stores this function as the model callback at +0x70."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d5580",
+          "detail": "The body returns immediately unless the second argument is 0 and TheTypedLookup returns the object passed to 0x005d5950."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5fa0",
+      "size": 54,
+      "name": "Corpse_C_RebuildModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Mirror callback that returns 1 after calling 0x005d6d60 to drop the old component and reload the corpse model when the guid still resolves; a failed typed lookup skips the rebuild and still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Corpse_C.cpp",
+          "detail": "Startup registers this with the mirror handler for category 4, and 0x005d6d60 clears slot +0xa7 and reloads the model."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d5fa0",
+          "detail": "Passes the object from the third argument to 0x005d6d60 only when TheTypedLookup of the guid is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5fe0",
+      "size": 54,
+      "name": "Corpse_C_OnDynamicFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Mirror callback that returns 1 after 0x005d6de0 shows or removes the extra corpse model when dynamic-flags bit 0 at the view +0x78 changes; a failed typed lookup skips that update and still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Corpse_C.cpp",
+          "detail": "Registered beside Corpse_C_RebuildModel on mirror category 4."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "A view byte offset is field index 6 plus the offset divided by 4, so view +0x78 is CORPSE_FIELD_DYNAMIC_FLAGS, and 0x005d6de0 tests bit 0 of that dword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6260",
+      "size": 729,
+      "name": "Corpse_C_Create",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Builds a corpse through 0x00613af0, fills the character component from the appearance bytes and the 19 item displays unless flags bit 0 at the view +0x74 is set, queues animation 6 or 0x84 from 0x005d6540, and applies the tabard when item slot 0x12 has its flag; it returns nothing, and calls 0x004920d0 only for the active player's corpse.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "Create type 7, Creating corpse, calls this constructor after 0x00613af0."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Corpse_C.cpp",
+          "detail": "The equipment loop reads 0x13 displays starting at view +0x1c, which is CORPSE_FIELD_ITEM."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6ec0",
+      "size": 205,
+      "name": "Corpse_C_ApplyTabard",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the character component at +0x29c exists, copies the five emblem fields from 0x006d6d20 into 0x0047a610 and returns; if that copy fails and the flag argument is set it allocates an 8-byte guid node at Corpse_C.cpp line 0x237 and retries, and a null component returns without applying textures.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Corpse_C.cpp",
+          "detail": "The failed path passes this file and line 0x237 to the 8-byte allocator, then retries 0x006d6d20 with that node."
+        },
+        {
+          "kind": "call",
+          "at": "0x005d6ec0",
+          "detail": "Corpse_C_Create calls this with the flag set for equipment slot 0x12, and 0x0047a610 loads the tabard textures."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6f90",
+      "size": 67,
+      "name": "Corpse_C_FreeTabardNode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid stored in the deferred tabard node and, on a hit, calls Corpse_C_ApplyTabard with the flag clear, then always frees the node through 0x00646430 with the delete string and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The node is passed to 0x00646430 with this string, 0xffffffff, and 0 after the optional apply."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Corpse_C.cpp",
+          "detail": "A successful typed lookup of the node's guid calls 0x005d6ec0 with 0 before the free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00622420",
+      "size": 425,
+      "name": "Bag_C_FindItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks equipment, bag, backpack, bank, and keyring slots selected by the flag mask, skips an item whose +0xe4 bit 0 is set, and returns the first item whose predicate returns nonzero, writing that container guid and slot; a contained bag is searched by the recursive call unless bit 0x10 is set, and a miss writes zeros and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Bag_C.cpp",
+          "detail": "Slot ranges are 0..0x12, 0x13..0x16, 0x17..0x26, 0x27..0x44, and 0x51..0x70, gated by mask bits 1, 2, 4, 8, and 0x40."
+        },
+        {
+          "kind": "call",
+          "at": "0x00622420",
+          "detail": "Calls the predicate and, when virtual +0x10 is nonzero and mask bit 0x10 is clear, calls itself on that container."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006225d0",
+      "size": 95,
+      "name": "Bag_C_FindSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the slot index whose looked-up item pointer equals the argument, or 0xffffffff when the argument is null or no slot matches; TheTypedLookup is the only callee and a short count ends the walk.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Bag_C.cpp",
+          "detail": "Compares each guid in the bag array with the item pointer and returns that index."
+        },
+        {
+          "kind": "call",
+          "at": "0x006225d0",
+          "detail": "The miss path returns 0xffffffff without writing the bag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006228a0",
+      "size": 109,
+      "name": "Bag_C_ItemAtSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the item object for a slot index, or 0 when the index is past the bag count or when the bag flag is set, the slot is a bank slot 0x27..0x44, and both bank-guid globals are 0; TheTypedLookup of the slot guid is the only callee.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Bag_C.cpp",
+          "detail": "Reads the guid pair at slot times 8 from the bag array and returns the typed lookup."
+        },
+        {
+          "kind": "call",
+          "at": "0x006228a0",
+          "detail": "The closed-bank test returns 0 before the lookup for slots 0x27 through 0x44."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

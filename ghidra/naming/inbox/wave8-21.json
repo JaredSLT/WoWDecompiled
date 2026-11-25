@@ -1,0 +1,346 @@
+{
+  "batch": "wave8-21",
+  "functions": [
+    {
+      "addr": "0x005d4500",
+      "size": 236,
+      "name": "Player_C_AddTradeGold",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Adds the argument to the offered trade copper and returns 1 when that sum is within the coinage dword at player fields +0xf70, after 0x00418190 writes opcode 0x11f and TheSendFanIn sends it; a zero argument returns 1 without a send, and a missing player or a sum above coinage returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d4500", "detail": "A nonzero argument is added to the dword at 0x00c4be70, and 0x00418190 writes 0x11f only when the sum fits the dword at fields +0xf70."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_SET_TRADE_GOLD is opcode 0x011F and its body is the copper amount."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "ClickTradeButton and ClickTargetTradeButton reach the push of 0x11f at 0x005d4579, which is inside this function."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player field block is the pointer at object +0xe68, and PLAYER_FIELD_COINAGE is the dword this compares at +0xf70."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d4680",
+      "size": 217,
+      "name": "Player_C_SetTradeGold",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the argument as the offered trade copper and returns 1 when it is within the coinage dword at player fields +0xf70, after 0x00418190 writes opcode 0x11f and TheSendFanIn sends it; a missing player or an amount above coinage returns 0 without a send.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d4680", "detail": "The argument replaces the dword at 0x00c4be70 only after 0x00418190 writes 0x11f and the amount fits fields +0xf70."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_SET_TRADE_GOLD is opcode 0x011F and its body is the copper amount."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "SetTradeMoney reaches the push of 0x11f at 0x005d46e6, which is inside this function."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player field block is the pointer at object +0xe68, and PLAYER_FIELD_COINAGE is the dword this compares at +0xf70."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6bf0",
+      "size": 237,
+      "name": "Player_C_InteractUnit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the active player exists and virtual +0xa4 returns 0, calls 0x005df130, which writes opcode 0x15d, and a nonzero virtual posts message 0x85 through 0x00496720; the other arm calls 0x005f05e0 when bit 5 of the unit view at +0x74 is set, and a missing player returns without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d6bf0", "detail": "A zero virtual +0xa4 reaches 0x005df130, a nonzero virtual calls 0x00496720 with 0x85, and the later arm calls 0x005f05e0."},
+        {"kind": "wiki", "at": "combat.md", "detail": "CMSG_LOOT is opcode 0x015D and its body is the guid that 0x005df130 writes after opcode 0x15d."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before either arm."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8440",
+      "size": 533,
+      "name": "Player_C_ApplyItemRecord",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "ORs bit 1 into +0x314 and writes five item-cache bytes at +0x318 through +0x31c, then writes those bytes again after the owner path; when that guid is the active player, a missing row or a row whose +0x60 is below 2 calls 0x00495420, otherwise 0x006221e0 runs, and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d8440", "detail": "The five bytes come from 0x005d9f30, 0x005d9f90, 0x005da110, 0x005d9ff0, and 0x005da170, and the owner path calls 0x00495420 or 0x006221e0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The owner comparison uses the active-player lookup, which asserts through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9d60",
+      "size": 164,
+      "name": "Player_C_SendGuid107",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the active player exists and 0x00605f30 returns 0, writes opcode 0x107 and the guid at the object plus 8 through 0x00418370, then TheSendFanIn sends it; a missing player or a nonzero 0x00605f30 returns without a send.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d9d60", "detail": "0x00418190 writes 0x107 and 0x00418370 writes the two dwords at the pointer at +8 only after 0x00605f30 returns 0."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Opcode 0x0107 is written by 0x005d9d60 as two uint32 values from the object at the caller's plus 8."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dc710",
+      "size": 145,
+      "name": "Player_C_QuestCompleteCache",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the third argument is nonzero and the quest cache hits, 0x00496720 posts message 0x8a if the record at +0x24 is 0, and 0x005eb070 runs when the record at +4 is 0 and the player exists; a zero third argument or a cache miss returns without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005dc710", "detail": "A nonzero third argument looks the quest up through 0x00562a40, then tests record +0x24 and record +4."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x0191 registers 0x005dc710 as the quest-cache callback."},
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "The quest record dwords at +4 and +0x24 are the two compares this callback makes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dd060",
+      "size": 278,
+      "name": "Player_C_QuestObjectiveCredit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when one of four quest slots at +0x14bc matches the id, and if the stored count is still below the required count at +0x14cc it posts message 0xfc through 0x00496720 and fires event 0x221; no matching slot returns 0, and a missing player still returns 1 without the message.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005dd060", "detail": "The loop stops after four slots at +0x14bc, and a short count calls 0x00496720 with 0xfc before event 0x221."},
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "The quest objective and required-count arrays are the dwords at +0x14bc and +0x14cc."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x221 is QUEST_WATCH_UPDATE, the id passed to 0x00703f50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ddf30",
+      "size": 189,
+      "name": "Player_C_OnCoinage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00458030, 0x004d7d40, and 0x00703e50, then returns 1; when the offered trade copper from 0x005d4760 exceeds the coinage dword at player fields +0xf70 it calls 0x005d45f0, and a missing player skips that comparison.",
+      "evidence": [
+        {"kind": "string", "at": "LOOTWINDOWCOINSOUND", "detail": "The coin-sound name is the string attached to this function, and the body calls 0x00458030 before the coinage compare."},
+        {"kind": "assert", "at": "0x005ddf30", "detail": "A nonzero return from 0x005d4760 that is above the dword at fields +0xf70 calls 0x005d45f0, and the function returns 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player field block is the pointer at object +0xe68, and PLAYER_FIELD_COINAGE is the dword compared at +0xf70."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de010",
+      "size": 125,
+      "name": "Player_C_OnShapeshiftForm",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x004b31c0, 0x004b3250, and 0x004e4fc0, then returns 1; when the form byte at the unit view +0x212 selects a row whose byte at +0x2c has bit 8 clear and 0x0060e9f0 is nonzero, it calls 0x004931c0, and a missing player or a set bit skips that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005de010", "detail": "The byte at unit view +0x212 indexes the table at 0x00c0d774, and bit 8 of row +0x2c gates the call to 0x004931c0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "A unit view byte offset is index 6 plus the offset divided by 4, so +0x212 is byte 2 of UNIT_FIELD_BYTES_1, the shapeshift form."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the form byte is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1020",
+      "size": 228,
+      "name": "Player_C_PendingItemReady",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks pending records of stride 0x20 and, when +0x18 matches the item id and both the item cache and the player exist, calls 0x005e0c40 with that record, then zeroes the record with the fourth and fifth dwords set to 0xffffffff; a miss still clears a matching record, and there is no return value.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e1020", "detail": "A record whose dword at +0x18 equals the item id calls 0x005e0c40 and then stores 0xffffffff in the fourth and fifth dwords."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "EquipCursorItem and EquipPendingItem reach 0x005e0c40, the callee this pending-item callback uses."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before 0x005e0c40."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2110",
+      "size": 389,
+      "name": "Player_C_AreaTriggerCheck",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after testing area-trigger rows of stride 0x28 while the player view at +0x40 is above 0; a new hit calls 0x00600a10, writes opcode 0xb4 and the row id through 0x00418190, and TheSendFanIn sends it, while a still-matching hit, a finished scan, or a missing player returns 1 without a send.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e2110", "detail": "A new row accepted by 0x005e22d0 writes opcode 0xb4 and the row's first dword, then stores that row pointer."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x005e2110 is the AreaTriggerCheck timer body and writes opcode 0x00b4 with the row's first dword."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Opcode 0x00b4 is written by 0x005e2110 as one uint32, the row's first dword."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e38c0",
+      "size": 4661,
+      "name": "Player_C_PlayerOpcodeSwitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Dispatches player opcodes and returns 0 from the inner default; opcode 0x1f8 posts the area name through 0x00496720, 0x1a9 calls 0x005ece60, 0x1ab calls 0x005ecdd0, and 0x212 fires event 0x18a, while 0x1a9 and 0x1ab return 1 when the player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e38c0", "detail": "The inner default returns 0, opcode 0x1f8 calls 0x00496720 with 0x13a, and opcode 0x212 calls 0x00703f50 with event 0x18a."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x01f8 is read by 0x005e38c0 and posts the area name from the row at +0x2c."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x1f8 is registered to 0x5e38c0, as are the taxi and ticket opcodes this switch handles."},
+        {"kind": "string", "at": "Godmode enabled", "detail": "Godmode enabled and Godmode disabled are strings of this switch, whose opcode 0x23 reads one byte and calls 0x0063cb50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e5ad0",
+      "size": 976,
+      "name": "Player_C_QuestUpdate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles quest opcodes 0x196 through 0x19a and returns 0 from the default arm; a missing player returns 1, a cache miss logs the unknown quest id, opcode 0x19a calls 0x005dd060 or allocates 8 bytes, and 0x196 posts the quest name through 0x00496720 when the log flag is clear.",
+      "evidence": [
+        {"kind": "string", "at": "Unkown questID (%d) in QuestUpdate", "detail": "A quest-cache miss passes this text and the quest id to 0x0063cd00 before the opcode arm returns 1."},
+        {"kind": "assert", "at": "0x005e5ad0", "detail": "Opcode 0x19a allocates 8 bytes through 0x006462e0 on a cache miss, and the default arm returns 0."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x196 is registered to 0x5e5ad0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e6010",
+      "size": 253,
+      "name": "Player_C_LootOpcode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the matching loot callee when the active player exists, including 0x005eb900 for opcode 0x160, 0x005ebeb0 for 0x162, 0x005ebf20 for 0x163, and 0x0061bfa0 for 0x2a2; a missing player or an opcode outside those cases returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e6010", "detail": "Opcode 0x160 calls 0x005eb900, 0x162 calls 0x005ebeb0, 0x163 calls 0x005ebf20, and 0x2a2 calls 0x0061bfa0, each returning that callee."},
+        {"kind": "wiki", "at": "combat.md", "detail": "SMSG_LOOT_RESPONSE is 0x0160, SMSG_LOOT_REMOVED is 0x0162, and SMSG_LOOT_MONEY_NOTIFY is 0x0163."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcodes 0x160 and 0x163 are registered to 0x5e6010."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e61c0",
+      "size": 368,
+      "name": "Player_C_LearnedSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads two spell words and returns 1; a resolved player passes them to 0x005e9c20 with the two trailing 1 arguments, and a missing player appends both words to the InitialSpellStruct buffer, growing it by the new count times 4 through 0x006462e0 when the capacity is short.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUInitialSpellStruct@@", "detail": "The grow path passes this RTTI string to 0x00646320 and 0x006462e0 and stores both spell words in a 4-byte slot."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "SMSG_LEARNED_SPELL is opcode 0x012B."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x12b is registered to 0x5e61c0."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x012b is 0x005e61c0 and passes the two uint16 values to 0x005e9c20 when the player resolves."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e6330",
+      "size": 466,
+      "name": "Player_C_ReplaceInitialSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads two spell words and returns 1; a missing player rewrites a matching InitialSpellStruct id or appends the new id with a zero second word, and a resolved player calls 0x005e9fe0 then 0x005e9c20 before 0x004f2f10 and 0x004d7d40.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUInitialSpellStruct@@", "detail": "The no-player grow path passes this RTTI string to 0x00646320 and 0x006462e0 while replacing or appending a 4-byte spell slot."},
+        {"kind": "assert", "at": "0x005e6330", "detail": "A resolved player calls 0x005e9fe0 with the first word and 0x005e9c20 with the second word, and every path returns 1."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x12c is registered to 0x5e6330."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e67d0",
+      "size": 122,
+      "name": "Player_C_GroupSetLeader",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads a leader name capped at 0x30 and returns 1; when the player exists and 0x0064a4c0 matches, 0x00496720 posts message 0x3f with that name, and a missing player or a failed compare posts message 0x40 instead.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e67d0", "detail": "The name is read with cap 0x30, a nonzero 0x0064a4c0 posts 0x3f, and the other path posts 0x40."},
+        {"kind": "wiki", "at": "services.md", "detail": "SMSG_GROUP_SET_LEADER is opcode 0x0079 and its body is one name."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x005e67d0 is registered with ecx 0x79 and posts 0x3f or 0x40 after the capped name read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e70f0",
+      "size": 144,
+      "name": "Player_C_TabardSaveIndex",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads one index and returns 1; an index from 0 through 5 posts the table message through 0x00496720 unless the id is 0x1d1, clears the byte at 0x00c4d780, index 0 passes the guild id at fields +0xc to 0x00561d20, any other index calls 0x00703e50, and an out-of-range index skips those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e70f0", "detail": "Indexes outside 0 through 5 return 1, and index 0 passes the dword at player fields +0xc to 0x00561d20."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x01f1 is 0x005e70f0, the six table ids are 0x12a through 0x12e and 0x1d1, and a nonzero index calls 0x00703e50 with ecx 0x209."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x209 is TABARD_SAVE_PENDING."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is the player field this passes from the block at object +0xe68 plus 0xc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e78f0",
+      "size": 153,
+      "name": "Player_C_TicketStatus",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads one status and returns 1; status 1 calls 0x005efbb0 when the player exists, status 2 fires event 0x18a through 0x00703f50 with the ticket format, status 3 calls 0x00703e50, and any other status returns 1 without those calls.",
+      "evidence": [
+        {"kind": "string", "at": "%d%s%f%f%f%d%d", "detail": "Status 2 passes this format and event 0x18a to 0x00703f50."},
+        {"kind": "assert", "at": "0x005e78f0", "detail": "Only statuses 1, 2, and 3 take a callee, and every path returns 1."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x328 is registered to 0x5e78f0."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x18a is UPDATE_TICKET."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e7bc0",
+      "size": 224,
+      "name": "Player_C_ResurrectRequest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads the resurrect guid, a sized name, and two bytes, stores them, and returns 1; a nonempty name calls 0x005ded50, an empty name asks the name cache with callback 0x005e7ca0, and a missing player returns 1 without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e7bc0", "detail": "The guid and two bytes are stored, a nonempty name calls 0x005ded50, and an empty name passes 0x005e7ca0 to the name cache."},
+        {"kind": "wiki", "at": "combat.md", "detail": "SMSG_RESURRECT_REQUEST is opcode 0x015B: a guid, a sized name, and a uint8 that is 1 when the caster is a player."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x15b is registered to 0x5e7bc0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e7ca0",
+      "size": 156,
+      "name": "Player_C_ResurrectName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the stored resurrect guid and, on a miss, clears the four resurrect globals; a hit with a player calls 0x005ded50 and returns, and a hit without a player returns without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e7ca0", "detail": "A zero name-cache result clears the guid and the two stored bytes, and a hit with a player calls 0x005ded50."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before 0x005ded50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e7d90",
+      "size": 59,
+      "name": "Player_C_HandleReadItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1, and when the active player exists forwards the opcode and packet to 0x005ec600; a missing player returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e7d90", "detail": "A resolved player is the only path that calls 0x005ec600, and both paths return 1."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcodes 0xae and 0xaf are both registered to 0x5e7d90."},
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_READ_ITEM is opcode 0x00AD, the bag and slot request that precedes these two result opcodes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e7dd0",
+      "size": 46,
+      "name": "Player_C_CancelCombat",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1, and when the active player exists calls 0x005ecac0; a missing player returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e7dd0", "detail": "The only callee is 0x005ecac0, and it runs only after the active player resolves."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Cancel combat is the empty server packet opcode 0x014E."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x14e is registered to 0x5e7dd0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb070",
+      "size": 44,
+      "name": "Player_C_WalkObjectsIfPlayer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the active player exists, calls 0x00468380, which walks the object chain and returns 0 if its callback returns 0, and then returns; a missing player returns without the walk.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005eb070", "detail": "The body calls 0x00468380 only after the active player resolves, and the callback argument is not shown."},
+        {"kind": "assert", "at": "0x005eb070", "detail": "0x00468380, the only callee, walks the object chain at 0x00b41414 and returns 0 when its callback returns 0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the walk."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

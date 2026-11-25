@@ -1,0 +1,63 @@
+{
+  "batch": "wave8-24",
+  "functions": [
+    {
+      "addr": "0x005013f0",
+      "size": 361,
+      "name": "QuestFrame_DispatchGiverHello",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When latch 0x00be0844 is clear and the giver resolves, UNIT_NPC_FLAGS bit 0 sends opcode 0x17b through 0x005df4d0 if the player exists and sets the latch; an item, a player, or nonzero 0x00be0824 calls 0x00501130 without setting it; a game object calls virtual +0x60 and sets it; any other type sends opcode 0x184 and sets it, and a miss or a set latch returns without a send.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\QuestFrame.cpp",
+          "detail": "The giver guid at 0x00be0810 is looked up from QuestFrame.cpp, and the default path writes opcode 0x184 before TheSendFanIn."
+        },
+        {
+          "kind": "assert",
+          "at": "..\\Object/ObjectClient/Player_C.h",
+          "detail": "The gossip path calls TheActivePlayerGetter through Player_C.h and only then calls 0x005df4d0."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "Opcode 0x17b is CMSG_GOSSIP_HELLO and opcode 0x184 is CMSG_QUESTGIVER_HELLO, each one guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Index 0x93 is UNIT_NPC_FLAGS, and the unit view at +0x110 makes byte +0x234 that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ec460",
+      "size": 641,
+      "name": "SpellVisuals_UpdateLightningBolts",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "A set byte at +0x48 keeps every bolt updating and returns 1; otherwise an open window spawns the beam with 0x007b07f0 or moves both endpoints with 0x007b0950, a missed lookup hides it through 0x007b0bd0, and 0x007b0ac0 retires it after its end, and the function returns 0 once time reaches +0x28.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\SpellVisuals.cpp",
+          "detail": "The time argument walks the 0x10-byte bolts at +0x20 and returns 0 when +0x28 has passed and +0x48 is clear."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "The same bolt count at +0x1c and handle at record +0xc are retired through 0x007b0ac0."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Lightning.cpp names LightningObject and Bolt, the records this update moves between two looked-up endpoints."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "lf2-262",
+  "functions": [
+    {
+      "addr": "0x0065af40",
+      "size": 13,
+      "name": "LockedAdd64Carry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locked-adds both dwords of the second pair into the first pair, storing the low sum and the high sum plus carry, and returns nothing with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0065af40", "detail": "LOCK add of *param_2 into *param_1 and of param_2[1] plus CARRY4 into param_1[1]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065af4d",
+      "size": 16,
+      "name": "LockedSub64Borrow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locked-subtracts both dwords of the second pair from the first, storing the low difference and the high difference minus borrow, and returns nothing with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0065af4d", "detail": "LOCK sub of *param_2 from *param_1 and of param_2[1] plus (uVar1 < uVar2) from param_1[1]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065af70",
+      "size": 11,
+      "name": "CopyGlobal_80e75c_To_c5a27c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies DAT_0080e75c into DAT_00c5a27c and returns nothing, with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0065af70", "detail": "Stores DAT_0080e75c into DAT_00c5a27c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065af80",
+      "size": 244,
+      "name": "Utf16_CountUtf8Bytes_WriteConsumed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts UTF-8 bytes for a UTF-16 span, combining a surrogate pair into one code point, writes the consumed wide count through param_3 when it is non-null, and returns that byte count or -1 when the source is null, the length is 0, or the span ends before a null.",
+      "evidence": [{"kind": "return", "at": "0x0065af80", "detail": "Returns -1 and stores 0 through param_3 on a null or zero length; otherwise returns the accumulated 1-to-6 byte count and stores consumed wchars."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b333",
+      "size": 26,
+      "name": "Utf8_80e780_ToUtf16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Decodes UTF-8 with the DAT_0080e780 length table and DAT_0080e764 offsets into UTF-16, including surrogate pairs above 0x10000, writes source bytes used and wide units written through the two out pointers, and returns -1 for a null buffer, 1 when the destination fills, a negative length when a sequence is truncated, or 0 after a null code point.",
+      "evidence": [{"kind": "store", "at": "0x0065b333", "detail": "Sequence length comes from DAT_0080e780 and the bias from DAT_0080e764; stores wide output and both consumed counts."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b500",
+      "size": 258,
+      "name": "Utf8_DecodeOneCodepoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Decodes one UTF-8 sequence, stores the byte count through param_2 when it is non-null, and returns the code point, 0xffffffff for a null or truncated sequence, or 0x80000000 when a lead or continuation byte is invalid.",
+      "evidence": [{"kind": "return", "at": "0x0065b500", "detail": "Lead masks 0xfe, 0xfc, 0xf8, 0xf0, and 0xe0 select the extra byte count; a continuation must have bits 0xc0 equal to 0x80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b610",
+      "size": 247,
+      "name": "Utf8_EncodeCodepointNul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a null-terminated UTF-8 encoding of the code point into the destination, using one through six bytes by the ranges 0x80, 0x800, 0x10000, 0x200000, and 0x4000000, and returns immediately when the destination is null.",
+      "evidence": [{"kind": "store", "at": "0x0065b610", "detail": "Stores lead bytes OR 0xc0, 0xe0, 0xf0, 0xf8, or 0xfc and continuation bytes OR 0x80, then a trailing 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b730",
+      "size": 42,
+      "name": "Utf8_SkipContMaskC0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks param_2 by param_3 while the byte at param_1 plus that index is nonzero and has bits 0xc0 equal to 0x80, then returns without a status.",
+      "evidence": [{"kind": "store", "at": "0x0065b730", "detail": "Loop condition is a nonzero byte whose mask 0xc0 equals 0x80; the index is updated by param_3."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b7a0",
+      "size": 149,
+      "name": "WideToByte_TableOr3f",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps each wide character through the ushort table at param_1, using a direct hit below 0x100 or a downward scan and storing 0x3f when the scan reaches 0, writes a null if capacity remains, and returns 0 when the capacity is 0 or else the number of bytes written.",
+      "evidence": [{"kind": "return", "at": "0x0065b7a0", "detail": "Stores the matched table index or 0x3f, then returns the destination cursor minus the start."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b8a0",
+      "size": 81,
+      "name": "ByteToWide_LookupTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps each source byte through the ushort table at param_1 into the wide destination, writes a null wide unit if capacity remains, and returns 0 when the capacity is 0 or else the number of wide units written.",
+      "evidence": [{"kind": "return", "at": "0x0065b8a0", "detail": "Stores *(ushort*)(param_1 + byte*2) and returns the wide cursor delta shifted right by 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b930",
+      "size": 11,
+      "name": "CopyGlobal_80e760_To_c5a280",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies DAT_0080e760 into DAT_00c5a280 and returns nothing, with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0065b930", "detail": "Stores DAT_0080e760 into DAT_00c5a280."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065bd00",
+      "size": 11,
+      "name": "CopyGlobal_80eea0_To_c5a288",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies DAT_0080eea0 into DAT_00c5a288 and returns nothing, with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0065bd00", "detail": "Stores DAT_0080eea0 into DAT_00c5a288."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d4f0",
+      "size": 17,
+      "name": "CompareInt_FieldPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the signed difference of the ints at offset 4 of the two arguments and has no error path.",
+      "evidence": [{"kind": "return", "at": "0x0065d4f0", "detail": "Returns *(int*)(param_1+4) minus *(int*)(param_2+4)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d510",
+      "size": 80,
+      "name": "CompareFloat_Field3_7ffd74",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Subtracts field 3 of the two float records, or field 0 when those fields match, and returns 1 when the difference is greater than DAT_007ffd74, -1 when it is less, or 0 when it matches that global.",
+      "evidence": [{"kind": "return", "at": "0x0065d510", "detail": "Compares the chosen difference with DAT_007ffd74 and returns 1, 0xffffffff, or 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e920",
+      "size": 57,
+      "name": "Pow2Below20_OrStore20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the count is below 0x20, reduces it to its lowest set bit and returns 1 if that bit is zero; otherwise stores 0x20 at offset 0xc and returns 0x20.",
+      "evidence": [{"kind": "store", "at": "0x0065e920", "detail": "For param_2 >= 0x20 stores 0x20 at param_1+0xc; below that isolates the low bit with (n-1)&n and returns 1 if the result is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e960",
+      "size": 31,
+      "name": "AlignUp_WhenModulo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns param_1 unchanged when it is already a multiple of param_2, otherwise returns param_1 plus the remainder needed to reach the next multiple, with no separate failure return.",
+      "evidence": [{"kind": "return", "at": "0x0065e960", "detail": "If param_1 % param_2 is nonzero, adds param_2 minus that remainder and returns param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ebf0",
+      "size": 33,
+      "name": "InitSentinel_dddddddd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes a three-dword node by storing 0xdddddddd, pointing the next field at itself, and setting the following dword to that pointer with the low bit set, then returns with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0065ebf0", "detail": "Stores 0xdddddddd at *param_1, self pointer at param_1+1, and that pointer OR 1 at param_1+2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ecc0",
+      "size": 16,
+      "name": "ZeroFourDwords_Ecc0Fields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero into the first four dwords of the object and returns, with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0065ecc0", "detail": "Writes 0 to param_1[0] through param_1[3]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065f6c0",
+      "size": 31,
+      "name": "BitCursor_PrimeDword20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the first dword of the source into the current word, advances the cursor to the next dword, stores a remaining-bit count of 0x20, and returns with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0065f6c0", "detail": "Stores param_2+1, *param_2, and 0x20 into the three fields."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065f6e0",
+      "size": 31,
+      "name": "BitOut_BindBufZeroAcc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Binds the output cursor and the base pointer to param_2, stores the remaining count from param_3, zeros the accumulator and bit count, and returns with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0065f6e0", "detail": "Writes param_2 to fields 0 and 2, param_3 to field 1, and 0 to fields 3 and 4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065f700",
+      "size": 6,
+      "name": "SpanRemain_EndMinusBegin",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the difference of field 2 and field 0 of the span and has no error path.",
+      "evidence": [{"kind": "return", "at": "0x0065f700", "detail": "Returns param_1[2] minus *param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065f710",
+      "size": 59,
+      "name": "BitOut_FlushWhileBits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the bit count at offset 0x10 is nonzero, writes the low byte at offset 0xc and advances the cursor when the remaining count at offset 4 is nonzero, then shifts the accumulator by 8 and subtracts up to 8 from the bit count, returning with no status.",
+      "evidence": [{"kind": "store", "at": "0x0065f710", "detail": "Emits *(byte*)(param_1+0xc) through the cursor at +8 when +4 is nonzero, then shifts +0xc and reduces +0x10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065f750",
+      "size": 105,
+      "name": "Clear203Stride6_Sentinel3054",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros 0x203 six-dword slots starting at offset 8, initializes self-pointing sentinels at offsets 0x3054 and 0x3060 with the low bit set, stores 1 at offset 4 and 0 at offset 0x3068, and returns with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0065f750", "detail": "Clears 0x203 records of stride 6, then writes the 0x3054 and 0x3060 sentinels, field +4 as 1, and +0x3068 as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065fff0",
+      "size": 44,
+      "name": "BitIn_TakeLsbRefill20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the low bit of the current word, shifts that word right by one and decrements the bit count, and when the count reaches zero reloads the next source dword and stores a fresh count of 0x20.",
+      "evidence": [{"kind": "return", "at": "0x0065fff0", "detail": "Returns uVar1 & 1; on a zero remaining count stores *(int*)*param_1 and 0x20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00660470",
+      "size": 98,
+      "name": "BitOut_PushBitsFlush8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs param_2 into the accumulator at offset 0xc shifted by the bit count at offset 0x10, adds param_3 to that count, and while at least 8 bits remain emits the low byte and advances the cursor only when the remaining count at offset 4 is nonzero, then shifts the accumulator by 8.",
+      "evidence": [{"kind": "store", "at": "0x00660470", "detail": "Updates fields +0xc and +0x10, and writes one byte through the cursor at +8 when +4 is nonzero."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

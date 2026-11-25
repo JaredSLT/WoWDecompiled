@@ -1,0 +1,318 @@
+{
+  "batch": "wave8-20",
+  "functions": [
+    {
+      "addr": "0x00515c50",
+      "size": 505,
+      "name": "Player_C_CollectUnitTokens",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Appends player, target, party, partypet, raid, raidpet, and mouseover tokens for a guid into the pointer table and returns that table; an empty guid or a failed TheTypedLookup returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "player", "detail": "A matching active-player guid copies the player token, and the same walk copies target, party%d, partypet%d, raid%d, raidpet%d, and mouseover."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "TheActivePlayerGetter plus TheTypedLookup uses the Player_C.h assert before any token is copied."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00516de0",
+      "size": 82,
+      "name": "IsInGuild",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes 1 when the active player's PLAYER_GUILDID is nonzero and nil otherwise, then returns 1; a failed TheTypedLookup takes the nil path through FUN_006f37f0.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is 0x0BF, the dword at player block +0xc."},
+        {"kind": "assert", "at": "0x00516de0", "detail": "A nonzero dword at fields +0xc calls FUN_006f3810 with 1.0; otherwise FUN_006f37f0, and both paths return 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00516e40",
+      "size": 89,
+      "name": "IsGuildLeader",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1 when PLAYER_GUILDID is nonzero and PLAYER_GUILDRANK is 0, otherwise nil, and returns 1; a failed TheTypedLookup calls FUN_006f37f0 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is 0x0BF and PLAYER_GUILDRANK is 0x0C0, the dwords at player block +0xc and +0x10."},
+        {"kind": "assert", "at": "0x00516e40", "detail": "Both the nonzero guild id and a zero rank are required before FUN_006f3810 pushes 1.0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00516ea0",
+      "size": 86,
+      "name": "IsResting",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1 when bit 5 of PLAYER_FLAGS is set and nil otherwise, then returns 1; a failed TheTypedLookup calls FUN_006f37f0 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FLAGS is 0x0BE, the dword at player block +8."},
+        {"kind": "assert", "at": "0x00516ea0", "detail": "The test is (flags >> 5) & 1, then FUN_006f3810 of 1.0 or FUN_006f37f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00516f00",
+      "size": 82,
+      "name": "GetDodgeChance",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the active player's PLAYER_DODGE_PERCENTAGE float and returns 1; a failed TheTypedLookup pushes 0 through FUN_006f3810 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_DODGE_PERCENTAGE is 0x453, the float at player block +0xe5c."},
+        {"kind": "assert", "at": "0x00516f00", "detail": "FUN_006f3810 receives that float, or 0 when TheTypedLookup returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00516f60",
+      "size": 82,
+      "name": "GetBlockChance",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the active player's PLAYER_BLOCK_PERCENTAGE float and returns 1; a failed TheTypedLookup pushes 0 through FUN_006f3810 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_BLOCK_PERCENTAGE is 0x452, the float at player block +0xe58."},
+        {"kind": "assert", "at": "0x00516f60", "detail": "FUN_006f3810 receives that float, or 0 when TheTypedLookup returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00516fc0",
+      "size": 82,
+      "name": "GetParryChance",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the active player's PLAYER_PARRY_PERCENTAGE float and returns 1; a failed TheTypedLookup pushes 0 through FUN_006f3810 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_PARRY_PERCENTAGE is 0x454, the float at player block +0xe60."},
+        {"kind": "assert", "at": "0x00516fc0", "detail": "FUN_006f3810 receives that float, or 0 when TheTypedLookup returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00518160",
+      "size": 145,
+      "name": "GetMoney",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes PLAYER_FIELD_COINAGE when the looked-up object guid is the active player and 0 otherwise, then returns 1; a failed TheTypedLookup calls FUN_006f3810 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_COINAGE is 0x498, the dword at player block +0xf70."},
+        {"kind": "assert", "at": "0x00518160", "detail": "The coinage push is gated on TheActivePlayerGetter matching the object guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00519860",
+      "size": 134,
+      "name": "Player_C_UnitAuraListed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when UnitBuff or UnitDebuff may list the spell row, and 0 when Attributes bit 7 or AttributesEx bit 0x10000000 is set, a required vision bit is clear, or an apply-aura id is 0x2c, 0x2d, or 0x97; a failed TheTypedLookup on that vision test returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00519860 returns 0 when an apply-aura dword at +0x16c, +0x170, or +0x174 is 0x2c, 0x2d, or 0x97."},
+        {"kind": "assert", "at": "0x00519860", "detail": "UnitBuff at 0x00519500 and UnitDebuff at 0x005198f0 keep a row only when this function returns nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a120",
+      "size": 100,
+      "name": "Player_C_HasControl",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1 when unit health is positive, bit 0 at the object plus 0x1c70 is clear, and the dword at 0x00b4b3e4 is nonzero, otherwise nil, and returns 1; a failed TheTypedLookup calls FUN_006f37f0 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Opcode 0x027a uses bit 0 of the dword at the object plus 0x1c70."},
+        {"kind": "assert", "at": "0x0051a120", "detail": "All three tests must pass before FUN_006f3810 pushes 1.0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a190",
+      "size": 232,
+      "name": "GetComboPoints",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes the PLAYER_FIELD_BYTES byte at +0x1029 when the class byte is 4 or 11, the combo-target guid equals the current target, and the object is the active player, otherwise 0, and returns 1; a failed TheTypedLookup pushes 0 through FUN_006f3810.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_COMBO_TARGET is 0x2CA and UNIT_FIELD_BYTES_0 byte 1 is class."},
+        {"kind": "assert", "at": "0x0051a190", "detail": "The byte push happens only after the class test and the combo-target compare with the target guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a3a0",
+      "size": 268,
+      "name": "Player_C_ChrRacesDuration",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Builds the level-scaled duration of the ChrRaces spell at row +0x30, or spell 0x3a9f, applies FUN_006e6af0, and when the result exceeds 999 ms pushes the GENERIC string from FUN_0052fa50 and returns 1; a negative spell id, a missing duration row, or a shorter result pushes nil through FUN_006f37f0 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "ChrRaces row pointers begin at +0x18, and this function reads the dword at +0x30 as a spell id."},
+        {"kind": "assert", "at": "GENERIC", "detail": "FUN_0052fa50 formats the scaled duration with GENERIC before FUN_006f3890 pushes it."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a4b0",
+      "size": 149,
+      "name": "GetPVPSessionStats",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the two PLAYER_FIELD_SESSION_KILLS shorts and returns 2; a failed TheTypedLookup pushes two zeros through FUN_006f3810 and returns 2.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_SESSION_KILLS is 0x4E2, two shorts at player block +0x1098."},
+        {"kind": "assert", "at": "0x0051a4b0", "detail": "Both success and the missing-player path return 2 after two FUN_006f3810 pushes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a550",
+      "size": 200,
+      "name": "GetPVPYesterdayStats",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the two PLAYER_FIELD_YESTERDAY_KILLS shorts and PLAYER_FIELD_YESTERDAY_CONTRIBUTION and returns 3; a failed TheTypedLookup pushes three zeros through FUN_006f3810 and returns 3.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_YESTERDAY_KILLS is 0x4E3 and PLAYER_FIELD_YESTERDAY_CONTRIBUTION is 0x4E9."},
+        {"kind": "assert", "at": "0x0051a550", "detail": "The three pushes are the shorts at +0x109c and +0x109e and the dword at +0x10b4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a620",
+      "size": 157,
+      "name": "GetPVPThisWeekStats",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the low short of PLAYER_FIELD_THIS_WEEK_KILLS and PLAYER_FIELD_THIS_WEEK_CONTRIBUTION and returns 2; a failed TheTypedLookup pushes two zeros through FUN_006f3810 and returns 2.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_THIS_WEEK_KILLS is 0x4E5 and PLAYER_FIELD_THIS_WEEK_CONTRIBUTION is 0x4E6."},
+        {"kind": "assert", "at": "0x0051a620", "detail": "Only the ushort at +0x10a4 and the dword at +0x10a8 are pushed."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a6c0",
+      "size": 253,
+      "name": "GetPVPLastWeekStats",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes both PLAYER_FIELD_LAST_WEEK_KILLS shorts, PLAYER_FIELD_LAST_WEEK_CONTRIBUTION, and PLAYER_FIELD_LAST_WEEK_RANK and returns 4; a failed TheTypedLookup pushes four zeros through FUN_006f3810 and returns 4.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Last-week kills are 0x4E4, contribution is 0x4EA, and rank is 0x4EB."},
+        {"kind": "assert", "at": "0x0051a6c0", "detail": "The four pushes read +0x10a0, +0x10a2, +0x10b8, and +0x10bc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051a7c0",
+      "size": 213,
+      "name": "GetPVPLifetimeStats",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes lifetime honorable kills, lifetime dishonorable kills, and the PLAYER_FIELD_BYTES byte at +0x102b when that byte is above 4, otherwise 0, and returns 3; a failed TheTypedLookup pushes three zeros through FUN_006f3810 and returns 3.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Lifetime honorable kills are 0x4E7, dishonorable kills are 0x4E8, and PLAYER_FIELD_BYTES is 0x4C6."},
+        {"kind": "assert", "at": "0x0051a7c0", "detail": "The third FUN_006f3810 receives the byte only when it is greater than 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051aa90",
+      "size": 107,
+      "name": "GetPVPRankProgress",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes PLAYER_FIELD_BYTES2 byte 0 multiplied by 1/255 and returns 1; a failed TheTypedLookup pushes 0 through FUN_006f3810 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_BYTES2 is 0x4EC, the bytes at player block +0x10c0."},
+        {"kind": "assert", "at": "0x0051aa90", "detail": "FUN_006f3810 receives that byte times the 1/255 constant at 0x008026c8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052b0a0",
+      "size": 752,
+      "name": "Tooltip_TalentRank",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fills a talent tooltip with the rank line, the spell description, and the learn line when FUN_0052b390 returns nonzero and unspent talent points remain, then shows it and returns; a null talent or a failed TheTypedLookup hides the tooltip and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "TOOLTIP_TALENT_RANK", "detail": "The rank and next-rank lines use TOOLTIP_TALENT_RANK and TOOLTIP_TALENT_NEXT_RANK, and the learn line uses TOOLTIP_TALENT_LEARN."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The learn line requires PLAYER_CHARACTER_POINTS1 at 0x44E, the dword at player block +0xe48."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052b390",
+      "size": 695,
+      "name": "Tooltip_TalentPrereq",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Adds missing talent prerequisite, tier-point, and required-spell lines and returns 0 when any requirement fails, otherwise returns 1; a null talent or a failed TheTypedLookup returns 0 before those lines.",
+      "evidence": [
+        {"kind": "assert", "at": "TOOLTIP_TALENT_PREREQ", "detail": "The three strings are TOOLTIP_TALENT_PREREQ, TOOLTIP_TALENT_TIER_POINTS, and ITEM_REQ_SKILL."},
+        {"kind": "assert", "at": "0x0052b390", "detail": "FUN_0060c740 and FUN_0060c8d0 decide whether a prerequisite rank is already known."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052b650",
+      "size": 11946,
+      "name": "Tooltip_SetItem",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Fills the item tooltip from the item record, including bind, damage, requirements, and cooldown text, shows it, and returns 1 when a duration or cooldown line was added, otherwise 0; a failed TheTypedLookup or a failed FUN_0055ba30 hides the tooltip and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "CURRENTLY_EQUIPPED", "detail": "The item strings include CURRENTLY_EQUIPPED, ITEM_SOULBOUND, CONTAINER_SLOTS, and the damage templates."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\Tooltip.cpp", "detail": "A fresh call clears the tooltip, and a miss hides it through vtable slot +0x84."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052e610",
+      "size": 4531,
+      "name": "Tooltip_SetSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Fills the spell tooltip with name, cost, range, cast time, reagents, and cooldown text, shows it, and returns 1 when a cooldown or chance line was added, otherwise 0; a failed player or spell lookup hides it and returns 0, and Attributes bit 0x20 calls FUN_0052b650 and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "SPELL_CAST_TIME_INSTANT", "detail": "Cast-time, reagent, range, and cooldown lines use SPELL_CAST_TIME_INSTANT, SPELL_REAGENTS, SPELL_RANGE, and ITEM_COOLDOWN_TIME."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\Tooltip.cpp", "detail": "A missing player or spell row hides the tooltip through vtable slot +0x84."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00534620",
+      "size": 904,
+      "name": "Tooltip_SetBagItem",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Resolves a 1-based bag and slot, using the backpack when the bag is 0, calls FUN_0052b650, and returns 2 with a filled flag and the FUN_004faf30 result; a bad frame, a failed TheTypedLookup, or an out-of-range bag returns 0, and an empty slot pushes nil and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\Tooltip.cpp", "detail": "The member checks a framescript this, then a bag argument and a slot argument, before FUN_0052b650."},
+        {"kind": "assert", "at": "0x00534620", "detail": "Bag argument 0 uses the backpack at player +0x1d38 and biases the slot by +0x16."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d4380",
+      "size": 252,
+      "name": "Trade_C_SendSetTradeItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the active player and the item, writes opcode 0x11d and three bytes, sends them with TheSendFanIn, and returns 1; a failed TheTypedLookup returns 0 before the send.",
+      "evidence": [
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_SET_TRADE_ITEM is opcode 0x011D: trade slot, bag, and slot, one byte each."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Trade_C.cpp", "detail": "The item lookup asserts through Trade_C.cpp, and FUN_005e13b0 supplies the bag byte."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

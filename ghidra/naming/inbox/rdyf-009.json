@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-009",
+  "functions": [
+    {
+      "addr": "0x005b1ed0",
+      "size": 64,
+      "name": "LoginObj_StoreFlag1acAndQuad",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the flag at field 0x1ac and, only when that flag is nonzero, CompactDigitsIntoField1ae updates the digit field and four dwords from the pointer are copied at 0x1b8; returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b1ed0",
+          "detail": "CompactDigitsIntoField1ae then stores four dwords at 0x1b8 when the byte at 0x1ac is nonzero"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b2230",
+      "size": 530,
+      "name": "RealmInfo_ParseCountAndEntries",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a missing or finished reader, RealmInfoVec_ReadListPacket records status 4; otherwise the vector is destroyed and resized to the count byte, each 0x134-byte record is filled, Login_DownloadNameCharKept trims the name, a trailing u16 is read, and the vector vtable returns 0 or else the vector is cleared and returns 4.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b2230",
+          "detail": "RealmInfoVec_Resize, string and float readers, Login_DownloadNameCharKept, then vtable 0x14 with 0 or 4"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6c80",
+      "size": 263,
+      "name": "WowConnection_BindNonblockThenConnect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes an existing socket, then under the critical section WowConnection_CreateSocket stores a new handle, sets it nonblocking, links no-delay, and TheOneByteWake_SetField10 stores state 2; connect success or would-block keeps that state, otherwise the socket is cleared to -1 and the wake state becomes 8 before the section is left.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b6c80",
+          "detail": "WowConnection_CreateSocket, NetObj_Link62cThenTcpNoDelay, TheOneByteWake_SetField10(2 or 8)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b83b0",
+      "size": 149,
+      "name": "GruntTimerEvt_UnlinkListAndCloseHandles",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GruntTimerEvt_WaitThenUnlink28 runs first, then IntrusiveLink_Resolve detaches every live node at field 0x20 and the head at 0x24, the critical section is deleted, and both handles are closed; returns void with no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b83b0",
+          "detail": "GruntTimerEvt_WaitThenUnlink28, IntrusiveLink_Resolve, Import_DeleteCriticalSection_8, CloseHandleAndClear twice"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9d10",
+      "size": 41,
+      "name": "WowConn_WakeFieldD0IfSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the critical section, calls TheOneByteWake_SetField10IfState5 only when field 0xd0 is nonzero, then leaves the section; returns void and does nothing else when the field is zero.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b9d10",
+          "detail": "TheOneByteWake_SetField10IfState5 gated on field 0xd0 inside Enter/LeaveCriticalSection"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9d90",
+      "size": 87,
+      "name": "WowConn_WakeClearD0ThenRelease",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the critical section, if field 0xd0 is set, TheOneByteWake_SetField10IfState5 runs and the field is cleared; after the section is left, a previously set field makes CritSec_WaitThreadOrStoreBc then WowConnection_Release run, otherwise it returns without releasing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b9d90",
+          "detail": "clears field 0xd0 after TheOneByteWake_SetField10IfState5, then WowConnection_Release outside the section"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb290",
+      "size": 41,
+      "name": "WowConn_WakeField194IfSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the critical section, calls TheOneByteWake_SetField10IfState5 only when field 0x194 is nonzero, then leaves the section; returns void and does nothing else when the field is zero.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bb290",
+          "detail": "TheOneByteWake_SetField10IfState5 gated on field 0x194 inside Enter/LeaveCriticalSection"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb2c0",
+      "size": 77,
+      "name": "WowConn_WakeReleaseClear194",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the critical section, if field 0x194 is nonzero, TheOneByteWake_SetField10IfState5, CritSec_WaitThreadOrStoreBc, and WowConnection_Release run and the field is stored as zero; otherwise only the section is left and it returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bb2c0",
+          "detail": "wake, CritSec_WaitThreadOrStoreBc, WowConnection_Release, then store 0 at field 0x194"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bc3e0",
+      "size": 47,
+      "name": "NetObj_StartDnsIfSlot80Clear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0x80 is zero, CritSec_StoreDword80 stores 1 and OsTcp_StartDns_IfReady starts the lookup with this object; returns void and skips both callees when the slot is already set.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bc3e0",
+          "detail": "CritSec_StoreDword80(1) then OsTcp_StartDns_IfReady when field 0x80 is 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c43b0",
+      "size": 1404,
+      "name": "Mat4_StoreEightNdcCorners",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheDeterminant and Mat4_InverseScaledByRecip prepare two matrices, TheProduct combines them, and Vec4_MulMat4 plus C3Vector_StoreXYZ write eight corner xyz triples, using a unit cube or a scaled depth pair depending on one matrix element; returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c43b0",
+          "detail": "eight Vec4_MulMat4 and C3Vector_StoreXYZ stores into a 24-float output"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c4f30",
+      "size": 701,
+      "name": "CGxDevice_ProjectPointsToViewport",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the viewport and device matrices, TheProduct combines them, and Vec4_MulMat4 projects each input point into viewport xy and depth; returns 0 when a projected w is near zero and returns 1 after every point is stored.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c4f30",
+          "detail": "thunk_CGxDevice_ReadViewportFloats, TheProduct, Vec4_MulMat4; returns 0 or 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9330",
+      "size": 76,
+      "name": "CGxDevice_FillQuadIndexBuffer200",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxDevice_CallVfuncA8 supplies the index pointer, 0x200 quad groups of six shorts are stored, and CGxDevice_VtableAcThenSetByte1c marks the buffer; returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c9330",
+          "detail": "fills 0x200 groups of six shorts then CGxDevice_VtableAcThenSetByte1c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9980",
+      "size": 483,
+      "name": "FontDescHash_RehashIfChainOver13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks one font-desc bucket and returns 0 while the chain stays at most 13 or the bucket count is already 0x1fff; past that, BATCHEDRENDERFONTDESC_ResizeBucketCount doubles the table, FontDesc_SpliceLink reinserts the chain, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c9980",
+          "detail": "returns 1 only after BATCHEDRENDERFONTDESC_ResizeBucketCount when chain count exceeds 0xd"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ca730",
+      "size": 8,
+      "name": "thunk_SErr57_ReturnField1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whatever SErr57_ReturnField1c returns and has no other callee or error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ca730",
+          "detail": "single call to SErr57_ReturnField1c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005cbe90",
+      "size": 483,
+      "name": "CHARCODEDESC_RehashIfChainOver13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks one character-code bucket and returns 0 while the chain stays at most 13 or the bucket count is already 0x1fff; past that, CHARCODEDESC_ResizeBucketCount doubles the table, FontAtlasRow_RelinkByOffset reinserts the chain, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005cbe90",
+          "detail": "returns 1 only after CHARCODEDESC_ResizeBucketCount when chain count exceeds 0xd"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005cc290",
+      "size": 483,
+      "name": "KERNNODE_RehashIfChainOver13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks one kerning bucket and returns 0 while the chain stays at most 13 or the bucket count is already 0x1fff; past that, KERNNODE_ResizeBucketCount doubles the table, A8bcBucket_RelinkBefore reinserts the chain, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005cc290",
+          "detail": "returns 1 only after KERNNODE_ResizeBucketCount when chain count exceeds 0xd"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ccb80",
+      "size": 82,
+      "name": "CGxFont_RefreshScaleThenClearCache",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 2 of field 0x5c is set, CGxFont_Size24cOverScaleOrError stores the size at field 0x18; the larger of that size and a global scale is stored at field 0x1c, then FontGlyphCache_ClearEightAndMarkers clears the cache and it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ccb80",
+          "detail": "optional CGxFont_Size24cOverScaleOrError store at 0x18, max into 0x1c, then FontGlyphCache_ClearEightAndMarkers"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005cd3f0",
+      "size": 42,
+      "name": "CGxFont_ClearGlyphCacheIfCodesMissing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If field 0x64 is nonzero, FontHash_AllCodepointsPresent is queried with field 0x48 and a zero result makes FontGlyphCache_ClearEightAndMarkers run; field 0x64 is then stored as zero and it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005cd3f0",
+          "detail": "FontGlyphCache_ClearEightAndMarkers only when FontHash_AllCodepointsPresent returns 0, then clears field 0x64"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d0390",
+      "size": 45,
+      "name": "RefObj_ReleaseClear28OrSErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null object makes SErr_SetCachedError store 0x57 and return; otherwise Fastcall_ReleaseAndDeleteAtZero runs, and when field 4 is below 2 it also zeroes field 0x28 and releases again.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d0390",
+          "detail": "SErr_SetCachedError(0x57) on null, else Fastcall_ReleaseAndDeleteAtZero and optional clear of field 0x28"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1b60",
+      "size": 122,
+      "name": "Sha1State_WriteDigest20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finishes the SHA-1 state and writes a 20-byte digest; Sha1State_UpdateBytes is the callee that changes the state, and there is no error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d1b60",
+          "detail": "Sha1State_UpdateBytes then five big-endian words stored to the output"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d32b0",
+      "size": 171,
+      "name": "Sha1_WriteDigest20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finishes the SHA-1 context and copies a 20-byte digest to the destination; Sha1_UpdateBytes is the callee that changes the context, and there is no error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d32b0",
+          "detail": "Sha1_UpdateBytes then 20 digest bytes stored to the destination"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d4b80",
+      "size": 20,
+      "name": "ClientServices_ClearConnSlotsTwice",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ClientServices_ClearConnIndexedSlots twice and returns void; that callee is what clears the slots, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d4b80",
+          "detail": "two calls to ClientServices_ClearConnIndexedSlots"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6e30",
+      "size": 75,
+      "name": "SpellVisual_CreateModelIfField2b4Empty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0x2b4 is zero, SpellVisualEffectName_RowForC4df30 and CEffect_GetField2c supply the model id, M2Scene_CreateModel stores the result at 0x2b4, and a non-null model is linked by M2Model_LinkAt1ccAndIncRef; returns void if the field was already set.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d6e30",
+          "detail": "M2Scene_CreateModel stored at field 0x2b4 then M2Model_LinkAt1ccAndIncRef"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dd8a0",
+      "size": 1102,
+      "name": "CMirrorHandler_PushFixedOffsetRanges",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers fixed offset spans on the mirror handler by calling CMirrorHandler_PushLookedUpField for each span and returns void; that callee is what records the fields, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005dd8a0",
+          "detail": "repeated CMirrorHandler_PushLookedUpField over fixed offset ranges"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de5b0",
+      "size": 1037,
+      "name": "CMirrorHandler_DropFixedOffsetRanges",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the same fixed offset spans by calling CMirrorHandler_DropLookedUpMatch for each span and returns void; that callee is what removes the looked-up fields, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005de5b0",
+          "detail": "repeated CMirrorHandler_DropLookedUpMatch over the same fixed offset ranges"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

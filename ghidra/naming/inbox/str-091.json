@@ -1,0 +1,506 @@
+{
+  "batch": "str-091",
+  "functions": [
+    {
+      "addr": "0x0061b430",
+      "size": 48,
+      "name": "PendingLootRoll_FireStartLootRoll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "While the shown-roll count is below four, increments it and fires event 0x1f9 START_LOOT_ROLL through 0x00703f50 with the roll id and the dword at +0x3c; otherwise sets the deferred byte at +0x39 and returns without an event.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%d%d",
+          "detail": "0x00703f50(0x1f9, %d%d, +8, +0x3c); event 0x1f9 is START_LOOT_ROLL in re7-events.md"
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "0x1f9 START_LOOT_ROLL"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b460",
+      "size": 158,
+      "name": "PendingLootRoll_StartRollItemCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Item-ready callback registered by PendingLootRoll_Create48: a zero flag unlinks the node and operator-deletes it, and a nonzero flag resolves the item with 0x0055ba30 then calls PendingLootRoll_FireStartLootRoll.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "zero flag calls 0x00646430 with delete after unlinking"
+        },
+        {
+          "kind": "callee",
+          "at": "delete",
+          "detail": "nonzero flag calls 0x0061b430, the START_LOOT_ROLL firer"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b760",
+      "size": 101,
+      "name": "PendingLootRoll_FlushDeferredStart",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the pending-roll list while fewer than four START_LOOT_ROLL lines are showing, clears each deferred +0x39 flag, and fires event 0x1f9 through 0x00703f50; returns once the count reaches four or the list ends.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%d%d",
+          "detail": "same 0x1f9 %d%d event as the start-roll firer, gated on byte +0x39"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b7d0",
+      "size": 158,
+      "name": "PendingLootRoll_AllPassedItemCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Item callback for an all-passed roll: a zero flag unlinks and operator-deletes the node, and a nonzero flag resolves the item with 0x0055ba30 then calls LOOT_ROLL_ALL_PASSED.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "destroy path uses operator delete"
+        },
+        {
+          "kind": "callee",
+          "at": "delete",
+          "detail": "live path calls LOOT_ROLL_ALL_PASSED at 0x0061b640"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b9e0",
+      "size": 665,
+      "name": "LootRoll_ShowWonChatAndFree",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats LOOT_ROLL_YOU_WON or LOOT_ROLL_WON, including the NO_SPAM need and greed variants, from the active player and the spam-filter dword, posts it with ChatFrame_DisplayChatLine, fires CANCEL_LOOT_ROLL 0x1fa when +0x3a is clear, then unlinks, operator-deletes, and flushes deferred start lines.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOOT_ROLL_YOU_WON",
+          "detail": "winner-is-player and spam-filter branches select YOU_WON versus WON and the NO_SPAM_NEED or NO_SPAM_GREED forms"
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "unlinks the roll node then 0x00646430 delete"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061bc80",
+      "size": 204,
+      "name": "PendingLootRoll_WonWinnerCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Winner-guid callback for a won roll: a zero flag unlinks and operator-deletes the node, and a nonzero flag resolves the winner with 0x0055f080 and the item with 0x0055ba30, then calls LootRoll_ShowWonChatAndFree.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "destroy path"
+        },
+        {
+          "kind": "callee",
+          "at": "delete",
+          "detail": "live path passes the resolved winner into 0x0061b9e0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061bd50",
+      "size": 158,
+      "name": "PendingLootRoll_WonItemCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Item callback used by SMSG_LOOT_ROLL_WON: a zero flag unlinks and operator-deletes the node, and a nonzero flag resolves the item with 0x0055ba30 then calls 0x0061b9a0, which resolves the winner and shows the won chat.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "destroy path"
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "LootRoll_SMSG_LOOT_ROLL_WON calls 0x0061b9a0 when the item lookup hits"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061bdf0",
+      "size": 425,
+      "name": "PendingLootRoll_SendLootRollOrConfirm",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds the pending roll by id and, for a nonzero choice that is not a confirm on a unique item, fires event 0x1fb and returns without sending; otherwise writes opcode 0x02a0 through 0x00418190, sends it with TheSendFanIn, marks the roll, fires CANCEL_LOOT_ROLL, and flushes deferred start lines.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%d%d",
+          "detail": "confirm path uses 0x00703f50 event 0x1fb"
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x0061bdf0 writes opcode 0x02a0 or fires 0x01fb; ConfirmLootRoll passes the choice"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061c0b0",
+      "size": 816,
+      "name": "LootRoll_ShowChoiceChatAndFree",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the loot-spam filter slot is clear, unlinks and operator-deletes the roll without chat; otherwise formats LOOT_ROLL_NEED, GREED, PASSED, the SELF forms, or LOOT_ROLL_ROLLED_NEED and ROLLED_GREED, posts the line with ChatFrame_DisplayChatLine, then unlinks and deletes.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOOT_ROLL_NEED",
+          "detail": "active-player, vote, and roll-byte branches select NEED, GREED, PASSED, SELF, and ROLLED variants"
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "both the filtered and the shown path end in operator delete"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061c3e0",
+      "size": 204,
+      "name": "PendingLootRoll_ChoiceRollerCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Roller-guid callback for SMSG_LOOT_ROLL: a zero flag unlinks and operator-deletes the node, and a nonzero flag resolves the roller with 0x0055f080 and the item with 0x0055ba30, then calls LootRoll_ShowChoiceChatAndFree.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "destroy path"
+        },
+        {
+          "kind": "callee",
+          "at": "delete",
+          "detail": "live path passes the resolved roller into 0x0061c0b0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061c4b0",
+      "size": 158,
+      "name": "PendingLootRoll_ChoiceItemCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Item callback used by SMSG_LOOT_ROLL: a zero flag unlinks and operator-deletes the node, and a nonzero flag resolves the item with 0x0055ba30 then calls 0x0061c070, which resolves the roller and shows the choice chat.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "destroy path"
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "LootRoll_SMSG_LOOT_ROLL passes the record to 0x0061c070 when the item lookup hits"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061d790",
+      "size": 222,
+      "name": "Object_WriteDistanceSmoothstep180",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares the distance between the vectors at +0x20 and +0x2c with the radius at +0x1c scaled by flag bit 3 at +0x38, and writes 0, a smoothstep, or 1.0 into this+0x180 through 0x00710cb0; outside the radius it returns without writing.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "433?",
+          "detail": "0x00710cb0 stores 0, a smoothstep, or 1.0 at this+0x180; called from 0x0061ce00 when flags bit 0x48 is set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00621a90",
+      "size": 59,
+      "name": "GameObjectType_IndexByName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the argument with each name in the 31-entry game-object type table that begins with door and button, and returns the matching index or -1 when 0x0064a4c0 never hits.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "door",
+          "detail": "table at 0x0080d79c stepped by five pointers through 0x0080da08; 0x005f8120 reads the same table by type index"
+        },
+        {
+          "kind": "string",
+          "at": "button",
+          "detail": "second type name in that table"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00622fd0",
+      "size": 47,
+      "name": "DEATTHUDSOUNDINFO_FreeFive",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks five DEATTHUDSOUNDINFO slots backward from 0x00c4e138 and operator-deletes each nonzero pointer through 0x00646430, then returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDEATTHUDSOUNDINFO@@",
+          "detail": "delete type name passed to 0x00646430 for each of five slots"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00626490",
+      "size": 25,
+      "name": "GENERICITEMCACHEDESC_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the global at 0x00c4e210 is nonzero, operator-deletes that GENERICITEMCACHEDESC through 0x00646430 and returns; a null pointer returns without a call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUGENERICITEMCACHEDESC@@",
+          "detail": "atexit target from 0x00626480; delete type name is GENERICITEMCACHEDESC"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00626890",
+      "size": 83,
+      "name": "UnitCombatLog_C_FormatInterruptTriple",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Formats the INTERRUPT-table entry selected by the first argument with %s%s%s through 0x00703f50, after 0x0064a7f0 fills a 256-byte buffer from the third argument; it always returns after that call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s%s%s",
+          "detail": "0x00703f50(0x21e, %s%s%s, PTR_s_INTERRUPT[index], arg, buffer); periodic-heal path calls it with index 0xe"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00626b90",
+      "size": 80,
+      "name": "UnitCombatLog_C_SpellInterruptKey",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns SPELLINTERRUPTOTHERSELF, SPELLINTERRUPTOTHEROTHER, or SPELLINTERRUPTSELFOTHER from the source and target flags and stores 1, 3, or 2; the self-self case stores 0 and returns a null string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLINTERRUPTSELFOTHER",
+          "detail": "source clear and target set"
+        },
+        {
+          "kind": "string",
+          "at": "SPELLINTERRUPTOTHEROTHER",
+          "detail": "both flags set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00627520",
+      "size": 672,
+      "name": "UnitCombatLog_C_LogPowerGain",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Posts a POWERGAIN combat line through 0x00626850 when the spell row, name, and 0x00626630 range check succeed, then matches MANA_POINTS, RAGE_POINTS, FOCUS_POINTS, or ENERGY_POINTS to call 0x00626960; a missing row, chat type 0x5e, or empty global string calls 0x006269f0 or returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "MANA_POINTS",
+          "detail": "power-type name compare after the POWERGAIN format from 0x006277c0"
+        },
+        {
+          "kind": "string",
+          "at": "ENERGY_POINTS",
+          "detail": "last of the four power-point names"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006277c0",
+      "size": 83,
+      "name": "UnitCombatLog_C_PowerGainKey",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns POWERGAINSELFSELF, POWERGAINSELFOTHER, POWERGAINOTHERSELF, or POWERGAINOTHEROTHER and stores relation 0, 2, 1, or 3; every flag pair has a string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "POWERGAINSELFSELF",
+          "detail": "both flags clear stores 0"
+        },
+        {
+          "kind": "string",
+          "at": "POWERGAINOTHEROTHER",
+          "detail": "both flags set stores 3"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00627930",
+      "size": 842,
+      "name": "UnitCombatLog_C_LogPowerDrainOrLeech",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns immediately when power type 4 and UnitCombatLog_C_LogHappinessDrain succeeds; otherwise posts a SPELLPOWERLEECH or SPELLPOWERDRAIN line from the amount sign through 0x00626850, then matches MANA_POINTS, RAGE_POINTS, FOCUS_POINTS, or ENERGY_POINTS, and an empty global string calls 0x006269f0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "MANA_POINTS",
+          "detail": "same four power-point compares as the gain logger, after leech versus drain key selection"
+        },
+        {
+          "kind": "string",
+          "at": "FOCUS_POINTS",
+          "detail": "third power-point name"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00627c80",
+      "size": 80,
+      "name": "UnitCombatLog_C_PowerLeechKey",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns SPELLPOWERLEECHOTHERSELF, SPELLPOWERLEECHOTHEROTHER, or SPELLPOWERLEECHSELFOTHER and stores 1, 3, or 2; the self-self case stores 0 and returns null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLPOWERLEECHSELFOTHER",
+          "detail": "source clear and target set"
+        },
+        {
+          "kind": "string",
+          "at": "SPELLPOWERLEECHOTHEROTHER",
+          "detail": "both flags set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00627cd0",
+      "size": 83,
+      "name": "UnitCombatLog_C_PowerDrainKey",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns SPELLPOWERDRAINSELFSELF, SPELLPOWERDRAINSELFOTHER, SPELLPOWERDRAINOTHERSELF, or SPELLPOWERDRAINOTHEROTHER and stores relation 0, 2, 1, or 3.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLPOWERDRAINSELFSELF",
+          "detail": "both flags clear"
+        },
+        {
+          "kind": "string",
+          "at": "SPELLPOWERDRAINOTHERSELF",
+          "detail": "source set and target clear"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628830",
+      "size": 83,
+      "name": "UnitCombatLog_C_SpellResistKey",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns SPELLRESISTSELFSELF, SPELLRESISTSELFOTHER, SPELLRESISTOTHERSELF, or SPELLRESISTOTHEROTHER and stores relation 0, 2, 1, or 3.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLRESISTSELFOTHER",
+          "detail": "source clear and target set stores 2"
+        },
+        {
+          "kind": "string",
+          "at": "SPELLRESISTOTHEROTHER",
+          "detail": "both flags set stores 3"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628890",
+      "size": 229,
+      "name": "UnitCombatLog_C_LogPartyOrSelfKill",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads two guids with TheEightByteReader and, when 0x00626630 reports them in range and the mode is 0 or 2, posts PARTYKILLOTHER or SELFKILLOTHER through 0x00626850 using both object names; an empty global string calls 0x006269f0, and every path returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "PARTYKILLOTHER",
+          "detail": "kill global selected for the in-range post"
+        },
+        {
+          "kind": "string",
+          "at": "SELFKILLOTHER",
+          "detail": "other kill global on the same path"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628bc0",
+      "size": 83,
+      "name": "UnitCombatLog_C_ProcResistKey",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns PROCRESISTSELFSELF, PROCRESISTSELFOTHER, PROCRESISTOTHERSELF, or PROCRESISTOTHEROTHER and stores relation 0, 2, 1, or 3.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "PROCRESISTSELFSELF",
+          "detail": "both flags clear stores 0"
+        },
+        {
+          "kind": "string",
+          "at": "PROCRESISTOTHEROTHER",
+          "detail": "both flags set stores 3"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

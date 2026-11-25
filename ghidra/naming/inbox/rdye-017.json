@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-017",
+  "functions": [
+    {
+      "addr": "0x005b5370",
+      "size": 48,
+      "name": "TheOneByteWake_SetField10IfState5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the critical section, if this+4 is non-negative and this+0x10 equals 5, TheOneByteWake_SetField10 stores 7 and changes that field; otherwise it leaves the object unchanged, then LeaveCriticalSection runs, and the function returns void with no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b5370",
+          "detail": "EnterCriticalSection, then TheOneByteWake_SetField10(7) only when this+4 >= 0 and this+0x10 == 5, then LeaveCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b71e0",
+      "size": 121,
+      "name": "CritSec_WaitThreadOrStoreBc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Spins while this+0xb4 is held by another thread: if the flag argument is set it stores the value at this+0xbc and returns, else LeaveCriticalSection and Import_Sleep then retries; when free or owned by GetCurrentThreadId it stores the value at this+0x14, clears this+0xbc, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b71e0",
+          "detail": "Stores param at this+0xbc and returns on the busy flagged path; otherwise stores param at this+0x14 and zero at this+0xbc after GetCurrentThreadId matches or this+0xb4 is clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b73c0",
+      "size": 68,
+      "name": "CritSec_StoreByte120ClearFlags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes the critical section, writes zero to bytes at this+0x121 through this+0x125 except the skipped 0x123, stores the argument at this+0x120, then LeaveCriticalSection; no callee besides the lock pair changes those bytes, and it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b73c0",
+          "detail": "Under EnterCriticalSection, stores 0 at +0x125,+0x124,+0x122,+0x121 and the argument at +0x120, then LeaveCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8210",
+      "size": 143,
+      "name": "GruntTimerEvt_WaitThenUnlink28",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If GruntTimerEvt_HandleIsSet is nonzero, SetEvent then SSync_WaitOne with infinite timeout and CloseHandleAndClear, then under the lock unlinks every odd-clear node on the this+0x28 chain and returns; if the handle is unset it returns without touching the list.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b8210",
+          "detail": "GruntTimerEvt_HandleIsSet gates Import_SetEvent_2, SSync_WaitOne(0xffffffff), CloseHandleAndClear, then a locked unlink of the list at this+0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b90a0",
+      "size": 36,
+      "name": "OsNet_FillThenFormatSockAddr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls OsNet_FillInetAddr on a local buffer then OsNet::FormatSockAddr on the second argument, which is the callee that formats the address result, and returns void; the listing has no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b90a0",
+          "detail": "Calls OsNet_FillInetAddr on a local 16-byte buffer then OsNet::FormatSockAddr with the second argument and returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb430",
+      "size": 42,
+      "name": "CritSec_StoreDword80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the critical section, stores the argument dword at this+0x80, leaves the section, and returns void; the store itself is the result and there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005bb430",
+          "detail": "EnterCriticalSection, store the argument at this+0x80, LeaveCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bd6e0",
+      "size": 178,
+      "name": "NetObj_Link62cThenTcpNoDelay",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the lock, if the node at the offset (or this+0x62c when the offset is 0) has a zero link word, unlinks it and splices it onto the this+0x62c head, then Socket_SetTcpNoDelayAndWake applies the socket change and it returns; if the link word is already set it only leaves the lock.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bd6e0",
+          "detail": "When the node next-word at +0x62c or base+0x628+offset is 0, relinks that node onto +0x62c then calls Socket_SetTcpNoDelayAndWake."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bd7a0",
+      "size": 199,
+      "name": "NetObj_UnlinkPairsAndDeleteCs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes handles, drains the this+0x64c and this+0x640 chains with NetObj_UnlinkPair640, drains this+0x630 with NetObj_UnlinkPair630, then DeleteCriticalSection across a 32-slot loop plus the remaining handles, and returns void with no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bd7a0",
+          "detail": "CloseHandleAndClear, loop NetObj_UnlinkPair640 on +0x64c and +0x640, NetObj_UnlinkPair630 on +0x630, then Import_DeleteCriticalSection_8 in a 0x20 loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bd870",
+      "size": 151,
+      "name": "NetObj_Unlink62cThenOneByteWake",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the lock, if the selected node (this+0x62c or base+0x628 plus the offset) has a nonzero link word, unlinks that node, then thunk_TheOneByteWake receives the offset and is the callee that wakes the object, and the function returns void after LeaveCriticalSection.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bd870",
+          "detail": "If node+4 at +0x62c or +0x628+offset is nonzero, unlinks the node, then calls thunk_TheOneByteWake with the offset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bfca0",
+      "size": 36,
+      "name": "CGxuLight_ScaleQueryAndMarkDirty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument times the global scale into DAT_00c2a6c8 and the argument into DAT_00c2a6c4, then CGxuLight_MarkQueryDirty is the callee that marks the light query dirty, and the function returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bfca0",
+          "detail": "Writes arg*DAT_007ffa24 to DAT_00c2a6c8 and arg to DAT_00c2a6c4, then calls CGxuLight_MarkQueryDirty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c08b0",
+      "size": 255,
+      "name": "CLightList_DrainOrRelinkBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears field +0x10 and unlinks the primary chain through CLightList_LinkNextOrMasked; if the flag is zero it invokes the object vfunc on each bucket node, otherwise that same callee relinks every bucket node, and it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c08b0",
+          "detail": "Clears field +4, unlinks the +0xc list via CLightList_LinkNextOrMasked, then either calls the vfunc per bucket or relinks bucket nodes with the same callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1c30",
+      "size": 199,
+      "name": "CGxString_AllocSetupOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the pointers, extents, and indices are valid, CGxString_AllocFromPool supplies the object stored through the out pointer and CGxString_Setup returns the result, calling FontGlyph_UnlinkNodeThenRelinkClear when setup returns 0; otherwise SErr_SetCachedError(0x57) runs and it returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c1c30",
+          "detail": "On valid args CGxString_AllocFromPool then CGxString_Setup, FontGlyph_UnlinkNodeThenRelinkClear if setup is 0, store alloc to *out; else SErr_SetCachedError(0x57) and return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1f70",
+      "size": 213,
+      "name": "BATCHEDRENDERFONTDESC_ReleaseToFreeList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when this is null; otherwise clears the count, BATCHEDRENDERFONTDESC_NodeAtOffset plus BATCHEDRENDERFONTDESC_UnlinkNode drain the chain, a vfunc clears buckets, the node is unlinked and relinked onto the free-list head, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c1f70",
+          "detail": "Null returns 0; else clear count at +0x1c, NodeAtOffset and UnlinkNode on the +0x18 chain, vfunc on buckets, then relink this onto DAT_00c2b844 and return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2540",
+      "size": 67,
+      "name": "CGxFont_Size24cOverScaleOrError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If this is null, SErr_SetCachedError(0x57) runs and it returns the zero global; otherwise CGxFont_GetSizeField24c supplies the integer that is divided by DAT_00c2b9a0 and returned as float10.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c2540",
+          "detail": "Null calls SErr_SetCachedError(0x57) and returns DAT_007ffd74; else returns CGxFont_GetSizeField24c divided by DAT_00c2b9a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2750",
+      "size": 26,
+      "name": "FontGlyph_SetColorOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If this is null, SErr_SetCachedError(0x57) runs and it returns 0; otherwise FontGlyph_SetColorDword2c writes the color argument and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c2750",
+          "detail": "Null path SErr_SetCachedError(0x57) returns 0; else FontGlyph_SetColorDword2c(color) returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c27c0",
+      "size": 10,
+      "name": "SlotOwner_ClearStrideIfNonNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If this is null it returns without a callee; otherwise SlotOwner_ClearDoubledStrideBit clears the doubled-stride bit and the function returns void, with no error code.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c27c0",
+          "detail": "If this is nonzero, calls SlotOwner_ClearDoubledStrideBit and returns; null returns immediately."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3cc0",
+      "size": 207,
+      "name": "Mat44_StorePerspectiveOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the field ratio, aspect, and depth range are valid, writes a perspective matrix from the tangent of the field ratio into this and returns; otherwise SErr_SetCachedError(0x57) is the only callee and it returns without a valid matrix.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005c3cc0",
+          "detail": "On valid fov, aspect, and z range stores the perspective columns including fptan scale; else SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3d90",
+      "size": 188,
+      "name": "Mat44_StoreOrthoOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If left differs from right, bottom from top, and near is below far, stores the orthographic scale and bias into this and returns; otherwise SErr_SetCachedError(0x57) is the callee on the error path and it returns without those stores.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005c3d90",
+          "detail": "When extents differ and near < far, stores ortho diagonal and translation terms; else SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3e70",
+      "size": 648,
+      "name": "Mat44_LookAtFromEyeTargetUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a look-at matrix from eye, target, and up: C3Vector_StoreXYZ writes the forward and cross-product axes and Mat44_AddTransformedOffset applies the negated eye, or if either direction is degenerate SErr_SetCachedError(0x57) runs and it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c3e70",
+          "detail": "Identity then C3Vector_StoreXYZ for eye-to-target and two cross products, Mat44_AddTransformedOffset of negated eye; degenerate lengths call SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c91b0",
+      "size": 316,
+      "name": "CGxString_UnlinkPoolAndNodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the chain at this+0x24, then CGxString_DecodePoolNext is the callee that retargets each remaining pool node before the nodes at this+0x20, this+0xc, and this+4 are unlinked, and it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c91b0",
+          "detail": "Drains the +0x24 list, relinks remaining nodes via CGxString_DecodePoolNext, then unlinks nodes at +0x20, +0xc, and +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9770",
+      "size": 337,
+      "name": "CGxStringBatch_ResizeFontDescTo4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forces the font-desc bucket count to 4: FontDesc_ClampBucketPow2 and FontDesc_RoundUpMultiple feed TSExplicitList_BATCHEDRENDERFONTDESC_Realloc0xc when growing, new heads go through CGxStringBatch_InitFontDescHead, extras go through BATCHEDRENDERFONTDESC_ClearBucket, then each bucket sentinel is reset and it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c9770",
+          "detail": "Stores 3 at +0x24; grows under 4 via ClampBucketPow2, RoundUpMultiple, Realloc0xc, InitFontDescHead, and ResetFontDescSentinel, or ClearBucket above 4, then sets count 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9c80",
+      "size": 317,
+      "name": "BATCHEDRENDERFONTDESC_ResizeBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes the bucket array to the requested count, rounding capacity through TSExplicitList_BATCHEDRENDERFONTDESC_Realloc0xc when growing and initializing 0xdddddddd sentinels, or unlinking extras with BATCHEDRENDERFONTDESC_UnlinkNode and BATCHEDRENDERFONTDESC_DecodeNext when shrinking, then stores the new count and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c9c80",
+          "detail": "Grow calls Realloc0xc and inits slots with 0xdddddddd; shrink calls UnlinkNode and DecodeNext; both store the new count at field +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9f50",
+      "size": 66,
+      "name": "LinkWalk_MarkBitHitOnChain10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the intrusive chain headed at this+0x10 and calls LinkWalk_MarkBitHit with the argument on every live node, which is the callee that marks each hit, then returns void; an empty or tagged head skips the call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c9f50",
+          "detail": "If this+0x10 is a live link, walks next pointers and calls LinkWalk_MarkBitHit(arg) on each node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9fa0",
+      "size": 143,
+      "name": "FontHash_AllCodepointsPresent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the string with KeyBinding_NextUtf8Codepoint, skips CR and LF, and returns 0 if the hash mask is empty or a codepoint is missing from the this+0x30 buckets; when the string is exhausted it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c9fa0",
+          "detail": "KeyBinding_NextUtf8Codepoint advances each codepoint; hash miss or mask 0xffffffff returns 0, end of string returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ca240",
+      "size": 111,
+      "name": "FontHash_MetricForCodepoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up the codepoint in the hash at this+0x30 and, on a match, returns the float10 from FontHash_MetricPlusOutlineBit at the node metric; if the mask is empty or the codepoint is absent it returns the zero global.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ca240",
+          "detail": "On hash hit returns FontHash_MetricPlusOutlineBit(node+0x38); otherwise returns DAT_007ffd74."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

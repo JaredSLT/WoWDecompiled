@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-023",
+  "functions": [
+    {
+      "addr": "0x00650b00",
+      "size": 93,
+      "name": "SFile_AddRefByHandle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the file-list lock, walks the handle chain for param_1, increments the hit's field at +0x20, and returns that node; a null argument returns 0, and a miss makes SErr_SetCachedError(6) then returns 0.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x00650b00",
+          "detail": "Critical section around DAT_00c53fec chain; match stores +1 at +0x20; miss calls SErr_SetCachedError(6) and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00650be0",
+      "size": 29,
+      "name": "SFile_StartThreadCopyIds",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SFile_StartServiceThread, then stores DAT_00c53f44 and DAT_00c53f70 into the two out pointers and returns void; there is no error path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x00650be0",
+          "detail": "Sole callee SFile_StartServiceThread, then stores DAT_00c53f44 and DAT_00c53f70."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006510a0",
+      "size": 811,
+      "name": "SFile_ReadCachedSectors",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies up to the requested span from the sector cache, using SFile_ReadCachedSpan when the 0x1000000 flag is set, else SFile_TakeSectorBuf, SFile_ReadSectorCache1a0, and SFile_ReadSectors_RetryOrCrash; zlib_crc32 updates the stored running value when the mode word is 2, and the function returns the copied count or 0 if the offset is past the file size or a short read fails.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x006510a0",
+          "detail": "Returns SFile_ReadCachedSpan, or the sum of bytes from SFile_ReadSectorCache1a0 and SFile_ReadSectors_RetryOrCrash; zlib_crc32 result stored at +0x188."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00651d90",
+      "size": 252,
+      "name": "SFile_ReadFullWithRetry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the stream vtable read at +4 and stores the advanced pointer; returns 1 only when the read count matches the request, SErr_SetCachedError(0x26) and 0 on a short success, 0 if the retry mode is idle or the mode-1 callback returns 0, and Error_ShowCrashDialog when the mode is 2.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x00651d90",
+          "detail": "Stores *param_6+param_1 into *param_2; SErr_SetCachedError(0x26) on short success; Error_ShowCrashDialog on retry mode 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00656130",
+      "size": 142,
+      "name": "Stride2c_Copy16AndZeroTail",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks count records backward and uses Crt_Memmove_Alt to copy 16 bytes from a stride-0x10 source into each stride-0x2c record, then zeros the seven dwords at +0x10, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x00656130",
+          "detail": "Crt_Memmove_Alt of 0x10 bytes, then stores seven zeros at record+0x10 through +0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00659a70",
+      "size": 38,
+      "name": "SSync_CreateAnonEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_ZeroHandle, creates an unnamed event with CreateEventA using the two BOOL arguments, stores the handle in *param_1, and returns param_1; a failed create still stores the null handle.",
+      "evidence": [
+        {
+          "kind": "imports",
+          "at": "0x00659a70",
+          "detail": "SSync_ZeroHandle then CreateEventA(NULL, param_2, param_3, NULL) stored into *param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00659ec0",
+      "size": 76,
+      "name": "StormLog_FlushCloseFreeSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the log flag is set, StormLog_FindOrAlloc(0) selects the slot; a handle other than -1 is flushed by StormLog_FlushBuffer and closed, then UnlinkVirtualFree_c5a158 frees the slot, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x00659ec0",
+          "detail": "StormLog_FindOrAlloc then StormLog_FlushBuffer, CloseHandle of +0x10c, then UnlinkVirtualFree_c5a158."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a970",
+      "size": 48,
+      "name": "StormLog_FlushThenLeaveCs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "StormLog_FindOrAlloc(0) selects the slot and, when its handle is not -1, StormLog_FlushBuffer writes it; StormLog_LeaveSlotCs always runs for a live slot, and the function returns void with no further error path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0065a970",
+          "detail": "StormLog_FindOrAlloc, conditional StormLog_FlushBuffer on +0x10c != -1, then StormLog_LeaveSlotCs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065bd90",
+      "size": 334,
+      "name": "RGN_InsertRectByMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the region lock, FindHashNodeByKey_24 locates the object; modes 2 and 6 append a 0x1c record via RGN_GrowSourceArray, other modes call Source_InsertClippedRect then ResetStride1cByModeFlag and RGN_RemoveInvertedSpans, and a bad handle, rect, or mode makes SErr_SetCachedError(0x57) and returns void.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0065bd90",
+          "detail": "FindHashNodeByKey_24; mode 2/6 uses RGN_GrowSourceArray; else Source_InsertClippedRect, ResetStride1cByModeFlag, RGN_RemoveInvertedSpans; error 0x57."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065c710",
+      "size": 220,
+      "name": "RGN_UnlinkHashAndInvoke",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks the region table, FindHashNodeByKey_24 finds the node, unlinks its two chains with RGN_NextLinkOrMasked on the second, then calls the function at DAT_00c5a290; a null argument makes SErr_SetCachedError(0x57) and returns, and a miss leaves the lock and returns.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0065c710",
+          "detail": "FindHashNodeByKey_24 plus RGN_NextLinkOrMasked, then indirect call through DAT_00c5a290; SErr_SetCachedError(0x57) if param is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ca80",
+      "size": 291,
+      "name": "RGN_UnionBoundsSkipFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Seeds the out rect with extreme floats, FindHashNodeByKey_24 selects the region, and the loop unions rects whose flag word lacks 0x10000; an inverted result is stored as four zeros, a null argument makes SErr_SetCachedError(0x57), and the function returns void.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0065ca80",
+          "detail": "FindHashNodeByKey_24; min/max stores into param_2 skipping records with 0x10000; inverted box cleared to 0; error 0x57."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e470",
+      "size": 255,
+      "name": "RGN_ReleaseSlotChains",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears field +0x10, unlinks the head chain with RGN_NextLinkOrMasked, then either calls the object vtable on each live slot or unlinks those slots the same way, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0065e470",
+          "detail": "RGN_NextLinkOrMasked unlinks masked links; param_2==0 calls (*param_1) on each slot chain."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ece0",
+      "size": 337,
+      "name": "RGN_ForceFourListSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 3 at +0x24, grows a short list to four slots with HighestBitBelow21_orStore15, CeilUintToDivisor, and TSExplicitList_RGN_Resize plus InitSelfPtrHeader_or1 and InitSelfPtrAt4_or1, or destroys extras with RGN_List_scalar_dtor, then resets each of the four heads to a self-link and returns void.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0065ece0",
+          "detail": "TSExplicitList_RGN_Resize to four, RGN_List_scalar_dtor for extras, then stores self-pointers and count 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065f2d0",
+      "size": 316,
+      "name": "RGN_ExplicitListSetSize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the 0xc-slot explicit list with TSExplicitList_RGN_Resize and inits new nodes to a masked self-link, or shrinks by RGN_UnlinkAndClearLinks and RGN_NextLinkOrMasked, stores the new count at +4, and returns void.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0065f2d0",
+          "detail": "TSExplicitList_RGN_Resize on growth; RGN_UnlinkAndClearLinks and RGN_NextLinkOrMasked on shrink; stores param_1[1]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00661f00",
+      "size": 2251,
+      "name": "Md5_TransformBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ByteSpan_StoreLeDwordGroups loads one 64-byte block and the four state words are updated in place with the standard compression adds; the function returns void and has no error path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x00661f00",
+          "detail": "Only callee ByteSpan_StoreLeDwordGroups(0x40); result is added back into the four words at param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662990",
+      "size": 142,
+      "name": "OsFile_CreateAorW",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the wide-path flag is set, SDir_Utf8ToWide fills a buffer and delayload_kernel32_CreateFileW opens it; otherwise CreateFileA uses the raw path, and the function returns the handle or 0 when the call returns INVALID_HANDLE_VALUE.",
+      "evidence": [
+        {
+          "kind": "imports",
+          "at": "0x00662990",
+          "detail": "CreateFileA or SDir_Utf8ToWide plus delayload_kernel32_CreateFileW; INVALID_HANDLE_VALUE becomes 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662b50",
+      "size": 183,
+      "name": "OsHandleStream_ReadRetry3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsHandleStream_SeekQword sets the file position, ReadFile fills the buffer, and a failed read sleeps and retries twice more; it returns 1 when the byte count meets the minimum, else 0, and a failed seek returns that status with the low byte cleared.",
+      "evidence": [
+        {
+          "kind": "imports",
+          "at": "0x00662b50",
+          "detail": "OsHandleStream_SeekQword then ReadFile; Sleep(10) while the attempt count is under 3; position stored at +0x10/+0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662c10",
+      "size": 114,
+      "name": "OsHandleStream_WriteExact",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsHandleStream_SeekQword positions the handle, WriteFile must transfer the full count or the position is stored as -1 and the function returns 0; on success it stores the new qword position and returns 1 in the low byte.",
+      "evidence": [
+        {
+          "kind": "imports",
+          "at": "0x00662c10",
+          "detail": "OsHandleStream_SeekQword then WriteFile; success stores local_8+offset at +0x10/+0x14 and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662d10",
+      "size": 51,
+      "name": "OsHandleStream_Truncate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsHandleStream_SeekQword moves the handle to the given qword and, if that succeeds, SetEndOfFile truncates it and the BOOL is returned; a failed seek returns that status unchanged.",
+      "evidence": [
+        {
+          "kind": "imports",
+          "at": "0x00662d10",
+          "detail": "OsHandleStream_SeekQword then SetEndOfFile on the handle at +0xc; returns the BOOL."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00667580",
+      "size": 285,
+      "name": "SDir_FindFirstOrNextName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses FindFirstFileA or FindNextFileA, or the wide pair after SDir_Utf8ToWide and Utf16ToUtf8_WriteCounts, to copy the next file name to +0x498 and return that pointer; a failed find returns 0.",
+      "evidence": [
+        {
+          "kind": "imports",
+          "at": "0x00667580",
+          "detail": "FindFirstFileA/FindNextFileA or delayload FindFirstFileW/FindNextFileW with SDir_Utf8ToWide and Utf16ToUtf8_WriteCounts; returns param+0x498 or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00669550",
+      "size": 317,
+      "name": "ZipFileDirList_SetSize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the zip directory explicit list with ZipFileDirList_Resize and inits new 0xc nodes, or shrinks by ZipFileDirList_UnlinkNode and ZipFileDir_ResolveLink, stores the new count, and returns void.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x00669550",
+          "detail": "ZipFileDirList_Resize on growth; ZipFileDirList_UnlinkNode and ZipFileDir_ResolveLink on shrink; stores param_1[1]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00669cc0",
+      "size": 74,
+      "name": "Str_CollapseMatchTo3Bytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds DAT_008670e4 with _strstr and, on a hit, Crt_Memmove_Alt shifts the tail down by one byte and stores the three bytes at DAT_008670e0; a miss returns without writing.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x00669cc0",
+          "detail": "_strstr of DAT_008670e4 then Crt_Memmove_Alt and a 3-byte store from DAT_008670e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ba90",
+      "size": 10,
+      "name": "thunk_CrashReport_DecDbghelpRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CrashReport_DecDbghelpRef and returns; that callee is the only change and there is no error path in this thunk.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0066ba90",
+          "detail": "Single call to CrashReport_DecDbghelpRef."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066baa0",
+      "size": 222,
+      "name": "CrashReport_WriteHeaderLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "The first InterlockedIncrement writer calls CrashReport_WriteRepeatedChar, then the flag bits select CrashReport_WriteExeLine, CrashReport_WriteTimeLine (GetLocalTime if no time was passed), CrashReport_WriteUserLine, and CrashReport_WriteComputerLine, and InterlockedDecrement releases the gate; it returns void.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0066baa0",
+          "detail": "CrashReport_WriteRepeatedChar, CrashReport_WriteExeLine, CrashReport_WriteTimeLine, CrashReport_WriteUserLine, CrashReport_WriteComputerLine gated by InterlockedIncrement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066cb50",
+      "size": 45,
+      "name": "CrashReport_LoadThenDecDbghelp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "dbghelp_dll must return nonzero or the function returns 0; otherwise CrashReport_DecDbghelpRef runs and its result is returned.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x0066cb50",
+          "detail": "dbghelp_dll then CrashReport_DecDbghelpRef; returns 0 if the load result is 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

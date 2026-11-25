@@ -1,0 +1,256 @@
+{
+  "batch": "rem-201",
+  "functions": [
+    {
+      "addr": "0x007ba0c0",
+      "size": 315,
+      "name": "CParticle_GrowCount_SetCapacity_FillIdx",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Truncates a count with TheTruncateItCalls and, only when it exceeds field 0x34, grows storage through CParticle_SetCapacity when field 0x30 is short, zeroes new 0x28-byte slots, widens the 0x44 and 0x58 index buffers with FUN_004291f0, appends the old indices, and returns void; otherwise it returns without stores.",
+      "evidence": [{"kind": "callee", "at": "0x007ba0c0", "detail": "TheTruncateItCalls then CParticle_SetCapacity; stores fields 0x34, 0x44, 0x58 and the index list at 0x5c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ba5e0",
+      "size": 320,
+      "name": "CParticle_EmitIntegrate_ClampDt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps a negative dt to 0, resizes via the grow-count callee, and if fields 8 and 0xc are set adds ReturnStaticFloat87d5fc times field 0x10 times dt into field 4, spawns TheTruncateItCalls particles through FUN_007ba200, then either IntegrateParam2VelPos or StoreZeroAtParamDword for each live slot, and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x007ba5e0", "detail": "clamps dt against DAT_007ffd74; IntegrateParam2VelPos versus StoreZeroAtParamDword on the 0x28 slot"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007bfc30",
+      "size": 106,
+      "name": "cmemblock_ReallocSpan_OrMinus1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tags the cmemblock source file and line, frees the old block, and if the two size arguments sum to 0 stores -1 at field 4 without allocating; otherwise FUN_006462e0 supplies the pointer stored at field 4 with the sum at field 8, the first size at field 0x10, and pointer plus the second size at field 0xc, then returns void.",
+      "evidence": [{"kind": "store", "at": "0x007bfc30", "detail": "field 4 is -1 when param_2+param_3 is 0, else FUN_006462e0 result; fields 8, 0xc, 0x10 follow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007bfce0",
+      "size": 49,
+      "name": "cmemblock_CtorZero4_ReallocSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes field 4, stores vtable PTR_FUN_0081d984, forwards the four arguments to cmemblock_ReallocSpan_OrMinus1 which replaces the buffer, and returns the object; a zero size sum makes that callee store -1 instead of allocating.",
+      "evidence": [{"kind": "store", "at": "0x007bfce0", "detail": "param_1[1] = 0; *param_1 = &PTR_FUN_0081d984; one call forwards four args"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007bfd50",
+      "size": 77,
+      "name": "cmemblock_CtorCopySpan_BufSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores vtable PTR_FUN_0081d984, reallocates from the source fields 0x10 and 8 minus 0x10 through the span realloc callee, copies with BufSpan_CopyMinField08 only when field 4 is nonzero, and returns this; a zero-length source stores -1 and skips the copy.",
+      "evidence": [{"kind": "callee", "at": "0x007bfd50", "detail": "vtable PTR_FUN_0081d984 then realloc of source+0x10 length (field 8 - field 0x10) and BufSpan_CopyMinField08"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007bfda0",
+      "size": 76,
+      "name": "cmemblock_AssignFreeThenCopySpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees first with cmemblock_FreeLockedUnlessMinus1, reallocates the source span of length field 8 minus field 0x10, copies with BufSpan_CopyMinField08 only when field 4 is nonzero, and returns this; a zero-length source stores -1 and skips the copy.",
+      "evidence": [{"kind": "callee", "at": "0x007bfda0", "detail": "cmemblock_FreeLockedUnlessMinus1 before the same span realloc and BufSpan_CopyMinField08; no vtable store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c1270",
+      "size": 86,
+      "name": "Quat_SquadEase_Slerp_2t_1mt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the four-float slerp callee twice at the incoming parameter, replaces that parameter with two times t times (DAT_007ff9d8 minus t), slerps those two results with that weight, and returns the this pointer; there is no local failure branch.",
+      "evidence": [{"kind": "store", "at": "0x007c1270", "detail": "param_2 = (DAT_007ff9d8 - param_2) * param_2; third FUN_007c0570 gets param_2+param_2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c18c0",
+      "size": 10,
+      "name": "InitAxisPairs_221001_ThenOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls StoreAxisPairs_DAT_00cf5c7c_2_2_1_0_0_1 and then the onexit registrar, and returns void; neither call is checked, so there is no error path.",
+      "evidence": [{"kind": "callee", "at": "0x007c18c0", "detail": "StoreAxisPairs_DAT_00cf5c7c_2_2_1_0_0_1 then FUN_007c1900"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c1900",
+      "size": 12,
+      "name": "Onexit_AfterAxisPairs_221001",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes one cleanup pointer to FUN_00409aef and returns void, ignoring the (nonzero)-1 status that callee returns, so a failed registration is not handled here.",
+      "evidence": [{"kind": "callee", "at": "0x007c1900", "detail": "single call FUN_00409aef(FUN_007c1910); return discarded"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c1c40",
+      "size": 390,
+      "name": "Ray_SphereQuadratic_StoreTAndPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a normalized direction and an origin delta with C3Vector_StoreXYZ, forms a quadratic whose squared length comes from FUN_004549f0, returns 0 when the discriminant is below DAT_007ffd74, and otherwise returns 1 after storing the smaller root scaled into the optional t and the hit point.",
+      "evidence": [{"kind": "store", "at": "0x007c1c40", "detail": "discriminant uses field param_2[3] as radius; miss returns 0; *param_3 gets t and param_4 gets the point"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c3e30",
+      "size": 510,
+      "name": "Tri_PlaneSideClip_OrPointInTri2d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dots three vertices with MonsterMove_Vec3Dot, bins them against two constants, and if all three are class 2 returns the dominant-axis triangle test; otherwise it clips crossing edges and returns true from FUN_007c4030 or the PointInTri2d_SameSide_00802970 result.",
+      "evidence": [{"kind": "callee", "at": "0x007c3e30", "detail": "three MonsterMove_Vec3Dot bins; all class 2 calls FUN_007c4150 else FUN_007c4030 then PointInTri2d_SameSide_00802970"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c4150",
+      "size": 328,
+      "name": "Tri_DropDominantAxis_PointInTri2d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the largest absolute component of the first vector, projects the triangle and the query onto the other two axes, and returns true when any FUN_007c4030 or PointInTri2d_SameSide_00802970 test is nonzero, otherwise false.",
+      "evidence": [{"kind": "callee", "at": "0x007c4150", "detail": "axis pick from abs components then three FUN_007c4030 and two PointInTri2d_SameSide_00802970"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c43d0",
+      "size": 310,
+      "name": "SegPair_DistSqrt_AfterLines3dParams",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds one segment delta, gets line parameters from Lines3d_Params_OrZero_00801360, combines points with C3Vector_StoreXYZ, Player_ClickUnit_SubVec3, and Vec3_StoreSum, and returns the square root of the squared length from FUN_004549f0; null out-pointers are replaced by locals so the callee still runs.",
+      "evidence": [{"kind": "callee", "at": "0x007c43d0", "detail": "returns SQRT(FUN_004549f0()) after Lines3d_Params_OrZero_00801360"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6a50",
+      "size": 143,
+      "name": "SubA4_StoreFlag18_Bit200_TaxiArc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the flag word, two parameters, and 0 onto the object at field 0xa4, sets field 0x54 to 1 only when bit 0x200 is set, calls TaxiArcLength with the two middle arguments, stores the last argument at field 0x28, then calls FUN_007c71c0 with bit 0x100 and FUN_007c6ae0 with 1, and returns void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x007c6a50", "detail": "subobject 0xa4 fields 0x18, 0x1c, 0x20, 0x24, 0x54 from bit 0x200, 0x28; TaxiArcLength then FUN_007c71c0(bit 0x100)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c7200",
+      "size": 51,
+      "name": "Field40_Bit400_ThenForwardArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the argument is nonzero, clears bit 0x400 at field 0x40 and returns through FUN_007c7240 with that argument; otherwise sets bit 0x400 and returns through FUN_007c7240 with 0.",
+      "evidence": [{"kind": "store", "at": "0x007c7200", "detail": "field 0x40 bit 0x400 cleared when param_2 != 0, else set, then FUN_007c7240"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb110",
+      "size": 10,
+      "name": "InitDword_ff0000ff_ThenOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the store of 0xff0000ff and then the matching onexit registrar, and returns void; the registrar status is not checked.",
+      "evidence": [{"kind": "callee", "at": "0x007cb110", "detail": "Store_DAT_00cf60e8_ff0000ff then FUN_007cb130"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb130",
+      "size": 12,
+      "name": "Onexit_ForDword_ff0000ff",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes one cleanup pointer to FUN_00409aef and returns void, dropping the (nonzero)-1 status, so a failed registration of the 0xff0000ff static is ignored.",
+      "evidence": [{"kind": "callee", "at": "0x007cb130", "detail": "FUN_00409aef only; paired with the 0xff0000ff store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb150",
+      "size": 10,
+      "name": "InitDword_ff00ff00_ThenOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the store of 0xff00ff00 and then the matching onexit registrar, and returns void; the registrar status is not checked.",
+      "evidence": [{"kind": "callee", "at": "0x007cb150", "detail": "Store_DAT_00cf60dc_ff00ff00 then FUN_007cb170"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb170",
+      "size": 12,
+      "name": "Onexit_ForDword_ff00ff00",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes one cleanup pointer to FUN_00409aef and returns void, dropping the (nonzero)-1 status, so a failed registration of the 0xff00ff00 static is ignored.",
+      "evidence": [{"kind": "callee", "at": "0x007cb170", "detail": "FUN_00409aef only; paired with the 0xff00ff00 store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb190",
+      "size": 10,
+      "name": "InitDword_ffffff00_ThenOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the store of 0xffffff00 and then the matching onexit registrar, and returns void; the registrar status is not checked.",
+      "evidence": [{"kind": "callee", "at": "0x007cb190", "detail": "Store_DAT_00cf60c8_ffffff00 then FUN_007cb1b0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb1b0",
+      "size": 12,
+      "name": "Onexit_ForDword_ffffff00",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes one cleanup pointer to FUN_00409aef and returns void, dropping the (nonzero)-1 status, so a failed registration of the 0xffffff00 static is ignored.",
+      "evidence": [{"kind": "callee", "at": "0x007cb1b0", "detail": "FUN_00409aef only; paired with the 0xffffff00 store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb1d0",
+      "size": 10,
+      "name": "InitDword_ffff0000_ThenOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the store of 0xffff0000 and then the matching onexit registrar, and returns void; the registrar status is not checked.",
+      "evidence": [{"kind": "callee", "at": "0x007cb1d0", "detail": "Store_DAT_00cf60d0_ffff0000 then FUN_007cb1f0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb1f0",
+      "size": 12,
+      "name": "Onexit_ForDword_ffff0000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes one cleanup pointer to FUN_00409aef and returns void, dropping the (nonzero)-1 status, so a failed registration of the 0xffff0000 static is ignored.",
+      "evidence": [{"kind": "callee", "at": "0x007cb1f0", "detail": "FUN_00409aef only; paired with the 0xffff0000 store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb210",
+      "size": 10,
+      "name": "InitDword_ffffffff_ThenOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the store of 0xffffffff and then the matching onexit registrar, and returns void; the registrar status is not checked.",
+      "evidence": [{"kind": "callee", "at": "0x007cb210", "detail": "Store_DAT_00cf6128_ffffffff then FUN_007cb230"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb230",
+      "size": 12,
+      "name": "Onexit_ForDword_ffffffff",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes one cleanup pointer to FUN_00409aef and returns void, dropping the (nonzero)-1 status, so a failed registration of the 0xffffffff static is ignored.",
+      "evidence": [{"kind": "callee", "at": "0x007cb230", "detail": "FUN_00409aef only; paired with the 0xffffffff store"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

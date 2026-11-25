@@ -1,0 +1,395 @@
+{
+  "batch": "str-096",
+  "functions": [
+    {
+      "addr": "0x0067e1a0",
+      "size": 137,
+      "name": "RainDropPacket_Construct",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the packet after zeroing 0x1800 36-byte slots, storing capacity 0x1800, and saving the 0xa2000 WeatherPacket_vtx buffer from FUN_0058a160 at +0x36028 plus the index buffer from FUN_00589f80 at +0x3602c; neither allocation is checked, so a failed buffer is stored as returned.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WeatherPacket_vtx",
+          "detail": "FUN_0058a160 is called with size 0xa2000 and WeatherPacket_vtx, and the 9-dword slot loop matches the Rain Drop packet tail at +0x36028."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e230",
+      "size": 116,
+      "name": "RainPatterPacket_Construct",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the packet after zeroing 0x1800 24-byte slots, storing capacity 0x1800, and saving the 0x6c000 WeatherPacket_vtx buffer from FUN_0058a160 at +0x24028 plus the index buffer from FUN_00589f80 at +0x2402c; neither allocation is checked, so a failed buffer is stored as returned.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WeatherPacket_vtx",
+          "detail": "FUN_0058a160 is called with size 0x6c000 and WeatherPacket_vtx, and the 6-dword slot loop matches the Rain Patter packet tail at +0x24028."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00680830",
+      "size": 235,
+      "name": "CWFrustum_Acquire",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When DAT_00c7cd98 is null or a sentinel, allocates 0xfc bytes tagged .?AVCWFrustum@@ through FUN_006462e0, initializes six planes with FUN_006376a0 and the corner vectors with FUN_004078e0, and registers the object through FUN_006872a0; it then unlinks the node at +0xf4, and a null allocation stores 0 with no other failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCWFrustum@@",
+          "detail": "FUN_006462e0 is called with size 0xfc and the CWFrustum RTTI, then six plane inits and FUN_006872a0 run before the +0xf4 unlink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00681b50",
+      "size": 456,
+      "name": "HorizonFan_RaisePolyline",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When graphics flag bit 0x20 is set and the horizon distance is in range, projects each indexed vertex plus the offset through TransformOfAPoint and raises DAT_00c7b750 on the overlapping columns; a failed flag or distance test returns without writing, and there is no separate failure code.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "Both column ends add 0xa0 after the shared 0.5 subtract, which is the horizon-fan writer shape, and TransformOfAPoint feeds DAT_00c7b750."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00681d20",
+      "size": 425,
+      "name": "HorizonFan_RaiseQuad",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When graphics flag bit 0x20 is set and the horizon distance is in range, builds four corners from the five floats, projects them with TransformOfAPoint, and raises DAT_00c7b750 between the rounded columns; a point nearer than the near limit returns immediately, and a failed gate writes nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "The four projected corners stamp 0xa0 on both ends of the same rounding into the 0x140-wide horizon row at DAT_00c7b750."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006821f0",
+      "size": 377,
+      "name": "MapPick_FormatChunkXY",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears the pick globals, and when graphics flag bit 0x100 is set asks FUN_0069c320 and FUN_006be250 for two hits, keeps the nearer one, copies its name through FUN_0064a5a0, and formats the record's chunk pair with %i, %i through FUN_0064a7f0 before FUN_006820b0; a clear flag skips every query and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%i, %i",
+          "detail": "FUN_0064a7f0 writes %i, %i from the two fields at +0x8c and +0x90 shifted by 4 into the 0x40-byte label, after the nearer of the two picks wins."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00686000",
+      "size": 379,
+      "name": "HorizonFan_TestSpan",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 2 when flag bit 0x20 is set, the width and horizon distance pass, and every column of the span projected by TransformOfAPoint is at or above DAT_00c7b750; a column below that row, a near reject, or a failed gate returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "The low column adds 0xa0 and the high column adds 0xa1, the horizon-test pair, and the walk returns 2 only when the span stays covered."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00686180",
+      "size": 447,
+      "name": "HorizonFan_TestOctet",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 2 when flag bit 0x20 is set, the horizon distance passes, and the min-to-max columns of eight TransformOfAPoint samples stay at or above DAT_00c7b750; a sample in front of the near plane when bit 8 is clear, a column below the row, or a failed gate returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re4-terrain.md",
+          "detail": "Terrain attachment calls 0x00686180, and this body is the eight-point horizon test that adds 0xa0 and 0xa1 around the projected extent."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688920",
+      "size": 64,
+      "name": "Cvar_lod_Toggle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the argument with FUN_0064ac60 and returns 1; a nonzero value sets graphics flag bit 0x4 and a zero value clears it, and each path logs Terrain LOD enabled or disabled through ConsoleClient_WriteLine with no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Terrain LOD enabled.",
+          "detail": "FUN_0064ac60 chooses between setting and clearing bit 0x4, and both paths call ConsoleClient_WriteLine with the Terrain LOD enabled or disabled text."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688960",
+      "size": 87,
+      "name": "Cvar_fullAlpha_Toggle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the argument with FUN_0064ac60 and returns 1; a zero value sets graphics flag bit 0x4000 when it is clear, and a nonzero value clears that bit when it is set, logging Full alpha on doodads enabled or disabled through ConsoleClient_WriteLine only on a change.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Full alpha on doodads enabled.",
+          "detail": "The zero parse sets bit 0x4000 and the nonzero parse clears it, each logging one of the full-alpha doodad sentences through ConsoleClient_WriteLine."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688a10",
+      "size": 95,
+      "name": "Cvar_doodadAnim_Toggle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the argument with FUN_0064ac60 and returns 1; a zero value sets graphics flag bit 0x8000 and a nonzero value clears it, and only a change logs Doodad animation enabled or disabled through ConsoleClient_WriteLine and calls FUN_006953d0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Doodad animation enabled.",
+          "detail": "The zero parse sets bit 0x8000 and the nonzero parse clears it, and FUN_006953d0 runs only after ConsoleClient_WriteLine on a change."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688a70",
+      "size": 64,
+      "name": "Cvar_mapShadows_Toggle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the argument with FUN_0064ac60 and returns 1; a nonzero value sets graphics flag bit 0x40 and a zero value clears it, and each path logs Terrain shadows enabled or disabled through ConsoleClient_WriteLine with no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Terrain shadows enabled.",
+          "detail": "FUN_0064ac60 chooses between setting and clearing bit 0x40, and both paths call ConsoleClient_WriteLine with the terrain-shadow sentences."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688ab0",
+      "size": 88,
+      "name": "Cvar_lodDist_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float with FUN_0073fb5d, and when it is outside the compared bounds logs Lod distance must be in range 50.0f - 250.0f through ConsoleClient_WriteLine and substitutes 77.0; both paths then call FUN_00672680 and return nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Lod distance must be in range 50.0f - 250.0f.",
+          "detail": "An out-of-range parse logs that sentence, replaces the value with 77.0, and still passes it to FUN_00672680."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688b10",
+      "size": 89,
+      "name": "Cvar_SmallCull_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float with FUN_0073fb5d and returns 1 after storing it at DAT_00868620 when it is inside 0.001 through 2.0; otherwise ConsoleClient_WriteLine logs SmallCull must be in range 0.001 - 2.0 and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SmallCull must be in range 0.001 - 2.0.",
+          "detail": "The in-range path stores the float at DAT_00868620 and returns 1; the failure path logs that SmallCull sentence and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688b70",
+      "size": 83,
+      "name": "Cvar_DistCull_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float with FUN_0064aaa0 and returns 1 after storing it at DAT_00868624 when it is at least 1.0 and at most the float at 0x00810218; otherwise FUN_0063cd00 logs DistCull must be in range 1.0 - %f and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "DistCull must be in range 1.0 - %f.",
+          "detail": "The accept path stores the parsed float at DAT_00868624; the reject path passes that DistCull format to FUN_0063cd00 and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688bd0",
+      "size": 56,
+      "name": "Cvar_MaxLights_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with FUN_0064ac60 and returns 1 after storing it at DAT_00c5a45c when it is 1 through 4; otherwise FUN_0063cd00 logs MaxLights must be in range 1 - %i with 4 and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "MaxLights must be in range 1 - %i.",
+          "detail": "Integers 1 through 4 are stored at DAT_00c5a45c; any other parse is logged through FUN_0063cd00 with that MaxLights format and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688c10",
+      "size": 51,
+      "name": "Cvar_shadowLevel_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with FUN_0064ac60 and returns 1 when it is less than or equal to 1 after logging Shadow mip level changed upon restart through ConsoleClient_WriteLine; an integer greater than 1 logs Shadow mip level must be in range 0 - 1 and returns 0, with no compare against 0 and no store in this function.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Shadow mip level must be in range 0 - 1.",
+          "detail": "FUN_0064ac60 greater than 1 logs that range sentence and returns 0; the other path logs the restart sentence and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688c50",
+      "size": 51,
+      "name": "Cvar_alphaMipLevel_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with FUN_0064ac60 and returns 1 when it is less than or equal to 1 after logging Alpha mip level changed upon restart through ConsoleClient_WriteLine; an integer greater than 1 logs Alpha mip level must be in range 0 - 1 and returns 0, with no compare against 0 and no store in this function.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Alpha mip level must be in range 0 - 1.",
+          "detail": "The compare with 1 matches shadowLevel: greater than 1 logs the alpha-mip range sentence and returns 0, otherwise the restart sentence is logged and the return is 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688c90",
+      "size": 77,
+      "name": "Cvar_texLodBias_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float with FUN_0064aaa0 and returns 1 after passing it to FUN_00672640 when it is inside -1.0 through 1.0; otherwise ConsoleClient_WriteLine logs TexLodBias must be in range -1.0 - 1.0 and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "TexLodBias must be in range -1.0 - 1.0.",
+          "detail": "The in-range float is passed to FUN_00672640 and returns 1; the failure path logs that TexLodBias sentence and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688ce0",
+      "size": 89,
+      "name": "Cvar_trilinear_Toggle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the argument with FUN_0064ac60 and returns 1; a zero value clears graphics flag bit 0x800000 and a nonzero value sets it, logging the trilinear restart sentence through ConsoleClient_WriteLine, and a set bit whose sign bit is clear also calls FUN_00449ac0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Trilinear filtering enabled upon restart.",
+          "detail": "A nonzero parse sets bit 0x800000 and may call FUN_00449ac0; a zero parse clears that bit, and both paths log a trilinear restart sentence before returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688d40",
+      "size": 77,
+      "name": "Cvar_farclip_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float with FUN_0064aaa0 and returns 1 after passing it to FUN_006725d0 when it is inside 177.0 through 777.0; otherwise ConsoleClient_WriteLine logs FarClip must be in range 177.0 - 777.0 and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "FarClip must be in range 177.0 - 777.0.",
+          "detail": "The in-range float is passed to FUN_006725d0 and returns 1; the failure path logs that FarClip sentence and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688d90",
+      "size": 77,
+      "name": "Cvar_nearclip_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float with FUN_0064aaa0 and returns 1 after passing it to FUN_006725c0 when it is inside 0.01 through 0.33; otherwise ConsoleClient_WriteLine logs NearClip must be in range 0.01 - 0.33 and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NearClip must be in range 0.01 - 0.33",
+          "detail": "The in-range float is passed to FUN_006725c0 and returns 1; the failure path logs that NearClip sentence and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688de0",
+      "size": 58,
+      "name": "Cvar_frillDensity_Clamp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with FUN_0064ac60 and returns 1 after calling FUN_006725a0 when the value is 1 through 256; otherwise FUN_0063cd00 logs Frill Density must be in range 1 - 256 and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Frill Density must be in range 1 - 256.",
+          "detail": "A parse of 0 or above 0x100 logs that Frill Density sentence through FUN_0063cd00 and returns 0; 1 through 256 call FUN_006725a0 and return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688e20",
+      "size": 110,
+      "name": "Cvar_specular_Toggle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the argument with FUN_0064ac60; a zero value clears graphics flag bit 0x8000000, logs Specular disabled through ConsoleClient_WriteLine, and returns 1, while a nonzero value sets that bit and returns 1 only when FUN_0058a230 reports a nonnegative field at +0x98, otherwise logs Specular unsupported on current API/HW and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Specular unsupported on current API/HW.",
+          "detail": "A zero parse clears bit 0x8000000 and returns 1; a nonzero parse sets the bit only when FUN_0058a230's +0x98 is nonnegative, and the negative case logs the unsupported sentence and returns 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00687680",
+      "why": "The body only passes this to FUN_00646430 with the tag delete when the flag's low bit is set and this is non-null, then returns this; the string delete does not name a class, and the callers pass 0 so the free is skipped."
+    }
+  ]
+}

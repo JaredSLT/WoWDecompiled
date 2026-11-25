@@ -1,0 +1,406 @@
+{
+  "batch": "rdyg-020",
+  "functions": [
+    {
+      "addr": "0x005b31e0",
+      "size": 108,
+      "name": "Sha1State_Digest16ThenCStringThen16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a 20-byte digest of a 16-byte span plus the digest of another 16-byte span and a C string; Sha1State_WriteDigest20 stores both results and the function returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b31e0",
+          "detail": "Reset, Sha1State_UpdateBytes of 0x10, Sha1State_UpdateCString, WriteDigest20, then a second hash of another 0x10 plus the 0x14 digest into param_4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b53a0",
+      "size": 168,
+      "name": "WowConnection_FailState6AndRelease",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the socket at +4 is valid, NetObj_Unlink62cThenOneByteWake and BitsetC2a378_ClearAfterOrdinal3 run, TheOneByteWake_SetField10 stores 6, vfunc +0x10 runs if the callback exists, then +4 becomes -1 and WowConnection_Release runs; it returns void.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b53a0",
+          "detail": "State 6 via TheOneByteWake_SetField10, then *(param_1+4)=-1 before Lock_DecB4_ApplyPending14 and WowConnection_Release."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b60a0",
+      "size": 305,
+      "name": "WowConnection_OnConnectSoError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the socket error with Ordinal_7 option 0x1007; a zero error stores state 5 and calls vfunc +8 after Ordinal_5 and Ordinal_6, a nonzero error unlinks, clears the fd, stores state 6, and calls vfunc +0xc, then WowConnection_Release runs, and a failed Ordinal_7 returns immediately.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b60a0",
+          "detail": "Ordinal_7(fd, 0xffff, 0x1007); local_10[0]==0 takes TheOneByteWake_SetField10(5) else state 6, fd=-1, and vfunc +0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6a80",
+      "size": 315,
+      "name": "WowConnection_RecvPumpUntilBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loops Ordinal_16 into a 0x1000 buffer, retries on Ordinal_111 0x2714, delivers a positive count through vfunc +0x1c, and on a hard error or a nonpositive count NetObj_Unlink62cThenOneByteWake, BitsetC2a378_ClearAfterOrdinal3, and TheOneByteWake_SetField10(6) run before storing fd -1; Ordinal_111 0x2733, state 7, or a tick delta above 4 returns without that fail path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b6a80",
+          "detail": "Ordinal_16 length 0x1000; 0x2733 returns, else state 6 and *(ecx+4)=-1; vfunc +0x1c gets the byte count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6eb0",
+      "size": 8,
+      "name": "WowConnection_BindNonblockThenConnectReturn1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WowConnection_BindNonblockThenConnect and returns 1, ignoring that callee's result, with no other failure branch in this function.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b6eb0",
+          "detail": "Sole call is WowConnection_BindNonblockThenConnect and the function returns the constant 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8110",
+      "size": 245,
+      "name": "WowConnection_InsertLinkByDeadline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the critical section, stores tick plus the node's +8 at the node +4 and inserts it through IntrusiveLink_Resolve ahead of the first later deadline or at the +0x24 tail, then returns void; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b8110",
+          "detail": "*(param_2+4)=ServerLink_TruncTickOrTsc()+*(param_2+8); IntrusiveLink_Resolve unlinks before the time-ordered or tail insert."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9940",
+      "size": 86,
+      "name": "Grunt_ReadU32OrStoreTick",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when Grunt_LinkHasBytesLeft is zero; otherwise CDataStore_ReadU32_ApplyValues reads one dword and the function returns 1 while bytes remain, or stores the tick at +0x8c and returns 2 when the read cursor has reached the end.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b9940",
+          "detail": "Grunt_LinkHasBytesLeft false returns 0; cursor < size returns 1; else *(this+0x8c)=tick and return 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9d40",
+      "size": 68,
+      "name": "WowConnection_Store10cWakeIfD0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the critical section stores the argument at +0x10c, calls TheOneByteWake_SetField10IfState5 only when +0xd0 is nonzero, stores the tick at +0x84, and returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b9d40",
+          "detail": "*(this+0x10c)=param_2; +0xd0 gates TheOneByteWake_SetField10IfState5; *(this+0x84)=tick."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bdcb0",
+      "size": 466,
+      "name": "WowConnection_PopNetEventOrWait5s",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Waits up to 5000 ms with SSync_WaitOne when the +0x640 list is empty, returns 0 on timeout 0x102 or a still-empty list, returns 0 after ORing the event mask and WowConnection_Release when SSync_LockedInc is not 1, and otherwise writes the connection and mask outs, stores the tick at +0x10c, and returns 1.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005bdcb0",
+          "detail": "SSync_WaitOne(5000)==0x102 returns 0; success path stores *param_2, *param_3, and *(conn+0x10c)=tick then returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c4c70",
+      "size": 246,
+      "name": "Mat4_AabbFromEightNdcCorners",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros eight vec3 slots, fills them with Mat4_StoreEightNdcCorners, and stores the component-wise minimum in the first pointer and the maximum in the second; it returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005c4c70",
+          "detail": "Eight zeroed corners go to Mat4_StoreEightNdcCorners; the loop writes min into param_1 and max into param_2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1be0",
+      "size": 46,
+      "name": "Sha1State_DigestSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resets the SHA1 state, feeds the caller byte span through Sha1State_UpdateBytes, and Sha1State_WriteDigest20 stores the 20-byte digest at the output pointer; it returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d1be0",
+          "detail": "ChecksumExecutables_ResetSha1State, Sha1State_UpdateBytes of the span, Sha1State_WriteDigest20 into param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1c10",
+      "size": 55,
+      "name": "Sha1State_DigestCString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resets the SHA1 state, measures the C string, feeds that length through Sha1State_UpdateBytes, and Sha1State_WriteDigest20 stores the digest at the output pointer; it returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005d1c10",
+          "detail": "Strlen of the EDX string, Sha1State_UpdateBytes of ~uVar2-1 bytes, Sha1State_WriteDigest20(param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1cf0",
+      "size": 192,
+      "name": "Grunt_Sha1CopyWindowRefill20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the requested count from the window counted at +0x3c, and when the request exceeds the remainder Grunt_Sha1StoreInitWords, three Sha1_UpdateBytes of 0x14, and Sha1_WriteDigest20 refill 20 bytes before copying continues; a zero count returns without writing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005d1cf0",
+          "detail": "Copies from (this+0x3c-remaining); refill sets *(this+0x3c)=0x14 after Sha1_WriteDigest20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d3360",
+      "size": 224,
+      "name": "Sha1_InterleaveEvenOddDigests",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Skips leading zero bytes, drops one byte when the count is odd, hashes the even lane and the odd lane through Sha1_WriteDigest20, interleaves the two 20-byte digests into the caller buffer, and returns that buffer.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005d3360",
+          "detail": "Even bytes then odd bytes each go through Grunt_Sha1StoreInitWords, Sha1_UpdateBytes, and Sha1_WriteDigest20, stored on alternating output bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d3ad0",
+      "size": 69,
+      "name": "Sha1_CompareArgToDigest20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -2 when the length is not 20; otherwise Sha1_WriteDigest20 fills 20 bytes and the function returns the three-way compare of those bytes with the caller buffer.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005d3ad0",
+          "detail": "param_2 != 0x14 returns -2; else Sha1_WriteDigest20 into local_18 and a 20-byte compare sets the return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d96b0",
+      "size": 47,
+      "name": "Inv_RefreshBarBagAndNotify",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag byte is nonzero, ActionBar_RefreshItemCountSlots, ContainerFrame_RefreshOwnerBag, and Player_C_NotifyInvChanged run with the two stored ids and the function returns void; a zero flag returns without those calls.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d96b0",
+          "detail": "param_4 gates ActionBar_RefreshItemCountSlots, ContainerFrame_RefreshOwnerBag(*param_2, param_2[1]), and Player_C_NotifyInvChanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e5110",
+      "size": 1023,
+      "name": "Party_ReadMemberStatsPacket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Copies the party or raid member record, zeros it when the marker is 0x2f2, reads the group-update mask through the CDataStore readers, writes changed fields via RecordPair_DiffMaskOrSStrCmpN, applies them with Player_C_ApplyPartyMemberStats, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "SMSG_PARTY_MEMBER_STATS is 0x007E and SMSG_PARTY_MEMBER_STATS_FULL is 0x02F2, a packed guid plus group-update flags; this function treats marker 0x2f2 as a full zeroed record before the masked reads."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ea930",
+      "size": 431,
+      "name": "Spell_TestUnitCanUseRecord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a failure code and returns 0 when the record is null, the class or race mask misses, ItemStats_IndexedDwordOrZero rejects the bit, ActivePlayer_FindU16StrideCAt848 is short of the required count, both Unit spell scans miss, or Faction_IndexedBarSum is below the record; a passing record returns 1.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005ea930",
+          "detail": "*param_3 starts at 0x1d1, becomes 0x17, 7, or 0x9c on the failing callee checks, and the function returns 1 only after the faction test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005efac0",
+      "size": 181,
+      "name": "Send_UpdateGMTicket_Opcode207",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Copies the text with SStr_CopyCapped and, when the first byte is zero, Player_C_FormatIndexedMessage(0x157) returns without sending; otherwise it appends opcode 0x207, a byte, and the string and TheSendFanIn sends the buffer before CDataStore::FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "UpdateGMTicket writes dword 0x207 when the copied string's first byte is nonzero, then calls 0x005ab630; a zero first byte calls 0x00496720 with 0x157."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006139a0",
+      "size": 292,
+      "name": "CGObject_C_InitFieldsAndLink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Zeros the object fields, builds six self-linked heads, stores 1.0f scale slots, sets the CGObject_C vtable at 0x00803640, links the object through ObjectMgr_GrowExplicitListAndLink, and returns the object with no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "The bare object constructor is paired with vtable 0x00803640; this function stores that vtable and calls ObjectMgr_GrowExplicitListAndLink before returning this."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617de0",
+      "size": 65,
+      "name": "CPlayerMoveEvent_QueueType0Eor0FFlag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros a vec3 and calls CPlayerMoveEvent_FillInsertAndRelink with kind 0xf when the second argument is zero and 0xe otherwise, with the flag byte set to 1, then returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x00617de0",
+          "detail": "Zero vec3 passed as 0xf-(param_2!=0) with flag 1 into CPlayerMoveEvent_FillInsertAndRelink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a3e0",
+      "size": 65,
+      "name": "CPlayerMoveEvent_QueueType21or22",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros a vec3 and calls CPlayerMoveEvent_FillInsertAndRelink with kind 0x22 when the second argument is zero and 0x21 otherwise, with the remaining fields zero, then returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0061a3e0",
+          "detail": "Zero vec3 and kind 0x22-(param_2!=0) with flag 0 passed to CPlayerMoveEvent_FillInsertAndRelink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a500",
+      "size": 65,
+      "name": "CPlayerMoveEvent_QueueType1Dor1E",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros a vec3 and calls CPlayerMoveEvent_FillInsertAndRelink with kind 0x1e when the second argument is zero and 0x1d otherwise, with the remaining fields zero, then returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0061a500",
+          "detail": "Zero vec3 and kind 0x1e-(param_2!=0) with flag 0 passed to CPlayerMoveEvent_FillInsertAndRelink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a660",
+      "size": 65,
+      "name": "CPlayerMoveEvent_QueueType1For20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros a vec3 and calls CPlayerMoveEvent_FillInsertAndRelink with kind 0x20 when the second argument is zero and 0x1f otherwise, with the remaining fields zero, then returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0061a660",
+          "detail": "Zero vec3 and kind 0x20-(param_2!=0) with flag 0 passed to CPlayerMoveEvent_FillInsertAndRelink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00620520",
+      "size": 84,
+      "name": "CEffect_UnlinkM2ThenFinish",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the tick is past field 0x15 and the object pointer is live, M2Model_LinkOrUnlinkAt44 and M2Model_StoreField1d8Or50 run and field 0x15 is cleared; when the tick is past field 0x16, CEffect_Finish runs, and it returns void if neither deadline has passed.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x00620520",
+          "detail": "Tick versus param_1[0x15] gates the two M2Model calls and stores 0; tick versus param_1[0x16] gates CEffect_Finish."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

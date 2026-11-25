@@ -1,0 +1,378 @@
+{
+  "batch": "rdye-049",
+  "functions": [
+    {
+      "addr": "0x004bc9a0",
+      "size": 514,
+      "name": "PetInfo_PlaceActionSend174",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes one of the ten pet actions at DAT_00b71438 and, when param_3 is nonzero, sends opcode 0x174 with the pet guid through CDataStore_AppendU32 and TheSendFanIn, then FrameScript_SignalEvent; Player_C_CheckActionMode, PetInfo_CanControlPet, an unchanged slot, a blocked spell, or no free type 6 or 7 slot returns false before the send, and the return is true only when no swap index was chosen.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004bc9a0",
+          "detail": "Stores (&DAT_00b71438)[param_1] from the action pointer and may clear another index, then appends opcode 0x174 and the guid at DAT_00b714a0 only when param_3 is nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x0174 at 0x004bc9a0 sends the pair at 0x00b714a0 and, when the swap index is not negative, that index and the action dword."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x0179 reads exactly ten uint32 actions into 0x00b71438, and the high byte masked with 0x3f is the type tested in 0x004bc9a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bccb0",
+      "size": 327,
+      "name": "PetInfo_ToggleAutocastSend2f3",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When Player_C_CheckActionMode and PetInfo_CanControlPet succeed, GetSpellAutocast_FindEntry supplies the record, bit 0x40000000 is inverted there and on matching DAT_00b71438 slots, and opcode 0x2f3 is sent with the pet guid and that bit through TheSendFanIn before FrameScript_SignalEvent; a failed check or a null or nonnegative record returns without a packet.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004bccb0",
+          "detail": "Inverts bit 0x40000000 on the GetSpellAutocast_FindEntry record and matching DAT_00b71438 slots, then appends opcode 0x2f3, the guid at DAT_00b714a0, and that bit."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x02f3 at 0x004bccb0 sends the pet guid and bit 30 of the record from 0x004bd160 after that bit is inverted."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bd740",
+      "size": 244,
+      "name": "PetInfo_SendAbandon176AndStable26f",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When Player_C_CheckActionMode is nonzero, sends opcode 0x176 with the pet guid at DAT_00b714a0 through CDataStore_AppendU32 and TheSendFanIn, and if the stable guid at DAT_00b72240 is nonzero also sends opcode 0x26f with that guid; a failed action-mode check returns before either send, and each packet is released when its cursor is not -1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004bd740",
+          "detail": "Appends 0x176 with DAT_00b714a0, then appends 0x26f with DAT_00b72240 only when that pair is nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_PET_ABANDON is 0x0176 and carries the pet guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The send of opcode 0x26f uses the guid pair at 0x00b72240 and returns with no send when that pair is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bdc20",
+      "size": 42,
+      "name": "PetInfo_PushOneWhenPetGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 1.0 through lua_pushnumber when the pet guid at DAT_00b714a0 is nonzero and otherwise pushes nil through Lua_lua_pushnil, then returns 1; it stores nothing and has no other failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004bdc20",
+          "detail": "DAT_00b714a0 or DAT_00b714a4 nonzero selects lua_pushnumber(1.0); both zero select Lua_lua_pushnil, and both paths return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be0b0",
+      "size": 45,
+      "name": "PetInfo_PushOneWhenCanControl",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 1.0 through lua_pushnumber when PetInfo_CanControlPet returns nonzero and otherwise pushes nil through Lua_lua_pushnil, then returns 1; it stores nothing and the callee is the only failure test.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004be0b0",
+          "detail": "PetInfo_CanControlPet nonzero selects lua_pushnumber(1.0); a zero return selects Lua_lua_pushnil, and both paths return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c0700",
+      "size": 67,
+      "name": "Trade_PushCoinageUnless71728Zero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 0 when DAT_00b71728 and DAT_00b7172c are both zero, and otherwise pushes the uint from Player_ReadCoinageAdjust as a lua number, then returns 1; it stores nothing and the zero pair is the only path that skips the callee.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c0700",
+          "detail": "Both DAT_00b71728 and DAT_00b7172c zero skip Player_ReadCoinageAdjust and push 0; any other pair pushes that callee's uint and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c2940",
+      "size": 289,
+      "name": "Loot_SendMasterGive2a3",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sends opcode 0x2a3 with the loot guid at DAT_00b71b48, the slot byte at DAT_00b71980, and the target guid through CDataStore_AppendU32 and TheSendFanIn only when that loot guid is nonzero, the slot is below 0x10 with a nonzero state, and LootSlot_RecordDword returns 2; every other path returns without a packet, and the slot is decremented first when DAT_00b71ba0 is nonzero.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004c2940",
+          "detail": "Appends 0x2a3, DAT_00b71b48, the byte at DAT_00b71980 for the slot, and the two guid arguments only after LootSlot_RecordDword returns 2."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x02a3 at 0x004c2940 sends the pair at 0x00b71b48, one byte from the slot, and two uint32, and requires 0x005ebce0 to return 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c2ee0",
+      "size": 39,
+      "name": "Loot_PushOneIfSourceCode3",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through lua_pushnumber when Loot_GetSourceCode returns 3 and otherwise pushes nil through Lua_lua_pushnil, then returns 1; it stores nothing, and any other source code is the nil path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c2ee0",
+          "detail": "Loot_GetSourceCode equal to 3 selects lua_pushnumber(1.0); every other return selects Lua_lua_pushnil, and both paths return 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Loot method 3 is fishing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c3eb0",
+      "size": 132,
+      "name": "Prize_SetPendingAndSend334",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls GameUI_SetInteractGuid with DAT_00b71c38, stores the two arguments at DAT_00b71cb8 and DAT_00b71cbc, and sends opcode 0x334 through CDataStore_AppendU32 and TheSendFanIn; it returns nothing, and the buffer is released only when the packet cursor is not -1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004c3eb0",
+          "detail": "Stores the two arguments at DAT_00b71cb8 and DAT_00b71cbc after GameUI_SetInteractGuid(DAT_00b71c38), then appends opcode 0x334."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Prize_ClearPendingPair zeros DAT_00b71cb8 and DAT_00b71cbc, the pair the GetPrizeItemInfo group stores before opcode 0x334."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c4220",
+      "size": 100,
+      "name": "Prize_SendOpcode334",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends opcode 0x334 through CDataStore_AppendU32, sends it with TheSendFanIn, and returns 0; it stores no prize guid, and the buffer is released only when the packet cursor is not -1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c4220",
+          "detail": "The only payload is CDataStore_AppendU32(0x334) followed by TheSendFanIn, then a return of 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c45d0",
+      "size": 20,
+      "name": "Prize_PushFloatB71bf4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the float at DAT_00b71bf4 through lua_pushnumber and returns 0; it calls no other function, stores nothing, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c45d0",
+          "detail": "The body is lua_pushnumber of _DAT_00b71bf4 and a return of 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c45f0",
+      "size": 62,
+      "name": "Prize_PushThreeFloatsBe8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the three floats at DAT_00b71be8, DAT_00b71bec, and DAT_00b71bf0 through lua_pushnumber and returns 0; it stores nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c45f0",
+          "detail": "Three lua_pushnumber calls use _DAT_00b71be8, _DAT_00b71bec, and _DAT_00b71bf0, then the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c5a40",
+      "size": 44,
+      "name": "WorldState_PushStoredB71e78",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the stored value at DAT_00b71e78 through lua_pushnumber and returns 1; it writes nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c5a40",
+          "detail": "The body is lua_pushnumber of DAT_00b71e78 and a return of 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004c56e0 stores 0 at 0x00b71e78 while walking the world-state rows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c6e40",
+      "size": 295,
+      "name": "InspectHonor_StoreStatsOnGuidMatch",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads a guid and, when it matches DAT_00b71fc0, stores the following byte, uint16, and uint32 fields at DAT_00b71f28 through DAT_00b71fb8, sets DAT_00b71fc8 to 1 and DAT_00b71fcc to 0, then calls FrameScript_SignalEvent and returns 1; a guid miss rewinds the packet read cursor and returns 1 without those stores.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004c6e40",
+          "detail": "On a guid match with DAT_00b71fc0, stores DAT_00b71f74, DAT_00b71f88, DAT_00b71f4c, DAT_00b71f3c, DAT_00b71f86, DAT_00b71f30, DAT_00b71f10, DAT_00b71f80, DAT_00b71fb8, DAT_00b71f90, DAT_00b71f8c, and DAT_00b71f28, then sets DAT_00b71fc8 to 1 and DAT_00b71fcc to 0 before FrameScript_SignalEvent."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x02d6 at 0x004c80a0 sends the same guid pair at 0x00b71fc0 and 0x00b71fc4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c80a0",
+      "size": 168,
+      "name": "InspectHonor_SendGuid2d6Once",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When DAT_00b71fc8 and DAT_00b71fcc are both zero and the guid at DAT_00b71fc0 is nonzero, sends opcode 0x2d6 with that guid through CDataStore_AppendU32 and TheSendFanIn and then stores 1 at DAT_00b71fcc; any set flag or a zero guid returns without a packet, and the buffer is released only when the cursor is not -1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004c80a0",
+          "detail": "Appends 0x2d6 and DAT_00b71fc0 only when DAT_00b71fc8 and DAT_00b71fcc are zero and the guid is nonzero, then stores 1 at DAT_00b71fcc."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x02d6 at 0x004c80a0 sends the pair at 0x00b71fc0 and 0x00b71fc4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c8f70",
+      "size": 45,
+      "name": "PaperDoll_PushOneIfPlaceOnSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 1.0 through lua_pushnumber when thunk_PaperDoll_PlaceOnSlot returns nonzero and otherwise pushes nil through Lua_lua_pushnil, then returns 1; it stores nothing and a zero from that callee is the nil path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c8f70",
+          "detail": "thunk_PaperDoll_PlaceOnSlot nonzero selects lua_pushnumber(1.0); a zero return selects Lua_lua_pushnil, and both paths return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c95e0",
+      "size": 38,
+      "name": "InspectHonor_PushOneWhenReadyFc8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 1.0 through lua_pushnumber when DAT_00b71fc8 is nonzero and otherwise pushes nil through Lua_lua_pushnil, then returns 1; it stores nothing and the zero flag is the only nil path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c95e0",
+          "detail": "DAT_00b71fc8 nonzero selects lua_pushnumber(1.0); zero selects Lua_lua_pushnil, and both paths return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9620",
+      "size": 343,
+      "name": "InspectHonor_PushTwelveStoredStats",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes twelve stored honor fields from DAT_00b71f74 through DAT_00b71f28 through lua_pushnumber and returns 12; it writes nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004c9620",
+          "detail": "Twelve lua_pushnumber calls use DAT_00b71f74, DAT_00b71f88, DAT_00b71f4c, DAT_00b71f3c, DAT_00b71f86, DAT_00b71f30, DAT_00b71f10, DAT_00b71f80, DAT_00b71fb8, DAT_00b71f90, DAT_00b71f8c, and DAT_00b71f28, then the function returns 0xc."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004bce70",
+      "why": "Only an argument-less FrameScript_SignalEvent; the listing stores nothing and does not show which event is signaled."
+    },
+    {
+      "addr": "0x004bd530",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other three copies."
+    },
+    {
+      "addr": "0x004bd570",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other three copies."
+    },
+    {
+      "addr": "0x004bd5b0",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other three copies."
+    },
+    {
+      "addr": "0x004bd5f0",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other three copies."
+    },
+    {
+      "addr": "0x004c06e0",
+      "why": "One-call wrapper of Trade_SetAcceptState that returns 0; the listing shows no argument or store that distinguishes it from 0x004c06f0."
+    },
+    {
+      "addr": "0x004c06f0",
+      "why": "One-call wrapper of Trade_SetAcceptState that returns 0; the listing shows no argument or store that distinguishes it from 0x004c06e0."
+    }
+  ]
+}

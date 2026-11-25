@@ -1,0 +1,299 @@
+{
+  "batch": "wave11-02",
+  "functions": [
+    {
+      "addr": "0x00447a50",
+      "size": 145,
+      "name": "CTextureHash_FreeNameUnlink",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Frees a nonzero path at +0x14 through 0x00646430 at Texture.cpp line 0x70, then unlinks the lists at +0xc and +4, and returns nothing; a null path or an empty link skips that step, and the node is not deleted.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The path at +0x14 is freed with this file and line 0x70."
+        },
+        {
+          "kind": "field",
+          "at": "0x00447a50",
+          "detail": "After the free, the link pairs at +0xc and +4 are unlinked when the next pointer is nonzero. +0x1c is left unchanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00448bd0",
+      "size": 63,
+      "name": "Texture_Init",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Stores the byte count from 0x005a4b80, called with 0x200, as a block from 0x006462e0 at Texture.cpp line 0x5f8 into the global at 0x00b05d14, then calls 0x00443630 and 0x00443770, and returns nothing; a null allocation is still stored and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "0x006462e0 is called with this file and line 0x5f8, and the pointer is stored at 0x00b05d14."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00448bd0",
+          "detail": "0x005a4b80 is passed 0x200 and its result is the allocation size. 0x00443630 and 0x00443770 run after the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00448d30",
+      "size": 358,
+      "name": "Texture_Shutdown",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Releases live CGxTexCache nodes through 0x0058ad60 and 0x00646430 with .?AVCGxTexCache@@, frees the block at 0x00b05d14 at line 0x609, then frees each CMipBitsCache pixel block at line 0xf5 and the node with .?AVCMipBitsCache@@, and returns nothing; a null pixel pointer or an odd link skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCGxTexCache@@",
+          "detail": "Each live node on the tex-cache lists is passed to 0x00646430 with this type after 0x0058ad60 when its first dword is nonzero."
+        },
+        {
+          "kind": "string",
+          "at": ".?AVCMipBitsCache@@",
+          "detail": "The 6-by-6 mip-cache lists and the free list are deleted with this type after a nonzero pixel pointer is freed at line 0xf5."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The global allocated at line 0x5f8 is freed with this file at line 0x609 and then stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00449eb0",
+      "size": 246,
+      "name": "Texture_FindByName",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Hashes the path with 0x0064af90, duplicates it at line 0x6a, and walks the masked bucket for a node whose hash, key, and path match via 0x0064a4c0, returning the pointer from 0x0041af10 or 0; the duplicate is freed at line 0x70, and a mask of -1 skips the walk.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The path is duplicated at line 0x6a and that copy is freed at line 0x70."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00449eb0",
+          "detail": "0x0064af90 supplies the bucket hash, 0x0064a4c0 must return 0 for a hit, and a hit returns 0x0041af10 while a miss returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00449fb0",
+      "size": 303,
+      "name": "Texture_InsertByName",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Hashes the path with 0x0064af90, turns a mask of -1 into 3 through 0x0044c8d0 and 0x0044c2d0, may rehash through 0x0044c560, and stores the hash, a line-0x76 path copy, the key, and the owner on a new node written to owner+8, then returns nothing; the temporary copy is freed at line 0x70.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "An existing node path is freed at line 0x75, the kept path is duplicated at line 0x76, and the temporary is freed at line 0x70."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00449fb0",
+          "detail": "0x0064af90 is the stored hash. 0x0044c8d0 and 0x0044c2d0 run only when the mask is -1, and 0x0044c560 can change the bucket before the node is linked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044a140",
+      "size": 277,
+      "name": "Texture_LoadTga",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Opens the path with Tga_Open, allocates a 0x15c HTEXTURE, constructs it through 0x00448190, copies the name, and stores 0x00448450 at +0x140, returning 0x0041af10 after Tga_Free; a failed open, allocation, or zero cache result returns 0 after Tga_Free, and the zero-cache path also frees the record at line 0x298.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "HTEXTURE",
+          "detail": "0x006462e0 allocates 0x15c bytes with this tag before 0x00448190 constructs the record."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0044a140",
+          "detail": "Tga_Open must be nonzero to continue. A zero from 0x00448450 frees the record at line 0x298. Every exit calls Tga_Free."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The failed cache path frees the record with this file and line 0x298."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044aa20",
+      "size": 261,
+      "name": "Texture_FindEmptyName",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Duplicates the empty-string buffer at line 0x6a, packs a key with 0x0058a980, and walks the bucket of the passed hash for a matching hash, key, and path via 0x0064a4c0, returning the pointer from 0x0041af10 or 0; the duplicate is freed at line 0x70, and a mask of -1 skips the walk.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The compared path is duplicated at line 0x6a from the global buffer and freed at line 0x70."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "The buffer read here is the empty string at 0x00882748."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0044aa20",
+          "detail": "0x0058a980(1,0,0,0,0,0,1,0) is the key compared at node+0x18. A hit returns 0x0041af10 and a miss returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044ab30",
+      "size": 318,
+      "name": "Texture_InsertEmptyName",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Duplicates the empty-string buffer, turns a mask of -1 into 3 through 0x0044c8d0 and 0x0044c2d0, may rehash through 0x0044c560, and stores the passed hash, a line-0x76 copy, the 0x0058a980 key, and the owner on a new node written to owner+8, then returns nothing; the temporary is freed at line 0x70.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The kept name is duplicated at line 0x76 and the temporary copy is freed at line 0x70."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "The source duplicated into the node is the empty string at 0x00882748."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0044ab30",
+          "detail": "0x0044c8d0 and 0x0044c2d0 run only when the mask is -1. 0x0044c560 can select another bucket before the node is stored at owner+8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044af90",
+      "size": 373,
+      "name": "CMipBitsCache_Take",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Returns a fresh mip chain from 0x005a4af0 at line 0x83b when either dimension is outside 8..0x100 or the format slot is -1; otherwise it unlinks a live size-bucket node, returns that node's pixel pointer, and parks the node on the free list, or returns 0x005a4af0 at line 0x853 when the bucket is empty.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "Both out-of-range and empty-bucket paths return 0x005a4af0, at lines 0x83b and 0x853."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0044af90",
+          "detail": "A live bucket node is unlinked, its first dword is returned and cleared, and the node is moved onto the free list at 0x00905808."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044b110",
+      "size": 421,
+      "name": "CMipBitsCache_Release",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "When both dimensions are in 8..0x100 and the format slot is not -1, allocates a 0xc .?AVCMipBitsCache@@ node if the free list is empty, stores the pixel pointer, and links the node into that size bucket; otherwise a nonzero pointer is freed through 0x00646430 at line 0x865, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCMipBitsCache@@",
+          "detail": "A missing free-list node is allocated as 0xc bytes with this type."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "A pointer that fails the 8..0x100 and format test is freed with this file at line 0x865. A null pointer skips that free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044bb70",
+      "size": 174,
+      "name": "CTextureHash_FreeAll",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Zeros the count at +0x10, drains the list at +0xc, calls the object's first virtual on each bucket chain, then clears +0x1c, frees a nonzero path at +0x14 at line 0x70, unlinks, and deletes each node through 0x00646430 with .?AUCTextureHash@@, and returns nothing; an odd or null link stops that walk.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCTextureHash@@",
+          "detail": "Each node on the list at +0x30 is deleted with this type after its path is freed."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "A nonzero path at node+0x14 is freed with this file and line 0x70 before the node delete."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044bc20",
+      "size": 110,
+      "name": "CTextureHash_Destroy",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Clears +0x1c, frees a nonzero path at +0x14 through 0x00646430 at line 0x70, unlinks the node, and deletes it through 0x00646430 with .?AUCTextureHash@@, then returns nothing; a null path skips the first free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCTextureHash@@",
+          "detail": "The node is passed to 0x00646430 with this type and line 0xfffffffe after the links are cleared."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The path at +0x14 is freed with this file and line 0x70 only when it is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044bfa0",
+      "size": 152,
+      "name": "CTextureHash_DropOwnerUnlink",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Clears +0x1c, frees a nonzero path at +0x14 through 0x00646430 at line 0x70, and unlinks the lists at +0xc and +4, then returns nothing; a null path or an empty link skips that step, and the node is not deleted.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Texture.cpp",
+          "detail": "The path at +0x14 is freed with this file and line 0x70."
+        },
+        {
+          "kind": "field",
+          "at": "0x0044bfa0",
+          "detail": "+0x1c is stored as 0 before the free. The link pairs at +0xc and +4 are unlinked, and 0x00646430 is not called on the node itself."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

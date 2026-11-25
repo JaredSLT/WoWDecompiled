@@ -1,0 +1,321 @@
+{
+  "batch": "wave8-30",
+  "functions": [
+    {
+      "addr": "0x00604530",
+      "size": 59,
+      "name": "Unit_C_MirrorPetLoyalty",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x253 and, on a hit, passes the argument byte to 0x005ff860, which compares it with pet loyalty at view +0x211 and queues a loyalty visual; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x253, and a miss returns 1 without calling 0x005ff860."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 byte 1 is pet loyalty, at unit view +0x211."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604570",
+      "size": 57,
+      "name": "Unit_C_MirrorMountDisplay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x265 and, on a hit, passes the argument dword to 0x005ffa50, which calls 0x00607ce0 when that dword is nonzero and queues visual 6 when UNIT_FIELD_MOUNTDISPLAYID at view +0x1fc is nonzero; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x265, and a miss returns 1 without calling 0x005ffa50."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_MOUNTDISPLAYID is index 0x085, unit view byte offset 0x1fc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006045b0",
+      "size": 69,
+      "name": "Unit_C_OnLevel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x278 and, when UNIT_FIELD_LEVEL at view +0x70 differs from the argument, calls 0x0060cdd0 to play visual kind 5; a miss or an equal level skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x278, and 0x0060cdd0 runs only when view +0x70 differs from the argument."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_LEVEL is index 0x022, unit view byte offset 0x70."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604600",
+      "size": 96,
+      "name": "Unit_C_RequestEntryName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x28c and, on a hit, queries OBJECT_FIELD_ENTRY through 0x00556aa0 with callback 0x00604660, stores a nonzero result at unit +0xb30, and calls 0x00491a00; a miss or a zero query skips the store, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x28c, and the entry dword is read at live fields +0xc."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "A unit name is cached at unit +0xb30, and OBJECT_FIELD_ENTRY is index 0x003."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00604600 calls 0x00556aa0 and stores a nonzero return at the looked-up object plus 0xb30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604660",
+      "size": 141,
+      "name": "Unit_C_EntryNameCallback",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns immediately when 0x00556aa0 returns 0; otherwise looks the guid up at line 0x1bd, and on a hit detaches +0xe60 through 0x00608a10 and stores the cache at +0xb30, then calls 0x00491a00 and 0x00515e50 even if that lookup misses.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x1bd only after 0x00556aa0 returns nonzero, and the store is unit +0xb30."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The async name query caches the unit name at unit +0xb30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006046f0",
+      "size": 358,
+      "name": "Unit_C_OnHealth",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x2a4 with no null test, compares UNIT_FIELD_HEALTH at view +0x40 to the argument and to max health at +0x58, calls 0x00605860 when health is below 1 and the argument is positive, and on a revive clears bit 0 of +0xc58 and calls 0x005fef70 and 0x0060abe0, then returns 1, calling 0x004b31c0 only when 0x005fa6d0 matches the active player.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x2a4, and the health dword at view +0x40 is compared with the argument and with view +0x58."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "Player_C.h is referenced on the active-player guid tests around the death and revive arms."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_HEALTH is index 0x016, view +0x40, and UNIT_FIELD_MAXHEALTH is index 0x01C, view +0x58."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006048d0",
+      "size": 51,
+      "name": "Unit_C_MirrorCharmSummon305",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x305 and, on a hit, calls 0x00606e20 to refresh this unit plus UNIT_FIELD_SUMMON and UNIT_FIELD_CHARM; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x305, and a miss returns 1 without calling 0x00606e20."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The unit view starts at field index 6, so view +0 is UNIT_FIELD_CHARM and view +8 is UNIT_FIELD_SUMMON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604910",
+      "size": 62,
+      "name": "Unit_C_MirrorCharmSummon318",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x318 and, on a hit, calls 0x00607050 and then 0x00606e20 to refresh the charm and summon links; a missed lookup skips both calls, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x318, and a miss returns 1 before 0x00607050 and 0x00606e20."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The unit view starts at field index 6, so view +0 is UNIT_FIELD_CHARM and view +8 is UNIT_FIELD_SUMMON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604950",
+      "size": 51,
+      "name": "Unit_C_MirrorCharmSummon32c",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x32c and, on a hit, calls 0x00606e20 to refresh this unit plus UNIT_FIELD_SUMMON and UNIT_FIELD_CHARM; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x32c, and a miss returns 1 without calling 0x00606e20."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The unit view starts at field index 6, so view +0 is UNIT_FIELD_CHARM and view +8 is UNIT_FIELD_SUMMON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604990",
+      "size": 51,
+      "name": "Unit_C_MirrorFullRebuild",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x33f and, on a hit, calls 0x0060abe0, which rebuilds the unit model and clears tracked visuals; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x33f, and a miss returns 1 without calling 0x0060abe0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006049d0",
+      "size": 65,
+      "name": "Unit_C_MirrorStandState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x351 and, on a hit, passes byte 0 of UNIT_FIELD_BYTES_1 at view +0x210 to 0x006127b0; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x351, and the byte passed to 0x006127b0 is read at view +0x210."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 byte 0 is the stand state, and that byte is unit view +0x210."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604a20",
+      "size": 57,
+      "name": "Unit_C_OnNpcFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x364 and, on a hit, passes the argument to 0x0060b420, which xors it with UNIT_NPC_FLAGS at view +0x234 and branches on the changed bits; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x364, and a miss returns 1 without calling 0x0060b420."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_NPC_FLAGS is index 0x093, unit view byte offset 0x234."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604a60",
+      "size": 57,
+      "name": "Unit_C_MirrorReselectAnim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x376 and, on a hit, passes the argument to 0x0060b570, which ignores it and reselects the animation through 0x005fd9e0 with -1; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x376, and a miss returns 1 without calling 0x0060b570."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604aa0",
+      "size": 134,
+      "name": "Unit_C_OnPetNumber",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x381 and, on a hit, releases the pet-number cache at view +0x214 through 0x005670d0, refreshes the name through 0x00609210, and calls 0x00703e50 when CHARMEDBY or else SUMMONEDBY is the active player; a missed lookup skips those calls, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x381, and 0x005670d0 receives the dword at view +0x214."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_PETNUMBER is index 0x08B, view +0x214; view +0x10 is CHARMEDBY and view +0x18 is SUMMONEDBY."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604b30",
+      "size": 57,
+      "name": "Unit_C_OnDynamicFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x39a and, on a hit, passes the argument to 0x00600440, which xors it with UNIT_DYNAMIC_FLAGS at view +0x224 and branches on the lootable and dead bits; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x39a, and a miss returns 1 without calling 0x00600440."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_DYNAMIC_FLAGS is index 0x08F, view +0x224; bit 0x0001 is lootable and bit 0x0020 is dead."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604b70",
+      "size": 57,
+      "name": "Unit_C_MirrorChannelSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x3ac and, on a hit, passes the spell id to 0x0060d1c0, which updates channel visuals from UNIT_CHANNEL_SPELL; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x3ac, and a miss returns 1 without calling 0x0060d1c0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_CHANNEL_SPELL is index 0x090, unit view byte offset 0x228."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604bb0",
+      "size": 51,
+      "name": "Unit_C_MirrorChannelObject",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x3bf and, on a hit, calls 0x0060d2f0, which re-reads UNIT_FIELD_CHANNEL_OBJECT at view +0x38 and updates the channel cast; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x3bf, and a miss returns 1 without calling 0x0060d2f0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_CHANNEL_OBJECT is index 0x014, unit view byte offset 0x38."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604c30",
+      "size": 57,
+      "name": "Unit_C_OnObjectScale",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x3e3 and, on a hit, passes the float to 0x0060b1d0, which compares it with virtual +0x1c, may send opcode 0x29b, and rebuilds the collision scale; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x3e3, and a miss returns 1 without calling 0x0060b1d0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "OBJECT_FIELD_SCALE_X is the object scale float at index 0x004."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604c70",
+      "size": 69,
+      "name": "Unit_C_OnSheath",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x3f6 and, on a hit, passes byte 0 of UNIT_FIELD_BYTES_2 at view +0x278 to 0x00611cf0 with 1 and 0; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x3f6, and the byte passed to 0x00611cf0 is read at view +0x278."},
+        {"kind": "wiki", "at": "re5-bytes.md", "detail": "0x00604c70 zero-extends the low byte at view +0x278 and passes it to 0x00611cf0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_2 byte 0 is sheath state: 0 unarmed, 1 melee, 2 ranged."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604cc0",
+      "size": 62,
+      "name": "Unit_C_OnVirtualItemDisplay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x568 and, on a hit, passes slot (this minus 0x7c) shifted right by 2 to 0x00605da0 to refresh that virtual weapon display; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x568, and the slot is (this - 0x7c) >> 2."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_VIRTUAL_ITEM_SLOT_DISPLAY is index 0x025, three ints, at unit view +0x7c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604d00",
+      "size": 409,
+      "name": "Unit_C_DiffAuraSlots",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x57d and, on a hit, diffs the 48 argument spell ids with view +0xa4 and the effect nibbles with view +0x164, calling 0x00612320 when a slot loses effects and 0x006123f0 when it gains them; a missed lookup skips both calls, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x57d, and the two loops walk 0x30 slots from view +0xa4 with nibbles masked by 0xe."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURA is 48 ints at index 0x02F, view +0xa4, and UNIT_FIELD_AURAFLAGS starts at view +0x164."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604ea0",
+      "size": 74,
+      "name": "Unit_C_OnAuraApplications",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x5b6 and, on a hit, passes byte index this minus 0x1ac and the argument byte to 0x00612450, which calls 0x0062b800 when that byte is below the stored application at view +0x1ac; a missed lookup skips that call, and either path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x5b6, and 0x00612450 receives this - 0x1ac and the argument byte."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURAAPPLICATIONS starts at index 0x071, unit view +0x1ac, one byte per aura."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605ff0",
+      "size": 110,
+      "name": "Unit_C_IsPvP",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns a low byte of 0 when the unit at UNIT_FIELD_CHARMEDBY, or UNIT_FIELD_CREATEDBY if that guid is zero, is found and bit 8 of this unit's UNIT_FIELD_FLAGS is set; otherwise returns bit 12 of that unit's flags, or of this unit's flags when TheTypedLookup at line 0x1bf2 misses.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x1bf2 on the guid at view +0x10, or view +0x20 when that guid is zero."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0x10 is UNIT_FIELD_CHARMEDBY, view +0x20 is UNIT_FIELD_CREATEDBY, and view +0xa0 is UNIT_FIELD_FLAGS."},
+        {"kind": "wiki", "at": "modules/WoW_Source_UIUtil.md", "detail": "UnitIsPVP at 0x00516460 is the only function that references the usage string for UnitIsPVP, and that body calls 0x00605ff0 and tests the low byte."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00606170",
+      "size": 103,
+      "name": "Unit_C_ControllingPlayer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the player at UNIT_FIELD_CHARMEDBY, or at UNIT_FIELD_CREATEDBY when the charm guid is zero, and returns this object when both guids are zero and OBJECT_FIELD_TYPE bit 4 is set; a missed TheTypedLookup at line 0x1c2e, or a result that is not a player, returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x1c2e on view +0x10, or view +0x20 when the charm guid is zero, and only when that guid is nonzero."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "OBJECT_FIELD_TYPE bit 0x10 is a player, view +0x10 is CHARMEDBY, and view +0x20 is CREATEDBY."},
+        {"kind": "wiki", "at": "modules/WoW_Source_UIUtil.md", "detail": "UnitIsPVPFreeForAll at 0x00516540 is the only function that references the usage string for UnitIsPVPFreeForAll, and that body calls 0x00606170 when the unit type bit is set."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

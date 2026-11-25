@@ -1,0 +1,659 @@
+{
+  "batch": "wave3-images",
+  "functions": [
+    {
+      "addr": "0x005a3600",
+      "size": 88,
+      "name": "Tga_Free",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Frees the pixel buffer at +0x04 and the palette at +0x40 through 0x00646430, closes the file at +0x00 through 0x00648730, and frees the id buffer through 0x005a4320, then stores nulls; a null pixel, file, or palette pointer skips that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "0x00646430 is called with tga.cpp line 0x1f for the pixels and line 0x25 for the palette."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a3600",
+          "detail": "0x00648730 closes the file handle at +0x00, and 0x005a4320 frees the id buffer at +0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3660",
+      "size": 378,
+      "name": "Tga_Open",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Clears the object through 0x005a3600, opens the path with SFile2_OpenFile, and reads the 18-byte header plus the id and color map when present, returning 1; an empty path calls 0x0064e850 with 0x57 and returns 0, and a failed open or read returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "The id allocation uses tga.cpp line 0x47 and the color-map allocation uses line 0x4d."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a3660",
+          "detail": "SFile2_OpenFile opens the path, and 0x00648460 reads 0x12 header bytes into the object at +0x08."
+        },
+        {
+          "kind": "caller",
+          "at": "re-device.md",
+          "detail": "0x005a3660 is the TGA open; the header is overlaid at +0x08 and the palette pointer is +0x40."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3820",
+      "size": 417,
+      "name": "Tga_ExpandPalette",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Replaces indexed pixels with RGB samples from the palette at +0x40, frees the old pixels and palette through 0x00646430, and stores image type 2 with a zero color-map length; when flag bit 0 is set, 0x005a3b80 appends opaque alpha, and a null allocation is still stored at +0x04.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "The new pixel buffer is allocated with tga.cpp line 0x72 and the old buffers are freed at lines 0x7d and 0x7e."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a3820",
+          "detail": "Each index is looked up at palette +0x40 plus (index minus the map origin at +0x0b) times the entry width."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3b40",
+      "size": 59,
+      "name": "Tga_PixelOffset",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Returns the file offset of the TGA pixels as color-map entry bytes times the map length at +0x0d, plus the id length at +0x08, plus 18, with entry bytes min(bits/3, 8)*3>>3; it has no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a3b40",
+          "detail": "Entry size is the byte at +0x0f, map length is the ushort at +0x0d, and id length is the byte at +0x08."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a3b40",
+          "detail": "0x005a3c80 and 0x005a3d70 pass this return to 0x00648a60 as the seek offset before reading pixels."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Pixel data starts at entryBytes times colorMapLength plus idLength plus 18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3b80",
+      "size": 254,
+      "name": "Tga_AppendAlpha",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Copies each pixel's color bytes through 0x004100f0 and appends 0xff, or the next source byte when a source is passed, then sets the alpha-bit count to 8 and the size at +0x3c; it returns void and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a3b80",
+          "detail": "0x004100f0 copies (bitsPerPixel+7)>>3 bytes, and the following byte is 0xff or one source alpha byte."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a3b80",
+          "detail": "Descriptor +0x19 keeps the low 4 bits as 8, pixel depth at +0x18 grows by 8 minus the old alpha count, and +0x3c is rewritten."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3c80",
+      "size": 229,
+      "name": "Tga_ReadRaw",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Seeks to the pixel offset from 0x005a3b40, allocates the pixel buffer, and reads the raw bytes through 0x00648460, returning 1; a seek of -1, a null allocation, or a zero read returns 0, and flag bit 0 with no existing alpha calls 0x005a3b80.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "The pixel buffer is allocated with tga.cpp line 0xea."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a3c80",
+          "detail": "0x005a3a30 calls this for image type 2 after 0x005a37e0 accepts a 24-bit color image."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3d70",
+      "size": 338,
+      "name": "Tga_ReadRle",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Allocates the pixel buffer and the compressed span, seeks with 0x00648a60, reads the span with 0x00648460, and expands it through 0x005a3ed0, returning 1; a null allocation, a size or seek of -1, a zero read, or a failed expand returns 0, and a remaining expand flag calls 0x005a3b80.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "The pixel buffer is allocated at tga.cpp line 0xfe, the compressed span at line 0x104, and that span is freed at line 0x10f."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a3d70",
+          "detail": "0x005a3ed0 expands the span, and a zero return from it returns 0 after the span is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3ed0",
+      "size": 229,
+      "name": "Tga_DecodeRle",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Expands RLE packets into the pixel buffer, repeating one pixel when the high bit is set and otherwise copying literals, then subtracts 8 from the image type and returns 1; a run past the pixel count calls 0x0064e850 with 0xf7200077 and returns 0.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a3ed0",
+          "detail": "A packet byte with the high bit set repeats (byte & 0x7f)+1 pixels; a clear high bit copies byte+1 literal pixels."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a3ed0",
+          "detail": "On an exact fill the image type at +0x0a is reduced by 8; on a negative remainder 0x0064e850 is called and the return is 0."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "An RLE packet with the high bit set repeats one pixel, and an exact fill subtracts 8 from the image type."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3fc0",
+      "size": 176,
+      "name": "Tga_AddAlpha",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Rejects image types 9 through 11, strips an existing alpha channel through 0x005a4250, allocates a wider buffer, and appends alpha through 0x005a3b80, returning 1; a zero return from 0x005a41b0 or a null allocation returns 0, and those image types call 0x0064e850 with 0xf7200083.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "The wider buffer is allocated at tga.cpp line 0x147 and the old pixels are freed at line 0x14b."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a3fc0",
+          "detail": "0x005a3b80 writes the new alpha from the caller pointer, or 0xff when that pointer is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4070",
+      "size": 313,
+      "name": "Tga_FlipRows",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Returns 1 when descriptor bit 5 already matches the requested origin, otherwise reverses the rows into a new buffer, frees the old pixels through 0x00646430, sets bit 5, and returns 1; image types 9 through 11 call 0x0064e850 with 0xf7200083 and return 0, and a null allocation is not tested.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "The reversed buffer is allocated at tga.cpp line 0x15c and the old pixels are freed at line 0x164."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a4070",
+          "detail": "Bit 5 of the descriptor at +0x19 is set when the argument is nonzero and cleared when it is zero, after the rows are copied in reverse."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4320",
+      "size": 39,
+      "name": "Tga_FreeId",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Frees the id buffer at +0x1c through 0x00646430 and clears the id length at +0x08; a null id pointer skips the free and the length is still cleared, with no other error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "0x00646430 is called with tga.cpp line 0x1b3."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a4320",
+          "detail": "0x005a3600 is the only caller and uses this to drop the id buffer while freeing the rest of the TGA object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a43c0",
+      "size": 298,
+      "name": "Tga_Create",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Builds an uncompressed type-2 TGA, copies the supplied pixels, and writes the TRUEVISION-XFILE. footer through 0x0064a5a0, returning 1; a null buffer or a depth other than 24 or 32 with alpha bits other than 0 or 8 calls 0x0064e850 with 0x57 and returns 0, and a null allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "TRUEVISION-XFILE.",
+          "detail": "0x0064a5a0 copies 0x12 bytes of TRUEVISION-XFILE. to object +0x28 after the extension area at +0x20 is cleared."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a43c0",
+          "detail": "Image type at +0x0a is stored as 2, depth must be 0x18 or 0x20, and the alpha count must be 0 or 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a44f0",
+      "size": 126,
+      "name": "Tga_RunLength",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Returns how many leading pixels match the first, including that pixel, stopping at the first difference or at 128, and returns 0 when the remaining count is 0; it has no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a44f0",
+          "detail": "The compare width is (pixel depth at +0x18 plus 7)>>3, and a requested count above 0x80 is clamped to 0x80."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a44f0",
+          "detail": "0x005a4570 treats a return below 2 as a literal pixel and a return of at least 2 as one RLE repeat packet."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4570",
+      "size": 409,
+      "name": "Tga_EncodeRleRow",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Encodes one row into RLE packets, writing a high-bit repeat when 0x005a44f0 reports a run of at least 2 and otherwise a literal packet, and returns 1 with the advanced pointers; it returns 0 when the count at +0x3c would reach the raw image size.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a4570",
+          "detail": "0x005a44f0 supplies the run, and a run of at least 2 is stored as (count-1) with bit 0x80 set followed by one pixel."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a4570",
+          "detail": "0x005a4710 calls this once per row and treats a zero return as a row that did not fit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4710",
+      "size": 246,
+      "name": "Tga_EncodeRle",
+      "module": "ENGINE\\Source\\Images",
+      "confidence": "certain",
+      "summary": "Allocates a compressed buffer and encodes every row through 0x005a4570, then adds 8 to the image type, frees the raw pixels, and returns 1; a null pixel buffer or an image type above 8 calls 0x0064e850 and returns 0, and a failed row frees the new buffer, restores the raw size, and still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Images\\tga.cpp",
+          "detail": "The compressed buffer is allocated at tga.cpp line 0x23f, freed at line 0x248 on a failed row, and the raw pixels are freed at line 0x24d."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a4710",
+          "detail": "0x005a4570 encodes each row, and a zero return leaves the original pixels in place after the new buffer is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7aa0",
+      "size": 42,
+      "name": "Blp_Free",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "certain",
+      "summary": "Clears the file-image pointer at +0x498 and frees the decoded mip block at +0 through 0x00646430; a null mip block skips the free and the file-image pointer is still cleared.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\BLPFile\\blp.cpp",
+          "detail": "0x00646430 is called with blp.cpp line 0x5f."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a7aa0",
+          "detail": "Offset +0x498, the file-image pointer, is stored as 0 before the block at +0 is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7ad0",
+      "size": 103,
+      "name": "Blp_AllocMips",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Stores the mip pointer block from 0x005a4af0 at +0 and the mip count at +0x4a0, using 0x005a4ac0 when 0x005a8220 is nonzero and otherwise 1, and returns 1; a null allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\BLPFile\\blp.cpp",
+          "detail": "0x005a4af0 is called with blp.cpp line 0x67."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a7ad0",
+          "detail": "The count is written at +0x4a0, and the only failure return is a null pointer from 0x005a4af0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a7ad0",
+          "detail": "0x005a7cc0 calls this when the mip block is missing and logs a failed allocation of the mip buffers on a zero return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7f00",
+      "size": 440,
+      "name": "Blp_DecodeMip",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Decodes one mip by the compression byte at +0x0c, sending palette data through 0x005a8ce0 and DXT formats 2 through 5 through 0x005a4f60, and returns the file pointer for raw data or DXT formats 0, 1, and 7; a null file image calls 0x0064e850 with 0x57, and a failed mip check or empty mip returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\BLPFile\\blp.cpp",
+          "detail": "Palette output is allocated at blp.cpp line 0x125 and DXT output at line 0x137."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a7f00",
+          "detail": "Compression 1 calls 0x005a8ce0, compression 2 calls 0x005a4f60 for formats 2 through 5, and compression 3 stores the file pointer."
+        },
+        {
+          "kind": "caller",
+          "at": "re-device.md",
+          "detail": "0x005a7f00 decodes one mip and branches on the compression byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a80d0",
+      "size": 8,
+      "name": "Blp_FormatClass",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Returns the conversion-class dword indexed by the argument from the table at 0x0085c8c8, which 0x005a7f00 uses for the DXT alpha-encoding byte and for the device format before 0x005a4f60; it has no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a80d0",
+          "detail": "The body returns the dword at 0x0085c8c8 plus the argument times 4."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a80d0",
+          "detail": "0x005a7f00 calls it with the byte at +0x0e and again with the device format, then passes both results to 0x005a62c0 and 0x005a4f60."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Conversion classes are 1 BGRA8888, 2 ARGB4444, 3 ARGB1555, 4 RGB565, 5 DXT1, 6 DXT3, and 7 DXT5, and the byte after alpha depth selects the DXT codec."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8100",
+      "size": 50,
+      "name": "Blp_FreeScratch",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "certain",
+      "summary": "Frees the decode scratch pointer at +0x4b0 through 0x00646430 when it is nonzero and returns the mip-index result of 0x005a7ec0; a null scratch pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\BLPFile\\blp.cpp",
+          "detail": "0x00646430 is called with blp.cpp line 0x165."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a8100",
+          "detail": "After the free, 0x005a7ec0 is called with the mip index and its result is the value returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8240",
+      "size": 358,
+      "name": "Blp_DecodeMips",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Decodes each mip from the start index through 0x005a7f00 into a block from 0x005a4af0 or 0x005a4bb0, copies the bytes, frees scratch through 0x005a8100, and returns 1; a failed 0x005a7ec0 check or a failed decode frees a new block through 0x00646430 and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\BLPFile\\blp.cpp",
+          "detail": "A new mip block is allocated with blp.cpp line 0x228 and freed at line 0x237 when a mip decode returns 0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005a8240",
+          "detail": "The loop continues while the mip index is below the count at +0x4a0 and calls 0x005a7f00 for each level."
+        },
+        {
+          "kind": "caller",
+          "at": "re-device.md",
+          "detail": "0x005a8240 decodes every mip."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8430",
+      "size": 347,
+      "name": "Blp_MapOrDecodeMips",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Points existing mip slots at file offsets when the alias flag is set for raw or pass-through DXT, otherwise decodes each level through 0x005a8590, then clears the file image at +0x498 and returns 1; a failed 0x005a7ec0 check or a null allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\BLPFile\\blp.cpp",
+          "detail": "A missing mip block is allocated with blp.cpp line 0x26f."
+        },
+        {
+          "kind": "field",
+          "at": "0x005a8430",
+          "detail": "For compression 3, or compression 2 with a format other than 2 through 5, a nonzero alias flag stores file image plus the offset at +0x18 into each slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8590",
+      "size": 352,
+      "name": "Blp_DecodeMipInto",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Writes one mip into the caller buffer, palette through 0x005a8ce0, DXT formats 2 through 5 through 0x005a4f60, and raw or pass-through DXT by copying the mip bytes, returning 1; a null file image calls 0x0064e850 with 0x57, and a failed mip check, failed palette size, or unhandled DXT format returns 0.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a8590",
+          "detail": "Compression 1 calls 0x005a8ce0 into the destination, compression 3 copies the mip size at +0x58, and compression 2 does the same for formats 0, 1, and 7."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a8590",
+          "detail": "0x005a8430 calls this once per mip and passes the pointer already stored in the mip block."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Compression 1 is palettized, 2 is DXTC, and 3 is raw BGRA."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8ce0",
+      "size": 413,
+      "name": "Blp_ConvertPalette",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Converts paletted pixels for format 2 through 0x005a8790 when alpha depth is 8 and otherwise 0x005a87d0, and for formats 3, 4, 5, and 9 through the matching 16-bit dither, returning 1; any other format returns 0.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a8ce0",
+          "detail": "Format 3 calls 0x005a9580, format 4 calls 0x005a92d0, format 5 calls 0x005a9860, and format 9 calls 0x005a9a80."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Device format 2 is BGRA8888, 3 is ARGB1555, 4 is ARGB4444, 5 is RGB565, and 9 is RGB565 plus a 2-bit alpha plane."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a92d0",
+      "size": 686,
+      "name": "Blp_Dither4444",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Dithers palette BGRA at +0x98 to ARGB4444 with weights 7, 5, 3, and 1, clamps each channel to 15, and ORs alpha from a 1-bit, 4-bit, or 8-bit plane at +0x0d; it returns void and has no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a92d0",
+          "detail": "Red, green, and blue are clamped to 0 through 15 and packed as (R<<4|G)<<4|B, then alpha is ORed into the high nibble."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a92d0",
+          "detail": "0x005a8ce0 calls this for device format 4."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Format 4 is ARGB4444, and paletted 16-bit conversion uses Floyd-Steinberg weights 7, 5, 3, and 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9580",
+      "size": 726,
+      "name": "Blp_Dither1555",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Dithers palette BGRA at +0x98 to ARGB1555 with weights 7, 5, 3, and 1, clamps each color to 31, and ORs a 1-bit alpha from a 1-bit, 4-bit, or 8-bit plane; it returns void and has no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a9580",
+          "detail": "Each color is clamped to 0 through 31 and packed as (R<<5|G)<<5|B, then one alpha bit is ORed into the top of the word."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a9580",
+          "detail": "0x005a8ce0 calls this for device format 3."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Format 3 is ARGB1555."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9860",
+      "size": 529,
+      "name": "Blp_Dither565",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Dithers palette BGRA at +0x98 to RGB565 with weights 7, 5, 3, and 1, clamping red and blue to 31 and green to 63, and returns; it writes no alpha and has no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a9860",
+          "detail": "Red and blue are clamped to 0 through 31, green to 0 through 63, and the word is (R<<6|G)<<5|B."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a9860",
+          "detail": "0x005a8ce0 calls this for device format 5."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Format 5 is RGB565."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9a80",
+      "size": 811,
+      "name": "Blp_Dither565A2",
+      "module": "engine\\Source\\BLPFile",
+      "confidence": "evidenced",
+      "summary": "Dithers palette BGRA at +0x98 to RGB565 with weights 7, 5, 3, and 1, then stores a 2-bit alpha plane after those words from a 1-bit, 4-bit, or 8-bit source; it returns void and has no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005a9a80",
+          "detail": "Color is packed as RGB565, and alpha bytes are written at destination plus pixelIndex>>2 from the plane selected by alpha depth +0x0d."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005a9a80",
+          "detail": "0x005a8ce0 calls this for device format 9."
+        },
+        {
+          "kind": "field",
+          "at": "formats.md",
+          "detail": "Format 9 is RGB565 plus a 2-bit alpha plane, sized as width times height times 2 plus the alpha bytes."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005a8710",
+      "why": "thunk of unnamed 0x005a7ec0"
+    }
+  ]
+}

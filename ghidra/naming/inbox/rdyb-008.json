@@ -1,0 +1,387 @@
+{
+  "batch": "rdyb-008",
+  "functions": [
+    {
+      "addr": "0x005d9b70",
+      "size": 142,
+      "name": "ItemStats_DisplayVisualOrEnchant58",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "ItemStats_GetDisplayId selects a CreatureDisplayInfo row, and a live ItemVisuals id at that row plus 0x58 returns -1; otherwise the first of seven SpellItemEnchantment ids at this plus 0x114 plus 0x40 whose row plus 0x58 is nonzero is returned, and a miss returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005d9b70",
+          "detail": "ItemStats_GetDisplayId indexes DAT_00c0dc10; a nonempty DAT_00c0db70 slot at record plus 0x58 returns -1, else seven stride-3 ids at param_1 plus 0x114 plus 0x40 return DAT_00c0d7d8 row plus 0x58 or 0."
+        },
+        {
+          "kind": "assert",
+          "at": "re8-anim.md",
+          "detail": "DAT_00c0dc10 plus an id times 4 is the display-info pointer bounded by DAT_00c0dc14."
+        },
+        {
+          "kind": "assert",
+          "at": "modules/WoW_Source_DB.md",
+          "detail": "0x0053b8b0 frees the ItemVisuals table and 0x0053dad0 frees SpellItemEnchantment; those are the DAT_00c0db70 and DAT_00c0d7d8 tables."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005da250",
+      "size": 16,
+      "name": "ItemStats_SheatheTypeAbove4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether ItemStats_GetSheatheType is strictly greater than 4, and a missing row that yields 0 takes the false path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005da250",
+          "detail": "The only callee is ItemStats_GetSheatheType and the return is 4 < that result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e6730",
+      "size": 53,
+      "name": "Opcode006f_PartyInviteRequest",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x6f reads a 0x30-cap C string through GetString, FrameScript_SignalEvent280Arg signals PARTY_INVITE_REQUEST 0x118 with that string, Player_C_FormatIndexedMessage shows index 0x3c, and the handler returns 1 with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "re7-packets.md",
+          "detail": "0x005e6730 is registered with ecx 0x6f, reads one C string cap 0x30, calls 0x0048f420 which signals 0x118, then 0x00496720 with 0x3c, and returns 1."
+        },
+        {
+          "kind": "assert",
+          "at": "re7-events.md",
+          "detail": "0x118 is PARTY_INVITE_REQUEST."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e6770",
+      "size": 36,
+      "name": "Opcode0071_PartyInviteCancel",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x71 reads a 0x30-cap C string through GetString and then calls thunk_FrameScript_SignalEventVoid for PARTY_INVITE_CANCEL 0x119 without passing that string, and returns 1 with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "re7-packets.md",
+          "detail": "0x005e6770 is registered with ecx 0x71, reads one C string cap 0x30, then calls 0x0048f440 which sets ecx to 0x119 and jumps to 0x00703e50 without reading the string."
+        },
+        {
+          "kind": "assert",
+          "at": "re7-events.md",
+          "detail": "0x119 is PARTY_INVITE_CANCEL."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e6850",
+      "size": 37,
+      "name": "Opcode0077_ClearPartyAndLeader",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x77 calls PartyFrame_ClearMembers, Party_SetGuidIndexAndSignal with 0 and 0 which signals PARTY_LEADER_CHANGED, then Player_C_FormatIndexedMessage with 0x46, and returns 1 with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "re7-packets.md",
+          "detail": "0x005e6850 is opcode 0x77, calls 0x004e84a0, 0x004e8250 with 0 and 0, and 0x00496720 with 0x46, and returns 1; 0x004e8250 signals 0xdb."
+        },
+        {
+          "kind": "assert",
+          "at": "re7-events.md",
+          "detail": "0xdb is PARTY_LEADER_CHANGED."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e7d40",
+      "size": 37,
+      "name": "Opcode02bc_SignalScreenshotBool",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x2bc reads one byte through TheByteReader, calls FrameScript_SignalEvent208Bool for SCREENSHOT_SUCCEEDED, and returns 1 with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005e7d40",
+          "detail": "TheByteReader runs, FrameScript_SignalEvent208Bool is the only other callee, and the function returns 1."
+        },
+        {
+          "kind": "assert",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x2bc is registered to handler 0x5e7d40."
+        },
+        {
+          "kind": "assert",
+          "at": "re7-events.md",
+          "detail": "0xd0, which is decimal 208, is SCREENSHOT_SUCCEEDED."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604bf0",
+      "size": 57,
+      "name": "Player_SignalTokensAndPetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Always calls Player_SignalCollectedUnitTokens, calls FrameScript_SignalEvent only when both arguments match the pet guid at 0x00b714a0, and returns 1; a guid mismatch skips the event.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00604bf0",
+          "detail": "Player_SignalCollectedUnitTokens is unconditional; FrameScript_SignalEvent runs only when param_1 equals DAT_00b714a0 and param_2 equals DAT_00b714a4, then the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006070a0",
+      "size": 148,
+      "name": "Unit_C_RelationMaskBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when virtual plus 0x58 is 0 or the dwords at plus 0x398 and plus 0x399 are nonzero or the byte at plus 0x44 plus 0x213 has bits 0-1 set; Unit_C_IsActivePlayer selects bit 0 of the mask, a guid match with 0x00b4e2d8 returns 1, and otherwise bit 2 or bit 1 is returned.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006070a0",
+          "detail": "Unit_C_IsActivePlayer returns param_2 and 1; a guid equal to DAT_00b4e2d8 returns 1; bit 4 of the guid flags returns param_2 shifted 2, else shifted 1, and the early tests return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00622320",
+      "size": 58,
+      "name": "ItemStats_MatchClassSubclassMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when ItemStats_GetClass differs from the first pair dword, or when the second dword is nonzero and its bit for ItemStats_GetSubClass is clear, and otherwise returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00622320",
+          "detail": "ItemStats_GetClass must equal *param_2; a nonzero param_2[1] requires that bit of ItemStats_GetSubClass, and both failures return 0 while the match returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006223d0",
+      "size": 17,
+      "name": "Item_C_BagFamilyEquals",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether Item_C_BagFamilyId equals the first dword of the pair, and a different id is the false path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006223d0",
+          "detail": "The only callee is Item_C_BagFamilyId and the return is that result equal to *param_2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006293a0",
+      "size": 66,
+      "name": "GenericItemCacheDesc_FillKind1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GenericItemCacheDesc_TakeFreeSlot supplies the slot, which is stored as kind 1 with the first argument, two guid pairs, one dword, and one byte, and the function returns without testing a null slot.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006293a0",
+          "detail": "TakeFreeSlot's pointer stores 1, param_1, both dwords of param_3, both dwords of param_2, param_4, and byte param_5, and there is no null test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629730",
+      "size": 34,
+      "name": "GenericItemCacheDesc_QueueMissingItem",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "GenericItemCacheDesc_TakeFreeSlot supplies the slot, which is stored as kind 3 with the second argument and the caller's guid pair, and the function returns without testing a null slot.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00629730",
+          "detail": "TakeFreeSlot's pointer stores 3, the two dwords of param_1, and param_2 at slot plus 4, with no null test."
+        },
+        {
+          "kind": "assert",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "0x0062d8d0 queues a missing item through 0x00629730."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629870",
+      "size": 34,
+      "name": "GenericItemCacheDesc_FillKind2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GenericItemCacheDesc_TakeFreeSlot supplies the slot, which is stored as kind 2 with the second argument and the caller's guid pair, and the function returns without testing a null slot.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00629870",
+          "detail": "TakeFreeSlot's pointer stores 2, the two dwords of param_1, and param_2 at slot plus 4, with no null test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629a30",
+      "size": 84,
+      "name": "GenericItemCacheDesc_FillKind4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GenericItemCacheDesc_TakeFreeSlot supplies the slot, which is stored as kind 4 with two guid pairs and five further dwords, and the function returns without testing a null slot.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00629a30",
+          "detail": "TakeFreeSlot's pointer stores 4, both dwords of param_1, param_4, both dwords of param_2, param_5, param_3, and param_6 through param_8, with no null test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a87a",
+      "size": 19,
+      "name": "thunk_UnitCombatLog_C_SignalInterrupt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls UnitCombatLog_C_SignalInterrupt and returns; the listing shows no extra store and no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0062a87a",
+          "detail": "The body is only the call to UnitCombatLog_C_SignalInterrupt and a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062ec60",
+      "size": 16,
+      "name": "Item_C_Stats1b4Above4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether Item_C_StatsDword1b4 is strictly greater than 4, and a missing row that yields 0 takes the false path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0062ec60",
+          "detail": "The only callee is Item_C_StatsDword1b4 and the return is 4 < that result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00658500",
+      "size": 118,
+      "name": "SEvt_InitEventPoolsOnce",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Creates the critical section at DAT_00c54040 on the first entry, increments DAT_00c54074 under that section, and calls SEvt_InitEventPools only when the count was zero; a later entry leaves the pools untouched and still leaves the section.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00658500",
+          "detail": "InterlockedExchange and InitializeCriticalSection publish DAT_00c54040, then EnterCriticalSection, a zero DAT_00c54074 calls SEvt_InitEventPools, and LeaveCriticalSection always runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066af30",
+      "size": 91,
+      "name": "WNDREC_WndProcOrDefWindowProc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "WNDREC_DispatchMessage handles the window message and its result is returned when both that call and the handled flag are nonzero; otherwise DefWindowProcA returns the result.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0066af30",
+          "detail": "WNDREC_DispatchMessage receives the HWND, message, wparam, lparam, and two outs; a nonzero return with a nonzero handled flag returns the stored LRESULT, else DefWindowProcA does."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066af90",
+      "size": 72,
+      "name": "SEvt_RemoveStormMsgs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SEvt_RemoveOrFreePair five times with fourccs SMSH, SMSI, SMSJ, SMSK, and SMSG and the same argument, then returns 1, and it does not test those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0066af90",
+          "detail": "SEvt_RemoveOrFreePair is called with 0x534d5348, 0x534d5349, 0x534d534a, 0x534d534b, and 0x534d5347, each paired with param_1, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068bee0",
+      "size": 230,
+      "name": "FloatGrid_AdvanceInvSqrt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds scaled velocity times the time step into the first two floats, then for each cell of the count at plus 0x14 by plus 0x18 calls thunk_thunk___cintrindisp1 and stores an inverse-square-root step, and a nonpositive count skips the grid.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0068bee0",
+          "detail": "param_1[0] and param_1[1] add param_1[0xb] times param_1[7] or param_1[8] times param_2; the nested loops call thunk_thunk___cintrindisp1 and write each cell, and a count at param_1[6] that is not positive skips them."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005e81d8",
+      "why": "The 74-byte body is an unbounded jumptable listing whose only packet callee is GetInt64, so one behavior is not isolated."
+    },
+    {
+      "addr": "0x0062a88d",
+      "why": "One-call thunk of UnitCombatLog_C_SignalInterrupt with no distinct store; thunk_UnitCombatLog_C_SignalInterrupt is already used in this batch."
+    },
+    {
+      "addr": "0x0062a8a0",
+      "why": "One-call thunk of UnitCombatLog_C_SignalInterrupt with no distinct store; thunk_UnitCombatLog_C_SignalInterrupt is already used in this batch."
+    },
+    {
+      "addr": "0x0062a8b3",
+      "why": "One-call thunk of UnitCombatLog_C_SignalInterrupt with no distinct store; thunk_UnitCombatLog_C_SignalInterrupt is already used in this batch."
+    },
+    {
+      "addr": "0x0062a8c6",
+      "why": "One-call thunk of UnitCombatLog_C_SignalInterrupt with no distinct store; thunk_UnitCombatLog_C_SignalInterrupt is already used in this batch."
+    }
+  ]
+}

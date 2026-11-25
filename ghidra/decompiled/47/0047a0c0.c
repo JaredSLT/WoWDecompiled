@@ -1,0 +1,83 @@
+
+/* re-sim.md: introduced as the function */
+
+undefined4 __fastcall
+Item_LoadWeaponOrShieldObjectComponent(int param_1,int param_2,int param_3,undefined4 param_4,char param_5,char param_6,
+            char param_7)
+
+{
+  char cVar1;
+  undefined4 uVar2;
+  int iVar3;
+  char *pcVar4;
+  char *pcVar5;
+  char *pcVar6;
+  undefined4 uVar7;
+  
+  if (param_1 == 0) {
+    return 0xffffffff;
+  }
+  if (param_2 == 0) {
+    return 0xffffffff;
+  }
+  if (param_3 < 0) {
+    return 0xffffffff;
+  }
+  if (0x12 < param_3) {
+    return 0xffffffff;
+  }
+  pcVar6 = s_Item_ObjectComponents_Weapon__00838d50;
+  if (param_3 == 0xf) {
+LAB_0047a138:
+    uVar7 = 1;
+  }
+  else {
+    if (param_3 == 0x10) {
+      uVar7 = 2;
+      uVar2 = Item_SelectAttachId();
+      if (param_6 != '\0') {
+        uVar7 = 0;
+        pcVar6 = s_Item_ObjectComponents_Shield__00838d8c;
+      }
+      goto LAB_0047a149;
+    }
+    if (param_3 != 0x11) {
+      return 0xffffffff;
+    }
+    if (param_7 != '\0') goto LAB_0047a138;
+    uVar7 = 2;
+  }
+  uVar2 = Item_SelectAttachId();
+LAB_0047a149:
+  CharComponent_ReleaseM2NodeForSlot();
+  CharComponent_ReleaseM2NodeForSlot();
+  if (param_5 == '\0') {
+    uVar2 = uVar7;
+  }
+  iVar3 = CM2Model_RequireLoadedChildren(0,0);
+  if ((iVar3 != 0) && (iVar3 = M2Model_HasAttachment(uVar2), iVar3 == 0)) {
+    return 0xffffffff;
+  }
+  DAT_00b42320 = 0;
+  SStr_PrintfVaStack(&DAT_00b42320,0x104,&DAT_0082e424,pcVar6,*(undefined4 *)(param_2 + 4));
+  pcVar4 = &DAT_00b42320;
+  pcVar5 = DAT_00b422f0;
+  do {
+    DAT_00b42320 = *pcVar4;
+    pcVar4 = pcVar4 + 1;
+    *pcVar5 = DAT_00b42320;
+    pcVar5 = pcVar5 + 1;
+  } while (DAT_00b42320 != '\0');
+  SStr_PrintfVaStack(&DAT_00b42320,0x104,s__s_s_blp_00838cbc,pcVar6,*(undefined4 *)(param_2 + 0xc));
+  pcVar5 = &DAT_00b42320;
+  pcVar6 = DAT_00b42508;
+  do {
+    cVar1 = *pcVar5;
+    pcVar5 = pcVar5 + 1;
+    *pcVar6 = cVar1;
+    pcVar6 = pcVar6 + 1;
+  } while (cVar1 != '\0');
+  CharComponent_LoadHeldSubModel(&DAT_00b42510,&DAT_00b42618,*(undefined4 *)(param_2 + 0x58));
+  return uVar2;
+}
+

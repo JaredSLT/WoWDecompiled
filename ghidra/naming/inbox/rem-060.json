@@ -1,0 +1,239 @@
+{
+  "batch": "rem-060",
+  "functions": [
+    {
+      "addr": "0x00718960",
+      "size": 2374,
+      "name": "M2SceneNode_UpdateEmittersAndChildren",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks an M2 scene node’s lights, sounds, ribbons, and particle records, stores parent link 0x3b8 and done flag 0x8c, and recurses on live children. LightRec_SetPosAndRelink, SoundFileRecord_MaskVec3OrError57, Pose_ApplyDeltaIfBit2StorePrev, and M2Model_SetDword17c change those records; it returns void, and a null model field at 0x10 skips the whole update.",
+      "evidence": [{"kind": "callee", "at": "0x00718960", "detail": "Calls LightRec_SetPosAndRelink, LightRec_SetEnabledAndLink, SoundFileRecord_MaskVec3OrError57, SoundFileRecord_ResetType6Triple, PackFourTruncatedBytes_At300, Pose_ApplyDeltaIfBit2StorePrev, M2Model_SetFlag148Bit2, M2Model_SetFlag1acBit0, M2Model_SetDword17c/180/184, M2Model_SetFloatAcDirty, Mat4_ApplyAxisAngleProduct, then stores +0x8c = 1 and recurses."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007192b0",
+      "size": 191,
+      "name": "M2SceneNode_UpdateLightAndBakeAttach",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the node has no parent or the parent flag bit 1 is set, transforms a point, zeros a light state, runs the 0x3bc callback, bakes direction, and bakes attachment points, then recurses children whose slot is not 0xffff. M2Attach_BakeWorldPointsOnce and FUN_0071c2f0 change the result; it returns void and skips the bake when the parent flag blocks it.",
+      "evidence": [{"kind": "callee", "at": "0x007192b0", "detail": "Calls M2SceneNode_TransformByModelMatrix, LightState_ZeroAndStore4, FUN_0070a0f0 on +0x204, FUN_0071c2f0, M2Attach_BakeWorldPointsOnce, then recurses +0x1dc when +0x1d4 != 0xffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071c2f0",
+      "size": 482,
+      "name": "M2Node_BakeDir78AndOffset54",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If flag 0x14 bit 2 is clear, copies the vector at 0x3c into 0x78, replaces a near-zero length with 0,0,-1 or normalizes it, projects it through the 3x3 at 0x18, and stores the scaled point at 0x60 plus an accumulated offset at 0x54. CMissile_ScaleVec3ByGlobalOverT and C3Vector_StoreXYZ change the stored vectors; it returns void and does nothing when bit 2 is already set, which it then sets.",
+      "evidence": [{"kind": "store", "at": "0x0071c2f0", "detail": "Stores +0x78/+0x7c/+0x80 from +0x3c, writes +0x60/+0x64/+0x68 and adds into +0x54/+0x58/+0x5c, then ORs +0x14 with 2. Callees CMissile_ScaleVec3ByGlobalOverT and C3Vector_StoreXYZ."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071fc70",
+      "size": 347,
+      "name": "Pcre_ExecCopyOvector",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds PCRE option bits from param_5 (0x2000, plus 0x80 and 0x100), runs the match into a stack or malloc ovector, and copies pairs into param_4, filling unused slots with -1. FUN_00724350 changes the match count; malloc failure or match codes -8/-6 return 0xe, -11/-10/-4/-3/-2 return 0x10, -1 returns 0x11, other negatives return 1, and success returns 0 after FUN_0040beee frees a heap ovector.",
+      "evidence": [{"kind": "callee", "at": "0x0071fc70", "detail": "Calls FUN_00724350 then copies ovector pairs and maps negative match codes to 0xe, 0x10, 1, or 0x11; frees with FUN_0040beee when the buffer was malloced."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00724350",
+      "size": 1568,
+      "name": "pcre_exec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Runs a PCRE match: rejects bad option bits with -3, null pattern or subject with -2, a negative ovector size with -15, a missing PCRE magic via pcre_copy_flipped_header with -4, and a UTF start that Pcre_Utf8InvalidOffset rejects with -10 or -11. FUN_00724970 changes the match result; a hit copies the ovector and returns the pair count, and exhaustion returns -1 or -12 after freeing a temporary ovector.",
+      "evidence": [{"kind": "callee", "at": "0x00724350", "detail": "Checks magic 0x50435245, calls pcre_copy_flipped_header and Pcre_Utf8InvalidOffset, then FUN_00724970 in a subject loop and returns match count or negative PCRE error codes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00724970",
+      "size": 7662,
+      "name": "pcre_match",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Recursive PCRE opcode matcher that bumps the call-depth counter and returns -8 when it passes the limit, then walks the subject using pcre_equal_bytes and pcre_xclass_has_char and tail-calls itself. Those two comparators change whether a class or literal matches; other paths return the match status from the opcode switch, and the depth check is the error return.",
+      "evidence": [{"kind": "callee", "at": "0x00724970", "detail": "Increments *param_4 and returns -8 when it exceeds param_4[1]; calls pcre_equal_bytes, pcre_xclass_has_char, Crt_Memmove_Alt, and itself."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b230",
+      "size": 51,
+      "name": "LCD_ReturnQueryIfSlotHandle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless DAT_00cf06e4, thunk_CEzLcd_HandleIsSet, LCD_SlotIndexIsValid, and DAT_00cf06e8 are all set. When they are, FUN_00622910 changes the result and that value is returned; any failed check is the error path.",
+      "evidence": [{"kind": "callee", "at": "0x0072b230", "detail": "Gates thunk_CEzLcd_HandleIsSet and LCD_SlotIndexIsValid, then returns FUN_00622910 or 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b4d0",
+      "size": 122,
+      "name": "LCD_ShiftSlotsCopyTextRefresh",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the LCD handle and slot index are valid, shifts four 0x50 slot records down from offset 0xf0, copies the new text with SStr_CopyCapped into the first slot, stores param_2 at field 0x4c, and refreshes the nodes. FUN_0072b550 changes the displayed text; it returns void, and a failed thunk_CEzLcd_HandleIsSet or LCD_SlotIndexIsValid skips the shift.",
+      "evidence": [{"kind": "store", "at": "0x0072b4d0", "detail": "Copies slot strings with SStr_CopyCapped while walking 0x50-byte records, stores kind at DAT_00cf0644+0x4c, then calls FUN_0072b550."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b550",
+      "size": 207,
+      "name": "LCD_FormatFourSlotNodeTexts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For four LCD slots, picks a format string from kind 1, 2, 3, or the default, formats it with FUN_0064a7f0 into a 0x40 buffer, and pushes that buffer with CEzLcd_UpdateNodeTextOrCopyBuf. FUN_0064a7f0 changes the text; it returns void, and a failed thunk_CEzLcd_HandleIsSet or LCD_SlotIndexIsValid leaves the nodes unchanged.",
+      "evidence": [{"kind": "callee", "at": "0x0072b550", "detail": "Loops iVar3 by 0x50 while iVar3 < 0x140, SStr_CopyCapped from kind globals, FUN_0064a7f0, then CEzLcd_UpdateNodeTextOrCopyBuf on field 0x48."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b9a0",
+      "size": 412,
+      "name": "LCD_BitmapTree_InsertBalance",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Inserts a keyed node into the LCD bitmap tree, linking an empty slot through LCD_BitmapList_ResolveLink and returning 1, or returning 0 when the key already exists. Recursion updates the balance byte at 0xc, and LCD_SplayRotateOnce or LCD_SplayRotateTwice changes the tree when that byte leaves the range -1..1; a failed insert returns 0 without rotating.",
+      "evidence": [{"kind": "callee", "at": "0x0072b9a0", "detail": "Empty child uses LCD_BitmapList_ResolveLink and returns 1; equal keys return 0; imbalance calls LCD_SplayRotateTwice or LCD_SplayRotateOnce."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072bd20",
+      "size": 781,
+      "name": "LCD_BitmapTree_RemoveBalance",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Removes a node from the same balanced LCD tree, returning 0 when the subtree is empty and otherwise returning the unlinked node after clearing its child and balance fields. The recursive call and LCD_SplayRotateOnce change the remaining links when the balance byte is past -1 or 1; a missing child returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0072bd20", "detail": "Compares keys, unlinks the node, clears +0xc, and calls LCD_SplayRotateOnce when the balance byte is greater than 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d9d0",
+      "size": 83,
+      "name": "LCD_DropVirt70ThenBindIfMinus1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls virtual +0x70 on the object at this+0x70, and if virtual +0x7c returns nonzero clears that pointer, calls this virtual +0x80 with 0, and calls the empty FUN_0072d3a0. When field 0x1f is -1, LCD_BindHandlesOrVirt84 changes the handles; it returns void and skips the bind when 0x1f is any other value.",
+      "evidence": [{"kind": "callee", "at": "0x0072d9d0", "detail": "Virtual calls at offsets 0x70, 0x7c, and 0x80, then LCD_BindHandlesOrVirt84 only if param_1[0x1f] == -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00736d60",
+      "size": 64,
+      "name": "BZ2_bz__AssertH__fail",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats the bzip2 internal-error line through FUN_0073f3fa using the string from BZ2_bzlibVersion, and when the code is 0x3ef also prints the special-note line, then calls FUN_0040a30d. BZ2_bzlibVersion changes the version text inserted in the message; FUN_0040a30d is the non-returning error path.",
+      "evidence": [{"kind": "callee", "at": "0x00736d60", "detail": "Calls BZ2_bzlibVersion and FUN_0073f3fa on the bzip2 internal-error format, again when param_1 == 0x3ef, then FUN_0040a30d."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f049",
+      "size": 220,
+      "name": "Crt_CacheTzThenLoctimeNow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads local and system time, and when the cached year, month, day, hour, or minute differs calls GetTimeZoneInformation and stores the daylight flag at DAT_00cf0798 plus the system-time fields. FUN_007426e9 turns the local clock into the value written through param_1; a GetTimeZoneInformation failure stores -1 and still calls FUN_007426e9, and a null param_1 skips the store.",
+      "evidence": [{"kind": "store", "at": "0x0073f049", "detail": "Imports GetLocalTime, GetSystemTime, GetTimeZoneInformation; stores DAT_00cf0798 and the system-time words, then FUN_007426e9 into *param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f125",
+      "size": 352,
+      "name": "Crt_localtime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts a time value into a broken-down local tm, returning null when the time is negative. FUN_007421da fills the tm and FUN_0041482c decides whether to subtract the daylight bias DAT_00832754 and set tm_isdst; values outside 0x3f481..0x7ffc0b7e take the slow remainder path for seconds, minutes, hours, and day, and a negative input returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0073f125", "detail": "Rejects *param_1 < 0, calls FUN_00414561, FUN_007421da, and FUN_0041482c, then normalizes fields with moduli 0x3c and 0x18 and adjusts yday."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f285",
+      "size": 49,
+      "name": "Crt_fclose",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes a FILE. If flag byte 0xc has bit 0x40 set it clears that dword and returns -1; otherwise FUN_00741d45 locks, __fclose_lk changes the close result, and CRT_unlock_file runs before that result is returned.",
+      "evidence": [{"kind": "callee", "at": "0x0073f285", "detail": "Bit 0x40 of FILE+0xc returns 0xffffffff after zeroing the flag; else lock, __fclose_lk, CRT_unlock_file."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f302",
+      "size": 49,
+      "name": "Crt_LockedFileTransfer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes a FILE lock with FUN_00742a26 and returns 0 if that lock fails. FUN_007428b6 then performs the transfer using the third count argument and CRT_unlock_file releases the lock; the transfer result is returned.",
+      "evidence": [{"kind": "callee", "at": "0x0073f302", "detail": "FUN_00742a26 failure returns 0; else FUN_007428b6(param_1, param_2, param_3, lock) and CRT_unlock_file."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f333",
+      "size": 19,
+      "name": "Crt_LockedFileTransfer_Count40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its two arguments to FUN_0073f302 with a fixed third count of 0x40 and returns that callee’s result. FUN_0073f302 changes the result, including its zero return when the file lock fails.",
+      "evidence": [{"kind": "callee", "at": "0x0073f333", "detail": "Single call FUN_0073f302(param_1, param_2, 0x40); the constant 0x40 is not a bare jump."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f3fa",
+      "size": 60,
+      "name": "Crt_fprintf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Prints a formatted argument list to a FILE: FUN_00741d45 locks, CRT_stbuf selects the buffer, CRT_output_null writes the format and changes the count, FUN_00742b7b restores the buffer, and CRT_unlock_file runs. The count from CRT_output_null is returned.",
+      "evidence": [{"kind": "callee", "at": "0x0073f3fa", "detail": "FUN_00741d45, CRT_stbuf, CRT_output_null(param_1, param_2, stack args), FUN_00742b7b, CRT_unlock_file; returns the output count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f6ad",
+      "size": 80,
+      "name": "Crt_vsnprintf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats into a caller buffer using a string-stream flag of 0x42 and CRT_output_null, then writes a NUL if any room remains or calls FUN_007433af when the remaining count goes negative. CRT_output_null changes the stored characters and the returned count; the negative-count path is the truncation error.",
+      "evidence": [{"kind": "store", "at": "0x0073f6ad", "detail": "Sets stream flag 0x42, calls CRT_output_null, decrements the count, stores 0 or calls FUN_007433af(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f962",
+      "size": 467,
+      "name": "Crt_pow_Core",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Computes a floating power. If the x87 control word is not 0x27f, FUN_00744b15 adjusts it; finite pairs go through CRT_fscale_two_to_st0 and CRT_fscale_special, and infinities or NaNs go through Crt_powhlp_ClassifyInf. Those scale helpers change the result, and a classified special returns via CRT_return_st0_after_helper unless DAT_00883918 already holds an error code.",
+      "evidence": [{"kind": "callee", "at": "0x0073f962", "detail": "Calls FUN_00744b15, __fload_withFB, CRT_fscale_two_to_st0, CRT_fscale_special, Crt_powhlp_ClassifyInf, and CRT_return_st0_after_helper."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073fb5d",
+      "size": 52,
+      "name": "Crt_sprintf_CntStrlen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets up a string stream with flag 0x49 whose count is _strlen of the destination and whose pointer is that buffer, then formats the stack arguments with FUN_00744e21. FUN_00744e21 changes the buffer; it returns void, and the strlen count is the limit passed into that formatter.",
+      "evidence": [{"kind": "callee", "at": "0x0073fb5d", "detail": "Stores flag 0x49 and _strlen(param_1) as the stream count, then calls FUN_00744e21 on the stream and stack args."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073fdf5",
+      "size": 52,
+      "name": "Crt_ceil",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the ceiling of a double. An exponent of 0x7ff uses Crt_ClassifyDoubleInfOrNan and may return the input or FUN_0040c7a7; otherwise __frnd rounds, and an already-integral value or rounding-control bit 0x20 returns that round. A non-integral finite value calls FUN_0040c85b with codes 0x10 and 0xc, which changes the raised result.",
+      "evidence": [{"kind": "callee", "at": "0x0073fdf5", "detail": "Crt_ReturnFpuControlWord, Crt_ClassifyDoubleInfOrNan, __frnd, and FUN_0040c85b(0x10 or 8, 0xc, value, rounded, cw)."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00734910", "why": "thunk of unnamed 0x0040beee"},
+    {"addr": "0x0073f940", "why": "thunk of unnamed 0x0073f962"}
+  ]
+}

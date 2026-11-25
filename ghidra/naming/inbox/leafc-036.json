@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-036",
+  "functions": [
+    {
+      "addr": "0x00649900",
+      "size": 77,
+      "name": "TSExplicitList_UnlinkOffsetChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link at field +8 is live, splices that node out of its doubly linked list and clears both of its link fields, then returns; a sentinel or null link ends the walk with no other error path.",
+      "evidence": [{"kind": "store", "at": "0x00649900", "detail": "Loop unlinks the node at base+field2 while the link is even and nonzero, then stores 0 into both link slots; callers StplH_chain13_insert, TSExplicitList_FILEMAP_Grow, and TSExplicitList_FILEMAP_SetCount."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00649db0",
+      "size": 12,
+      "name": "StplH_chain13_InitSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a self-pointer at param+4 and that same pointer with the low bit set at param+8, forming an empty list sentinel, and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00649db0", "detail": "Writes param+4 into *(param+4) and (param+4)|1 into *(param+8); named caller StplH_chain13_insert."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064bc00",
+      "size": 24,
+      "name": "EvtSched_SetCurrentThreadPriority",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Gets the current thread and sets its priority to the argument, then returns; a failed SetThreadPriority is ignored.",
+      "evidence": [{"kind": "store", "at": "0x0064bc00", "detail": "GetCurrentThread then SetThreadPriority(hThread, param_1); named caller EvtSched_EngineThreadLoop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064d020",
+      "size": 69,
+      "name": "SErr_InitOnceAndEnter",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When InterlockedIncrement of the crash counter yields zero, initializes two critical sections and enters the caller section; any other count is decremented and that same section is still entered, so there is no failure return.",
+      "evidence": [{"kind": "store", "at": "0x0064d020", "detail": "First zero result of InterlockedIncrement initializes two critical sections; both paths EnterCriticalSection(param_1). Callers Error_ShowCrashDialog and SErr_ReportException."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064d810",
+      "size": 46,
+      "name": "Error_ShowCrashDialog_Breakpoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs an exception registration whose filter is the crash handler and then executes a breakpoint, so it does not return a status to Error_ShowCrashDialog.",
+      "evidence": [{"kind": "store", "at": "0x0064d810", "detail": "Pushes an SEH frame with handler FUN_0040b140 and record DAT_0080e610, then executes int 3; only named caller is Error_ShowCrashDialog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064da50",
+      "size": 72,
+      "name": "SErr_EnsureLogDirectory",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Creates the directory and returns 1 on success; if creation fails with already-exists or access-denied it returns whether GetFileAttributesA reports a directory, and returns 0 for any other error or a failed attribute query.",
+      "evidence": [{"kind": "store", "at": "0x0064da50", "detail": "CreateDirectoryA success returns 1; GetLastError values 0xb7 and 5 fall through to the directory bit of GetFileAttributesA, else 0. Caller SErr_CreateDatedLog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064df50",
+      "size": 6,
+      "name": "SErr_GetCachedError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the cached error dword that the paired setter also passes to SetLastError, and has no failure path of its own.",
+      "evidence": [{"kind": "store", "at": "0x0064df50", "detail": "Returns DAT_00c53d40, the same global FUN_0064e850 stores before SetLastError. Callers TheOpener, OpenContentArchive_or_Failed_to_open, and WowPatchMpq_RunPrepatchOnSignature."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064df60",
+      "size": 6,
+      "name": "Dispatch_GetCachedDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the cached dword read by Dispatch and has no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0064df60", "detail": "Returns DAT_00c53d30 with no other stores; the only named caller is Dispatch."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064e850",
+      "size": 22,
+      "name": "SErr_SetCachedError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument as the cached error and calls SetLastError with that same value, then returns; it has no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0064e850", "detail": "Writes param_1 to DAT_00c53d40 and calls SetLastError(param_1). Callers include GetString, CStatus::AppendEntry, FileCache::Load, and Dispatch."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064e920",
+      "size": 15,
+      "name": "Error_StoreCrashCode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument in the crash-dialog dword and returns; it has no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0064e920", "detail": "Writes param_1 to DAT_00c53d3c and returns. Only named caller is Error_ShowCrashDialog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f8d0",
+      "size": 111,
+      "name": "SCmd_ApplySwitchBits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Treats a leading plus or minus as an explicit switch, writes 1 to the out flag for those prefixes, then clears and optionally sets the def masks at +0x3c and the optional mask pointer, and returns with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0064f8d0", "detail": "Minus stores 1 and clears the enable bit; plus stores 1 and sets it; otherwise the enable bit follows the inverted flag at def+8. Caller SCmd_ParseArg."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064ffc0",
+      "size": 41,
+      "name": "SCmd_ListNodeAt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the live list link plus the delta, or the sentinel pointer with the low bit cleared when the link is not live; a negative delta rebases from the node header, and there is no error return.",
+      "evidence": [{"kind": "store", "at": "0x0064ffc0", "detail": "Live even link returns link+delta after an optional header rebase; otherwise returns link masked with 0xfffffffe. Callers SCmd_FreeDefs and SCmd_RegisterDef."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064fff0",
+      "size": 60,
+      "name": "SCmd_UnlinkDefNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is set, splices it out of the doubly linked list and clears both link fields, then returns; a null head is a no-op.",
+      "evidence": [{"kind": "store", "at": "0x0064fff0", "detail": "Rewrites the neighbor links from fields +0 and +4, then stores 0 into both. Callers SCmd_FreeDefs and SCmd_RegisterDef."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00650c00",
+      "size": 67,
+      "name": "SFile_StartServiceThread",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the service-thread handle is null, creates an event and starts EVENTREC_ServiceThread at priority 1, then returns; a failed CreateThread is not checked.",
+      "evidence": [{"kind": "store", "at": "0x00650c00", "detail": "Guarded by DAT_00c53f70==0: CreateEventA into DAT_00c53f7c, CreateThread of EVENTREC_ServiceThread into DAT_00c53f70, SetThreadPriority 1. Callers SFile_OpenWaveStream, SFile_OpenMpq, and SFile_ReadFile."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00651aa0",
+      "size": 93,
+      "name": "SFile_DecryptDwordSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Updates each dword of the caller span in place from the Storm crypt table and the rolling key, then returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00651aa0", "detail": "Walks param_2/4 dwords, xoring each store with the table at DAT_00c53fbc+0x1000 and the key. Callers SFile_ReadSectors and SFile_OpenMpq."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00653140",
+      "size": 25,
+      "name": "SFile_SignatureRecordAt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the address formed from the scaled slot in the table at archive+0x294 plus the base at archive+0x290 for the given index; it does not report a signature result and has no error return.",
+      "evidence": [{"kind": "store", "at": "0x00653140", "detail": "Returns *( *(param_1+0x294)+0xc+param_2*0x10 )*0x2c + *(param_1+0x290). Only named caller is SFile_VerifySignatureFile."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00654780",
+      "size": 102,
+      "name": "SFile_StopServiceThread",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the service thread exists, sets the stop flag, signals its event, waits up to 1000 ms, closes the thread and event handles, and returns; a null thread handle returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x00654780", "detail": "Sets DAT_00c53f80=1, SetEvent(DAT_00c53f7c), WaitForSingleObject(DAT_00c53f70, 1000), then CloseHandle on the thread and event. Caller SFile_Shutdown."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006548d0",
+      "size": 70,
+      "name": "SFile_NestedArchiveModeFlags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the archive critical section, returns a byte of mode bits copied from the global flags and forces bit 0 when those flags are clear and the nested-archive state allows it, then leaves the section; it has no failure return.",
+      "evidence": [{"kind": "store", "at": "0x006548d0", "detail": "EnterCriticalSection DAT_00c53ff0, folds DAT_00866534 bits 0 and 1, ORs 1 when flags are 0 and DAT_00c53fe0 is 0 or odd, then LeaveCriticalSection. Caller SFile_OpenNestedArchive."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00656a10",
+      "size": 56,
+      "name": "SFile_InitFileRec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the file-record header, initializes the critical section at offset 8, clears the later counters, and returns the same pointer; InitializeCriticalSection has no checked failure.",
+      "evidence": [{"kind": "store", "at": "0x00656a10", "detail": "Zeros fields 0, 1, 0x4a, 0x4b, 0x4c, 0x5c, and 0x5f and calls InitializeCriticalSection at param+8. Caller SFile_OpenFileRec."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657140",
+      "size": 35,
+      "name": "SFile_ReadFile_EnterLock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the critical section at the record plus 8 when the lock flag is clear and the record pointer is set, then stores 1 in the flag and returns; a null record skips the enter.",
+      "evidence": [{"kind": "store", "at": "0x00657140", "detail": "EnterCriticalSection(*param_1+8) only when param_1[1]==0 and *param_1!=0, then stores 1 into param_1[1]. Caller SFile_ReadFile."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657170",
+      "size": 35,
+      "name": "SFile_ReadFile_LeaveLock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Leaves the critical section at the record plus 8 when the lock flag is set and the record pointer is set, then stores 0 in the flag and returns; a null record skips the leave.",
+      "evidence": [{"kind": "store", "at": "0x00657170", "detail": "LeaveCriticalSection(*param_1+8) only when param_1[1]!=0 and *param_1!=0, then stores 0 into param_1[1]. Caller SFile_ReadFile."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657510",
+      "size": 60,
+      "name": "SFile_UnlinkRequestNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is set, splices the request out of its doubly linked list and clears both link fields, then returns; a null head is a no-op.",
+      "evidence": [{"kind": "store", "at": "0x00657510", "detail": "Same neighbor splice as the SCmd unlink, then stores 0 into both links. Callers REQUEST_ReleaseHeld, SFile_DrainRequests, and SFile_ReleaseArchiveFileRecs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657550",
+      "size": 60,
+      "name": "SFile_UnlinkServiceNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is set, splices the service-list node out of its doubly linked list and clears both link fields, then returns; a null head is a no-op.",
+      "evidence": [{"kind": "store", "at": "0x00657550", "detail": "Rewrites neighbor links and stores 0 into both fields. Callers EVENTREC_ServiceThread, SFile_Shutdown, and SFile_ReadFile."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657590",
+      "size": 40,
+      "name": "SFile_InitArchiveLocks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the two header dwords, initializes critical sections at offsets 8 and 32, and returns the same pointer; neither initialization is checked.",
+      "evidence": [{"kind": "store", "at": "0x00657590", "detail": "Stores 0 into fields 0 and 1, then InitializeCriticalSection at param+2 and param+8. Callers SFile_InsertOverlay, SFile_InsertArchiveByPriority, and SFile_OpenNestedArchive."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006575c0",
+      "size": 16,
+      "name": "REQUEST_ClearHeader",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in the first two fields of the request and returns; it has no error path.",
+      "evidence": [{"kind": "store", "at": "0x006575c0", "detail": "Writes 0 to *param_1 and param_1[1]. Only named caller is REQUEST_Alloc."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

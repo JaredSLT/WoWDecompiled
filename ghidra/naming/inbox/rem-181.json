@@ -1,0 +1,256 @@
+{
+  "batch": "rem-181",
+  "functions": [
+    {
+      "addr": "0x00746b5c",
+      "size": 155,
+      "name": "crt_CxxFrameHandler",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rejects a function info magic other than 0x19930520 through crt_inconsistency, returns the throw-info translator when flags lack 0x66 and that pointer is set, otherwise calls crt_CxxFindHandler or crt_FrameUnwindToState and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00746b5c", "detail": "Compares param_5 magic with 0x19930520 and record flags with 0x66; result is the translator, else FUN_00746bf7 or FUN_00746eb1, and the fall-through return is 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746bf7",
+      "size": 435,
+      "name": "crt_CxxFindHandler",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Validates the try state, reloads a C++ rethrow from per-thread slots 0x6c and 0x70, and on a type match calls crt_CxxCatchIt; a non-C++ record goes to crt_CxxFindForeignException, a failed search calls crt_DestructExceptionObject or crt_terminate, and a bad state calls crt_inconsistency.",
+      "evidence": [{"kind": "callee", "at": "0x00746bf7", "detail": "Magic -0x1f928c9d and 0x19930520 select FUN_00746f65 after crt_EH_TypeMatch; else FUN_00746daa; param_6 selects FUN_007472e9 or FUN_007473cc; bad ranges call FUN_00747445."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746daa",
+      "size": 170,
+      "name": "crt_CxxFindForeignException",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the per-thread translator slot 0x68 is set and FUN_00741a4c returns nonzero; otherwise walks try blocks and calls crt_CxxCatchIt only for an empty catch type, with no further result.",
+      "evidence": [{"kind": "callee", "at": "0x00746daa", "detail": "FUN_0040acbb slot 0x68 gates FUN_00741a4c; FUN_00741b77 supplies the try map and FUN_00746f65 runs when the type pointer is 0 or its name byte is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746eb1",
+      "size": 103,
+      "name": "crt_FrameUnwindToState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the unwind map from the frame state until the target state, calls __CallSettingFrame@12 with 0x103 for each nonzero action, stores the final state at frame+8, and calls crt_inconsistency if a state is out of range.",
+      "evidence": [{"kind": "callee", "at": "0x00746eb1", "detail": "Loop uses the map at param_3+8, __CallSettingFrame@12(action, frame, 0x103), then stores iVar2 to param_1+8; FUN_00747445 on a bad state."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746f65",
+      "size": 123,
+      "name": "crt_CxxCatchIt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the catch object with crt_BuildCatchObject when the type is nonzero, unwinds with crt_RtlUnwind_ClearUnwinding and crt_FrameUnwindToState, stores handler state plus one, and if crt_CallCatchBlock returns nonzero continues through TailcallAfterExceptionListSelfLoad.",
+      "evidence": [{"kind": "callee", "at": "0x00746f65", "detail": "FUN_00747125 when param_7 is nonzero; FUN_00741934; FUN_00746eb1; store to param_2+8; FUN_00746fe0 with 0x100; FUN_007418eb if that result is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746fe0",
+      "size": 165,
+      "name": "crt_CallCatchBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves the exception and context into per-thread slots 0x6c and 0x70, returns the value from crt_SEH_CallSettingFrame, and always runs crt_CallCatchBlock_Finally before restoring the previous exception list.",
+      "evidence": [{"kind": "callee", "at": "0x00746fe0", "detail": "FUN_0040acbb stores param_1 at +0x6c and param_3 at +0x70; returned value is FUN_007419d3; FUN_007470ad runs on the cleanup state."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007470ad",
+      "size": 78,
+      "name": "crt_CallCatchBlock_Finally",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Restores per-thread slots 0x6c and 0x70 from the saved frame, and when the record is a parameterless C++ exception and the nested flag is set calls __abnormal_termination and crt_DestructExceptionObject; otherwise it returns without that call.",
+      "evidence": [{"kind": "callee", "at": "0x007470ad", "detail": "FUN_0040acbb writes ebp-0x1c to +0x6c and ebp-0x20 to +0x70; magic -0x1f928c9d, count 3, and 0x19930520 gate __abnormal_termination and FUN_007472e9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747125",
+      "size": 440,
+      "name": "crt_BuildCatchObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without writing when the catch name or copy size is empty; otherwise AdjustPointer_MdispPdispVdisp plus Crt_Memmove_Alt or FUN_00741926 or FUN_0074192d copies the thrown object after the readable, writable, and code checks, and crt_inconsistency runs if a check fails.",
+      "evidence": [{"kind": "callee", "at": "0x00747125", "detail": "IsBadReadPtr_ReturnsTrueWhenReadable, IsBadWritePtr_ReturnsTrueWhenWritable, IsBadCodePtr_ReturnsTrueWhenGood, AdjustPointer_MdispPdispVdisp, and FUN_004100f0; failure calls FUN_00747445."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007472e9",
+      "size": 86,
+      "name": "crt_DestructExceptionObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after restoring the exception list when the thrown object or its destructor slot is zero; otherwise calls FUN_0074191f with the object and the destructor from throw info +0x1c and then restores the exception list.",
+      "evidence": [{"kind": "callee", "at": "0x007472e9", "detail": "Reads destructor from *(param_1+0x1c)+4 and calls FUN_0074191f(param_1+0x18, destructor) only when both are nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007473cc",
+      "size": 72,
+      "name": "crt_terminate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the per-thread handler at slot 0x60 when it is set, then calls crt_abort, which does not return; there is no separate success return.",
+      "evidence": [{"kind": "callee", "at": "0x007473cc", "detail": "FUN_0040acbb reads +0x60 and calls it under EH state 1, then FUN_007483a1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747418",
+      "size": 21,
+      "name": "crt_EhFunclet_CallAbort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the enclosing EH state to 0 and then to -1 and calls crt_abort, which does not return; it does not call the terminate handler.",
+      "evidence": [{"kind": "callee", "at": "0x00747418", "detail": "Stores 0 and then -1 at ebp-4 and calls FUN_007483a1 only."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074742d",
+      "size": 24,
+      "name": "crt_unexpected",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the per-thread handler at offset 100 when set, then the terminate handler at offset 0x60 when set, and finally calls crt_abort, which does not return.",
+      "evidence": [{"kind": "callee", "at": "0x0074742d", "detail": "FUN_0040acbb reads offset 100 and +0x60; both handlers are optional, and FUN_007483a1 follows."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747445",
+      "size": 61,
+      "name": "crt_inconsistency",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PTR_FUN_00876440 under EH state 1 when that hook is nonzero, then calls crt_terminate, which ends in crt_abort and does not return.",
+      "evidence": [{"kind": "callee", "at": "0x00747445", "detail": "Indirect call through PTR_FUN_00876440 when not zero, then FUN_007473cc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747486",
+      "size": 21,
+      "name": "crt_EhFunclet_CallTerminate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the enclosing EH state to 0 and then to -1 and calls crt_terminate, which calls crt_abort and does not return.",
+      "evidence": [{"kind": "callee", "at": "0x00747486", "detail": "Stores 0 and then -1 at ebp-4 and calls FUN_007473cc only."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747644",
+      "size": 147,
+      "name": "Crt_commit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 and stores errno 9 when the fd is out of range or not open; otherwise FlushFileBuffers on the handle from FUN_00746792 returns 0, or GetLastError is stored and the result is -1 with errno 9, and CRT_unlock_fhandle always runs.",
+      "evidence": [{"kind": "callee", "at": "0x00747644", "detail": "FlushFileBuffers on FUN_00746792; failure stores GetLastError via FUN_004104ef and 9 via FUN_004104e6; success returns 0 after CRT_unlock_fhandle."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007476d7",
+      "size": 23,
+      "name": "Crt_open_ShareMode40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the path, oflag, and final argument to Crt_sopen with share mode 0x40 and returns that fd or error; this wrapper has no separate failure path.",
+      "evidence": [{"kind": "callee", "at": "0x007476d7", "detail": "Single call FUN_007476ee(param_1, param_2, 0x40, param_3), and 007476ee is Crt_sopen."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747cc5",
+      "size": 41,
+      "name": "Crt_wgetdcwd_Lock12",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 0xc, returns the pointer from Crt_wgetdcwd for the caller drive, buffer, and length, then releases the lock with Crt_SetLocale_LeaveLock; the inner function supplies errno on failure.",
+      "evidence": [{"kind": "callee", "at": "0x00747cc5", "detail": "FUN_0040be60(0xc), result is FUN_00747cee(param_1, param_2, param_3), then FUN_0040bec1(0xc); 00747cee is Crt_wgetdcwd."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00748006",
+      "size": 23,
+      "name": "Crt_wopen_ShareMode40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the wide path, oflag, and final argument to Crt_wsopen with share mode 0x40 and returns that fd or error; this wrapper has no separate failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00748006", "detail": "Single call FUN_0074801d(param_1, param_2, 0x40, param_3), and 0074801d is Crt_wsopen."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007482ed",
+      "size": 70,
+      "name": "crt_CxxUnhandledExceptionFilter",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of crt_terminate when the record is a C++ exception with magic 0x19930520; otherwise returns the previous filter at DAT_00cf0830 when IsBadCodePtr_ReturnsTrueWhenGood accepts it, and returns 0 when that filter is absent.",
+      "evidence": [{"kind": "callee", "at": "0x007482ed", "detail": "Magic -0x1f928c9d, count 3, and 0x19930520 select FUN_007473cc; else DAT_00cf0830 after FUN_00748389, else 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007483a1",
+      "size": 23,
+      "name": "crt_abort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes runtime message 10, raises signal 0x16 through FUN_0040c248, and calls __exit with status 3, which does not return.",
+      "evidence": [{"kind": "callee", "at": "0x007483a1", "detail": "crt_emit_VCRuntimeLibrary_message(10), FUN_0040c248(0x16), then __exit(3)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007483b8",
+      "size": 89,
+      "name": "Crt_chsize_Locked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 and stores errno 9 when the fd is out of range or not open; otherwise locks the fd, returns the result of Crt_chsize, and unlocks with CRT_unlock_fhandle.",
+      "evidence": [{"kind": "callee", "at": "0x007483b8", "detail": "Open-fd test on DAT_00cf7500, FUN_0074687b, result is FUN_00748411, then CRT_unlock_fhandle; else FUN_004104e6 stores 9 and returns -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007494ee",
+      "size": 44,
+      "name": "D3DXPSGP_CallSlot48",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls D3DXPSGP_ApplyDisablePSGP with 1, forwards six arguments to PSGP table slot 48 at PTR_FUN_008765b8, and returns; there is no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x007494ee", "detail": "FUN_0074fb49(1) then PTR_FUN_008765b8, which is slot 48 from the table at PTR_FUN_008764f8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007495d1",
+      "size": 49,
+      "name": "D3DXPSGP_CallSlot49",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls D3DXPSGP_ApplyDisablePSGP with 1, forwards six arguments to PSGP table slot 49 at PTR_FUN_008765bc, and returns; there is no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x007495d1", "detail": "FUN_0074fb49(1) then PTR_FUN_008765bc, which is slot 49 from the table at PTR_FUN_008764f8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00749807",
+      "size": 44,
+      "name": "D3DXPSGP_CallSlot50",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls D3DXPSGP_ApplyDisablePSGP with 1, forwards six arguments to PSGP table slot 50 at PTR_FUN_008765c0, and returns; there is no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x00749807", "detail": "FUN_0074fb49(1) then PTR_FUN_008765c0, which is slot 50 from the table at PTR_FUN_008764f8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00749905",
+      "size": 44,
+      "name": "D3DXPSGP_CallSlot51",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls D3DXPSGP_ApplyDisablePSGP with 1, forwards six arguments to PSGP table slot 51 at PTR_FUN_008765c4, and returns; there is no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x00749905", "detail": "FUN_0074fb49(1) then PTR_FUN_008765c4, which is slot 51 from the table at PTR_FUN_008764f8."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

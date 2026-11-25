@@ -1,0 +1,406 @@
+{
+  "batch": "leafc-002",
+  "functions": [
+    {
+      "addr": "0x004100f0",
+      "size": 237,
+      "name": "Crt_Memmove_Alt",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Copies param_3 bytes from the source to the destination, walking backward when the destination overlaps the source and forward otherwise, and returns the destination pointer; there is no callee and no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004100f0",
+          "detail": "dword and tail-byte copies in both directions when ranges overlap; callers include OsNet::TcpFlushQueuedSend and Tga_AppendAlpha"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00410458",
+      "size": 27,
+      "name": "Crt_CallNewHandler",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the new-handler pointer is null, returns 0; otherwise calls that handler with the requested size and returns 1 only when the handler returns nonzero, else 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00410458",
+          "detail": "indirect call through DAT_00883af8; sole named caller __nh_malloc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041104f",
+      "size": 33,
+      "name": "Crt_Add12_StoreSumCarry",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Adds two unsigned dwords, stores the wrapped sum through the out pointer, and returns 1 when either addend is greater than the sum, otherwise 0; there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0041104f",
+          "detail": "sum stored to *param_3 and carry returned; named caller ___add_12"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004110ce",
+      "size": 46,
+      "name": "Crt_FormatLongDouble_Shl96",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Shifts a three-dword value left by one bit, propagating the high bit of each dword into the next, and returns nothing; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004110ce",
+          "detail": "three dwords rewritten as a 1-bit left shift; caller Crt_FormatLongDoubleDigits"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004110fc",
+      "size": 45,
+      "name": "Crt_FormatLongDouble_Shr96",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Shifts a three-dword value right by one bit, propagating the low bit of each higher dword into the next, and returns nothing; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004110fc",
+          "detail": "three dwords rewritten as a 1-bit right shift; caller Crt_FormatLongDoubleDigits"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004125d0",
+      "size": 62,
+      "name": "Crt_Strcspn",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a 256-bit set from the second string and returns the count of leading bytes of the first string that are not in that set, stopping at the first member or at NUL; there is no callee and no separate error return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004125d0",
+          "detail": "bitmap of the reject set and a leading-span count; callers Crt_SetLocaleCategory and luaO_chunkid"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00412610",
+      "size": 58,
+      "name": "Crt_Strpbrk",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a 256-bit set from the second string and returns the pointer to the first byte of the first string that is in that set, or NULL when none occurs before NUL; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00412610",
+          "detail": "returns the matching byte pointer or NULL; callers Crt_SetLocaleCategory and Lua_lstrlib_str_find"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00415769",
+      "size": 125,
+      "name": "GetProcAddressInternal_FindExportOrdinal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Binary-searches an export-name RVA table for the given string and returns the matching unsigned short from the parallel ordinal table, or 0xffff when the span is empty or the name is absent; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00415769",
+          "detail": "midpoint string compare then ordinal ushort or 0xffff; sole caller _GetProcAddressInternal@8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004157e6",
+      "size": 58,
+      "name": "GetProcAddressInternal_DataDirectory",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the PE data directory selected by the index, stores its size through the out pointer, and returns the image base plus the directory RVA; a null header, an index past the directory count, or a zero RVA stores 0 and returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004157e6",
+          "detail": "e_lfanew at +0x3c, count at +0x74, RVA and size at +0x78; sole caller _GetProcAddressInternal@8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00415820",
+      "size": 35,
+      "name": "Unicows_CompareStringEqual",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls CompareStringA with locale 0x409 and flags 1 on the two strings and returns true only when that call returns 2; any other result, including a failed compare, returns false.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00415820",
+          "detail": "CompareStringA(0x409, 1, ...) == 2; caller unicows_dll"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00417d70",
+      "size": 80,
+      "name": "CDataStore_PutU16At",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a 16-bit value at the given absolute offset, calling virtual +0xc when that offset is outside the current window, and returns this without advancing the write cursor; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00417d70",
+          "detail": "uint16 stored at offset and cursor unchanged; callers Grunt_SendRealmHello, Grunt_SendProveSession, Grunt_WriteLogonChallengeBody"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418070",
+      "size": 82,
+      "name": "CDataStore_AppendU8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends one byte at the write cursor, calls virtual +0xc when the window cannot hold that byte, advances the cursor by 1, and returns this; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00418070",
+          "detail": "one byte stored and cursor +1; callers include GameUI_SendDestroyCursorItem and SendMail"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418130",
+      "size": 85,
+      "name": "CDataStore_AppendU16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends one 16-bit value at the write cursor, calls virtual +0xc when the window cannot hold two bytes, advances the cursor by 2, and returns this; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00418130",
+          "detail": "uint16 stored and cursor +2; callers include Grunt_SendRealmHello and SpellTarget_WriteCastBlock"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418190",
+      "size": 83,
+      "name": "CDataStore_AppendU32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends one 32-bit value at the write cursor, calls virtual +0xc when the window cannot hold four bytes, advances the cursor by 4, and returns this; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00418190",
+          "detail": "dword stored and cursor +4; callers include InviteByName and GameUI_SendDestroyCursorItem"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004181f0",
+      "size": 83,
+      "name": "CDataStore_AppendU32_SendChat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends one 32-bit value at the write cursor, calls virtual +0xc when the window cannot hold four bytes, advances the cursor by 4, and returns this; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004181f0",
+          "detail": "dword stored and cursor +4; callers include SendChatMessage and PlaceAuctionBid"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004182b0",
+      "size": 83,
+      "name": "CDataStore_AppendU32_CmsgPing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends one 32-bit value at the write cursor, calls virtual +0xc when the window cannot hold four bytes, advances the cursor by 4, and returns this; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004182b0",
+          "detail": "dword stored and cursor +4; callers include NetClient_SendCmsgPing and Grunt_SendRealmHello"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418370",
+      "size": 90,
+      "name": "CDataStore_Append8_SendIgnoredGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends two dwords at the write cursor, calls virtual +0xc when the window cannot hold eight bytes, advances the cursor by 8, and returns this; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00418370",
+          "detail": "two dwords stored and cursor +8; callers include ChatFrame_SendIgnoredGuid and MailInfo_ReadMailList"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004183d0",
+      "size": 88,
+      "name": "CDataStore_AppendU32_SetRawPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends one 32-bit value at the write cursor, calls virtual +0xc when the window cannot hold four bytes, advances the cursor by 4, and returns this; the virtual result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004183d0",
+          "detail": "dword stored and cursor +4; callers include setrawpos, port, and Player_C_MinimapPingClick"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418db0",
+      "size": 123,
+      "name": "CDataStore_ReadU16_WorldPacket",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads one 16-bit value into the out pointer and advances the read cursor by 2, calling virtual +8 when the offset is outside the window; if fewer than two bytes remain or that call returns 0, it sets the cursor to size plus 1 and returns this without a store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00418db0",
+          "detail": "uint16 loaded and cursor +2, or cursor = size+1; callers include Player_C_WorldPacketSwitch and Spell_C_HandleSpellStart"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418e30",
+      "size": 121,
+      "name": "CDataStore_ReadU32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads one dword into the out pointer and advances the read cursor by 4, calling virtual +8 when the offset is outside the window; if fewer than four bytes remain or that call returns 0, it sets the cursor to size plus 1 and returns this without a store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00418e30",
+          "detail": "dword loaded and cursor +4, or cursor = size+1; callers include Chat_PrintTimePlayed and ObjectMgr_ReadLivingMove"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418fb0",
+      "size": 121,
+      "name": "CDataStore_ReadU32_ApplyValues",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads one dword into the out pointer and advances the read cursor by 4, calling virtual +8 when the offset is outside the window; if fewer than four bytes remain or that call returns 0, it sets the cursor to size plus 1 and returns this without a store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00418fb0",
+          "detail": "dword loaded and cursor +4, or cursor = size+1; callers include ObjectMgr_ApplyValuesUpdate and MovementInfo_ReadRecord"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419ac0",
+      "size": 136,
+      "name": "CDataStore_ReadSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the out pointer, then on success stores the address of the next count bytes and advances the read cursor by that count, calling virtual +8 when the span is outside the window; a short remainder or a zero return from that call sets the cursor to size plus 1 and returns this with the out pointer still zero.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00419ac0",
+          "detail": "out pointer set to the span or left 0, cursor advanced by count or set to size+1; callers include ObjectMgr_ReadLivingMove and ChatFrame_SmsgMessageChat"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419b80",
+      "size": 58,
+      "name": "CDataStore_DetachBuffer",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Copies the buffer pointer, the write size, and the allocation size through any non-null out pointers, stores zero into the buffer and allocation fields, calls virtual +0x18, and returns; a null out pointer skips that store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00419b80",
+          "detail": "fields +4 and +0xc cleared after optional copies of +4, +0x10, and +0xc; caller CDataStore::DetachInline"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041a660",
+      "size": 425,
+      "name": "OsClipboard_Utf16ToUtf8",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Encodes UTF-16, including surrogate pairs, into the byte buffer, writes the bytes consumed and the UTF-16 units consumed through the optional counters, and returns 0 after a NUL, a positive size when the next character does not fit, or -1 when the UTF-16 limit ends a character; a code point past 0x7fffffff is stored as U+FFFD.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0041a660",
+          "detail": "UTF-8 bytes written from UTF-16 units; callers OsClipboard_GetText and OsIME_ReadCandidatePage"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041aab0",
+      "size": 256,
+      "name": "KeyBinding_NextUtf8Codepoint",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Decodes one UTF-8 sequence, stores the byte count through the optional counter when it is non-null, and returns the code point; a null pointer, an empty string, or an early end returns 0xffffffff, and a lead or continuation that is not a valid UTF-8 byte returns 0x80000000.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0041aab0",
+          "detail": "lead-byte length and continuation mask; callers KeyBinding_MatchToken, Player_C_FilterChatLanguage, and Who_SendCmsgWho"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

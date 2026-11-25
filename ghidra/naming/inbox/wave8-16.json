@@ -1,0 +1,318 @@
+{
+  "batch": "wave8-16",
+  "functions": [
+    {
+      "addr": "0x004d1b60",
+      "size": 105,
+      "name": "Player_C_GuildRight8000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If the active player has a nonzero PLAYER_GUILDID and bit 0x8000 of DAT_00b726d0[PLAYER_GUILDRANK] is set, FUN_006f3810 pushes 1.0 and this returns 1; a failed lookup, a zero guild id, a rank of 10 or more, or a clear bit makes FUN_006f37f0 push nil and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "TheActivePlayerGetter of type 0x90 and TheTypedLookup assert through Player_C.h before the guild-id test."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is index 0x0BF at descriptor +0xc, and PLAYER_GUILDRANK is index 0x0C0 at descriptor +0x10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1bd0",
+      "size": 106,
+      "name": "Player_C_GuildRight4000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If the active player has a nonzero PLAYER_GUILDID and DAT_00b726d0[PLAYER_GUILDRANK] has bit 0x4000 set, FUN_006f3810 pushes 1.0 and this returns 1; a failed lookup, a zero guild id, a rank of 10 or more, or a clear bit makes FUN_006f37f0 push nil and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h, then the rights word is masked with 0x4000."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is descriptor +0xc and PLAYER_GUILDRANK is descriptor +0x10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1c40",
+      "size": 108,
+      "name": "Player_C_GuildRight10000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If the active player has a nonzero PLAYER_GUILDID and DAT_00b726d0[PLAYER_GUILDRANK] has bit 0x10000 set, FUN_006f3810 pushes 1.0 and this returns 1; a failed lookup, a zero guild id, a rank of 10 or more, or a clear bit makes FUN_006f37f0 push nil and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h, then the rights word is masked with 0x10000."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is descriptor +0xc and PLAYER_GUILDRANK is descriptor +0x10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1fe0",
+      "size": 140,
+      "name": "Player_C_SelectedGuildRankFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes one value for each of the 13 masks at DAT_00849670 against the selected rank in DAT_0084966c, using FUN_006f3810 for 1.0 when the player has a guild and the bit is set and FUN_006f37f0 for nil otherwise, and returns 13; a rank of 10 or more forces a zero mask so every value is nil.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d1fe0", "detail": "The loop steps 8 bytes while the index is below 0x68 and returns 0xd, reading DAT_0084966c and DAT_00b726d0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "A zero PLAYER_GUILDID at descriptor +0xc makes every push nil."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d2cb0",
+      "size": 531,
+      "name": "Player_C_RebuildSkillList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears the skill counters and appends PLAYER_SKILL_INFO rows whose SkillLine entry and FUN_006ddf90 record pass the category and flag tests, then FUN_004d2ed0 finishes the list; a failed player lookup returns before FUN_004d2ed0.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h, then the walk steps 0xc through 0x600 skill bytes."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_SKILL_INFO_1_1 is index 0x2CE, 384 two-short slots, at descriptor byte 0x848."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d32d0",
+      "size": 427,
+      "name": "Player_C_AddSkillUpRank",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the list index is in range, the skill row exists, and the pending rank plus current is below the max and DAT_00b731d0 plus the cost from FUN_006de110 fits in PLAYER_CHARACTER_POINTS2, it increments that rank and the spent total and calls FUN_00703e50; otherwise it returns with no change.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d32d0", "detail": "FUN_005ea3f0 finds the skill slot, FUN_006de110 returns the cost, and FUN_00703e50 runs only after the point check."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_CHARACTER_POINTS2 is index 0x44F at descriptor +0xe4c, and the skill current and max ushorts sit at +0x84c and +0x84e."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d3480",
+      "size": 292,
+      "name": "Player_C_RemoveSkillUpRank",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the list index is in range, the skill row exists, and the pending rank is nonzero, FUN_006de110 supplies the cost, the rank and DAT_00b731d0 decrease, and FUN_00703e50 runs; an out-of-range index, a missing player or row, or a zero rank returns with no change.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d3480", "detail": "The pending dword at the skill entry +0x10 is decremented only after FUN_006ddf90 and FUN_006de110 both hit."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The skill id compared with SkillLine.dbc is the ushort at PLAYER_SKILL_INFO, descriptor +0x848."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d3cb0",
+      "size": 142,
+      "name": "Player_C_SkillPointsLeft",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "FUN_006f3810 pushes PLAYER_CHARACTER_POINTS2 minus DAT_00b731d0 for the active player, or the negation of DAT_00b731d0 otherwise, and this returns 1; a failed lookup pushes 0 through FUN_006f3810 and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and the guid is compared with TheActivePlayerGetter before the point read."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_CHARACTER_POINTS2 is index 0x44F at descriptor byte 0xe4c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d5430",
+      "size": 440,
+      "name": "Player_C_RebuildFactionList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Requires a player, then walks Faction.dbc by 0x94 from the end, keeps rows whose race and class masks match UNIT_FIELD_BYTES_0, and FUN_004d5c20, a sentinel header, FUN_004d6400, and FUN_004d5c40 finish the list; a failed lookup returns before those callees.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-dbc.md", "detail": "Faction.dbc rows are 148 bytes, which is the 0x94 stride used from DAT_00c0dd48."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_0 is index 0x024, race then class, at view +0x78 and +0x79."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d5760",
+      "size": 569,
+      "name": "Player_C_OnFactionStanding",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Reads a standing count and pairs, updates faction flags, calls FUN_0062c670 when the standing id changes, allocates 0x90 bytes with FUN_006462e0 when standing rose, may call FUN_004de510, and FUN_00703e50 runs before return 1; a zero count skips the pair loop and still returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ReputationInfo.cpp", "detail": "FUN_006462e0 allocates 0x90 bytes with ReputationInfo.cpp at line 0x132 when standing rose."},
+        {"kind": "assert", "at": "0x004d5760", "detail": "FUN_00418eb0 reads the count and two FUN_00418e30 calls read each faction index and standing before FUN_0062c670."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d59a0",
+      "size": 204,
+      "name": "Player_C_ReadForcedReactions",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "FUN_00418eb0 reads a count, FUN_004d7150 grows the pair table when the count exceeds the stored capacity, two FUN_00418e30 calls store each 8-byte pair, and FUN_00606e20 runs if a player exists, then this returns 1; a zero count skips the reads and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d59a0", "detail": "Each pair is two FUN_00418e30 reads into DAT_00b73698 at stride 8, after FUN_004d7150 grows the table."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "A successful player lookup asserts through Player_C.h and then calls FUN_00606e20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d5fd0",
+      "size": 283,
+      "name": "Player_C_SendFactionAtWar",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If FUN_004d5600 returns a faction id in 0..63 and the clear-war standing is above -3001, writes opcode 0x125, the id, and the flag, and TheSendFanIn sends it; an out-of-range id, a standing at or below -3001 while clearing war, or FUN_00496720(0x1a1) on UNIT_FIELD_FLAGS bit 0x13 returns without sending.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d5fd0", "detail": "FUN_00418190 writes 0x125 and the faction id, FUN_00418070 writes the flag byte, and TheSendFanIn sends the store."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_SET_FACTION_ATWAR is opcode 0x0125, a faction id and the flag byte."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6240",
+      "size": 161,
+      "name": "Player_C_SendWatchedFaction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If FUN_004d5600's faction id differs from PLAYER_FIELD_WATCHED_FACTION_INDEX, writes opcode 0x318 and that id and TheSendFanIn sends it; a missing player or an equal index returns without writing the opcode.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d6240", "detail": "FUN_00418190 writes 0x318 and the id from FUN_004d5600 only when it differs from descriptor +0x10c4."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_SET_WATCHED_FACTION is opcode 0x0318, one faction id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d62f0",
+      "size": 64,
+      "name": "Player_C_IsWatchedFaction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the player exists and PLAYER_FIELD_WATCHED_FACTION_INDEX equals the id from FUN_004d5600, and returns 0 when the lookup fails or the stored index differs.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d62f0", "detail": "The compare is descriptor +0x10c4 against the id FUN_004d5600 returns, and both failure paths return 0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_WATCHED_FACTION_INDEX is index 0x4ED."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6820",
+      "size": 296,
+      "name": "Player_C_FactionRowBar",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the player exists and FUN_004d5620 returns a Faction row id, FUN_006f3890 pushes the name and FUN_006f3810 pushes standing+1, the bar bounds, and FUN_004d6370's value, returning 5; a missing player or row makes FUN_006f37f0 push nil and four FUN_006f3810 calls still return 5.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d6820", "detail": "Both paths return 5, and the hit path uses DAT_0080928c and DAT_00809290 indexed by the standing id from FUN_004d63a0."},
+        {"kind": "wiki", "at": "tables.md", "detail": "Faction.dbc begins with the faction id; this accepts the id only when it is within DAT_00c0dd54 and DAT_00c0dd50 has a row."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d7c60",
+      "size": 217,
+      "name": "Player_C_TrainerSpellSkill",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Scans the spell's three effects for 0x24 or 0x39 and returns FUN_0060c920 of that effect's spell, or of the spell itself when neither matches; a spell id outside Spell.dbc, a null row, or a failed player or effect-0x39 object lookup returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ClassTrainerFrame.cpp", "detail": "The assert file is ClassTrainerFrame.cpp, and the spell row is taken from DAT_00c0d788."},
+        {"kind": "assert", "at": "0x004d7c60", "detail": "Effect 0x39 retargets TheTypedLookup to type 0x151, and the returned value is always FUN_0060c920 or 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d7d40",
+      "size": 1733,
+      "name": "Player_C_RefreshTrainerList",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Marks each trainer service from effects 0x24, 0x2c, and 0x39 and whether FUN_0060c740 or FUN_0060c8d0 knows the spell, recounts skill-line buckets, then calls FUN_004d8410 and FUN_00703e50; a zero trainer guid or a failed player lookup returns before those two.",
+      "evidence": [
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ClassTrainerFrame.cpp", "detail": "The service walk asserts through ClassTrainerFrame.cpp and stores the status byte at record +0x30."},
+        {"kind": "wiki", "at": "town.md", "detail": "Trainer spell state is 0 green, 1 red, and 2 grey, matching the status byte this recounts."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8cf0",
+      "size": 90,
+      "name": "Player_C_SendTrainerList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "On a player hit, copies the object guid and hands it to FUN_005df680, which writes opcode 0x1b0, and this returns 0; a failed lookup returns 0 without calling FUN_005df680.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d8cf0", "detail": "The only result-changing callee is FUN_005df680 on the copied guid, and both paths return 0."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_TRAINER_LIST is opcode 0x01B0 and carries the trainer guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d96e0",
+      "size": 579,
+      "name": "GetTrainerServiceAbilityReq",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "If either script argument is missing, FUN_006f4940 pushes the usage string and this returns 0; otherwise it copies or formats the required spell name, pushes that string or nil, pushes 1.0 or nil for whether the spell is known, and returns 2.",
+      "evidence": [
+        {"kind": "string", "at": "Usage: GetTrainerServiceAbilityReq(index)", "detail": "FUN_006f4940 pushes this usage string and the function returns 0 when a script argument is missing."},
+        {"kind": "string", "at": "%s (%s)", "detail": "FUN_0064a7f0 formats the required spell with this pattern when the locstring at spell +0x204 is nonempty."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dbce0",
+      "size": 805,
+      "name": "TaxiMap_AppendPath4",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns immediately when the node's mount display fails the race-faction test; otherwise FUN_004dbbd0 adds distance and FUN_006462e0 allocates hop-count times 4 for a new shorter path, or FUN_00646430 frees the old one first, then this copies the hops and recurses through FUN_004dbad0.",
+      "evidence": [
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TaxiMapFrame.cpp", "detail": "FUN_006462e0 allocates the hop count times 4 with TaxiMapFrame.cpp at lines 0x1c4 and 0x1a7."},
+        {"kind": "string", "at": "delete[]", "detail": "FUN_00646430 frees the previous path with delete[] before the shorter path is allocated."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dc3d0",
+      "size": 259,
+      "name": "Player_C_TaxiNodeCopper",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the rounded matrix cost at record +0xc, or the known-node cost, times one minus the discount from FUN_00612b80; a failed player lookup, a failed flight-master lookup of type 0x25a, or no matrix row and an unknown node returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TaxiMapFrame.cpp", "detail": "The cost function asserts through TaxiMapFrame.cpp and scales the copper by one minus FUN_00612b80."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "TaxiPath columns are id, from node, to node, and cost, and this reads that cost dword at the matrix record +0xc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dc8d0",
+      "size": 249,
+      "name": "Player_C_ActivateTaxiNode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "For an in-range node, FUN_00496720(0xb2) runs when the mount display is positive, FUN_00496720(0xaa) runs on the current node, FUN_005ed0a0 runs when FUN_004dbad0 links the node, FUN_005ed130 runs for a known path, and otherwise FUN_00496720(0xab) runs; an index at or above the node count returns first.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004dc8d0", "detail": "The mount test reads view +0x1fc, and the two send callees are FUN_005ed0a0 and FUN_005ed130."},
+        {"kind": "wiki", "at": "services.md", "detail": "FUN_005ed0a0 writes CMSG_ACTIVATETAXI 0x01AD and FUN_005ed130 writes CMSG_ACTIVATETAXIEXPRESS 0x0312."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004de510",
+      "size": 913,
+      "name": "Player_C_RebuildQuestLog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "A zero argument calls FUN_00703e50 and returns; otherwise, unless DAT_00bb7498 is set or the player lookup fails, it rebuilds PLAYER_QUEST_LOG through FUN_00562a40, sorts with FUN_0073f727, drops missing watches with FUN_004dee00, calls FUN_00703e50, and if the timer passed writes opcode 0x1ce for TheSendFanIn.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x004de510 rebuilds the quest log, calls 0x00703e50 with event 0x134 on a zero argument, and one path sends opcode 0x01ce."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_QUEST_LOG_1_1 is index 0x0C6, at descriptor +0x28, and the walk steps 0xc through 0xf0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df070",
+      "size": 108,
+      "name": "Player_C_SendQuestSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If DAT_00bb7484 matches a quest-log row, passes that row's stored slot to FUN_005eaf40 and clears the id; a zero id, a failed player lookup, or no matching row returns without calling FUN_005eaf40.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004df070", "detail": "The scan walks DAT_00bb71c0 by 4 dwords up to index 0x27 and hands DAT_00bb71c4 of the match to FUN_005eaf40."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "FUN_005eaf40 is the writer for opcode 0x0194 and one byte."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

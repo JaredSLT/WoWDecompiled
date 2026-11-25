@@ -1,0 +1,8 @@
+
+void __fastcall Lvm_SendGetItemCount(int param_1)
+
+{
+  SendMessageA(*(HWND *)(param_1 + 0x14),0x1004,0,0);
+  return;
+}
+

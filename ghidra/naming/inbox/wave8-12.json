@@ -1,0 +1,321 @@
+{
+  "batch": "wave8-12",
+  "functions": [
+    {
+      "addr": "0x0048ae90",
+      "size": 88,
+      "name": "Player_HasBagFamily9",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after pushing 1 when the player exists and 0x006223a0 finds an item whose bag family is 9 under slot mask 0x4f, and pushes nil through 0x006f37f0 when the player is missing or that search returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048ae90", "detail": "A nonzero 0x006223a0(9, 0x4f) pushes 1.0 through 0x006f3810; otherwise 0x006f37f0 pushes nil, and the function returns 1."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "0x005da050, compared by the 0x006223d0 predicate, returns the bag-family dword at item-cache +0x1d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048b520",
+      "size": 127,
+      "name": "Player_PushChrClassesPlus8",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after pushing the ChrClasses dword at row +8 plus 1 for the class byte at view +0x79, or 0 when the player is missing, the class index is above 0x00c0def8, or the row is null.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048b520", "detail": "The class byte at view +0x79 indexes 0x00c0def4, and 0x006f3810 pushes the int at row +8 plus 1, or 0 on a miss."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0x79 is byte 1 of UNIT_FIELD_BYTES_0, the class."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048b920",
+      "size": 69,
+      "name": "Player_C_ToggleSitStand",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x005ed430 sends CMSG_STANDSTATECHANGE 0x101 with sit value 1 when the stand byte at view +0x210 is 0, or with stand value 0 otherwise; a missing player returns 0, and the callee returns before the send when the unit is not local, casting, dead, or blocked.",
+      "evidence": [
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_STANDSTATECHANGE is opcode 0x101, and 0 is stand while 1 is sit."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 is index 0x8A, so view +0x210 is that field and its low byte is the stand state."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048c9a0",
+      "size": 41,
+      "name": "Player_C_QueryGMTicket",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005efbb0 writes empty opcode 0x211 and calls TheSendFanIn when the player exists, and returns 0 without that send when the lookup misses.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048c9a0", "detail": "The player lookup gates the call to 0x005efbb0, which writes opcode 0x211 and calls TheSendFanIn."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Opcode 0x212, the reply beside this empty 0x211 query, fires UPDATE_TICKET, event 0x18a."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048cb70",
+      "size": 41,
+      "name": "Player_C_DeleteGMTicket",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005efc20 writes empty opcode 0x217 and calls TheSendFanIn when the player exists, and returns 0 without that send when the lookup misses.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048cb70", "detail": "The player lookup gates the call to 0x005efc20, which writes opcode 0x217 and calls TheSendFanIn."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "The 0x218 reply in 0x005e38c0 fires UPDATE_TICKET when the result dword is 9 and otherwise posts an error."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d0c0",
+      "size": 84,
+      "name": "Player_C_AcceptSpiritHealer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005df730 with a zero guid, which sends opcode 0x21c when PLAYER_FLAGS bit 4 is set and the healer is in range, and returns 0 without that call when the player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048d0c0", "detail": "A resolved player passes a zero qword to 0x005df730 and the function returns 0."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_SPIRIT_HEALER_ACTIVATE is opcode 0x21c, the zero-guid send inside 0x005df730."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d120",
+      "size": 80,
+      "name": "Player_C_IsSpiritHealerNear",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after pushing 1 when the player exists and 0x005df8c0 reports the stored spirit healer in range, and pushes nil when the player is missing or that distance test returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048d120", "detail": "A nonzero 0x005df8c0 pushes 1.0 through 0x006f3810; otherwise 0x006f37f0 pushes nil, and the function returns 1."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "0x006f3810 pushes a number and 0x006f37f0 pushes nil."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d170",
+      "size": 80,
+      "name": "Player_C_IsTalentWipeNear",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after pushing 1 when the player exists and 0x005dfb10 reports the talent-wipe trainer in range, and pushes nil when the player is missing or that distance test returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048d170", "detail": "A nonzero 0x005dfb10 pushes 1.0 through 0x006f3810; otherwise 0x006f37f0 pushes nil, and the function returns 1."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfb10 is the distance test for the trainer guid that 0x005df980 uses when it writes opcode 0x2aa."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d1c0",
+      "size": 80,
+      "name": "Player_C_IsPetUnlearnNear",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after pushing 1 when the player exists and 0x005dfd30 reports the pet-unlearn trainer in range, and pushes nil when the player is missing or that distance test returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048d1c0", "detail": "A nonzero 0x005dfd30 pushes 1.0 through 0x006f3810; otherwise 0x006f37f0 pushes nil, and the function returns 1."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfd30 is the distance test for the trainer guid that 0x005dfba0 uses when it writes opcode 0x2f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d210",
+      "size": 80,
+      "name": "Player_C_IsBinderNear",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after pushing 1 when the player exists and 0x005dff50 reports the binder in range, and pushes nil when the player is missing or that distance test returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048d210", "detail": "A nonzero 0x005dff50 pushes 1.0 through 0x006f3810; otherwise 0x006f37f0 pushes nil, and the function returns 1."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dff50 is the distance test for the innkeeper guid that 0x005dfdc0 uses when it writes opcode 0x1b5."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d350",
+      "size": 155,
+      "name": "Player_GetRestState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 3 after pushing the Exhaustion id, a name string, and the float at row +8 for the rest byte at cache +0x1b, or three nils when the player is missing, the byte is above 0x00c0dd7c, or the row is null.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048d350", "detail": "The byte at cache +0x1b indexes 0x00c0dd78, then 0x006f3810, 0x006f3890, and 0x006f3810 push the id, a string, and the float at +8."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_BYTES_2 byte 3, cache +0x1b, is the rest state."},
+        {"kind": "wiki", "at": "re4-names.md", "detail": "The image string GetRestState is at 0x0083e7d4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d3f0",
+      "size": 189,
+      "name": "Player_GetXPExhaustion",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after pushing PLAYER_REST_STATE_EXPERIENCE at cache +0xf6c times the Exhaustion index-1 float when the rest byte is 1, using 0 when the guid is not the active player, and pushes nil when the player is missing or that byte is not 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048d3f0", "detail": "Rest byte cache +0x1b must be 1; the product uses the uint at cache +0xf6c only when the object guid equals TheActivePlayerGetter."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_REST_STATE_EXPERIENCE is index 0x497, player-block offset 0xf6c, and byte 3 of PLAYER_BYTES_2 is the rest state."},
+        {"kind": "wiki", "at": "re5-bytes.md", "detail": "0x0048d3f0 takes the long path only when the byte at cache +0x1b equals 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d540",
+      "size": 437,
+      "name": "Player_GetZonePVPInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 3 after pushing a friendly, hostile, or contested word, the FactionGroup name matched to the area mask at +0x50, and 1 when the AreaTable flag byte at +0x10 has its high bit set, or nil and nil plus that same flag when the area, player, faction template, or 0x0088272c gate fails.",
+      "evidence": [
+        {"kind": "string", "at": "friendly", "detail": "The function references friendly, hostile, and contested, and 0x006f3890 pushes the zone word before the FactionGroup walk."},
+        {"kind": "string", "at": "hostile", "detail": "hostile is the second zone word referenced by this function."},
+        {"kind": "string", "at": "contested", "detail": "contested is the third zone word referenced by this function."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048dc40",
+      "size": 85,
+      "name": "Player_C_AcceptTalentWipe",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005df980 with a zero guid and a zero cost flag, which sends opcode 0x2aa when the trainer is in range and coinage covers the cost, and returns 0 without that call when the player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048dc40", "detail": "A resolved player passes a zero qword and 0 to 0x005df980 and the function returns 0."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005df980 writes opcode 0x2aa from the talent-wipe trainer guid when that guid is zero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048dca0",
+      "size": 85,
+      "name": "Player_C_AcceptPetUnlearn",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005dfba0 with a zero guid and a zero cost flag, which sends opcode 0x2f0 when the trainer is in range and coinage covers the cost, and returns 0 without that call when the player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048dca0", "detail": "A resolved player passes a zero qword and 0 to 0x005dfba0 and the function returns 0."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfba0 writes opcode 0x2f0 from the pet-unlearn trainer guid when that guid is zero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048dd00",
+      "size": 84,
+      "name": "Player_C_AcceptBinder",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005dfdc0 with a zero guid, which sends opcode 0x1b5 when the innkeeper is in range, and returns 0 without that call when the player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048dd00", "detail": "A resolved player passes a zero qword to 0x005dfdc0 and the function returns 0."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfdc0 writes opcode 0x1b5 from the binder guid when that guid is zero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048dd60",
+      "size": 88,
+      "name": "Player_ShowingHelm",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after pushing 1 when PLAYER_FLAGS bit 10 at cache +8 is clear, so the helm is shown, and pushes nil when the player is missing or that hide bit is set.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048dd60", "detail": "Bit 10 clear in the dword at cache +8 pushes 1.0; otherwise 0x006f37f0 pushes nil, and the function returns 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player field block starts at 0x0BC, so cache +8 is PLAYER_FLAGS."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048ddc0",
+      "size": 88,
+      "name": "Player_ShowingCloak",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after pushing 1 when PLAYER_FLAGS bit 11 at cache +8 is clear, so the cloak is shown, and pushes nil when the player is missing or that hide bit is set.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048ddc0", "detail": "Bit 11 clear in the dword at cache +8 pushes 1.0; otherwise 0x006f37f0 pushes nil, and the function returns 1."},
+        {"kind": "wiki", "at": "re-sim.md", "detail": "Equipment index 0xe, the bit-11 partner of this test, is the cloak body slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048de20",
+      "size": 77,
+      "name": "Player_ShowHelm",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005ee660 when script argument 1 is true, applying equipment display 0 and sending opcode 0x2b9 if PLAYER_FLAGS bit 10 is set, or after 0x005ee740 when the argument is false, clearing that display and sending 0x2b9 if the bit is clear; a missing player returns 0 without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048de20", "detail": "0x006f1c10(1) selects 0x005ee660 or 0x005ee740, and both send opcode 0x2b9 only when the helm hide bit disagrees with the requested display."},
+        {"kind": "wiki", "at": "town.md", "detail": "Wire equipment slot 0 is the head, the display 0x005ee740 clears through 0x00478bd0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048de70",
+      "size": 77,
+      "name": "Player_ShowCloak",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005ee7f0 when script argument 1 is true, applying equipment display 0xe and sending opcode 0x2ba if PLAYER_FLAGS bit 11 is set, or after 0x005ee8d0 when the argument is false, clearing the cloak and sending 0x2ba if the bit is clear; a missing player returns 0 without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048de70", "detail": "0x006f1c10(1) selects 0x005ee7f0 or 0x005ee8d0, and both send opcode 0x2ba only when the cloak hide bit disagrees with the requested display."},
+        {"kind": "wiki", "at": "re-sim.md", "detail": "0x00478bd0 maps equipment index 0xe to body slot 10, the cloak."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048eb70",
+      "size": 104,
+      "name": "Player_PlayerFlagsBit12",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Returns 1 after pushing 1 when PLAYER_FLAGS bit 12 at cache +8 is set, and pushes nil when the player is missing or that bit is clear.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048eb70", "detail": "Bit 12 of the dword at cache +8 must be set or 0x006f37f0 pushes nil; a set bit pushes 1 through 0x006f3810 and the function returns 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player field block starts at 0x0BC, so cache +8 is PLAYER_FLAGS."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048ebe0",
+      "size": 104,
+      "name": "Player_PlayerFlagsBit13",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Returns 1 after pushing 1 when PLAYER_FLAGS bit 13 at cache +8 is set, and pushes nil when the player is missing or that bit is clear.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048ebe0", "detail": "Bit 13 of the dword at cache +8 must be set or 0x006f37f0 pushes nil; a set bit pushes 1 through 0x006f3810 and the function returns 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player field block starts at 0x0BC, so cache +8 is PLAYER_FLAGS."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048ecd0",
+      "size": 240,
+      "name": "Player_C_StartCinematicSequence",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the CinematicSequences row for the id and its first camera, plays the row sound through 0x00458990 unless EnableMusic is present and clear, calls 0x004603b0 when music is already disabled, sets 0x00b4e310, and when the player exists starts the fade through 0x004c0d10; an out-of-range id keeps a null sequence and still runs that fade.",
+      "evidence": [
+        {"kind": "string", "at": "EnableMusic", "detail": "0x0063de30 looks up EnableMusic, and the sound play is skipped only when that node exists and the dword at +0x28 is 0."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "CinematicSequences is an id, a sound id, and eight camera ids, so row +8 is the first camera, stored from 0x00c0deb8 into 0x00b4e270 through the CinematicCamera index."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048f200",
+      "size": 396,
+      "name": "Player_C_ReleaseLoot",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns at once when the loot guid at 0x00b71b48 is zero; otherwise it can present the window through 0x004c1fa0, post message 0x87, clear an item, send CMSG_LOOT_RELEASE 0x15f and that guid through TheSendFanIn, close the frame with 0x004c1cb0, clear a dead unit target, and play the cursor-drop sound when 0x00b4d900 is 6.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The loot-guid path writes opcode 0x15f through 0x00418190, the guid through 0x00418370, and then calls TheSendFanIn."},
+        {"kind": "wiki", "at": "combat.md", "detail": "CMSG_LOOT_RELEASE is opcode 0x15f and carries the loot guid."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,304 @@
+{
+  "batch": "wave10-17",
+  "functions": [
+    {
+      "addr": "0x005145e0",
+      "size": 61,
+      "name": "InputControl_MouseTurnAllowed",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns false when 0x005145b0 returns 0 or input bit 0x1 is clear, and otherwise returns whether the virtual at plus 0xa4 returned 0; either failed gate returns before that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005145e0", "detail": "The bool is false unless 0x005145b0 is nonzero and bit 0x1 of the dword at plus 4 is set, and then it is true only when virtual plus 0xa4 returns 0."},
+        {"kind": "wiki", "at": "ui.md", "detail": "Mouse-turn is input bit 0x1, the bit this gate requires before the virtual call."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514da0",
+      "size": 221,
+      "name": "InputControl_ApplyForward",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Scores autorun 0x1000, forward 0x10, both mouse bits, and back 0x20, then starts that axis through 0x0060dc60 with 1 or 0 and sets latch 0x10000, or stops through 0x0060dc90 when the score is 0; a latched backward axis returns when wire bit 0x1 is clear, a latched forward axis returns when wire bit 0x2 is clear, and a nonzero score also calls 0x0060be30 and CLEARED_AFK.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00514da0", "detail": "A zero score with latch 0x10000 calls 0x0060dc90 and clears the latch; any other nonzero score calls 0x0060dc60 and sets the latch."},
+        {"kind": "wiki", "at": "ui.md", "detail": "Forward is input 0x10, back is 0x20, autorun is 0x1000, and autorun folds into the forward axis."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514e80",
+      "size": 205,
+      "name": "InputControl_ApplyStrafe",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Scores strafe-left 0x40 and held mouse-turn plus turn-left 0x100 against strafe-right 0x80 and turn-right 0x200, then starts that axis through 0x0060dcb0 with 1 or 0 and sets latch 0x20000, or stops through 0x0060dce0 when the score is 0; a set latch returns before another start, and a nonzero score also calls 0x0060be30 and CLEARED_AFK.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00514e80", "detail": "Bit 0x40 and the mouse-turn plus 0x100 pair raise the score, bit 0x80 and mouse-turn plus 0x200 lower it, and latch 0x20000 blocks a second start."},
+        {"kind": "wiki", "at": "ui.md", "detail": "Strafe is input 0x40 and 0x80, and held mouselook turns the turn keys into strafe."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514f50",
+      "size": 188,
+      "name": "InputControl_ApplyTurn",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "When mouse-turn bit 0x1 is clear, scores turn-left 0x100 against turn-right 0x200, starts that axis through 0x0060dd00 with 1 or 0, and sets latch 0x40000, or stops through 0x0060dd80 when the axis is idle and the latch is set; a set latch returns before another start, and a live axis also calls 0x0060be30 and CLEARED_AFK.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00514f50", "detail": "Bit 0x1 skips the start, a nonzero score calls 0x0060dd00 and sets latch 0x40000, and an idle latched axis calls 0x0060dd80."},
+        {"kind": "wiki", "at": "ui.md", "detail": "Turn left is input 0x100 and turn right is input 0x200."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00515010",
+      "size": 116,
+      "name": "InputControl_ApplyPitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "When mouse-turn bit 0x1 is clear, scores pitch-up 0x400 against pitch-down 0x800, starts that axis through 0x0060dda0 with 1 or 0 and sets latch 0x80000, or stops through 0x0060ddd0 when the score is 0 and the latch is set; bit 0x1 returns immediately, and a latched pitch in the same direction returns without another start.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00515010", "detail": "Bit 0x1 returns before the score, a new pitch calls 0x0060dda0 and sets latch 0x80000, and an idle latched pitch calls 0x0060ddd0."},
+        {"kind": "wiki", "at": "ui.md", "detail": "Pitch up is input 0x400 and pitch down is input 0x800."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051dce0",
+      "size": 145,
+      "name": "AddOn_SavePub",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Formats Interface\\AddOns\\%s from the name at plus 0x14, creates that directory through 0x0042a960 when 0x0042a500 reports it is not a directory, appends \\%s.pub, and writes the record through 0x0051dd80; the directory result is ignored and the function returns nothing.",
+      "evidence": [
+        {"kind": "string", "at": "Interface\\AddOns\\%s", "detail": "The name at plus 0x14 is formatted into Interface\\AddOns\\%s before the directory test."},
+        {"kind": "string", "at": "\\%s.pub", "detail": "The same name is appended as \\%s.pub, and 0x0051dd80 then receives the bytes at plus 0xc2."},
+        {"kind": "wiki", "at": "re6-addon.md", "detail": "The .pub body kept by the loader is one flag byte plus 256 bytes, which is what the following write emits."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051dd80",
+      "size": 90,
+      "name": "AddOn_WritePubBytes",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Opens the caller path through 0x0042a460 and, when the handle is not -1, writes one byte and 0x100 bytes through 0x0042a5d0 and closes the handle through 0x0042a4d0; an open result of -1 returns without a write.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0051dd80", "detail": "The two 0x0042a5d0 calls pass lengths 1 and 0x100, and 0x0042a4d0 runs only after an open other than -1."},
+        {"kind": "wiki", "at": "re6-addon.md", "detail": "A kept .pub file is 0x101 bytes, the one flag byte plus the 256 bytes written here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051dde0",
+      "size": 61,
+      "name": "AddOn_SaveUrl",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Formats Interface\\AddOns\\%s\\%s.url from the name at plus 0x14 twice and calls 0x0051de20, then returns nothing; this function does not test that call.",
+      "evidence": [
+        {"kind": "string", "at": "Interface\\AddOns\\%s\\%s.url", "detail": "Both format arguments are the name pointer at plus 0x14, and the only following call is 0x0051de20."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x0051dde0 pushes Interface\\AddOns\\%s\\%s.url while the addon-info walk is storing the URL text."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051de20",
+      "size": 133,
+      "name": "AddOn_WriteUrlShortcut",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Deletes the path through 0x0042a910 when the URL is null or empty, and otherwise opens it through 0x0042a460, writes the formatted shortcut through 0x0042a5d0, and closes it through 0x0042a4d0; an open result of -1 returns without a write.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0051de20", "detail": "A null or empty URL calls 0x0042a910, and any other URL is written only when 0x0042a460 does not return -1."},
+        {"kind": "wiki", "at": "re6-addon.md", "detail": "The image contains an Internet shortcut whose URL line is the text this writer formats before 0x0042a5d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051fdd0",
+      "size": 180,
+      "name": "ADDONSTATE_InitHash",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Initializes the hash sentinel, unlinks any nodes while the offset is not 0xc, forces that offset to 0xc, clears the counts, installs the hash vtable, and stores mask -1 at plus 0x24, then returns nothing; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x0051fdd0", "detail": "The link offset becomes 0xdddddddd and then 0xc, the next pointer points at the head, and plus 0x24 is set to -1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051fe90",
+      "size": 330,
+      "name": "ADDONSTATE_FreeHash",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unlinks every node through 0x00521740 and 0x00521580, frees the bucket array through 0x00646430 with the ADDONSTATE explicit-list type, and unlinks the head, then returns nothing; a null bucket pointer skips that free and this is not freed.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UADDONSTATE@@$0?CCCCCCCD@@@", "detail": "0x00646430 frees the pointer at plus 0x1c with the TSExplicitList<ADDONSTATE> type and line 0xfffffffe."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00520340",
+      "size": 23,
+      "name": "UIADDON_FreePointerBlock",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Frees the pointer at plus 8 through 0x00646430 with the UIADDON pointer type and returns nothing; a null pointer skips the free and the field is not cleared.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUUIADDON@@", "detail": "The only call passes the dword at plus 8, the UIADDON pointer type, and line 0xfffffffe."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00520ae0",
+      "size": 255,
+      "name": "UIADDON_ClearHash",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Zeros the chain count, unlinks the master list through 0x00521390, and either destroys bucket nodes through the virtual or only unlinks them when the argument is nonzero, then returns nothing; an empty bucket ends that walk.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00520ae0", "detail": "Argument 0 calls the virtual on each bucket node, and any other argument unlinks those nodes through 0x00521390 without the virtual."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00520ec0",
+      "size": 60,
+      "name": "ADDONSTATELIST_Unlink",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Unlinks this link when its next pointer is nonzero, repairing the neighbor from an offset or from the absolute pointer when bit 0 is set, then clears both pointers and returns nothing; a null next pointer returns without a write and there is no callee.",
+      "evidence": [
+        {"kind": "field", "at": "0x00520ec0", "detail": "A clear low bit treats the previous field as an offset from this, and a set bit uses that field with bit 0 cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00520f00",
+      "size": 255,
+      "name": "ADDONSTATE_ClearHash",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Zeros the chain count, unlinks the master list through 0x00521ec0, and either destroys bucket nodes through the virtual or only unlinks them when the argument is nonzero, then returns nothing; an empty bucket ends that walk.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00520f00", "detail": "Argument 0 calls the virtual on each bucket node, and any other argument unlinks those nodes through 0x00521ec0 without the virtual."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005212b0",
+      "size": 171,
+      "name": "ADDONSTATELIST_SpliceLink",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Unlinks the chosen link when its next pointer is nonzero and splices it into the destination list, using the link at plus 4 when the link argument is 0 and the previous side when the mode equals 1, then returns nothing; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x005212b0", "detail": "A zero link selects plus 4, and the mode selects the previous side only when it equals 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005215c0",
+      "size": 372,
+      "name": "ADDONSTATE_Insert",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns the node from the virtual at plus 4 after linking it into the hash, creating four buckets through 0x00522cc0 when the mask is -1 and rehashing through 0x00522a00 when the chain passes 13 and the mask is below 0x1fff; a zero virtual result uses the head link, and the allocation is not tested.",
+      "evidence": [
+        {"kind": "field", "at": "0x005215c0", "detail": "Mask plus 0x24 starts at 3, the chain counter at plus 0x10 grows past 13, and 0x00522a00 receives that mask times 2 plus 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00521c50",
+      "size": 57,
+      "name": "AddOn_RoundGrain64",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns 0x40 and stores that step at plus 0xc when the count is at least 0x40, and otherwise returns the highest power of two in the count, or 1 when the count is 0; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x00521c50", "detail": "A count of 0x40 or more stores 0x40 at plus 0xc, and a smaller count keeps only its highest set bit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00522a00",
+      "size": 477,
+      "name": "ADDONSTATE_Rehash",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Resizes the bucket count to the argument and returns nothing, detaching chains, growing through 0x00523080 or destroying extra buckets through 0x00522c10 with flag 0, then setting each bucket offset to 4 and the mask at plus 0x24 to the count minus 1; 0x00521000 runs last and a failed allocation is not tested.",
+      "evidence": [
+        {"kind": "field", "at": "0x00522a00", "detail": "The count at plus 0x18 becomes the argument and the mask at plus 0x24 becomes that count minus 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00522be0",
+      "size": 33,
+      "name": "ADDONSTATE_InitListHead",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Stores offset 0xdddddddd, points the next link at the head, and sets the previous link to that address with bit 0 set, then returns nothing; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x00522be0", "detail": "Offset plus 0 is 0xdddddddd, plus 4 points at itself, and plus 8 is that address with bit 0 set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00522c10",
+      "size": 176,
+      "name": "ADDONSTATE_DestroyBucket",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unlinks every node and the head link, frees this through 0x00646430 with the delete tag when the flag's low bit is set, and returns this; a clear flag skips that free and there is no other failure path.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "The low bit of the flag frees this through 0x00646430 with the delete tag and line 0xffffffff."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00523080",
+      "size": 319,
+      "name": "TSExplicitList_ADDONSTATE_Grow",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Grows the bucket array by the added count and returns nothing, rounding up to the step at plus 0xc when asked and reallocating the new capacity times 0xc through 0x00646320 with the ADDONSTATE explicit-list tag; a zero result falls back to 0x006462e0 and is not returned as a failure.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UADDONSTATE@@$0?CCCCCCCD@@@", "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<ADDONSTATE> tag with line 0xfffffffe."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00524b70",
+      "size": 336,
+      "name": "DIRTYFACE_FreeAll",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Clears three hash tables by zeroing their counters, unlinking through 0x005272d0, 0x00527380, and 0x005274f0, and calling each bucket virtual, then unlinks and frees every DIRTYFACE on both lists through 0x00646430 and returns nothing; an empty list skips that free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUDIRTYFACE@@", "detail": "Each node taken from either list is freed through 0x00646430 with the DIRTYFACE type and line 0xfffffffe."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00526010",
+      "size": 60,
+      "name": "DIRTYFACE_UnlinkNode",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Unlinks this DIRTYFACE link when its next pointer is nonzero, repairing the neighbor from an offset or from the absolute pointer when bit 0 is set, then clears both pointers and returns nothing; a null next pointer returns without a write and there is no callee.",
+      "evidence": [
+        {"kind": "field", "at": "0x00526010", "detail": "A clear low bit treats the previous field as an offset from this, and a set bit uses that field with bit 0 cleared."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

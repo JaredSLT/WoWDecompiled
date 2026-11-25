@@ -1,0 +1,309 @@
+{
+  "batch": "wave10-14",
+  "functions": [
+    {
+      "addr": "0x004d0810",
+      "size": 31,
+      "name": "OutbidItemInfo_RoundCount",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the count rounded up to a multiple of the alignment, or the original count when it already divides evenly; it has no callee, and a zero alignment is not handled.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d0810", "detail": "A nonzero remainder is replaced with count plus alignment minus that remainder, and an even division returns the count."},
+        {"kind": "assert", "at": "0x004d0810", "detail": "Both callers pass this rounded count straight into the OutbidItemInfo pointer realloc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d0830",
+      "size": 133,
+      "name": "OutbidItemInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many OutbidItemInfo pointers through FUN_00646320; a null result allocates with FUN_006462e0, copies the lesser count, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUOutbidItemInfo@@", "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."},
+        {"kind": "assert", "at": "0x004d0830", "detail": "A successful realloc returns without copying; the copy loop writes one pointer per slot only after the fallback, then FUN_00646430 frees the previous block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d0a70",
+      "size": 82,
+      "name": "GuildInfo_ClearRoster",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears one handler slot through FUN_005ab670, then deletes each nonzero roster object through FUN_00646430 with the delete tag, zeros those slots, and sets the count to 0; a zero count skips the loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "Each nonzero pointer in the count at DAT_00b72700 is passed to FUN_00646430 with the delete tag, then the slot and the count are cleared."},
+        {"kind": "assert", "at": "0x004d0a70", "detail": "FUN_005ab670 runs once before the walk, matching the single handler registration that precedes the GuildMemberInfo roster fill."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d24c0",
+      "size": 226,
+      "name": "GuildMemberInfo_GrowPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When the count plus the addend exceeds capacity, optionally rounds that sum to the stored chunk, or to a power of two capped at 0x40 when the chunk is 0, and reallocates that many GuildMemberInfo pointers through FUN_00646320, copying them only if that returns 0 and FUN_006462e0 runs; a large enough capacity returns before either allocator.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUGuildMemberInfo@@", "detail": "The realloc and the FUN_006462e0 fallback both take this RTTI and a byte count of the new capacity times 4."},
+        {"kind": "assert", "at": "0x004d24c0", "detail": "A zero chunk at or above 0x40 is stored as 0x40, and a capacity that already covers the addend returns before either allocator."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d2c00",
+      "size": 132,
+      "name": "SkillInfo_DeleteRows",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Deletes each nonzero skill-line object and each nonzero skill-type object through FUN_00646430 with the delete tag and zeros those pointer slots; both counts are left unchanged, a zero count skips its loop, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "The two walks free nonzero pointers at DAT_00b7318c and DAT_00b73170 with the delete tag and store 0 in each slot."},
+        {"kind": "assert", "at": "0x004d2c00", "detail": "Neither DAT_00b73188 nor DAT_00b7316c is written, so a zero count is the only skip and the function has no failure return."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4170",
+      "size": 23,
+      "name": "SkillTypeInfo_FreeArray",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the SkillTypeInfo pointer block at this+8 through FUN_00646430 when that pointer is nonzero and returns; a null block skips the free and the field is left unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUSkillTypeInfo@@", "detail": "The only call passes the pointer at this+8 and this RTTI to FUN_00646430."},
+        {"kind": "assert", "at": "0x004d4170", "detail": "A zero pointer at this+8 returns without calling FUN_00646430 and without clearing the field."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4190",
+      "size": 133,
+      "name": "SkillLineInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many SkillLineInfo pointers through FUN_00646320; a null result allocates with FUN_006462e0, copies the lesser count, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUSkillLineInfo@@", "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."},
+        {"kind": "assert", "at": "0x004d4190", "detail": "A successful realloc returns without copying; the copy loop writes one pointer per slot only after the fallback, then FUN_00646430 frees the previous block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4220",
+      "size": 133,
+      "name": "SkillTypeInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many SkillTypeInfo pointers through FUN_00646320; a null result allocates with FUN_006462e0, copies the lesser count, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUSkillTypeInfo@@", "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."},
+        {"kind": "assert", "at": "0x004d4220", "detail": "A successful realloc returns without copying; the copy loop writes one pointer per slot only after the fallback, then FUN_00646430 frees the previous block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4650",
+      "size": 56,
+      "name": "SkillLineInfo_DeletingDtor",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees a nonzero SkillLineInfo pointer block at this+8 through FUN_00646430, and when flag bit 0 is set also frees this with the delete tag, then returns this; a clear flag or a null block skips that free.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUSkillLineInfo@@", "detail": "The pointer at this+8 is freed with this RTTI when it is nonzero."},
+        {"kind": "assert", "at": "delete", "detail": "Flag bit 0 is the only path that passes this and the delete tag to FUN_00646430, and the function returns this either way."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4780",
+      "size": 60,
+      "name": "SkillInfo_ClearHandlers6",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears six SkillInfo handler slots by calling FUN_005ab670 six times and returns; there is no other store and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d4780", "detail": "The body is six calls to FUN_005ab670 and a return, with no branch."},
+        {"kind": "wiki", "at": "appendix-script-api.md", "detail": "SkillInfo.cpp is the skill script file, and the matching six registrations sit after those skill bindings."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d5360",
+      "size": 208,
+      "name": "ReputationInfo_ClearState",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Zeros the visible-faction counters, clears five handler slots through FUN_005ab670, deletes each reputation row and each of 32 header objects through FUN_00646430 with the delete tag, zeros those slots, and clears the 256-dword index table; a zero row count skips that loop and the row count itself is left unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "Nonzero pointers in the DAT_00b73254 array and in the 0x80-byte header table are freed with the delete tag and the slots are stored as 0."},
+        {"kind": "assert", "at": "0x004d5360", "detail": "FUN_005ab670 runs five times, DAT_00b73760, DAT_00b73764, DAT_00b736b0, DAT_00b73768, and DAT_00b73694 are cleared, and 0x100 dwords at DAT_00b73290 are zeroed."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6ce0",
+      "size": 133,
+      "name": "ReputationInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many ReputationInfo pointers through FUN_00646320; a null result allocates with FUN_006462e0, copies the lesser count, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUReputationInfo@@", "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."},
+        {"kind": "assert", "at": "0x004d6ce0", "detail": "A successful realloc returns without copying; the copy loop writes one pointer per slot only after the fallback, then FUN_00646430 frees the previous block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d7350",
+      "size": 130,
+      "name": "ClassTrainer_DeleteRows",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Deletes each nonzero trainer-service object and each nonzero trainer skill-line object through FUN_00646430 with the delete tag, then sets both counts to 0 without clearing the pointer slots; a zero count skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "Nonzero pointers in the DAT_00b737ac and DAT_00b739bc arrays are passed to FUN_00646430 with the delete tag."},
+        {"kind": "assert", "at": "0x004d7350", "detail": "Both counts are stored as 0 after their walks, and the pointer slots themselves are not written."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dabb0",
+      "size": 226,
+      "name": "TrainerServiceInfo_GrowPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When the count plus the addend exceeds capacity, optionally rounds that sum to the stored chunk, or to a power of two capped at 0x40 when the chunk is 0, and reallocates that many TrainerServiceInfo pointers through FUN_00646320, copying them only if that returns 0 and FUN_006462e0 runs; a large enough capacity returns before either allocator.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUTrainerServiceInfo@@", "detail": "The realloc and the FUN_006462e0 fallback both take this RTTI and a byte count of the new capacity times 4."},
+        {"kind": "assert", "at": "0x004dabb0", "detail": "A zero chunk at or above 0x40 is stored as 0x40, and a capacity that already covers the addend returns before either allocator."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004daca0",
+      "size": 226,
+      "name": "TrainerSkillLineInfo_GrowPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When the count plus the addend exceeds capacity, optionally rounds that sum to the stored chunk, or to a power of two capped at 0x40 when the chunk is 0, and reallocates that many TrainerSkillLineInfo pointers through FUN_00646320, copying them only if that returns 0 and FUN_006462e0 runs; a large enough capacity returns before either allocator.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUTrainerSkillLineInfo@@", "detail": "The realloc and the FUN_006462e0 fallback both take this RTTI and a byte count of the new capacity times 4."},
+        {"kind": "assert", "at": "0x004daca0", "detail": "A zero chunk at or above 0x40 is stored as 0x40, and a capacity that already covers the addend returns before either allocator."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dad90",
+      "size": 133,
+      "name": "TrainerServiceInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many TrainerServiceInfo pointers through FUN_00646320; a null result allocates with FUN_006462e0, copies the lesser count, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUTrainerServiceInfo@@", "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."},
+        {"kind": "assert", "at": "0x004dad90", "detail": "A successful realloc returns without copying; the copy loop writes one pointer per slot only after the fallback, then FUN_00646430 frees the previous block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dae20",
+      "size": 57,
+      "name": "TrainerSkillLineInfo_GrowthStep",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the count is below 0x40, returns the highest power of two at most that count, or 1 when the count is 0; otherwise stores 0x40 at this+0xc and returns 0x40, and it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004dae20", "detail": "Below 0x40 the value is reduced with n&(n-1) until one bit remains, and 0 returns 1; at or above 0x40 the dword at this+0xc becomes 0x40."},
+        {"kind": "assert", "at": "0x004dae20", "detail": "The trainer skill-line grow calls this when its stored step is 0 and passes the result into the round and realloc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dae60",
+      "size": 31,
+      "name": "TrainerSkillLineInfo_RoundCount",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the count rounded up to a multiple of the alignment, or the original count when it already divides evenly; it has no callee, and a zero alignment is not handled.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004dae60", "detail": "A nonzero remainder is replaced with count plus alignment minus that remainder, and an even division returns the count."},
+        {"kind": "assert", "at": "0x004dae60", "detail": "The only caller passes this rounded count straight into the TrainerSkillLineInfo pointer realloc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dae80",
+      "size": 133,
+      "name": "TrainerSkillLineInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many TrainerSkillLineInfo pointers through FUN_00646320; a null result allocates with FUN_006462e0, copies the lesser count, and FUN_00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUTrainerSkillLineInfo@@", "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."},
+        {"kind": "assert", "at": "0x004dae80", "detail": "A successful realloc returns without copying; the copy loop writes one pointer per slot only after the fallback, then FUN_00646430 frees the previous block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004db5b0",
+      "size": 117,
+      "name": "TaxiMap_ClearPathNodes",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Zeros the path cursor, unlinks the live taxi path-node list through FUN_004dda10 while the head is a real pointer, calls the bucket function at DAT_00bb4ac4 for each live chain, then frees the taxi lines through FUN_004db630 and returns; an empty list or bucket table skips that walk.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004db5b0", "detail": "DAT_00bb4ad4 is cleared, FUN_004dda10 runs while DAT_00bb4ad0 is nonzero and even, and each 0xc-byte bucket calls the function at DAT_00bb4ac4 before FUN_004db630."},
+        {"kind": "assert", "at": "0x004db5b0", "detail": "FUN_004db630 frees the taxi-line block and the route-line blocks, and a zero bucket count skips the chain walk."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004de420",
+      "size": 10,
+      "name": "QuestLog_ClearOneHandler",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears the one quest-log handler slot through FUN_005ab670 and returns; there is no other store and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004de420", "detail": "The body is one call to FUN_005ab670 and a return."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The quest-log rows are stored from 0x00bb70a0 with the count at 0x00bb7488, the same block the matching single registration clears."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1f30",
+      "size": 30,
+      "name": "QuestLog_ClearThreeHandlers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears three quest-log handler slots by calling FUN_005ab670 three times and returns; there is no other store and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e1f30", "detail": "The body is three calls to FUN_005ab670 and a return, with no branch."},
+        {"kind": "wiki", "at": "appendix-script-api.md", "detail": "QuestLog.cpp is the quest-log script file, and the matching three registrations sit after those quest bindings and before gossip."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e31f0",
+      "size": 55,
+      "name": "ItemTextFrame_FreePagePtrs",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Frees a nonzero item-text page pointer block through FUN_00646430 and then zeros the capacity, count, and pointer fields; a null pointer skips the free and those three fields are still cleared.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e31f0", "detail": "A nonzero DAT_00bc3fd0 is passed to FUN_00646430, then DAT_00bc3fc8, DAT_00bc3fcc, and DAT_00bc3fd0 are stored as 0."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004e40f0",
+      "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."
+    }
+  ]
+}

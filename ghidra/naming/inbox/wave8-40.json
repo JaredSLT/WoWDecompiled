@@ -1,0 +1,297 @@
+{
+  "batch": "wave8-40",
+  "functions": [
+    {
+      "addr": "0x004ac460",
+      "size": 27,
+      "name": "BattlefieldInfo_UnregisterLua",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the 8-byte script table at 0x008457e0 for 0xf8 bytes and 0x00704160 sets each name's global to nil, then returns; the walk has no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004ac460", "detail": "The same 0xf8-byte table at 0x008457e0 is read by 0x004ac430, and 0x00704160 pushes a nil value before 0x006f3e20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004acb10",
+      "size": 218,
+      "name": "MailInfo_QueryNextMailTime",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros the send-mail dwords at 0x00b6ef88 through 0x00b6efa4 and 0x00b6efac through 0x00b6efc8, stores -1.0 at 0x00845eac, and counts stationery rows whose 0x0055ba30 call returns 0 in 0x00b6efbc; that count must be 0 before Player_C_RefreshSendMailItems runs, and every path then calls 0x004adde0, which sends opcode 0x284.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004acb10", "detail": "A zero return from 0x0055ba30 increments 0x00b6efbc, and a nonzero count skips 0x004ad970 before 0x004adde0."},
+        {"kind": "wiki", "at": "services.md", "detail": "Opcode 0x284 is MSG_QUERY_NEXT_MAIL_TIME and the client sends it on enter world."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aff10",
+      "size": 27,
+      "name": "MailInfo_UnregisterLua",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the 8-byte script table at 0x00845eb0 for 0xf0 bytes and 0x00704160 sets each name's global to nil, then returns; the walk has no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004aff10", "detail": "The same 0xf0-byte table at 0x00845eb0 is read by 0x004afee0, and 0x00704160 pushes a nil value before 0x006f3e20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b0c30",
+      "size": 617,
+      "name": "ChatBubbleFrame_TickFade",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 when the speaker or unit is missing, 0x007103d0 returns 0, or bit 2 at +800 finishes the 0xfa fade-out; in range it calls 0x004b0ea0 and out of range 0x004b0ee0, ramps alpha over 0xfa through virtual +0x28, writes the anchor, and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b0c30", "detail": "ChatBubbleFrame_PlaceBubbles drops the speaker when the low byte is 0 and otherwise keeps the bubble."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b0ea0",
+      "size": 59,
+      "name": "ChatBubbleFrame_BeginFadeIn",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When bits 0 and 2 at +800 are clear, sets bit 0, clears bit 1, stores the time from 0x0042c010 at +0x33c, sets the dword at +0xd0 to 1, and tail-calls virtual +0x88; otherwise it returns.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b0ea0", "detail": "The mask 5 skips the time store and the virtual +0x88 call when fade-in or the sticky bit is already set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b0ee0",
+      "size": 70,
+      "name": "ChatBubbleFrame_BeginFadeOut",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns when bit 2 at +800 is already set; a nonzero argument sets that bit, and when bit 1 is clear it clears bit 0, sets bit 1, and stores the time from 0x0042c010 at +0x33c.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b0ee0", "detail": "The value-4 test is the sticky gate, and the value-2 test skips a second fade-out timestamp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1360",
+      "size": 251,
+      "name": "ChatBubbleFrame_InsertByDistance",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Unlinks this bubble and inserts its +0x314 link after the first active node whose +0x350 is smaller, or at DAT_00b6f034 when that walk ends, using 0x004b1960 for the previous slot; a tagged head still takes the DAT_00b6f034 path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1360", "detail": "ChatBubbleFrame_PlaceBubbles stores the squared camera distance at +0x350 immediately before this call."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1600",
+      "size": 517,
+      "name": "ChatBubbleFrame_ShowText",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Copies the chat text into a 2047-byte buffer, reducing vertical-bar links to their bracket text, sets that string on the font at +0x31c, stores the speaker guid and the duration from 0x004b1810, sets +800 to 8, and calls 0x004b0ea0; a null source or a full buffer still applies the text.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1600", "detail": "The copy stops at 2047 bytes, compares the two-byte tails with DAT_0084453c and DAT_00844538, and 0x004b1810 fills +0x340."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1810",
+      "size": 91,
+      "name": "ChatBubbleFrame_TextDuration",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the text is null or empty; otherwise returns 2750 plus 750 for each space or tab that follows a non-space when the second argument is 0, or 1500 plus 500 for each such break when it is nonzero.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1810", "detail": "The gap is 0x2ee or 0x1f4 and the base already includes one gap, and a run of spaces adds the gap once."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1960",
+      "size": 41,
+      "name": "ChatBubbleFrame_PrevSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the forward word with its low bit cleared when that word is tagged or zero; when the argument is negative, returns the forward word plus the distance from this node to the pointer stored in the back node.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1960", "detail": "0x004b1360 calls this with 0xffffffff and writes the returned slot to splice the +0x314 link."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1990",
+      "size": 60,
+      "name": "ChatBubbleFrame_Unlink",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns without a write when the back pointer is zero; otherwise splices this node out of the tagged list and clears both link words.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1990", "detail": "A tagged or zero forward word uses the masked absolute pointer, and a real forward word uses the relative back pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1d70",
+      "size": 26,
+      "name": "ChatBubbleFrame_LinkAt314",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the embedded link at the object plus 0x314 when the object is nonzero, and returns the list head plus 4 when the object is zero.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1d70", "detail": "ChatBubbleFrame_PlaceBubbles uses the returned pointer as the node it links and unlinks."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1d90",
+      "size": 80,
+      "name": "ChatBubbleFrame_DrainLinks",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Unlinks every real node reached from the head at +8 through that node's link at +0x314, and stops when the head is tagged or zero; it does not free the nodes.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1d90", "detail": "The loop reloads the head at +8 and clears the link at +0x314 and the word at +0x318."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1de0",
+      "size": 12,
+      "name": "ChatBubbleFrame_InitSentinel",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Points the word at +4 at itself and stores that address tagged with 1 at +8, then returns.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b1de0", "detail": "ChatBubbleFrame_PlaceBubbles calls this before it links kept bubbles into the temporary list."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b2f50",
+      "size": 32,
+      "name": "SpellBook_RemoveThenLearn",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls SpellBook_RemoveSpell at 0x004b2c50, then passes its argument to SpellBook_LearnSpell at 0x004b25b0, and returns; LearnSpell returns immediately when that id is negative, above DAT_00c0d78c, or the spell row is null.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b2f50", "detail": "Player_C_ReplaceInitialSpell calls this after reading the two spell ids, and the recovered argument is passed only to 0x004b25b0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b4b70",
+      "size": 27,
+      "name": "SpellBookFrame_UnregisterLua",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the 8-byte script table at 0x00846648 for 0x98 bytes and 0x00704160 sets each name's global to nil, then returns; the walk has no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b4b70", "detail": "The same 0x98-byte table at 0x00846648 is read by 0x004b4b40, and 0x00704160 pushes a nil value before 0x006f3e20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b4f50",
+      "size": 133,
+      "name": "SpellBookSkillInfo_Resize",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new count and asks 0x00646320 for count times 4 bytes under .PAUSpellBookSkillInfo@@; a null result allocates with 0x006462e0, copies the lesser of the old and new counts, and 0x00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUSpellBookSkillInfo@@", "detail": "Both the grow and the fresh allocation pass this record name, and each copied slot is one pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b4fe0",
+      "size": 57,
+      "name": "CombatFeedbackSpell_GrowthStep",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the count is below 0x20, returns the highest power of two at most that count, or 1 when the count is 0; otherwise stores 0x20 at +0xc and returns 0x20.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b4fe0", "detail": "SpellBook_LearnSpell calls this for the CombatFeedbackSpell step at DAT_00b71154, then 0x004b5020 and 0x004b5040."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5020",
+      "size": 31,
+      "name": "CombatFeedbackSpell_RoundCapacity",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the count unchanged when it already divides the step, and otherwise returns the next multiple of the step; a zero step is not handled.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b5020", "detail": "SpellBook_LearnSpell passes the CombatFeedbackSpell count and the step from 0x004b4fe0, and the result is the count given to 0x004b5040."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5040",
+      "size": 144,
+      "name": "CombatFeedbackSpell::Resize",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new count and asks 0x00646320 for count times 8 bytes under .?AUCombatFeedbackSpell@@; a null result allocates with 0x006462e0, copies the lesser count of 8-byte rows, and 0x00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUCombatFeedbackSpell@@", "detail": "Both the grow and the fresh allocation pass this record name, and each copied slot is two dwords."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5a40",
+      "size": 24,
+      "name": "Tutorial_UnregisterLua",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the 8-byte script table at 0x00846b04 for 0x20 bytes and 0x00704160 sets each name's global to nil, then returns; the four slots end at FlagTutorial and the walk has no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b5a40", "detail": "The same 0x20-byte table at 0x00846b04 is read by 0x004b5a20, and 0x00704160 pushes a nil value before 0x006f3e20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6100",
+      "size": 55,
+      "name": "UIBindings_Destroy",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks the console command bind through 0x0063fb40, and when DAT_00b71290 is nonzero calls 0x004b6d90, frees that object through 0x00646430 with the tag delete, and clears the global; a null object returns after the unlink.",
+      "evidence": [
+        {"kind": "string", "at": "bind", "detail": "0x0063fb40 hashes this command and unlinks the matching node in the console table at DAT_00c4f864."},
+        {"kind": "string", "at": "delete", "detail": "0x00646430 receives the object and this tag, and a null DAT_00b71290 skips that free."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b65e0",
+      "size": 80,
+      "name": "UIBindings_FlushFlaggedSlots",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When bit 1 of the dword at DAT_00b71290+0xd4 is set, calls 0x005afed0(1) then 0x005afed0(2) and returns; bit 2 calls 0x005afed0(2) only, and any other value returns without a call. 0x005afed0 returns immediately when the byte at DAT_0085dcfc plus the slot times 0x2c is nonzero.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b65e0", "detail": "Bit 1 selects slots 1 and 2, and bit 2 selects slot 2; the callee tests the byte at DAT_0085dcfc plus the slot times 0x2c."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Slot 1 is character config-cache.wtf and slot 2 is account bindings-cache.wtf in the stride-0x2c rows at 0x0085dcf0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6d90",
+      "size": 474,
+      "name": "UIBindings_Destruct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros +0x18, drains the list at +0x14 and the four buckets from +0x40 until a tagged or null link, resets four buckets ending at +0xd0 onto PTR_FUN_0080691c through 0x004b8f70(1), then resets +8 onto PTR_FUN_0080692c through 0x004b89f0(1) and drains +0x14 again; those two calls still run when the lists are already empty.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004b6d90", "detail": "UIBindings_Destroy calls this before 0x00646430 frees the object at DAT_00b71290, and a tagged or null link ends each drain."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

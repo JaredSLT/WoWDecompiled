@@ -1,0 +1,256 @@
+{
+  "batch": "rem-082",
+  "functions": [
+    {
+      "addr": "0x0042eab0",
+      "size": 81,
+      "name": "OsMenu_SetSubMenuByPos",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: FUN_0042e9f0 runs first, SetMenuItemInfoA then writes hSubMenu from the other menu at +4 with fMask 4 by position, and FUN_0042e6c0 follows; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0042eab0", "detail": "MENUITEMINFOA.fMask is 4 and hSubMenu is the HMENU at param_4+4 before SetMenuItemInfoA on this+4; FUN_0042e6c0 receives the same position."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042eb10",
+      "size": 74,
+      "name": "OsMenu_InsertSeparatorByPos",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: InsertMenuItemA inserts an item with fMask 0x12, fType 0x800, and wID 0xffff at the given position on the HMENU at +4, then FUN_0042e6c0 receives that position; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0042eb10", "detail": "The MENUITEMINFOA written before InsertMenuItemA uses fType 0x800 and wID 0xffff, and FUN_0042e6c0 is passed the same position."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042f3c0",
+      "size": 948,
+      "name": "OsGui_DispatchWindowMessage",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns a callee result for a handled message, or 0 if ignored: NotifySlot0C_InvokeKeep1 covers size, activate, and close, OsGui_TrackPopupReturnCmd covers the context menu, OsGuiPointer_CallSlot10 covers color messages, and message 0x110 returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0042f3c0", "detail": "Message 5, 6, and 0x10 return NotifySlot0C_InvokeKeep1; 0x7b returns OsGui_TrackPopupReturnCmd; 0x137 and 0x138 return OsGuiPointer_CallSlot10; 0x110 returns 1; other cases return 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042ff70",
+      "size": 150,
+      "name": "OsGui_AppendChildSetParent",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: when count+1 exceeds capacity, FUN_00436810 picks a new capacity and COsControlPtr_SetCapacity grows the pointer array, then the child is stored and SetParent runs if GetParent is not the HWND at +4.",
+      "evidence": [{"kind": "store", "at": "0x0042ff70", "detail": "Field +0x18 is incremented and the child pointer is stored in the array at +0x1c; SetParent uses the HWND at child+0x14 and this+4 only when GetParent differs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00430040",
+      "size": 51,
+      "name": "OsGui_DestroyControlWindow",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: FUN_00430080 runs, virtual +4 runs, OsGuiPointer_Release runs, DestroyWindow destroys the HWND at +0x14, and virtual +0 is called with 1; there is no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00430040", "detail": "Order is FUN_00430080, virtual +4, OsGuiPointer_Release, DestroyWindow of param_1[5], then virtual +0 with argument 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00430900",
+      "size": 57,
+      "name": "OsGui_CtorStoreParentAttach",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: it stores vtable 0x00801818 and the parent pointer at +8, FUN_004309b0 receives the HWND at parent+4, and FUN_0042ff70 attaches this object; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00430900", "detail": "param_1[2] is set to the parent argument before FUN_004309b0(*(parent+4)) and FUN_0042ff70(param_1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00430970",
+      "size": 49,
+      "name": "OsGui_CtorZeroParentNoAttach",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: it stores vtable 0x00801818 and 0 at +8, and FUN_004309b0 receives the first argument directly; FUN_0042ff70 is not called and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00430970", "detail": "param_1[2] is stored as 0 and the only callee is FUN_004309b0 with the caller's first argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431080",
+      "size": 133,
+      "name": "COsControl_SetTooltip",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: OsGui_CreateTooltipsWindowOnce or OsGui_GetOrCreateTooltipsWindow supplies the tooltip HWND, SendMessageA 0x404 adds a 0x2c tool record, and a zero result calls FUN_004420b0; a null HWND skips the send.",
+      "evidence": [{"kind": "store", "at": "0x00431080", "detail": "The record stores size 0x2c, flags 0x11, the HWND at +0x14, and the text argument; SendMessageA uses 0x404, and failure calls FUN_004420b0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004312d0",
+      "size": 40,
+      "name": "OsGuiWnd_CtorClass0_V801870",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 0, then vtable 0x00801870 is stored; there is no other callee and no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x004312d0", "detail": "FUN_00430900 gets constant 0 as its class argument and *param_1 becomes PTR_FUN_00801870."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004313a0",
+      "size": 40,
+      "name": "OsGuiWnd_CtorClass1Attach_V8018c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 1 so the parent-attach constructor runs, then vtable 0x008018c8 is stored; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x004313a0", "detail": "The class argument to FUN_00430900 is 1 and *param_1 becomes PTR_FUN_008018c8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431400",
+      "size": 40,
+      "name": "OsGuiWnd_CtorClass1NoParent_V8018c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430970 is called with class index 1 so the zero-parent constructor runs, then vtable 0x008018c8 is stored; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00431400", "detail": "The class argument to FUN_00430970 is 1 and *param_1 becomes PTR_FUN_008018c8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431580",
+      "size": 54,
+      "name": "OsGuiWnd_CtorClass2Attach_V801920",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 2, field +0x2c is stored as 0, vtable 0x00801920 is stored, and StoreZero_Byte_Field2f clears one more byte; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00431580", "detail": "Class argument is 2, param_1[0xb] is 0, *param_1 is PTR_FUN_00801920, then StoreZero_Byte_Field2f runs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004315f0",
+      "size": 54,
+      "name": "OsGuiWnd_CtorClass2NoParent_V801920",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430970 is called with class index 2, field +0x2c is stored as 0, vtable 0x00801920 is stored, and StoreZero_Byte_Field2f clears one more byte; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x004315f0", "detail": "Class argument to FUN_00430970 is 2, param_1[0xb] is 0, *param_1 is PTR_FUN_00801920, then StoreZero_Byte_Field2f runs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431710",
+      "size": 38,
+      "name": "OsGuiWnd_CtorClass3_V801978",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 3, then vtable 0x00801978 is stored; there is no other callee and no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00431710", "detail": "FUN_00430900 gets constant 3 and *param_1 becomes PTR_FUN_00801978."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431850",
+      "size": 47,
+      "name": "OsGuiWnd_CtorClass4Attach_V8019d0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 4, vtable 0x008019d0 is stored, and OsGui_ClearThreeFieldsSetWndProc runs; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00431850", "detail": "Class argument is 4, *param_1 is PTR_FUN_008019d0, then OsGui_ClearThreeFieldsSetWndProc is called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004318b0",
+      "size": 47,
+      "name": "OsGuiWnd_CtorClass4NoParent_V8019d0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430970 is called with class index 4, vtable 0x008019d0 is stored, and OsGui_ClearThreeFieldsSetWndProc runs; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x004318b0", "detail": "Class argument to FUN_00430970 is 4, *param_1 is PTR_FUN_008019d0, then OsGui_ClearThreeFieldsSetWndProc is called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431c90",
+      "size": 77,
+      "name": "OsGuiWnd_CtorClass5_WorkAreaHalf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 5, vtable 0x00801a28 is stored, OsWindow_CopyWorkAreaSwapped fills the span, and +0x30 stores half that span minus 0x14 while +0x2c stores 0.",
+      "evidence": [{"kind": "store", "at": "0x00431c90", "detail": "Class argument is 5, *param_1 is PTR_FUN_00801a28, and param_1[0xc] is (local_c-local_14)/2-0x14 after OsWindow_CopyWorkAreaSwapped while param_1[0xb] is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431d20",
+      "size": 34,
+      "name": "OsGuiWnd_SetSizeField2c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns nothing: it stores the size argument at +0x2c, DlgCtrl_SetWindowPosSize applies that size with the other argument, and FUN_00431e70 runs afterward; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00431d20", "detail": "*(param_1+0x2c) is param_3, then DlgCtrl_SetWindowPosSize(param_2, param_3) and FUN_00431e70 run."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431dd0",
+      "size": 68,
+      "name": "OsGuiWnd_CbInsertString",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: Wnd14_SendMessageA_CbGetCount records the prior count, SendMessageA 0x14a inserts the string, FUN_00431e70 runs, and virtual +0x50(0) runs only when that count was 0.",
+      "evidence": [{"kind": "callee", "at": "0x00431dd0", "detail": "SendMessageA uses message 0x14a with the index and string; virtual +0x50 is called with 0 only when Wnd14_SendMessageA_CbGetCount returned 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431e20",
+      "size": 39,
+      "name": "OsGuiWnd_CbSetItemHeight",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: SendMessageA 0x153 is sent to the HWND at +0x14 with wParam 0 and the height in lParam, then FUN_00431e70 runs; there is no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00431e20", "detail": "SendMessageA(hwnd at +0x14, 0x153, 0, param_2) is followed by FUN_00431e70."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431ec0",
+      "size": 18,
+      "name": "OsGuiWnd_StoreField30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns nothing: it stores the argument at +0x30 and then calls FUN_00431e70; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00431ec0", "detail": "*(param_1+0x30) is param_2 before the only callee FUN_00431e70."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431ee0",
+      "size": 39,
+      "name": "OsGuiWnd_CbDeleteString",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: SendMessageA 0x144 deletes the given index from the HWND at +0x14, then FUN_00431e70 runs; there is no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00431ee0", "detail": "SendMessageA(hwnd at +0x14, 0x144, param_2, 0) is followed by FUN_00431e70."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431f10",
+      "size": 34,
+      "name": "OsGuiWnd_CbDeleteThenInsert",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns nothing: FUN_00431ee0 deletes the index and FUN_00431dd0 inserts the string at that same index; there is no separate failure branch in this function.",
+      "evidence": [{"kind": "callee", "at": "0x00431f10", "detail": "FUN_00431ee0 receives param_1 and FUN_00431dd0 receives param_2 then param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00431f40",
+      "size": 40,
+      "name": "OsGuiWnd_CtorClass6_V801a80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 6, then vtable 0x00801a80 is stored; there is no other callee and no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00431f40", "detail": "FUN_00430900 gets constant 6 and *param_1 becomes PTR_FUN_00801a80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00432310",
+      "size": 59,
+      "name": "OsGuiWnd_CtorClass7_Zero2c30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object: FUN_00430900 is called with class index 7, vtable 0x00801ad8 is stored, fields +0x2c and +0x30 are stored as 0, and DlgCtrl_ClampTextWidthHeight10 runs; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00432310", "detail": "Class argument is 7, *param_1 is PTR_FUN_00801ad8, param_1[0xb] and param_1[0xc] are 0, then DlgCtrl_ClampTextWidthHeight10 runs."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

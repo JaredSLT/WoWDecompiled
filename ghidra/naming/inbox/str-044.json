@@ -1,0 +1,302 @@
+{
+  "batch": "str-044",
+  "functions": [
+    {
+      "addr": "0x0067a770",
+      "size": 41,
+      "name": "Mists_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the Mists vtable, calls 0x0041aed0, and frees the Mist array at this+0x4c through 0x00646430 when that pointer is nonzero, then returns; a null array skips the free.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AUMist@Mists@@", "detail": "The only free tags the pointer at this+0x4c with .?AUMist@Mists@@ after the vtable at 0x0081002c is stored."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067b740",
+      "size": 299,
+      "name": "Weather_Init",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeros the weather object, stores a 0x8c child from 0x0067c900, registers weatherDensity with 0x0067b870 and useWeatherShaders into DAT_00c7b588, and if Internal force-weather-type-on is in 1..3 calls SetWeather and sets DAT_00c7b584; a failed child alloc stores 0 and a missing or out-of-range cvar skips SetWeather.",
+      "evidence": [
+        {"kind": "assert", "at": "weatherDensity", "detail": "CVar_find_or_insert is called twice, then force-weather-type-on is read under Internal and passed to SetWeather only for values 1, 2, or 3."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "weatherDensity is registered with callback 0x0067b870 and useWeatherShaders is stored at 0x00c7b588."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067b900",
+      "size": 335,
+      "name": "Weather_Shutdown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the particle children through 0x0067ba50, releases the object at this+0x34 with virtual slot +0x14 and argument 1, then drains and unlinks both PosDelta lists; a null child or an empty list is skipped and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AUPosDelta@@", "detail": "Two loops free nodes tagged .?AUPosDelta@@ through 0x0067d600, then 0x0067d9d0 unlinks any remainder on both lists."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067ba50",
+      "size": 104,
+      "name": "Weather_FreeParticles",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Destroys and deletes the rain, snow, and sand objects at this+0x28, this+0x2c, and this+0x30 through 0x00674830, 0x006775d0, and 0x00679290, then stores null; a null slot skips that destroy and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "Each nonzero slot is destroyed and then passed to 0x00646430 with the delete tag before the slot is cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c980",
+      "size": 43,
+      "name": "WeatherGrid_ScalarDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0067c9b0 and, when flag bit 0 is set and this is nonzero, frees this through 0x00646430 with the delete tag, then returns this; a clear flag skips the free.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "After 0x0067c9b0, bit 0 of the flag selects 0x00646430(this, delete)."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c9b0",
+      "size": 78,
+      "name": "WeatherGrid_Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets the grid vtable at 0x00810038, frees each of the 25 pointers at this+0x28 through 0x00646430 when nonzero, then installs the base vtable at 0x00810050 and returns; a null cell is left in place.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "A 5 by 5 walk deletes every nonzero pointer with the delete tag, matching the grid built by 0x0067c900."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d4b0",
+      "size": 95,
+      "name": "RainDrop_Unlink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0058a040 and 0x0058a1a0, unlinks this rain-drop node through 0x0067df10 when the link is live, and frees this through 0x00646430 only when flag bit 0 is set, then returns this; a null link skips the unlink.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "The body splices the node with 0x0067df10 and the only caller, the rain destructor, frees the same node as a Drop_Rain after calling this with flag 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d510",
+      "size": 95,
+      "name": "RainPatter_Unlink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0058a040 and 0x0058a1a0, unlinks this rain-patter node through 0x0067dfd0 when the link is live, and frees this through 0x00646430 only when flag bit 0 is set, then returns this; a null link skips the unlink.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "The body splices the node with 0x0067dfd0 and the only caller frees that node as a Patter_Rain after calling this with flag 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d7f0",
+      "size": 40,
+      "name": "WeatherGrid_BaseScalarDelete",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the base vtable at 0x00810050 and, when flag bit 0 is set, frees this through 0x00646430 with the delete tag, then returns this; a clear flag does not free.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "The stored vtable is the one 0x0067c9b0 writes after the 5 by 5 grid is freed, and bit 0 selects the delete free."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006807f0",
+      "size": 50,
+      "name": "CWFrustum_FreeAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the global CWFrustum list at DAT_00c7cd98 while the node is live, calls 0x00513570, and frees each node through 0x00646430, then returns; an empty or sentinel list does nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AVCWFrustum@@", "detail": "Each popped node is freed with the tag .?AVCWFrustum@@."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068c720",
+      "size": 256,
+      "name": "WaterRadWave_Shutdown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears three counters through 0x0058ad60, calls 0x0068ac20 twelve times, frees both WaterRadWave lists through 0x00690600 and 0x006905d0, zeros three more globals through 0x0058b310, and calls 0x0068f9d0; an empty list skips the free.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AUWaterRadWave@@", "detail": "Both list walks free nodes tagged .?AUWaterRadWave@@."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068f8b0",
+      "size": 288,
+      "name": "Water0Ripple_InitPool",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the ripple count globals, calls 0x0058a980, stores two 0x00449d90 results, grows the pool to 0x80 through 0x00690670 and zeros each new 0x50-byte slot, then frees leftover Water0Ripple nodes and calls 0x00419e30; a pool already at 0x80 skips the grow.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AVWater0Ripple@@", "detail": "The leftover list is freed with .?AVWater0Ripple@@ after 0x00690670(0x80)."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00690670",
+      "size": 379,
+      "name": "Water0Ripple_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys Water0Ripple slots past the new count, reallocates count*0x50 through 0x00646320 or 0x006462e0, copies the kept prefix including each C3Vector via 0x006907f0, and frees the old buffer; a successful realloc returns without the copy, and a null old buffer skips the free.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AVWater0Ripple@@", "detail": "Both the realloc and the fallback alloc, and the old-buffer free, use .?AVWater0Ripple@@ with stride 0x50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006907f0",
+      "size": 114,
+      "name": "C3Vector_AssignArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the requested count and reallocates count*0xc bytes tagged C3Vector through 0x00646320, then copies that many 12-byte vectors from the source and sets the size; a zero count with a null buffer skips the alloc and leaves the size equal to the count.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AVC3Vector@NTempest@@", "detail": "0x00646320 is called with stride 0xc and the tag .?AVC3Vector@NTempest@@, then each element copies three dwords."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006908c0",
+      "size": 240,
+      "name": "C2Vector_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If size plus the added count exceeds capacity, rounds that sum up by the alignment when requested, reallocates capacity*8 C2Vector bytes through 0x00646320 or 0x006462e0, copies the live prefix, and frees the old buffer; a large enough capacity returns without allocating.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AVC2Vector@NTempest@@", "detail": "The realloc, fallback alloc, and old-buffer free all use .?AVC2Vector@NTempest@@ with an 8-byte stride."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006909c0",
+      "size": 226,
+      "name": "LODIndexFix_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If size plus the added count exceeds capacity, rounds that sum when requested, reallocates capacity*4 LODIndexFix bytes through 0x00646320 or 0x006462e0, copies the live dwords, and frees the old buffer; a large enough capacity returns without allocating.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AULODIndexFix@@", "detail": "The realloc, fallback alloc, and old-buffer free all use .?AULODIndexFix@@ with a 4-byte stride."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00690ac0",
+      "size": 23,
+      "name": "LODIndexFix_FreeBuf",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the LODIndexFix buffer at this+8 through 0x00646430 when it is nonzero and returns; a null buffer does nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AULODIndexFix@@", "detail": "The only call is 0x00646430 of this+8 tagged .?AULODIndexFix@@."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00690bb0",
+      "size": 133,
+      "name": "CGxBufPtr_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the capacity and reallocates that many CGxBuf pointers through 0x00646320, or on failure allocates with 0x006462e0, copies the live prefix, and frees the old buffer; a successful realloc or a null old buffer skips the copy and free.",
+      "evidence": [
+        {"kind": "assert", "at": ".PAUCGxBuf@@", "detail": "Both alloc paths and the old-buffer free use .PAUCGxBuf@@ with a 4-byte pointer stride."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00690c80",
+      "size": 335,
+      "name": "LODArrays_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys LODArrays slots past the new count, reallocates count*0x44 through 0x00646320 or 0x006462e0, copies kept slots via 0x00690e50, 0x00691310, and 0x00690dd0, and frees the old buffer; a successful realloc returns without copying, and a null old buffer skips the free.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AULODArrays@@", "detail": "The realloc, fallback alloc, and old-buffer free use .?AULODArrays@@ with stride 0x44."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00690dd0",
+      "size": 118,
+      "name": "LODIndexFix_Copy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeros the destination, allocates size*4 LODIndexFix bytes through 0x00646320 when the source size is nonzero, copies each dword and the field at source+0xc, sets the size, and returns the destination; a zero size skips the alloc.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AULODIndexFix@@", "detail": "0x00646320 is called with stride 4 and the tag .?AULODIndexFix@@ before the dword copy."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00690e50",
+      "size": 113,
+      "name": "C2Vector_Copy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeros the destination, allocates size*8 C2Vector bytes through 0x00646320 when the source size is nonzero, copies each 8-byte vector, sets the size, and returns the destination; a zero size skips the alloc.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AVC2Vector@NTempest@@", "detail": "0x00646320 is called with stride 8 and the tag .?AVC2Vector@NTempest@@ before the pair copy."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006920c0",
+      "size": 525,
+      "name": "CMap_Shutdown",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If DAT_00c9e380 is set calls 0x00697ac0, then runs the water and map teardown chain, frees every live CChunkLayer at DAT_00ca7d8c, zeros the remaining globals, calls 0x006bd520, and deletes twelve buffers at DAT_00ca7e04; a null buffer is skipped and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": ".?AUCChunkLayer@@", "detail": "The list at DAT_00ca7d8c is drained with 0x006ae4b0 and freed under .?AUCChunkLayer@@, and DAT_00c9e380 is the flag set by the map load."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00694130",
+      "size": 73,
+      "name": "CMap_SafeOpen",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x006477a0 up to ten times and returns 1 on the first success; each miss logs CMap::SafeOpen() failed %s through 0x004420b0, and after ten misses 0x0064d0e0 logs the same text and the function returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "CMap::SafeOpen() failed %s", "detail": "The retry loop logs that string on every failed 0x006477a0 and again through 0x0064d0e0 before returning 0."},
+        {"kind": "wiki", "at": "world.md", "detail": "CMap::SafeOpen logs when a chunk cannot be read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006941f0",
+      "size": 677,
+      "name": "CMap_LoadMap",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets map feature flags from DAT_00c7b2a4, builds World\\Maps\\ plus %s\\%s.wdt, loads that file through 0x006c09b0 and the following init chain, sets DAT_00c9e380, runs 0x006944a0, 0x00694760, 0x00698390, and 0x006d1ba0 with the progress callback, then clears the callback and sets DAT_00c62954; a failed 0x0058b360 probe clears that feature instead of aborting the load.",
+      "evidence": [
+        {"kind": "assert", "at": "%s\\%s.wdt", "detail": "0x0064a5a0 copies World\\Maps\\ and the map name, and 0x0064a7f0 formats %s\\%s.wdt before 0x006c09b0."},
+        {"kind": "wiki", "at": "world.md", "detail": "World\\Maps\\ plus %s\\%s.wdt is the map table that says which ADT cells exist."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x006904b0",
+      "why": "Scalar-deletes this only when flag bit 0 is set and otherwise returns this; the only string is delete and the body names no class."
+    }
+  ]
+}

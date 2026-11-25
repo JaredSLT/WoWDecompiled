@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-046",
+  "functions": [
+    {
+      "addr": "0x006f3810",
+      "size": 43,
+      "name": "lua_pushnumber",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes a number tag (3) and the two-dword value onto the stack slot at state+8, then advances that top by 0x10 and returns void; PlaySoundFile and GetScreenWidth use it, and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x006f3810", "detail": "stores tag 3, DAT_00ceeac0, and both value halves, then adds 0x10 to top"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f39f0",
+      "size": 37,
+      "name": "lua_pushboolean",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes a boolean tag (1) and 1 or 0 for a nonzero argument onto the stack slot at state+8, advances top by 0x10, and returns void; IsPetAttackActive calls it and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x006f39f0", "detail": "stores tag 1 and (param_2 != 0), then adds 0x10 to top"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3a20",
+      "size": 28,
+      "name": "lua_pushlightuserdata",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes a light-userdata tag (2) and the pointer argument onto the stack slot at state+8, advances top by 0x10, and returns void; FrameScript_CreateFramescriptMeta calls it and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x006f3a20", "detail": "stores tag 2 and param_2, then adds 0x10 to top"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4020",
+      "size": 171,
+      "name": "lua_setmetatable",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves a stack index, including globals at -10001 and the registry at -10000, and if that slot is a table or userdata stores the top value's pointer at object+8, drops top, and returns 1; any other type drops top and returns 0.",
+      "evidence": [{"kind": "return", "at": "0x006f4020", "detail": "returns 0 unless tag is 5 or 7, then writes metatable pointer and returns 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f43f0",
+      "size": 10,
+      "name": "lua_G_nblocksShr10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at the lua global state (state+0x10) offset 0x28 shifted right by 10, which BILLING_NAG_WARNING compares as a size, and it has no write and no failure return.",
+      "evidence": [{"kind": "return", "at": "0x006f43f0", "detail": "returns *(state+0x10)+0x28 >> 10 to BILLING_NAG_WARNING"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7b20",
+      "size": 31,
+      "name": "luaC_link",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Links a new GC object in front of the root list at global+0x10, clears the marked byte at object+5, stores the type byte, and returns void; luaF_newproto and luaH_new call it and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x006f7b20", "detail": "object next = G+0x10, G+0x10 = object, byte+5 = 0, type byte = param_3"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa150",
+      "size": 69,
+      "name": "luaF_getlocalname",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks the proto locvar records at +0x18 (count at +0x38) and, for the active range that matches the pc and the local index, returns the name pointer plus 0x10; a pc before the first start, or no match, returns 0.",
+      "evidence": [{"kind": "return", "at": "0x006fa150", "detail": "ldebug_getobjname caller; returns locvar name+0x10 or 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa760",
+      "size": 59,
+      "name": "luaH_getstr",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Hashes a string into the table node array at +0x10 and returns the value slot (node+0x10) when the key tag is 4 and the string matches; a null chain returns the nil object at DAT_00811bc0, used by luaV_execute and luaV_Arith.",
+      "evidence": [{"kind": "return", "at": "0x006fa760", "detail": "returns node+4 when tag is 4 and key pointer matches, else DAT_00811bc0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb480",
+      "size": 58,
+      "name": "luaZ_fill",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls the reader at ZIO+8, and when both the buffer and the size are nonzero stores the remaining count and pointer and returns the first byte; a null buffer or zero size returns 0xffffffff, as used by LuaLex_NextToken.",
+      "evidence": [{"kind": "return", "at": "0x006fb480", "detail": "returns first byte after reader, or 0xffffffff when buffer or size is 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fba10",
+      "size": 42,
+      "name": "ldebug_currentpc",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "For a CallInfo, returns -1 when bit 0 of the state word is set; otherwise, if bit 1 is set, copies the saved pc, then returns that pc minus the proto code base shifted by 2, minus 1, for ldebug_getobjname.",
+      "evidence": [{"kind": "return", "at": "0x006fba10", "detail": "returns -1 if state bit 0, else (savedpc - code)>>2 - 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbaa0",
+      "size": 120,
+      "name": "lua_getstack",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks CallInfo records of 0x18 bytes from state+0x14 down to state+0x28, subtracting tail-call counts, and on a hit writes the frame index or 0 at debug+0x5c and returns 1; a level still above the base frame returns 0, as used by Lua_luaL_traceback.",
+      "evidence": [{"kind": "return", "at": "0x006fbaa0", "detail": "returns 0 if level remains at base_ci, else stores i_ci at +0x5c and returns 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbb90",
+      "size": 18,
+      "name": "luaG_ciProto",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When CallInfo state bit 0 is clear, returns the dword at offset 0xc of the closure under the call base, which luaG_addinfo_sds uses as the Lua proto; a set bit returns 0.",
+      "evidence": [{"kind": "return", "at": "0x006fbb90", "detail": "returns *(closure+0xc) unless CallInfo byte+8 bit 0, else 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc3d0",
+      "size": 43,
+      "name": "luaG_symbexec_EndsWithReturn",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns false when proto maxstack at +0x47 exceeds 0xFA or when field +0x30 is nonzero and differs from sizecode at +0x2c; otherwise returns whether the last instruction opcode is 0x1b, and luaG_symbexec aborts when this is false.",
+      "evidence": [{"kind": "return", "at": "0x006fc3d0", "detail": "false if maxstack>0xFA or size mismatch; else last opcode == 0x1b"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc400",
+      "size": 47,
+      "name": "luaG_checkopenop",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the instruction after the given pc and returns true for opcode 0x20, or for opcodes 0x19 through 0x1b when the 9-bit field at bit 15 is zero; every other opcode returns false for luaG_symbexec.",
+      "evidence": [{"kind": "return", "at": "0x006fc400", "detail": "true for opcode 0x20 or CALL/TAILCALL/RETURN with C field 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc430",
+      "size": 38,
+      "name": "luaG_symbexec_checkreg",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the register is at least proto maxstack at +0x47 and is either below 0xFA or at least sizek at +0x28 past 0xFA; otherwise returns 1, and luaG_symbexec treats 0 as an invalid register.",
+      "evidence": [{"kind": "return", "at": "0x006fc430", "detail": "returns 0 if reg >= maxstack and (reg < 0xFA or sizek <= reg-0xFA)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc5f0",
+      "size": 37,
+      "name": "ldebug_kname",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the index is at least 0xFA and the constant slot tag is 4, returns the string bytes at TString+0x10 for ldebug_getobjname; otherwise returns the default bytes at DAT_00871638.",
+      "evidence": [{"kind": "return", "at": "0x006fc5f0", "detail": "returns k[index-0xFA] string+0x10 when tag is 4, else DAT_00871638"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc6a0",
+      "size": 36,
+      "name": "luaG_isinstack",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Steps a pointer from the range start by 0x10 until it matches the object or passes the end, returning 1 on a match and 0 when the cursor reaches the end; luaG_typeerror uses that to tell a stack slot from an off-stack value.",
+      "evidence": [{"kind": "return", "at": "0x006fc6a0", "detail": "returns 1 if pointer equals an object in [start, end), else 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007040d0",
+      "size": 6,
+      "name": "FrameScript_GetLuaState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the global DAT_00ceef74, which FrameScript_SignalEvent, FrameScript_GetText, and BILLING_NAG_WARNING use as the lua state, writing nothing and taking no error path.",
+      "evidence": [{"kind": "return", "at": "0x007040d0", "detail": "returns DAT_00ceef74 to FrameScript_SignalEvent and FrameScript_GetText"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00705570",
+      "size": 60,
+      "name": "EVENTLISTENERNODE_Unlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node next pointer is nonzero, stitches the previous and next links (absolute when bit 0 is set, otherwise relative) and then zeros both link words; a null next leaves the node unchanged and returns void for EVENTLISTENERNODE_RemoveByName.",
+      "evidence": [{"kind": "store", "at": "0x00705570", "detail": "EVENTLISTENERNODE_RemoveByName; writes neighbor links then zeros both node links"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007055e0",
+      "size": 181,
+      "name": "Stride8_string_insert_LinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node at the first offset (or the head when the offset is 0), then splices it before the second node, or as an absolute head when the mode is 1, and returns void; Stride8_string_insert calls it and a zero occupant skips the unlink.",
+      "evidence": [{"kind": "store", "at": "0x007055e0", "detail": "Stride8_string_insert; clears old links then stores next and prev for the inserted node"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00705970",
+      "size": 136,
+      "name": "FrameScriptObject_Variable_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks relative links from the list, stitching each neighbor and zeroing that node's two words, then unlinks the head sentinel the same way and returns void; FrameScriptObject_Variable_ListDeletingDtor calls it, and an absolute or zero link stops the walk.",
+      "evidence": [{"kind": "store", "at": "0x00705970", "detail": "ListDeletingDtor; zeros each node link pair, then the head sentinel"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00705a70",
+      "size": 77,
+      "name": "FrameScriptObject_Variable_UnlinkNodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the list link is relative and nonzero, unlinks that node by stitching its neighbors and zeroing its two link words, then returns void; TSExplicitList_FrameScriptObject_Variable_SetCapacity calls it, and an absolute or empty link stops without touching the sentinel.",
+      "evidence": [{"kind": "store", "at": "0x00705a70", "detail": "SetCapacity caller; zeros each relative node's two link words"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00705ac0",
+      "size": 108,
+      "name": "Stride8_string_insert_RebindList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the new base differs from the stored base, unlinks every relative node, resets the head sentinel to point at itself with the absolute bit, stores the new base, and returns void; an equal base returns without writing, for Stride8_string_insert.",
+      "evidence": [{"kind": "store", "at": "0x00705ac0", "detail": "if base differs, clears nodes, sets sentinel self-link, stores new base"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007089b0",
+      "size": 11,
+      "name": "WorldFrame_RayPickGuid_SetFlag300",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 at offset 300 of the object WorldFrame_RayPickGuid passes in and returns void, with no other write and no failure path.",
+      "evidence": [{"kind": "store", "at": "0x007089b0", "detail": "WorldFrame_RayPickGuid caller; writes 1 at param_1+300"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0070a230",
+      "size": 25,
+      "name": "WaterPoop02_blp_SetCallback11c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the two WaterPoop02_blp arguments at object offsets 0x11c and 0x120 and returns void, with no check and no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0070a230", "detail": "WaterPoop02_blp caller; writes param_2 at +0x11c and param_3 at +0x120"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

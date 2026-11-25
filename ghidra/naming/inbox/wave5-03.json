@@ -1,0 +1,467 @@
+{
+  "batch": "wave5-03",
+  "functions": [
+    {
+      "addr": "0x0047ae00",
+      "size": 35,
+      "name": "CharacterComponent_DeleteTcache",
+      "module": "WoW\\Common\\ComponentCore",
+      "confidence": "evidenced",
+      "summary": "Frees the TCACHEENTRY global at 0x00b42760 through 0x00646430 with the delete tag when the pointer is non-null, then stores 0; a null pointer skips the free and still clears the global.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 is called with the delete tag and the global, then the global is stored as 0."
+        },
+        {
+          "kind": "field",
+          "at": "0x0047ae00",
+          "detail": "The only writer of 0x00b42760 is 0x0047aca0, which allocates 8 bytes and stores the TCACHEENTRY name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00693e20",
+      "size": 89,
+      "name": "AaBsp_ClearNodeCache",
+      "module": "WoW\\Common",
+      "confidence": "evidenced",
+      "summary": "Hashes the key through 0x00693d40, scans eight dwords at bucket times 0x20, and on a hit zeros that dword and the 0x918 dwords at +0x1000 plus the slot times 0x2460; a miss returns without writing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00693e20",
+          "detail": "0x00693d40 folds byte +6 of the key with the key shifted right by 5, and the hit path clears one 0x2460-byte record."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00693e20",
+          "detail": "The sole caller 0x00693080 is the AaBsp teardown and passes a node only when its flag bit 4 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00706ff0",
+      "size": 430,
+      "name": "M2Scene_Construct",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Initializes the 0x1d6c scene, stores 1 at +0x00 and the supplied cache pointer at +0x04, writes identity matrices at +0x9c and +0xdc, and fills 0x708 dwords at +0x14c with 0xffffffff, then returns this; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00706ff0",
+          "detail": "Dwords +0x7c through +0x88, the callback capacity, count, pointer, and step, are cleared, and the eight 1.0 floats are the diagonals of two 4x4 matrices."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00706e10 allocates 0x1d6c with the M2Cache.cpp path and calls this with the cache global, which is stored at +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070a280",
+      "size": 376,
+      "name": "M2Scene_PushCallbackNoPos",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Appends one 0x30-byte M2SceneCallback with type 0 and does not write the three dwords at +0x18, growing +0x84 through 0x00646320 or 0x006462e0, and returns 1; a count above 0xffff returns 0, and a null slot returns 0 after the count increment. A nonzero value at record +0x08 calls 0x00710390.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUM2SceneCallback@@",
+          "detail": "Growth allocates count times 0x30 with the M2SceneCallback tag, copies 0xc dwords per live record, and frees the old block with the same tag."
+        },
+        {
+          "kind": "field",
+          "at": "0x0070a280",
+          "detail": "The new record stores 0 at +0x00 and leaves +0x18, +0x1c, and +0x20 unwritten, unlike the type-1 push."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070a400",
+      "size": 409,
+      "name": "M2Scene_PushCallbackPos",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Appends one 0x30-byte M2SceneCallback with type 1 and copies the three floats from the position pointer to +0x18, growing +0x84 through 0x00646320 or 0x006462e0, and returns 1; a count above 0xffff returns 0, and a null slot returns 0 after the count increment. A nonzero value at record +0x08 calls 0x00710390.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUM2SceneCallback@@",
+          "detail": "Growth allocates count times 0x30 with the M2SceneCallback tag and frees the old block with that tag when the fresh allocation is used."
+        },
+        {
+          "kind": "field",
+          "at": "0x0070a400",
+          "detail": "The new record stores 1 at +0x00 and the three source floats at +0x18, +0x1c, and +0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070dd70",
+      "size": 1019,
+      "name": "M2Model_Construct",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Zeros the 0x428-byte model, writes identity matrices, sets the first dword to 1, and on the first call stores scalar skinner 0x0071a720, or XMM skinner 0x0071a9e0 when 0x00429d10 reports flags 2 and 4; it always returns this and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0070dd70",
+          "detail": "0x00429d10 selects the global routine: flags 2 and 4 together install 0x0071a9e0, otherwise 0x0071a720, which skins vertices by bone matrices at model +0x94."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0070dd70",
+          "detail": "0x00707350 and 0x00707400 allocate 0x428 from M2Scene.cpp and call this before 0x0070ea00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070ea00",
+      "size": 458,
+      "name": "M2Model_LinkInstance",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Links this model into the shared list at shared +8, stores the skeleton, parent, and fifth argument, writes white and identity matrices, and for each live parent child calls 0x00707400, 0x00712f70, and 0x007103a0. It returns whether 0x0071d5a0 returned nonzero; that callee returns 1, and a null child is skipped rather than failing.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0070ea00",
+          "detail": "Shared is stored at +0x2c and the previous list head at +0x0c, the frame stamp at +0x40 is shared +0x10 minus 1, and +0x180 through +0x18c are 1.0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0070ea00",
+          "detail": "0x0071d5a0 returns 1 after linking into the list at +0x10 or after calling 0x0070ebd0, and the result is compared with 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00711780",
+      "size": 87,
+      "name": "M2Model_MatchTexBatch",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the shorts at +0x08, +0x0a, +0x10, +0x14, and +0x16 match on the two tex-unit records and the short at +0x0e matches on the two companion records, otherwise 0; it has no callee and no other failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00711780",
+          "detail": "All six short compares must succeed; any mismatch returns 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00711780",
+          "detail": "M2Model.cpp 0x00711230 calls this to decide whether the next tex unit continues the current batch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071ac30",
+      "size": 18,
+      "name": "M2_ZeroTrack16",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Zeros four dwords, the 16-byte tail of each color element at model +0xa0 and each transparency element at model +0xa8; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071ac30",
+          "detail": "The four dwords at this, +4, +8, and +0x0c are stored as 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071ac30",
+          "detail": "0x0070ebd0 calls it twice per color record of stride 0x50 and once per transparency record of stride 0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071ac50",
+      "size": 19,
+      "name": "M2TexAnim_ZeroTrack16",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Zeros three dwords and the short at +0x0c, the tail of each texture-animation element stored at model +0xac; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071ac50",
+          "detail": "Dwords at +0x00, +0x04, and +0x08 are 0, and the word at +0x0c is 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071ac50",
+          "detail": "0x0070ebd0 calls it once per header +0x6c element while filling the stride-0x20 array at model +0xac."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071ac70",
+      "size": 18,
+      "name": "M2Attach_ZeroTrack16",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Zeros three dwords and the byte at +0x0c, the tail of each attachment element stored at model +0x1c8; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071ac70",
+          "detail": "Dwords at +0x00, +0x04, and +0x08 are 0, and the byte at +0x0c is 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071ac70",
+          "detail": "0x0070ebd0 calls it once per header +0x104 element while filling the stride-0x20 array at model +0x1c8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071ac90",
+      "size": 18,
+      "name": "M2Event_ZeroTrack16",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Zeros four dwords, the tail of each event element stored at model +0x1f0; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071ac90",
+          "detail": "The four dwords at this, +4, +8, and +0x0c are stored as 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071ac90",
+          "detail": "0x0070ebd0 calls it once per header +0x114 element while filling the stride-0x20 array at model +0x1f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071acb0",
+      "size": 57,
+      "name": "CRibbonMat_AllocStep",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Returns the CRibbonMat grow step: 1 when the request is 0, otherwise the highest power of two not above a request below 0x20, or 0x20 stored at +0x0c when the request is at least 0x20; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071acb0",
+          "detail": "Requests of 0x20 or more store 0x20 at +0x0c and return it; smaller requests keep the highest set bit, with 0 becoming 1."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071acb0",
+          "detail": "0x0070ebd0 uses the result as the step passed to 0x0071acf0 before 0x0071ad10 grows the CRibbonMat array."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071acf0",
+      "size": 31,
+      "name": "CRibbonMat_RoundCapacity",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Returns the requested CRibbonMat count rounded up to a multiple of the step, or the request unchanged when it already divides evenly; it has no callee, and a zero step is not tested.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071acf0",
+          "detail": "When count modulo step is nonzero, the result is count plus step minus that remainder."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071acf0",
+          "detail": "The only caller passes this rounded count straight into 0x0071ad10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071ad10",
+      "size": 144,
+      "name": "CRibbonMat_Reserve",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Stores the requested CRibbonMat capacity and reallocates the 8-byte records through 0x00646320, or through 0x006462e0 plus a copy and 0x00646430 of the old block when the first call returns null; it returns nothing and does not change the count at +0x04.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCRibbonMat@@",
+          "detail": "Both allocation calls and the free use the CRibbonMat tag and a byte size of capacity times 8."
+        },
+        {
+          "kind": "field",
+          "at": "0x0071ad10",
+          "detail": "The pointer is replaced at +0x08, while the copy length is the old count at +0x04 and that count is not stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071ada0",
+      "size": 57,
+      "name": "M2RibbonTex_AllocStep",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Returns the ribbon texture-index grow step: 1 when the request is 0, otherwise the highest power of two not above a request below 0x40, or 0x40 stored at +0x0c when the request is at least 0x40; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071ada0",
+          "detail": "Requests of 0x40 or more store 0x40 at +0x0c and return it; smaller requests keep the highest set bit, with 0 becoming 1."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071ada0",
+          "detail": "0x0070ebd0 calls this when the ribbon texture-handle capacity is still 0, before filling handles from the model texture array."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071b000",
+      "size": 13,
+      "name": "CRibbonMat_InitFlags",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "ORs 0x1f into the first dword of one new CRibbonMat record and stores 0 in the second dword; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071b000",
+          "detail": "The first dword is combined with 0x1f and the dword at +0x04 is cleared."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071b000",
+          "detail": "0x0070ebd0 calls this on each new 8-byte slot at the CRibbonMat pointer after 0x0071ad10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071b090",
+      "size": 13,
+      "name": "M2_ZeroVec3",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Stores 0 in the three dwords of a vec3; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071b090",
+          "detail": "The dwords at this, +4, and +8 are each stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071b0a0",
+      "size": 348,
+      "name": "M2Bone_Construct",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Builds one 0x118-byte bone block, clears embedded vec3s through 0x004078e0, 0x0071b090, and 0x0071b200, plants identity quaternions through 0x0071b220, and stores the disarmed index 0xffffffff at +0xa4 and +0xd0, then returns this; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "caller",
+          "at": "re-sim.md",
+          "detail": "re-sim.md names 0x0071b0a0 as the 348-byte per-bone constructor that stores the disarmed index."
+        },
+        {
+          "kind": "field",
+          "at": "0x0071b0a0",
+          "detail": "0xffffffff is stored at +0x9c, +0xa0, +0xa4, +0xc8, +0xcc, and +0xd0, and 1.0 is stored at +0x108."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071b200",
+      "size": 31,
+      "name": "M2_ZeroVec3Pair",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Zeros six dwords, two consecutive vec3s, rewriting the second vec3; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071b200",
+          "detail": "Dwords +0x00 through +0x14 are stored as 0, and +0x0c through +0x14 are stored again."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071b220",
+      "size": 20,
+      "name": "M2_IdentityQuat",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the quaternion 0, 0, 0, 1; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071b220",
+          "detail": "The first three dwords are 0 and the dword at +0x0c is 0x3f800000."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071b220",
+          "detail": "0x0071b0a0 calls it while constructing a bone block, beside the vec3 clears."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071b240",
+      "size": 60,
+      "name": "M2_ZeroVec3Track",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Zeros twelve dwords, four vec3s, rewriting the second and fourth, which is the 0x30-byte vector track prefixed onto M2 color, texture-transform, camera, and ribbon elements; it returns nothing, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0071b240",
+          "detail": "Dwords +0x00 through +0x2c are stored as 0, with +0x0c through +0x14 and +0x24 through +0x2c stored twice."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0071b240",
+          "detail": "0x0070ebd0 calls it as the 0x30 prefix of the stride-0x50 color, stride-0x98 texture-transform, stride-0x84 camera, and stride-0xd0 ribbon records."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004766d0",
+      "why": "The body is only a return, so the listing shows no behavior to name."
+    },
+    {
+      "addr": "0x00476800",
+      "why": "The body is only a return, so the listing shows no behavior to name."
+    }
+  ]
+}

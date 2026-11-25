@@ -1,0 +1,248 @@
+{
+  "batch": "leafc-029",
+  "functions": [
+    {
+      "addr": "0x005c3930",
+      "size": 60,
+      "name": "BATCHEDRENDERFONTDESC_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node link at this is null it returns without writing; otherwise it splices the node out of the BATCHEDRENDERFONTDESC list by storing the pair into the neighbor and then zeroes both link words.",
+      "evidence": [{"kind": "store", "at": "0x005c3930", "detail": "writes neighbor links then zeroes *this and this+4 when the first dword is nonzero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3a70",
+      "size": 136,
+      "name": "BATCHEDRENDERFONTDESC_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pops every live BATCHEDRENDERFONTDESC node while the head link at +8 has the low bit clear and is nonzero, splicing each out, then unlinks the embedded sentinel at +4 when its first dword is nonzero and returns.",
+      "evidence": [{"kind": "store", "at": "0x005c3a70", "detail": "loop clears node links via base+offset then zeroes the sentinel pair"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3b00",
+      "size": 108,
+      "name": "CGxStringBatch_RebindFontList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the new base equals *this it returns unchanged; otherwise it unlinks live nodes, sets the sentinel at +4 to itself with low bit 1 at +8, stores the new base, and returns.",
+      "evidence": [{"kind": "store", "at": "0x005c3b00", "detail": "early-out on matching base; then sentinel self-link and *this = param_2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3c00",
+      "size": 41,
+      "name": "CGxFont_DecodeFontDescNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the decoded next link of a BATCHEDRENDERFONTDESC node used by CGxFont_Create: a real pointer plus the adjusted offset when the low bit is clear, or the link with bit 0 cleared when the link is null or odd.",
+      "evidence": [{"kind": "return", "at": "0x005c3c00", "detail": "returns link+offset or link & 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3c30",
+      "size": 41,
+      "name": "BATCHEDRENDERFONTDESC_DecodeNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next pointer for BATCHEDRENDERFONTDESC_AllocAndLink by adding the offset to a real link, recomputing a negative offset from this, or returning the even-cleared sentinel when the stored link is null or has bit 0 set.",
+      "evidence": [{"kind": "return", "at": "0x005c3c30", "detail": "returns uVar1+param_2 or uVar1 & 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3c60",
+      "size": 33,
+      "name": "CGxStringBatch_InitFontDescHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes the two link words, points the word at +4 at itself, stores 0 in *this, sets +8 to that sentinel with bit 0 set, and returns; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x005c3c60", "detail": "*this=0, +4=self, +8=self|1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3c90",
+      "size": 12,
+      "name": "CGxStringBatch_ResetFontDescSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes this+4 into the link at +4 and this+4 with bit 0 set into +8, leaving *this unchanged, then returns; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x005c3c90", "detail": "*(this+4)=this+4 and *(this+8)=(this+4)|1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3ca0",
+      "size": 25,
+      "name": "BATCHEDRENDERFONTDESC_NodeAtOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns *this plus the offset when the offset is nonzero, and returns the embedded sentinel at this+4 when the offset is zero.",
+      "evidence": [{"kind": "return", "at": "0x005c3ca0", "detail": "param_2==0 returns param_1+1 else *param_1+param_2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c7f00",
+      "size": 22,
+      "name": "CHARCODEDESC_ZeroSpanFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero at offsets 0, 4, 0x28, 0x2c, 0x30, and 0x34 of the CHARCODEDESC or atlas cell passed by FontAtlasRow_InsertCell and CHARCODEDESC_AllocNode, then returns.",
+      "evidence": [{"kind": "store", "at": "0x005c7f00", "detail": "six dword stores of 0 including +0x28 through +0x34"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8010",
+      "size": 30,
+      "name": "FontAtlasRow_SpanRemainder",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link at +0x1c is a real pointer, returns the neighbor field at +0x30 minus this+0x34 minus one; if that link is null or has bit 0 set, returns 0xff minus the field at +0x34.",
+      "evidence": [{"kind": "return", "at": "0x005c8010", "detail": "real link returns gap-1 else 0xff - field_0x34"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8030",
+      "size": 29,
+      "name": "FontAtlasRow_OuterSpanRemainder",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the link through the object at +0x18; when that link is real it returns this+0x30 minus the neighbor field at +0x34 minus one, and when the link is null or odd it returns the field at +0x30.",
+      "evidence": [{"kind": "return", "at": "0x005c8030", "detail": "real outer link returns gap-1 else field_0x30"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8560",
+      "size": 34,
+      "name": "FontPageNode_RowByteSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 4 times (5 times the dword at +8 plus the dword at +0x18) for FontPageNode_Acquire and FontGlyphCache_FlushOrDelete; the terms at +0xc and +0x1c cancel and there is no failure path.",
+      "evidence": [{"kind": "return", "at": "0x005c8560", "detail": "expression simplifies to 4*(5*field_8+field_0x18)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c93e0",
+      "size": 171,
+      "name": "FontGlyphCache_RelinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the given node, treating a null node or anchor as the sentinel at this+4, then splices it after the anchor when the mode is not 1 or before it through the decoded link when the mode is 1, and returns.",
+      "evidence": [{"kind": "store", "at": "0x005c93e0", "detail": "clears the old pair then writes the new prev and next for both modes"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9490",
+      "size": 181,
+      "name": "FontAtlasRow_RelinkByOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves source and anchor as base plus offset, or the sentinel at this+4 when an offset is 0, unlinks the source, then inserts it after the anchor unless the mode is 1, in which case it inserts before the decoded link, and returns.",
+      "evidence": [{"kind": "store", "at": "0x005c9490", "detail": "offset 0 selects this+4; unlink then two insert stores"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c96a0",
+      "size": 60,
+      "name": "CHARCODEDESC_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the CHARCODEDESC node link is null it returns without writing; otherwise it stores the link pair into the neighbor, then zeroes both words of this node.",
+      "evidence": [{"kind": "store", "at": "0x005c96a0", "detail": "splice-out then *this=0 and this+4=0 when first dword nonzero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c96e0",
+      "size": 25,
+      "name": "CHARCODEDESC_NodeAtOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns *this plus the offset when the offset is nonzero, and returns the embedded CHARCODEDESC sentinel at this+4 when the offset is zero.",
+      "evidence": [{"kind": "return", "at": "0x005c96e0", "detail": "param_2==0 returns param_1+1 else *param_1+param_2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9700",
+      "size": 41,
+      "name": "CGxString_DecodePoolNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For CGxString_AllocFromPool, returns the next pool link plus the offset when the stored link is a real pointer, recomputing a negative offset from this, or the link with bit 0 cleared when it is null or odd.",
+      "evidence": [{"kind": "return", "at": "0x005c9700", "detail": "returns uVar1+param_2 or uVar1 & 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c9c30",
+      "size": 77,
+      "name": "BATCHEDRENDERFONTDESC_UnlinkLiveNodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the BATCHEDRENDERFONTDESC head link at +8 is a real pointer, unlinks the node at base plus that offset and repeats; when the link is null or has bit 0 set it returns without touching the sentinel.",
+      "evidence": [{"kind": "store", "at": "0x005c9c30", "detail": "loop zeroes each live node's two link words only"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ca8a0",
+      "size": 120,
+      "name": "CHARCODEDESC_UnlinkGlyphCacheLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the CHARCODEDESC glyph-cache pair at +0xc and then the pair at +4, skipping a pair whose first dword is zero, and returns after both pairs are cleared or skipped.",
+      "evidence": [{"kind": "store", "at": "0x005ca8a0", "detail": "two splice-outs at +0xc/+0x10 and +4/+8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cb390",
+      "size": 136,
+      "name": "CHARCODEDESC_UnlinkHashChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For CHARCODEDESC_ClearHash, unlinks every live node while the head link at +8 is a real pointer, then unlinks the sentinel at +4 if its first dword is nonzero, and returns.",
+      "evidence": [{"kind": "store", "at": "0x005cb390", "detail": "front-pop loop then zeroes sentinel link pair"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cb870",
+      "size": 41,
+      "name": "CHARCODEDESC_DecodeNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next CHARCODEDESC link plus the offset when the stored word is a real pointer, recomputing a negative offset from this, or the word with bit 0 cleared when it is null or odd.",
+      "evidence": [{"kind": "return", "at": "0x005cb870", "detail": "returns uVar1+param_2 or uVar1 & 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cb940",
+      "size": 77,
+      "name": "CHARCODEDESC_UnlinkUntilSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks each CHARCODEDESC node reached while the head link at +8 is a real pointer, as used by TEXTURECACHEROW_DeletingDtor and list realloc, and returns once that link is null or has bit 0 set.",
+      "evidence": [{"kind": "store", "at": "0x005cb940", "detail": "loop clears live node links and stops on odd or zero head link"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cb990",
+      "size": 60,
+      "name": "KERNNODE_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the KERNNODE link is null it returns without writing; otherwise it splices the node out through the neighbor and zeroes both link words.",
+      "evidence": [{"kind": "store", "at": "0x005cb990", "detail": "neighbor stores then *this=0 and this+4=0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cbcc0",
+      "size": 136,
+      "name": "KERNNODE_UnlinkHashChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For KERNNODE_ClearHash, unlinks every live node while the head link at +8 is a real pointer, then unlinks the sentinel at +4 when its first dword is nonzero, and returns.",
+      "evidence": [{"kind": "store", "at": "0x005cbcc0", "detail": "front-pop loop then zeroes sentinel link pair"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x005c95a0", "why": "empty return"}
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "batch": "wave8-46",
+  "functions": [
+    {
+      "addr": "0x004fac50",
+      "size": 72,
+      "name": "MerchantFrame_InitAndWatchBuyback",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the vendor guid at 0x00bddfa0 and the count at 0x00bddfa8, zeroes 0x380 dwords at 0x00bdd118, passes byte count 0x60 and callback 0x004faca0 with the active-player guid into 0x00467e70, then calls Player_C_OrderBuybackSlots and returns nothing; 0x00467e70 returns immediately when its object lookup misses.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004fac50",
+          "detail": "The 0x380-dword clear covers the merchant rows, and 0x60 plus callback 0x004faca0 are passed to 0x00467e70 before Player_C_OrderBuybackSlots."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_FIELD_BUYBACK_PRICE_1 and PLAYER_FIELD_BUYBACK_TIMESTAMP_1 are 12 ints each and contiguous, which is the 0x60-byte span watched here."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004facf0",
+      "size": 174,
+      "name": "MerchantFrame_ReplaceList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Releases each nonzero item id at row +4 through 0x0055c0c0 when the old count is nonzero, calls 0x004b5390 and 0x004930d0, stores the vendor guid, copies count times 0x1c bytes over the cleared rows at 0x00bdd118, stores the new count at 0x00bddfa8, clears 0x00bddfb0, and 0x00703e50 runs before returning nothing; a zero id or a miss in 0x0055c0c0 skips that release only.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004facf0",
+          "detail": "The copy stride is 0x1c from the source pointer, and each prior row +4 id is passed to 0x0055c0c0 only when the old count and that id are nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "A merchant row is index times 0x1c plus 0x00bdd118, with the item id at row +4 and the vendor guid at 0x00bddfa0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fae70",
+      "size": 87,
+      "name": "MerchantFrame_SetSlotCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the guid matches the open vendor at 0x00bddfa0, finds the 0x1c-byte row at 0x00bdd118 whose first dword equals the slot and stores the new count at row +0xc, then 0x00703e50 runs and nothing is returned; a missing row still calls 0x00703e50, and a guid mismatch returns without writing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004fae70",
+          "detail": "The walk steps seven dwords from 0x00bdd118 until 0x00bddf18 and writes the count at 0x00bdd124 plus the row times 0x1c."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The open vendor guid is the pair at 0x00bddfa0 and 0x00bddfa4, and each merchant row is 0x1c bytes at 0x00bdd118."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fc750",
+      "size": 33,
+      "name": "TradeSkillFrame_ClearCounts",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the selected recipe at 0x00bde044, the recipe and filtered counts at 0x00bde04c and 0x00bde054, the subclass count at 0x00bde050, the skill id at 0x00bde064, and the repeat-cast spell at 0x00bde05c, and returns nothing; it leaves 0x00bde040 and 0x00bde060 unchanged and has no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004fc750",
+          "detail": "The six stores are the only writes, and the open skill at 0x00bde040 and the repeat count at 0x00bde060 are not touched."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fd7b0",
+      "size": 60,
+      "name": "TradeSkill_ContinueRepeatCast",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "If 0x00bde05c matches the spell and 0x00bde060 is nonzero, decrements that count and, while it remains nonzero, 0x006e5a90 calls TryCast and 0x00703e50 runs before returning; a zero result returns with the id still set, and any other case 0x004fd790 clears the id and calls 0x00703e50 only when the id was set.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004fd7b0",
+          "detail": "The matching nonzero repeat count is decremented, and only a still-nonzero count calls 0x006e5a90 then 0x00703e50."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "TryCast is 0x006e4b60 and, on success, writes the caster, the target, and the spell id before ArmCast."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500710",
+      "size": 226,
+      "name": "TradeSkillInfo_GrowBy4",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "If capacity is below count plus the added count, aligns that sum when requested and reallocates that many 4-byte TradeSkillInfo pointers through 0x00646320, or through 0x006462e0 when that returns 0, copying and freeing the old block, and returns nothing; a second failure stores a null data pointer and frees the previous block when one existed.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUTradeSkillInfo@@",
+          "detail": "Both allocators are called with this type string and a byte size of the new capacity times 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500800",
+      "size": 226,
+      "name": "TradeSkillSubClassInfo_GrowBy4",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "If capacity is below count plus the added count, aligns that sum when requested and reallocates that many 4-byte TradeSkillSubClassInfo pointers through 0x00646320, or through 0x006462e0 when that returns 0, copying and freeing the old block, and returns nothing; a second failure stores a null data pointer and frees the previous block when one existed.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUTradeSkillSubClassInfo@@",
+          "detail": "Both allocators are called with this type string and a byte size of the new capacity times 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005008f0",
+      "size": 133,
+      "name": "TradeSkillInfo_SetCapacity4",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets capacity to the argument with no alignment and reallocates that many 4-byte TradeSkillInfo pointers through 0x00646320, or through 0x006462e0 when that returns 0, copying and freeing the old block, and returns nothing; a failed fresh alloc stores a null data pointer and frees the previous block when one existed.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUTradeSkillInfo@@",
+          "detail": "The capacity store is the argument itself, and both allocators take that count times 4 with this type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500af0",
+      "size": 193,
+      "name": "QuestFrame_ResetState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the quest-giver dwords at 0x00be0810, both 0x20-row lists at 0x00bdfe60 and 0x00bde690, their counts at 0x00be0834 and 0x00be0838, the text bytes at 0x00bdf500 and 0x00bdf900, and six 9-dword item rows at 0x00bdf020, and returns nothing; it has no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00500af0",
+          "detail": "The two list loops step 0x4c twenty times, and the item loop clears nine dwords six times from 0x00bdf020."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500dc0",
+      "size": 118,
+      "name": "QuestFrame_ParseText400",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the text is null or empty, stores 0 at 0x00bdf500 and returns; otherwise TheActivePlayerGetter supplies the guid, 0x00506f70 parses into a 0x400-byte buffer, and 0x0064a5a0 copies those bytes to 0x00bdf500 because the parser return is ignored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00500dc0",
+          "detail": "The stack buffer is 0x400 bytes, 0x00506f70 is called with 0x400, and 0x0064a5a0 always copies 0x400 bytes to 0x00bdf500."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500e40",
+      "size": 74,
+      "name": "QuestFrame_PushAvailable",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Appends one 0x4c-byte row at 0x00bdfe60 indexed by 0x00be0834, copies a 0x40-byte title through 0x0064a5a0 only when the pointer is nonzero, stores the last dword at row +0x48, increments the count, and returns nothing; a full list is not checked and a null title leaves the title bytes unwritten.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00500e40",
+          "detail": "The row index is the count at 0x00be0834 times 0x4c, the title copy is 0x40 bytes, and the dword at row +0x48 receives the last argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500e90",
+      "size": 75,
+      "name": "QuestFrame_PushActive",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Appends one 0x4c-byte row at 0x00bde690 indexed by 0x00be0838, copies a 0x40-byte title through 0x0064a5a0 only when the pointer is nonzero, stores 0 at row +0x48, increments the count, and returns nothing; a full list is not checked and a null title leaves the title bytes unwritten.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00500e90",
+          "detail": "The row index is the count at 0x00be0838 times 0x4c, the title copy is 0x40 bytes, and row +0x48 is stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00500ef0",
+      "size": 376,
+      "name": "QuestFrame_SetDetailReward",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears six 9-dword item rows, writes choice triples at 0x00bdf030 and reward triples at 0x00bdf024 padding a short list with 0, 0, 1, copies a 0x40 title to 0x00bdf900 or uses 0x0082ee00 when empty, stores a negative amount's magnitude at 0x00be083c else the amount at 0x00be082c and the spell id at 0x00be0830, then 0x00703e50 runs and nothing is returned; a null title is left unchanged.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00500ef0",
+          "detail": "A negative amount is negated into 0x00be083c with 0x00be082c cleared, and any other amount is stored at 0x00be082c with 0x00be083c cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501070",
+      "size": 187,
+      "name": "QuestFrame_SetRequestItems",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes required-item triples at 0x00bdf038, padding a count below six with 0, 0, 1, copies a 0x40 title to 0x00bdf900 or uses 0x0082ee00 when empty, stores the caller flag at 0x00be0820 and the other two dwords at 0x00be083c and 0x00be0824, then 0x00703e50 runs and nothing is returned; a null title is left unchanged and a count above five skips the padding.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00501070",
+          "detail": "Each triple is stored at 0x00bdf038 plus the index times 0x24, and the pad loop writes 0, 0, 1 until 0x00bdf114."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x00501070 stores the dword at ebp+0x18 at 0x00be0820, ebp+0x14 at 0x00be083c, and ebp+0x1c at 0x00be0824, and pads a count below 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005028e0",
+      "size": 285,
+      "name": "Player_C_FillGuildTabardEmblem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guild through 0x00560e30 by the id at player+0xe68 then +0xc and, when the record's five dwords from +0x2e4 through +0x2f4 are all not -1, copies them to this+0x3f8 and returns after Player_C_ApplyGuildTabard; a failed lookup or a field equal to -1 fills those five fields from the limits at 0x00808220 with CRndSeed_SetSeed and CRandom_uint32, and Player_C_ApplyGuildTabard still runs.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005028e0",
+          "detail": "The five guild dwords at +0x2e4 through +0x2f4 are copied to this+0x3f8 only when the lookup hits and none equals -1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The dword at the player plus 0xe68, then plus 0xc, is the key passed to the guild cache."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00504bc0",
+      "size": 52,
+      "name": "DressUpModel_WeaponOffhandPair",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the first inventory type is 0xd or 0x15 and the second is 0xe or 0x17, returns the third argument when that first type matches and the second is 0xd or 0x16, and returns 0 otherwise; it has no callee, and DressUpModelFrame_TryOn skips 0x0047a310 when the result is nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00504bc0",
+          "detail": "The only returns are 1, the third argument, or 0, selected by inventory types 0xd, 0x15, 0xe, 0x17, 0xd, and 0x16."
+        },
+        {
+          "kind": "wiki",
+          "at": "gaps.md",
+          "detail": "Inventory types 0x0d and 0x15 map to body slot 15, and types 0x0e and 0x16 map to body slot 16."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00509420",
+      "size": 36,
+      "name": "CVar_Register_showsmartrects",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Registers showsmarrects through CVar_find_or_insert with default 0 and stores the record at 0x00be0c18, and returns nothing; the registrar result is not checked and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "showsmartrects",
+          "detail": "The cvar name and the description Toggle display of SmartScreenRects are the strings of this registrar."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "showsmartrects has default 0, flag 0, category 0, callback 0, and is stored at 0x00be0c18."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004fc1e0",
+      "why": "Walks 0x90 bytes by 8 calling unnamed 0x00704160; the table's event names are not in the listing."
+    },
+    {
+      "addr": "0x00500350",
+      "why": "Walks 0xd0 bytes by 8 calling unnamed 0x00704160; the table's event names are not in the listing."
+    },
+    {
+      "addr": "0x00500ee0",
+      "why": "thunk of unnamed 0x00703e50"
+    },
+    {
+      "addr": "0x00502340",
+      "why": "Walks 0xf8 bytes by 8 calling unnamed 0x00704160; the table's event names are not in the listing."
+    },
+    {
+      "addr": "0x00503bc0",
+      "why": "thunk of unnamed 0x00701f20"
+    },
+    {
+      "addr": "0x005050c0",
+      "why": "thunk of unnamed 0x00701f20"
+    },
+    {
+      "addr": "0x00506250",
+      "why": "thunk of unnamed 0x00701f20"
+    }
+  ]
+}

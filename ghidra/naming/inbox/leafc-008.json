@@ -1,0 +1,248 @@
+{
+  "batch": "leafc-008",
+  "functions": [
+    {
+      "addr": "0x00446540",
+      "size": 60,
+      "name": "ProfileKEYVALUE_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link word at +0 is non-null, splices this node out of the ProfileKEYVALUE intrusive list using the even +4 link or the sentinel-cleared pointer, then stores 0 at +0 and +4 and returns; a null link skips the splice and still returns.",
+      "evidence": [{"kind": "store", "at": "0x00446540", "detail": "ProfileKEYVALUE and KEYVALUE free/clear callers; writes the predecessor link, the successor +4 word, then zeros both link words."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446580",
+      "size": 57,
+      "name": "ChatFrame_LoadChatCache_ClampPow2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For ChatFrame_LoadChatCache, if the count is below 64 returns its highest remaining power of two after clearing low bits, or 1 when that collapses to 0; if the count is 64 or more, stores 64 at this+0xc and returns 64, with no other failure path.",
+      "evidence": [{"kind": "store", "at": "0x00446580", "detail": "Named caller ChatFrame_LoadChatCache; stores 0x40 at param_1+0xc only on the >=0x40 path and returns the clamped power-of-two count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446670",
+      "size": 41,
+      "name": "ProfileSECTION_ObjectFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For ProfileInternal_SECTION_LinkNew, returns the +4 link plus the object offset when that link is even and non-zero, deriving a negative offset from this minus the linked object's +4 field; otherwise returns the link with the low sentinel bit cleared.",
+      "evidence": [{"kind": "store", "at": "0x00446670", "detail": "Returns param_1[1]+offset or param_1[1] with bit 0 cleared; no write and no failure branch beyond the sentinel mask."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004466a0",
+      "size": 25,
+      "name": "ProfileKEYVALUE_LinkFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the KEYVALUE object pointer plus the given offset when the offset is non-zero, and otherwise returns the embedded link at this+4; there is no write and no error path.",
+      "evidence": [{"kind": "store", "at": "0x004466a0", "detail": "Callers are TSExplicitList_KEYVALUE destroy and ProfileKEYVALUE destroy/set-count; returns *param_1+param_2 or param_1+1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446780",
+      "size": 77,
+      "name": "ProfileKEYVALUE_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the ProfileKEYVALUE list head while the +8 link is even and non-zero and splices each live node out, storing the neighbor links and then 0 into that node's two link words; a sentinel or null +8 word ends the walk and returns, and a null object pointer is skipped.",
+      "evidence": [{"kind": "store", "at": "0x00446780", "detail": "SECTION free/link and ProfileKEYVALUE grow/set-count callers; loop stores predecessor, successor +4, then zeros the node link pair."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446950",
+      "size": 25,
+      "name": "ProfileSECTION_LinkFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the ProfileSECTION object pointer plus the given offset when the offset is non-zero, and otherwise returns the embedded link at this+4; there is no write and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00446950", "detail": "Callers WowIni_Construct and ProfileSECTION destroy/set-count; returns *param_1+param_2 or param_1+1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446970",
+      "size": 77,
+      "name": "ProfileSECTION_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the ProfileSECTION list head while the +8 link is even and non-zero and splices each live node out, storing neighbor links and then 0 into the node link words; a sentinel or null +8 word ends the walk and returns, and a null object pointer is skipped.",
+      "evidence": [{"kind": "store", "at": "0x00446970", "detail": "Callers ProfileInternal_STRINGBLOCK_Destroy and ProfileSECTION grow/set-count; stores predecessor, successor +4, then zeros the node."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446ad0",
+      "size": 12,
+      "name": "WowIni_InitLinkSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For WowIni_Construct, stores the address of this+4 into this+4 and that same address with the low bit set into this+8, forming a self-linked sentinel, then returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00446ad0", "detail": "Named caller WowIni_Construct; writes uVar1 to *(param_1+4) and uVar1|1 to *(param_1+8)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446db0",
+      "size": 33,
+      "name": "ProfileSECTION_ResetLinkSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For ProfileInternal_SECTION_LinkNew, clears the words at +4, +8, and +0, then stores a self-pointer at +4 and that pointer with the low bit set at +8, and returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00446db0", "detail": "Named caller ProfileInternal_SECTION_LinkNew; zeros three dwords then writes the sentinel pair."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00447320",
+      "size": 12,
+      "name": "ProfileSECTION_InitLinkSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For ProfileInternal_SECTION_LinkNew, stores the address of this+4 into this+4 and that address with the low bit set into this+8, then returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00447320", "detail": "Named caller ProfileInternal_SECTION_LinkNew; writes uVar1 to *(param_1+4) and uVar1|1 to *(param_1+8)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00449ae0",
+      "size": 67,
+      "name": "HTEXTURE_PackAnisoFlagBits",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "For HTEXTURE unique and TGA/BLP create, merges the low 3 flag bits with the dword at 0x00835250 when the second argument is non-zero, uses the anisotropic integer at 0x00835254 instead of 1 when those bits are 5, stores the flags with bits 9-13 replaced, and returns; a zero second argument skips the merge.",
+      "evidence": [{"kind": "store", "at": "0x00449ae0", "detail": "Writes the packed flags through param_1; 0x00835254 is the anisotropic cvar integer and 0x00835250 receives 5 when that integer is above 1 (re7-cvar.md)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044be30",
+      "size": 60,
+      "name": "CGxTexCache_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the CGxTexCache link at +0 is non-null, splices the node out using the even +4 link or the sentinel-cleared pointer, stores 0 at +0 and +4, and returns; a null link skips the splice and still returns.",
+      "evidence": [{"kind": "store", "at": "0x0044be30", "detail": "Callers CGxTexCache_LinkByMipSize and Texture_Shutdown; writes predecessor, successor +4, then zeros both link words."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c100",
+      "size": 60,
+      "name": "CTextureHash_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the CTextureHash link at +0 is non-null, splices the node out using the even +4 link or the sentinel-cleared pointer, stores 0 at +0 and +4, and returns; a null link skips the splice and still returns.",
+      "evidence": [{"kind": "store", "at": "0x0044c100", "detail": "CTextureHash shutdown, acquire, free, destroy, and bucket callers; writes predecessor, successor +4, then zeros both link words."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c240",
+      "size": 136,
+      "name": "CTextureHash_UnlinkHeadAndChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For TSExplicitList_CTextureHash_Clear, unlinks every node reached from the even non-zero +8 link, then unlinks the embedded head at +4 the same way and stores 0 into its link words; a sentinel or null link stops each stage, and a null object pointer is skipped.",
+      "evidence": [{"kind": "store", "at": "0x0044c240", "detail": "Named caller TSExplicitList_CTextureHash_Clear; splices chain nodes then the +4 head and zeros those link pairs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c2d0",
+      "size": 108,
+      "name": "Texture_RebaseExplicitList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When Texture_InsertByName or Texture_InsertEmptyName passes a base different from the dword at +0, unlinks the chain, stores a self-sentinel at +4 and +8, and stores the new base at +0; an equal base returns without writing, and a null object pointer is skipped.",
+      "evidence": [{"kind": "store", "at": "0x0044c2d0", "detail": "Callers Texture_InsertByName and Texture_InsertEmptyName; after the unlink loop writes the sentinel pair and *param_1 = param_2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c490",
+      "size": 41,
+      "name": "CGxTexCache_ObjectFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For CGxTexCache_LinkByMipSize, returns the +4 link plus the object offset when that link is even and non-zero, deriving a negative offset from this minus the linked object's +4 field; otherwise returns the link with the low sentinel bit cleared.",
+      "evidence": [{"kind": "store", "at": "0x0044c490", "detail": "Named caller CGxTexCache_LinkByMipSize; returns param_1[1]+offset or param_1[1] masked with 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c4c0",
+      "size": 25,
+      "name": "CGxTexCache_LinkFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For CGxTexCache_LinkByMipSize, returns the object pointer plus the given offset when the offset is non-zero, and otherwise returns the embedded link at this+4; there is no write and no error path.",
+      "evidence": [{"kind": "store", "at": "0x0044c4c0", "detail": "Named caller CGxTexCache_LinkByMipSize; returns *param_1+param_2 or param_1+1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c530",
+      "size": 41,
+      "name": "CTextureHash_ObjectFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the CTextureHash +4 link plus the object offset when that link is even and non-zero, deriving a negative offset from this minus the linked object's +4 field; otherwise returns the link with the low sentinel bit cleared.",
+      "evidence": [{"kind": "store", "at": "0x0044c530", "detail": "CTextureHash shutdown, acquire, destroy, and set-count callers; returns param_1[1]+offset or the masked sentinel pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c730",
+      "size": 25,
+      "name": "CTextureHash_LinkFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the CTextureHash object pointer plus the given offset when the offset is non-zero, and otherwise returns the embedded link at this+4; there is no write and no error path.",
+      "evidence": [{"kind": "store", "at": "0x0044c730", "detail": "CTextureHash free, rehash, and realloc callers; returns *param_1+param_2 or param_1+1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c750",
+      "size": 33,
+      "name": "CTextureHash_ResetLinkSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For CTextureHash_RehashLongChain, clears the words at +4, +8, and +0, then stores a self-pointer at +4 and that pointer with the low bit set at +8, and returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x0044c750", "detail": "Named caller CTextureHash_RehashLongChain; zeros three dwords then writes the sentinel pair."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c780",
+      "size": 77,
+      "name": "CTextureHash_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the CTextureHash list head while the +8 link is even and non-zero and splices each live node out, storing neighbor links and then 0 into the node link words; a sentinel or null +8 word ends the walk and returns, and a null object pointer is skipped.",
+      "evidence": [{"kind": "store", "at": "0x0044c780", "detail": "Callers CTextureHash_ShutdownManager, CTextureHash_RehashLongChain, and TSExplicitList_CTextureHash_Realloc0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044cd10",
+      "size": 41,
+      "name": "StartupTail_movieCvar_ResetWindow",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "For StartupTail_movieCvar, stores enabled 1 at 0x00835928, window bound 0 at 0x00b05d30, window bound 3 at 0x0083592c, and selection -1 at 0x00835930, then returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x0044cd10", "detail": "re-data.md: enabled is 0x00835928, window bounds are 0x00b05d30 and 0x0083592c, selection is 0x00835930; this function is the 41-byte writer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044dfb0",
+      "size": 60,
+      "name": "FONTHASHOBJ_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the FONTHASHOBJ link at +0 is non-null, splices the node out using the even +4 link or the sentinel-cleared pointer, stores 0 at +0 and +4, and returns; a null link skips the splice and still returns.",
+      "evidence": [{"kind": "store", "at": "0x0044dfb0", "detail": "FONTHASHOBJ shutdown, clear, dtor, free-buckets, grow, and set-count callers; writes predecessor, successor +4, then zeros both link words."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044dff0",
+      "size": 136,
+      "name": "FONTHASHOBJ_UnlinkHeadAndChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks every FONTHASHOBJ node reached from the even non-zero +8 link, then unlinks the embedded head at +4 and stores 0 into its link words; a sentinel or null link stops each stage, and a null object pointer is skipped.",
+      "evidence": [{"kind": "store", "at": "0x0044dff0", "detail": "Callers FONTHASHOBJ_ShutdownList, TSExplicitList_FONTHASHOBJ_Clear, and TSExplicitList_FONTHASHOBJ_Grow."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00449000", "why": "listing is only an empty return"}
+  ]
+}

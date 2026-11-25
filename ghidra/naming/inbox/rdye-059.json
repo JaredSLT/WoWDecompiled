@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-059",
+  "functions": [
+    {
+      "addr": "0x005cea30",
+      "size": 2030,
+      "name": "FontGlyph_WriteOutlineCoverage",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a 256-wide coverage and neighbor-count map for the glyph bitmap and writes each texel of param_2 as 0, a table nibble shifted by 12, or that nibble with alpha (coverage*0xFF)>>12 repeated, then returns; Crt_chkstk_Probe only probes the stack and does not change a written word.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "graphics.md",
+          "detail": "Bit 0x1 calls 0x005cea30; a zero sample writes 0, a nonzero sample with a zero pair writes the table byte << 12, otherwise L plus A three times."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d40e0",
+      "size": 98,
+      "name": "NetClient_SendBeginTrade",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends empty opcode 0x117 through CDataStore_AppendU32, lets TheSendFanIn send it, and returns; when the send slot stays -1 the cleanup pointer is skipped.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_BEGIN_TRADE is 0x0117 and empty; the body appends 0x117 then TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d4230",
+      "size": 112,
+      "name": "NetClient_SendAcceptTrade",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends opcode 0x11a and the dword at DAT_00c4be7c through CDataStore_AppendU32, lets TheSendFanIn send them, and returns; a send slot of -1 skips the cleanup pointer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_ACCEPT_TRADE is 0x011A with one uint32; the body appends 0x11a then DAT_00c4be7c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d42a0",
+      "size": 98,
+      "name": "NetClient_SendEmpty_11b",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends only dword 0x11b through CDataStore_AppendU32, lets TheSendFanIn send that empty body, and returns; a send slot of -1 skips the cleanup pointer.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005d42a0",
+          "detail": "CDataStore_AppendU32(0x11b) then TheSendFanIn; no further payload store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d45f0",
+      "size": 138,
+      "name": "NetClient_SendSetTradeGold",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the argument is in 1..DAT_00c4be70, stores the difference as the new gold, appends opcode 0x11f and that copper, increments DAT_00c4bea8, and TheSendFanIn sends it; a zero or too-large argument returns without sending, and a send slot of -1 skips cleanup.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_SET_TRADE_GOLD is 0x011F, copper; the body appends 0x11f and DAT_00c4be70 minus the argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d47c0",
+      "size": 396,
+      "name": "SMSG_TradeStatus_Handle",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the trade status and, by status, stores the partner guid, resets the trade block and gold, or reads the extra dword and byte, then TradeFrame_OnTradeStatus applies the status and the function returns 1; statuses 4, 7, and 9 store nothing of their own before that call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x0120 is read by 0x005d47c0; every status calls 0x004bf720."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dc920",
+      "size": 203,
+      "name": "Player_C_FormatQuestFailByReason",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag is set, QuestCache_GetOrQuery supplies the row and Player_C_FormatIndexedMessage posts 0x8c for reasons 4 and 0x32, 0x8d for 0x11, or 0x8b unless QuestFailed_LogRowReady is nonzero; a clear flag or a cache miss returns without a message.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005dc920",
+          "detail": "QuestCache_GetOrQuery then Player_C_FormatIndexedMessage(0x8b, 0x8c, or 0x8d) using DAT_00c4d794; QuestFailed_LogRowReady skips 0x8b."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0b50",
+      "size": 137,
+      "name": "Player_C_SendSwapInvItem",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the two slots differ, appends opcode 0x10d and both slot bytes and TheSendFanIn sends them, then returns 1; equal slots skip the send, and a send slot of -1 skips cleanup.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_SWAP_INV_ITEM (0x010D) is source slot then destination slot; the body appends 0x10d and two bytes only when the slots differ."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1210",
+      "size": 206,
+      "name": "Player_C_SendSplitItem",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the source guid is nonzero, Player_C_BagSlotIndex supplies both bag bytes, opcode 0x10e plus five bytes is appended, and TheSendFanIn sends them; a zero source guid does not send, and the function returns with no other error code.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_SPLIT_ITEM (0x010E) is destination bag, destination slot, source bag, source slot, and amount; the body appends 0x10e and five bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1b40",
+      "size": 152,
+      "name": "Player_C_SendThreeBytes_109",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends opcode 0x109, the bag byte from Player_C_BagSlotIndex, and two more bytes, lets TheSendFanIn send them, and returns; a send slot of -1 skips the cleanup pointer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "0x0109 is writer 0x005e1b40 with three bytes; the body appends 0x109 then three CDataStore_AppendU8 calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1e90",
+      "size": 154,
+      "name": "Player_C_SendBuyItem",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends opcode 0x1a2, the vendor guid, the item id, the amount byte, and a trailing byte, TheSendFanIn sends them, and the function returns; a send slot of -1 skips the cleanup pointer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Writer 0x005e1e90 from BuyMerchantItem writes the opcode, an 8-byte vendor guid, an item-id dword, an amount byte, and trailing byte 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1f30",
+      "size": 170,
+      "name": "Player_C_SendBuyItemInSlot",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends opcode 0x1a3, the vendor guid, the item id, the bag guid, and two bytes, TheSendFanIn sends them, and the function returns; a send slot of -1 skips the cleanup pointer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_BUY_ITEM_IN_SLOT is 0x01A3 and adds the bag guid and bag slot to the buy-item body."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e29c0",
+      "size": 26,
+      "name": "ObjectMgr_WalkChainIfFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag byte is nonzero, ObjectMgr_WalkChainAcUntilVisitor0 walks the chain and the function returns; a zero flag returns without that call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005e29c0",
+          "detail": "The only callee is ObjectMgr_WalkChainAcUntilVisitor0, gated by param_2 != 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e5eb0",
+      "size": 92,
+      "name": "QuestAcceptConfirm_OnOpcode19c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the opcode argument is 0x19c, reads a dword, a C string, and a guid and QuestAcceptConfirm_Fire consumes the guid, then returns 1; any other opcode returns 1 without those reads.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005e5eb0",
+          "detail": "param_2 == 0x19c gates CDataStore_ReadU32, GetString, GetInt64, and QuestAcceptConfirm_Fire."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e6680",
+      "size": 45,
+      "name": "Opcode129_Read120U32s",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0x78 dwords from CDataStore_ReadU32 into the table at DAT_00c4c2b4 and returns 1; there is no other callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x129 is handler 0x5e6680; the body loops CDataStore_ReadU32 0x78 times into DAT_00c4c2b4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e6880",
+      "size": 46,
+      "name": "Party_ClearIfOccupiedOn7c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If PartyFrame_CountOccupiedSlots is nonzero, Player_C_FormatIndexedMessage posts 0x43, then PartyFrame_ClearMembers and Party_SetGuidIndexAndSignal(0, 0) clear the group and the function returns 1; it reads no packet field.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x005e6880 is registered with ecx 0x7c, calls 0x004e86d0, may post 0x43, then 0x004e84a0 and 0x004e8250(0, 0), and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e68b0",
+      "size": 353,
+      "name": "SMSG_PartyCommandResult_Handle",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the operation, the member name, and the result, and on a failed leave clears the party through PartyFrame_ClearMembers and Party_SetGuidIndexAndSignal before Player_C_FormatIndexedMessage posts the matching text, then returns 1; an unlisted result returns 1 with no message.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_PARTY_COMMAND_RESULT is 0x007F: operation, member name, result; operation 2 is leave."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e7520",
+      "size": 642,
+      "name": "SMSG_GuildCommandResult_Handle",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the command, the name, and the result, and Player_C_FormatIndexedMessage posts the matching guild error, or GuildRoster_SignalUpdate198 runs for result 0x14 with command 5, then returns 1; an unlisted pair returns 1 with no message.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_GUILD_COMMAND_RESULT is 0x0093: command uint32, C string, result uint32; re7-opcodes.md registers 0x93 at 0x5e7520."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e807b",
+      "size": 140,
+      "name": "SpellLog_HandlePowerDrainOrLeech",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a guid, two uint32s, and a float, then thunk_UnitCombatLog_C_LogPowerDrainOrLeech_0 posts the drain or leech and the handler returns 1; no separate failure return is taken on this arm.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005e807b",
+          "detail": "GetInt64, CDataStore_ReadU32_ObjectUpdate, GetFloat, then thunk_UnitCombatLog_C_LogPowerDrainOrLeech_0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e8107",
+      "size": 72,
+      "name": "SpellLog_HandleExtraAttacks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a guid and a uint32, then UnitCombatLog_C_LogExtraAttacks records the extra attacks and the handler returns 1; no separate failure return is taken on this arm.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005e8107",
+          "detail": "GetInt64 and CDataStore_ReadU32_ObjectUpdate feed UnitCombatLog_C_LogExtraAttacks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e814f",
+      "size": 137,
+      "name": "SpellLog_HandleEffect18Item",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a uint32 and a guid, then UnitCombatLog_C_LogEffect18Item records the item effect and the handler returns 1; no separate failure return is taken on this arm.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005e814f",
+          "detail": "CDataStore_ReadU32 and GetInt64 precede UnitCombatLog_C_LogEffect18Item."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e81d8",
+      "size": 74,
+      "name": "SpellLog_ReadTargetGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads one target guid through GetInt64, copies it onto the log slots, and returns 1 after the shared effect loop; this arm has no other named callee and no separate failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005e81d8",
+          "detail": "The packet callee list is only GetInt64, which fills the eight-byte target at the entry."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e827f",
+      "size": 51,
+      "name": "SpellLog_HandleFeedPet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads one uint32 through CDataStore_ReadU32, copies the caster guid, and UnitCombatLog_C_LogFeedPet records the feed, then the handler returns 1; this arm has no separate failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005e827f",
+          "detail": "CDataStore_ReadU32 then UnitCombatLog_C_LogFeedPet at the entry."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e85a0",
+      "size": 62,
+      "name": "SMSG_SpellInstakillLog_Handle",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the victim guid and the spell id, UnitCombatLog_C_LogInstakill records them, and the function returns 1; there is no failure branch before that call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_SPELLINSTAKILLLOG (0x032F) is victim guid and spell id; re7-packets.md registers 0x005e85a0 at ecx 0x32f and calls 0x0062cbe0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e8b60",
+      "size": 156,
+      "name": "Opcode27b_LogAuraDispel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads two packed guids through TheByteReader_OrShiftedBytes and a count, then each CDataStore_ReadU32 spell id is passed to UnitCombatLog_C_LogAuraDispel, and the function returns 1; a zero count skips the log call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x27b is handler 0x5e8b60; the body loops UnitCombatLog_C_LogAuraDispel once per counted spell id."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

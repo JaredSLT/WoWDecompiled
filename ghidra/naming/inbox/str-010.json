@@ -1,0 +1,347 @@
+{
+  "batch": "str-010",
+  "functions": [
+    {
+      "addr": "0x004405d0",
+      "size": 225,
+      "name": "OsNet_NETSELSOCKPTR_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deleting destructor that frees each OsNet::NETSELSOCKPTR through FUN_00646430, unlinks the remaining nodes, then runs the explicit-list base cleanup via FUN_00440b90 and FUN_00440e80, and returns this; if the low flag bit is set, FUN_00646430 also operator-deletes this with the delete tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETSELSOCKPTR@OsNet@@",
+          "detail": "each live node is passed to FUN_00646430 with the NETSELSOCKPTR RTTI tag before the base list destructor"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004406c0",
+      "size": 190,
+      "name": "TSExplicitList_NETSELSOCKPTR_Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor for the NETSELSOCKPTR explicit list: it unlinks every node through FUN_004417b0 and FUN_00441770, frees the bucket array with FUN_00440e80, and returns this; if the low flag bit is set, FUN_00646430 operator-deletes this, and there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "same node walk and FUN_00440e80 bucket free as the TSExplicitList of OsNet::NETSELSOCKPTR, then optional delete"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00440e80",
+      "size": 135,
+      "name": "TSExplicitList_NETSELSOCKPTR_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each bucket of a TSExplicitList of OsNet::NETSELSOCKPTR, unlinks nodes with FUN_004417b0 and FUN_00441770, then frees the bucket array with FUN_00646430 using that list's RTTI and returns void; a null bucket pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UNETSELSOCKPTR@OsNet@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at field +8 with the NETSELSOCKPTR explicit-list RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00441e50",
+      "size": 319,
+      "name": "TSExplicitList_NETSELSOCKPTR_Reserve",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows a TSExplicitList of OsNet::NETSELSOCKPTR so its capacity covers the current count plus the request, rounding up when the third argument is nonzero, and returns immediately when capacity already suffices; FUN_00646320 is tried first and FUN_006462e0 allocates the 0xc-stride replacement if that returns null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UNETSELSOCKPTR@OsNet@@$0?CCCCCCCD@@@",
+          "detail": "reallocates count times 0xc bytes under the NETSELSOCKPTR explicit-list tag and copies the old buckets"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00441f90",
+      "size": 264,
+      "name": "TSExplicitList_NETSELSOCKPTR_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets a TSExplicitList of OsNet::NETSELSOCKPTR to the requested count, dropping extra buckets through FUN_00441890 and FUN_00441770, then reallocates the 0xc-stride array; FUN_00646320 is tried first and FUN_006462e0 is the fallback, after which the old block is freed with the list RTTI.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UNETSELSOCKPTR@OsNet@@$0?CCCCCCCD@@@",
+          "detail": "stores the requested count and reallocates that many 0xc-byte buckets under the NETSELSOCKPTR list tag"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004426f0",
+      "size": 190,
+      "name": "WriteWoWScrnShotTga",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Asks FUN_00589cc0 for a capture, and when that value is nonzero formats Screenshots\\WoWScrnShot_%s.tga with FUN_0064a7f0, builds the image with Tga_Create, fills it with FUN_005a4250, writes it with FUN_005a4810, and releases it with Tga_Free; returns whether the capture pointer was nonzero, so a null capture skips the file and returns false.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s\\WoWScrnShot_%s.tga",
+          "detail": "path is formatted with the Screenshots directory and then passed to FUN_005a4810 after Tga_Create"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00442800",
+      "size": 321,
+      "name": "HLAYER_InsertSorted",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x40-byte HLAYER with FUN_006462e0, copies the caller's four-dword block (or DAT_00802564 when the pointer is null) plus depth and the other arguments, and inserts it into the global list ordered by the float at offset 0x28; FUN_0041af10's result is stored through the out pointer and the function returns void, with a null allocation leaving no inserted node.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "HLAYER",
+          "detail": "FUN_006462e0 allocates 0x40 bytes tagged HLAYER and the node is linked by comparing the float stored at +0x28"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00442950",
+      "size": 103,
+      "name": "HLAYER_Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor for the HLAYER object: it unlinks the intrusive node at offset 0x38 when that pointer is set, installs the base vtable, and returns this; if the low flag bit is set, FUN_00646430 operator-deletes this, and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "unlinks field +0x38, the same link slot the HLAYER constructor fills, then optionally operator-deletes this"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00442b00",
+      "size": 68,
+      "name": "Fonts_LoadFrizqtTtf",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_005c17f0, builds a Fonts path through FUN_0042b650 with size 0x104, then calls FUN_00442b70 twice for the FRIZQT__.TTF face and returns void; FUN_00442b70 rejects a null or empty path by calling FUN_0064e850(0x57) instead of loading a font.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "FRIZQT__.TTF",
+          "detail": "function string is the Frizqt face while FUN_0042b650 formats a Fonts directory path and FUN_00442b70 is invoked twice"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00443300",
+      "size": 93,
+      "name": "AsyncFileLoader_Register",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls Registration with a null first argument and DAT_008025a4, clears the AsyncFileLoader globals, stores FUN_0041db60's result, calls FUN_00659ab0, and names the object AsyncFileLoader through FUN_00659ac0; it returns void and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "AsyncFileLoader",
+          "detail": "FUN_00659ac0 receives the AsyncFileLoader name after Registration and the global counters are zeroed"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00443520",
+      "size": 132,
+      "name": "CAsyncObject_Shutdown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Shuts down the async-file globals by draining the CAsyncObject list, freeing each node with FUN_00646430 under the CAsyncObject RTTI after FUN_00443f50, clearing the counters, and calling FUN_0041fd90; it returns void, and an empty list skips the free loop.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCAsyncObject@@",
+          "detail": "each popped node is passed to FUN_00646430 with the CAsyncObject RTTI before FUN_0041fd90"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004438b0",
+      "size": 242,
+      "name": "CAsyncObject_Acquire",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Takes a CAsyncObject from the global list, allocating a 0x2c-byte one with FUN_006462e0 when the list head is empty, unlinks that head, clears its fields, and returns the object; FUN_006579b0 and FUN_006579c0 bracket the list edit, and a failed allocation leaves a null object to return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCAsyncObject@@",
+          "detail": "FUN_006462e0 allocates 0x2c bytes tagged CAsyncObject and the result is linked into the global list before its fields are cleared"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004443a0",
+      "size": 181,
+      "name": "ProfileInternal_STRINGBLOCK_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deleting destructor that frees each ProfileInternal::STRINGBLOCK through FUN_00646430, destroys the nested section list, installs the base vtable, and returns this; if the low flag bit is set, FUN_00646430 operator-deletes this, and an empty block list skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSTRINGBLOCK@ProfileInternal@@",
+          "detail": "live nodes are freed with the STRINGBLOCK RTTI before the section-list cleanup and optional delete"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445950",
+      "size": 98,
+      "name": "ProfileInternal_SECTION_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys both nested lists of a ProfileInternal::SECTION through FUN_00445fc0, FUN_00446270, FUN_00446780, FUN_00446540, and FUN_00445f80, then frees the section itself with FUN_00646430 using the SECTION RTTI and returns void; there is no path that skips that final free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSECTION@ProfileInternal@@",
+          "detail": "FUN_00646430 frees param_1 with the SECTION RTTI after the nested lists are destroyed"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004459c0",
+      "size": 65,
+      "name": "ProfileInternal_KEYVALUE_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees a ProfileInternal::KEYVALUE: if the pointer at offset 0x20 is set it is released with FUN_00646430 under the .PAD tag, FUN_00446540 runs twice, and the object itself is freed with the KEYVALUE RTTI; a null pad pointer skips only that first free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUKEYVALUE@ProfileInternal@@",
+          "detail": "FUN_00646430 frees the object with the KEYVALUE RTTI after an optional .PAD buffer free"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445a10",
+      "size": 194,
+      "name": "ProfileInternal_KEYVALUE_LinkNew",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a ProfileInternal::KEYVALUE of the requested size plus 0x28 with FUN_006462e0, zeroes its fields when the allocation succeeds, unlinks any previous node, and splices the new node into the caller list; on a null allocation it relinks the caller's existing header and still returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUKEYVALUE@ProfileInternal@@",
+          "detail": "FUN_006462e0 allocates param_2+0x28 bytes tagged KEYVALUE and the node is inserted into the intrusive list"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445ae0",
+      "size": 189,
+      "name": "TSExplicitList_KEYVALUE_Clear",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears a TSExplicitList of ProfileInternal::KEYVALUE by unlinking nodes with FUN_00446540, resetting each bucket through FUN_004461e0, freeing the bucket array with FUN_00646430 under that list's RTTI, and zeroing the count fields; a null bucket pointer skips the free and the function returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UKEYVALUE@ProfileInternal@@$0?CCCCCCCD@@@",
+          "detail": "the bucket array at field +0x1c is freed with the KEYVALUE explicit-list RTTI after the nodes are unlinked"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445ba0",
+      "size": 226,
+      "name": "ProfileInternal_SECTION_LinkNew",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a ProfileInternal::SECTION of the requested size plus 0x40 with FUN_006462e0, initializes its nested list through FUN_00446db0 and grows it to 0xc with FUN_00446780 and FUN_00447320 when needed, then splices the node into the caller list; a null allocation relinks the existing header and returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSECTION@ProfileInternal@@",
+          "detail": "FUN_006462e0 allocates param_2+0x40 bytes tagged SECTION and the node is linked into the caller list"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445c90",
+      "size": 189,
+      "name": "TSExplicitList_SECTION_Clear",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears a TSExplicitList of ProfileInternal::SECTION by unlinking nodes with FUN_00445f80, resetting buckets through FUN_00446400, freeing the bucket array with FUN_00646430 under that list's RTTI, and zeroing the count fields; a null bucket pointer skips the free and the function returns void.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USECTION@ProfileInternal@@$0?CCCCCCCD@@@",
+          "detail": "the bucket array at field +0x1c is freed with the SECTION explicit-list RTTI after the nodes are unlinked"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445d50",
+      "size": 190,
+      "name": "TSExplicitList_KEYVALUE_Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the KEYVALUE explicit list embedded in a ProfileInternal::SECTION: it unlinks every node through FUN_004466a0 and FUN_00446540, frees the buckets with FUN_00446270, and returns this; if the low flag bit is set, FUN_00646430 operator-deletes this, with no separate failure return.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "installs the same vtable the SECTION constructor puts on its nested KEYVALUE list, then frees buckets with FUN_00446270 and optionally operator-deletes this"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00440780",
+      "why": "deleting destructor of vtable PTR_FUN_00802544 that deletes eight critical sections and eight intrusive lists; the only string is delete, so the class is not identified"
+    },
+    {
+      "addr": "0x00440840",
+      "why": "deleting destructor of vtable PTR_FUN_008022f0 that deletes one critical section and unlinks one list; the only string is delete, so the class is not identified"
+    },
+    {
+      "addr": "0x00440980",
+      "why": "deleting destructor of vtable PTR_FUN_00802548 that deletes one critical section and unlinks one list; the only string is delete, so the class is not identified"
+    },
+    {
+      "addr": "0x00441c50",
+      "why": "unlinks an intrusive list and optionally operator-deletes this; the only string is delete and no class or file tag is present"
+    },
+    {
+      "addr": "0x00442a80",
+      "why": "scalar deleting destructor that only sets vtable PTR_FUN_0080257c and optionally operator-deletes this; that vtable is shared and the only string is delete"
+    }
+  ]
+}

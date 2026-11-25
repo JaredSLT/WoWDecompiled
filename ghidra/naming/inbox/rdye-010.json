@@ -1,0 +1,323 @@
+{
+  "batch": "rdye-010",
+  "functions": [
+    {
+      "addr": "0x004bd650",
+      "size": 144,
+      "name": "PetInfo_SendGuidOpcode2ea",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When DAT_00b714b0 is nonzero, CDataStore_AppendU32 writes opcode 0x2ea and CDataStore_Append8_SendIgnoredGuid writes the guid at DAT_00b714a0, TheSendFanIn sends it, the flag is cleared, FrameScript_SignalEvent runs, and a buffer id other than -1 calls CDataStore::FreeBuffer; a zero flag returns without sending.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x02ea is written by 0x004bd650 as the guid pair at 0x00b714a0 and 0x00b714a4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d61b0",
+      "size": 33,
+      "name": "Faction_Bit1OfIndexedByte",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Faction_IdAtIndex supplies the index, and when that index is in 0..63 the function returns bit 1 of the byte at DAT_00b73294 plus index times 4; an out-of-range index returns that id with the low byte cleared.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004d61b0",
+          "detail": "After Faction_IdAtIndex, a 0..63 index returns the byte at DAT_00b73294 plus index times 4 shifted right 1 and masked with 1; otherwise the id is masked with 0xffffff00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6210",
+      "size": 41,
+      "name": "Faction_Bit5AfterEntryPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FactionIndex_ReadEntryPlus4 always runs, then Faction_IdAtIndex supplies the index, and a 0..63 index returns bit 5 of the byte at DAT_00b73294 plus index times 4; an out-of-range index returns that id with the low byte cleared.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004d6210",
+          "detail": "FactionIndex_ReadEntryPlus4 is called, then Faction_IdAtIndex, and a 0..63 index returns the byte at DAT_00b73294 plus index times 4 shifted right 5 and masked with 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6370",
+      "size": 35,
+      "name": "Faction_IndexedBarSum",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Faction_IdAtIndex supplies the index, and when it is in 0..63 the function returns the sum of the ints at DAT_00b73298 and DAT_00b7329c plus index times 0x10, which Player_C_FactionRowBar pushes as the bar value; an out-of-range index returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Player_C_FactionRowBar pushes FUN_004d6370's value with the standing bar bounds."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1f60",
+      "size": 53,
+      "name": "Gossip_ClearInteractAndTextSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Gossip_SetInteractGuid with two zero arguments and then TextSlotTables_ClearIdFields, and returns; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e1f60",
+          "detail": "The body calls Gossip_SetInteractGuid(0, 0) and then TextSlotTables_ClearIdFields."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5030",
+      "size": 29,
+      "name": "Macro_IconSlotIsValid",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns whether Macro_FindIconSlot is not -1, which ActionBarFrame_ActionUsable treats as an accepted macro; a slot of -1 returns false.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient+WoW_Source_Ui.md",
+          "detail": "ActionBarFrame_ActionUsable returns 1 for a macro accepted by 0x004e5030."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e58e0",
+      "size": 201,
+      "name": "ActionBar_CommitSlotOpcode128",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "For a slot below 120, stores ActionBarFrame_ActionUsable into DAT_00bc6b60 and the paired dword into DAT_00bc67a0, and when the second argument is nonzero appends opcode 0x128, the slot byte, and the action at DAT_00bc6980, then TheSendFanIn sends it and a buffer id other than -1 calls CDataStore::FreeBuffer; a zero third argument signals ACTIONBAR_SLOT_CHANGED 0xd5 with the slot plus one, and.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "0x004e58e0 writes opcode 0x0128 as one byte then the uint32 at that byte times 4 plus 0x00bc6980."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5ba0",
+      "size": 70,
+      "name": "InterfaceIcon_ReadPair564",
+      "module": "",
+      "confidence": "structural",
+      "summary": "InterfaceIcon_FindHashNode selects the node, and a null node returns 0; otherwise the dword at node plus 0x568 is stored through the out pointer and the dword at node plus 0x564 is returned.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e5ba0",
+          "detail": "A zero InterfaceIcon_FindHashNode returns 0; a hit stores node plus 0x568 through param_2 and returns node plus 0x564."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e81a0",
+      "size": 43,
+      "name": "PartyFrame_GuidPairAtIndex",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "ObjectMgr_GetSingleton must be nonzero and the index must be below 4, in which case the function returns the party guid pair at DAT_00bc6f48 plus index times 2; a null manager or an index above 3 returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Ui.md",
+          "detail": "PartyFrame_IsMemberOrPet matches a party member guid from 0x004e81a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e85d0",
+      "size": 250,
+      "name": "PartyFrame_RequestStatsOrEnable",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Finds which of the four party guids at DAT_00bc6f48 matches the object guid and returns -1 when none match; a zero second argument calls Player_C_FillGroupMemberStats, appends CMSG_REQUEST_PARTY_MEMBER_STATS opcode 0x27f and that guid, TheSendFanIn sends it, and a buffer id other than -1 calls CDataStore::FreeBuffer, while a nonzero second argument signals PARTY_MEMBER_ENABLE 0xdc, and both pat.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_REQUEST_PARTY_MEMBER_STATS (0x027F) is a guid, matching the 0x27f append of the matched party guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00505a70",
+      "size": 189,
+      "name": "CharacterModelBase_CreateIndexedModel",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the argument and both indexed rows are in range, CSimpleModel_EnsureM2Scene and M2Scene_CreateModel build the model, M2_ReplaceTexturesFromTriplePath applies the row, virtual plus 0x90 and UnitModel_StoreFields70And78 store it, CommandOpcode runs, and M2Model_Release runs; a null argument, an out-of-range index, or an empty row returns without creating.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Ui.md",
+          "detail": "CharacterModelBase_LoadPending passes plus 0x3f0 to 0x00505a70 when the guid is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005091c0",
+      "size": 81,
+      "name": "CRect_PushEdge0ShiftX",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CRect_EdgePushAgainstIndexed with index 0 adds its delta to the first and third edge floats when it returns nonzero, stores the four edges through the rect, and returns that rect; a zero push stores the original edges.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005091c0",
+          "detail": "CRect_EdgePushAgainstIndexed(0) adds the delta to param_2 and param_4 only when it returns nonzero, then the four floats are stored and the rect is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00509300",
+      "size": 81,
+      "name": "CRect_PushEdge1ShiftYDown",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CRect_EdgePushAgainstIndexed with index 1 subtracts its delta from the second and fourth edge floats when it returns nonzero, stores the four edges through the rect, and returns that rect; a zero push stores the original edges.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00509300",
+          "detail": "CRect_EdgePushAgainstIndexed(1) subtracts the delta from param_3 and param_5 only when it returns nonzero, then the four values are stored and the rect is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00509360",
+      "size": 81,
+      "name": "CRect_PushEdge2ShiftYUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CRect_EdgePushAgainstIndexed with index 2 adds its delta to the second and fourth edge floats when it returns nonzero, stores the four edges through the rect, and returns that rect; a zero push stores the original edges.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00509360",
+          "detail": "CRect_EdgePushAgainstIndexed(2) adds the delta to param_3 and param_5 only when it returns nonzero, then the four values are stored and the rect is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005093c0",
+      "size": 81,
+      "name": "CRect_PushEdge3ShiftXLeft",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CRect_EdgePushAgainstIndexed with index 3 subtracts its delta from the first and third edge floats when it returns nonzero, stores the four edges through the rect, and returns that rect; a zero push stores the original edges.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005093c0",
+          "detail": "CRect_EdgePushAgainstIndexed(3) subtracts the delta from param_2 and param_4 only when it returns nonzero, then the four floats are stored and the rect is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d520",
+      "size": 26,
+      "name": "CameraClip_UndoYawWhenCountZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Decrements the count at the object plus 0xa8 and, only when that store reaches 0, calls CameraClip_AddMouseLookYaw with the negated float at plus 0x108; any other count returns without that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0050d520",
+          "detail": "The int at param_1 plus 0xa8 is decremented, and CameraClip_AddMouseLookYaw is called with the negated float at plus 0x108 only when the count is then 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00510fd0",
+      "size": 54,
+      "name": "FollowMode_GateFlag100",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when bit 0x100 of the object plus 0x90 is clear, returns 1 when the mode dword at DAT_00be10c4 plus 0x28 is 0, and returns 0 when that mode is 2; otherwise Unit_C_FollowInteraction decides, returning 0 for results 1 and 3 and 1 for any other result.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00510fd0",
+          "detail": "Bit 0x100 of plus 0x90 must be set; mode 0 returns 1, mode 2 returns 0, and any other mode returns 0 only when Unit_C_FollowInteraction is 1 or 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511ad0",
+      "size": 237,
+      "name": "Liquid_ApplySurfaceHeightDelta",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears bits 0x300000 at the object plus 0x90, and a null surface or a failed Liquid_CopySurfaceIfBit20 returns the global float at DAT_007ffd74; a copied surface returns the height delta against the virtual plus 0x14 point, setting bit 0x100000 when the delta is below plus 0x1c8 or the excess is below the first constant and bit 0x200000 when the excess is below the second constant.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00511ad0",
+          "detail": "Liquid_CopySurfaceIfBit20 must succeed after bits 0x300000 are cleared; the returned height delta then sets bit 0x100000 or 0x200000 from the compare with plus 0x1c8."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004e58c0",
+      "why": "The listing only calls FrameScript_SignalEvent and returns, with no store or event id to distinguish it from the other ten-byte signal wrappers."
+    },
+    {
+      "addr": "0x004e58d0",
+      "why": "The listing only calls FrameScript_SignalEvent and returns, with no store or event id to distinguish it from the other ten-byte signal wrappers."
+    },
+    {
+      "addr": "0x004e5bf0",
+      "why": "The listing only calls FrameScript_SignalEvent and returns, with no store or event id to distinguish it from the other ten-byte signal wrappers."
+    },
+    {
+      "addr": "0x004e5c60",
+      "why": "The listing only calls FrameScript_SignalEvent and returns, with no store or event id to distinguish it from the other ten-byte signal wrappers."
+    },
+    {
+      "addr": "0x004ebe70",
+      "why": "Calls CSimpleFrame_CallLayerRegion28 and, when the third argument is 0, CSimpleBatchedTexture_LinkRenderCallback with an unnamed function; that pointer is the only distinction from 0x00506a60 and a unique name would need its address."
+    },
+    {
+      "addr": "0x004f93d0",
+      "why": "The listing only calls FrameScript_SignalEvent and returns, with no store or event id to distinguish it from the other ten-byte signal wrappers."
+    },
+    {
+      "addr": "0x00506a60",
+      "why": "Calls CSimpleFrame_CallLayerRegion28 and, when the third argument is 0, CSimpleBatchedTexture_LinkRenderCallback with an unnamed function; that pointer is the only distinction from 0x004ebe70 and a unique name would need its address."
+    }
+  ]
+}

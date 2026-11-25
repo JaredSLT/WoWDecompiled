@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-042",
+  "functions": [
+    {
+      "addr": "0x00432050",
+      "size": 50,
+      "name": "DlgCtrl_ListGetSelIfBit10000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 0x10000 is set at +4, returns the LRESULT of SendMessageA LB_GETSEL (0x187) for the given index on the HWND at +0x14; a clear bit calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00432050",
+          "detail": "A clear bit 0x10000 at this+4 calls SErr_SetCachedError(0x57) and returns 0; the set bit returns SendMessageA(hwnd at +0x14, 0x187, index, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432140",
+      "size": 43,
+      "name": "DlgCtrl_ListDeleteStringOrLast",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends LB_DELETESTRING (0x182) to the HWND at +0x14 and returns nothing; an index of -1 is replaced by DlgCtrl_ListQueryCount minus one, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00432140",
+          "detail": "Index -1 becomes DlgCtrl_ListQueryCount()-1, then SendMessageA(hwnd at +0x14, 0x182, index, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004342d0",
+      "size": 193,
+      "name": "OsGui_FillBkMinusChildRgns",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a region from Rect_SwapCornerAxes, subtracts each of the +0x30 child rects with CombineRgn mode 4, fills it with a brush of the DC background color, and returns 1; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004342d0",
+          "detail": "Rect_SwapCornerAxes feeds CreateRectRgnIndirect, CombineRgn uses mode 4, and FillRgn uses a brush from GetBkColor before the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00434600",
+      "size": 62,
+      "name": "Tcm_InsertItemA_Text",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TCM_INSERTITEMA (0x1307) with a TCITEM whose mask is 1 and pszText is the text argument, using Tcm_SendGetItemCount when the index is -1, and returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00434600",
+          "detail": "Mask dword 1 and the text pointer are passed as lParam to SendMessageA 0x1307; index -1 is replaced by Tcm_SendGetItemCount."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00434820",
+      "size": 67,
+      "name": "Lvm_InsertItemA_Param0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends LVM_INSERTITEMA (0x1007) with mask 4, iSubItem 0, and lParam 0, using Lvm_SendGetItemCount when the index is -1, and returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00434820",
+          "detail": "The LVITEM stores mask 4, the index, iSubItem 0, and lParam 0, then SendMessageA uses message 0x1007; index -1 comes from Lvm_SendGetItemCount."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435980",
+      "size": 91,
+      "name": "OsGui_LoadSysCursorByIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns LoadCursorA of IDC_ARROW, IDC_WAIT, IDC_SIZENWSE, or IDC_SIZENESW for indices 0 through 3, and for any other index calls SErr_SetCachedError(0x57) and returns a null cursor.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435980",
+          "detail": "LoadCursorA uses 0x7f00, 0x7f02, 0x7f84, or 0x7f85; an index outside 0..3 calls SErr_SetCachedError(0x57) and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435d40",
+      "size": 84,
+      "name": "OsWindow_CopyPlacementRectSwapped",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a WINDOWPLACEMENT with GetWindowPlacement, copies the four swapped dwords produced by Rect_SwapAdjacentDwordPairs into the out pointer, and returns that pointer; the placement call is not checked.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435d40",
+          "detail": "GetWindowPlacement uses length 0x2c, Rect_SwapAdjacentDwordPairs supplies the four stored dwords, and the out pointer is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435da0",
+      "size": 98,
+      "name": "OsWindow_ApplySwappedPlacement",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the placement, stores the rect from Rect_SwapCornerAxes into rcNormalPosition, sets showCmd to 8 when IsWindowVisible is nonzero and 0 otherwise, then SetWindowPlacement writes it back and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435da0",
+          "detail": "rcNormalPosition receives the four dwords after Rect_SwapCornerAxes, and showCmd is 8 only when IsWindowVisible is nonzero before SetWindowPlacement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435ea0",
+      "size": 80,
+      "name": "OsWindow_CopyWorkAreaSwapped",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SystemParametersInfoA with SPI_GETWORKAREA (0x30), copies the four dwords produced by Rect_SwapAdjacentDwordPairs into the out pointer, and returns that pointer; the SPI call is not checked.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435ea0",
+          "detail": "SystemParametersInfoA(0x30) fills the work-area buffer and Rect_SwapAdjacentDwordPairs supplies the four dwords stored to the returned pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437dc0",
+      "size": 114,
+      "name": "OsNet_ResetFdSetsUnlinkSel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros three fd_count dwords at stride 0x104 and the dword at +0x320, unlinks the live chain at +0x31c through NETSELSOCKPTR_UnlinkNode, then calls the virtual at +0x310 on each live node in the +0x32c array and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00437dc0",
+          "detail": "Three dwords at +4 stride 0x104 and the dword at +0x320 are stored 0; NETSELSOCKPTR_UnlinkNode drains +0x31c, then the virtual at +0x310 runs on live +8 fields."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00439170",
+      "size": 37,
+      "name": "OsNet_IocpPumpThenShutdownRelease",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls OsNet_IocpPump with timeout -1, then OsNet_ShutdownTCPLISTEN_PostZeroCompletion and OsNet_ReleaseAndDelete, and returns 0; there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00439170",
+          "detail": "OsNet_IocpPump(0xffffffff) runs first, then OsNet_ShutdownTCPLISTEN_PostZeroCompletion and OsNet_ReleaseAndDelete, and the return is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f070",
+      "size": 29,
+      "name": "OsNet_AddRef14_OrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns 0; otherwise Import_InterlockedIncrement_2 increments the counter at +0x14 and the same pointer is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f070",
+          "detail": "A null argument calls SErr_SetCachedError(0x57) and returns 0; otherwise Import_InterlockedIncrement_2 runs and the argument is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f08d",
+      "size": 20,
+      "name": "OsNet_Release14_Vfunc10OnZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise InterlockedDecrement at +0x14 runs, and a zero result calls virtual +0x10 with 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043f08d",
+          "detail": "Null calls SErr_SetCachedError(0x57); InterlockedDecrement is on this+0x14, and virtual +0x10 is called with 1 only when that result is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f0b0",
+      "size": 19,
+      "name": "OsNet_UdpCopyAddr_OrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise OsNet_UdpRecvFrom_CopyOrZeroAddr copies or zeroes the address into the out buffer.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f0b0",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise the only call is OsNet_UdpRecvFrom_CopyOrZeroAddr with the out pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f0d0",
+      "size": 17,
+      "name": "OsNet_TailCallVfunc24",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise it tail-calls virtual +0x24 and does not add a result of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f0d0",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise the only call is the virtual at +0x24."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f190",
+      "size": 34,
+      "name": "OsNet_CallVfunc28_TwoArgs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise virtual +0x28 is called with the two arguments and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f190",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise virtual +0x28 receives the two arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f240",
+      "size": 34,
+      "name": "OsNet_CallVfunc28_TwoArgs_B",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise virtual +0x28 is called with the two arguments and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f240",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise virtual +0x28 receives the two arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f270",
+      "size": 47,
+      "name": "OsNet_CallVfunc2c_FourArgs_Or3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns 3; otherwise it returns the result of virtual +0x2c called with the four arguments.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f270",
+          "detail": "A null argument calls SErr_SetCachedError(0x57) and returns 3; otherwise the return is virtual +0x2c with four arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f29f",
+      "size": 20,
+      "name": "OsNet_CallVfunc30_OneArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise virtual +0x30 is called with the one argument and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f29f",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise virtual +0x30 receives the one argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f2c0",
+      "size": 21,
+      "name": "OsNet_ReturnVfunc34_OneArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns 0; otherwise it returns the result of virtual +0x34 called with the one argument.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f2c0",
+          "detail": "A null argument calls SErr_SetCachedError(0x57) and returns 0; otherwise the return is virtual +0x34 with one argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f2e0",
+      "size": 19,
+      "name": "OsNet_CallVfunc38_OneArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise virtual +0x38 is called with the one argument and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f2e0",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise virtual +0x38 receives the one argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f340",
+      "size": 42,
+      "name": "OsNet_CallVfunc28_FourArgs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise virtual +0x28 is called with the four arguments and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f340",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise virtual +0x28 receives the four arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f620",
+      "size": 46,
+      "name": "OsNet_EnqueueInput_OrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns 0; otherwise it returns the result of OsNet::EnqueueInput with the remaining arguments reordered.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f620",
+          "detail": "A null argument calls SErr_SetCachedError(0x57) and returns 0; otherwise the return is OsNet::EnqueueInput."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f650",
+      "size": 46,
+      "name": "OsNet_EnqueueFileOutput_OrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns 0; otherwise it returns the result of OsNet_EnqueueFileOutputLocked with the remaining arguments reordered.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f650",
+          "detail": "A null argument calls SErr_SetCachedError(0x57) and returns 0; otherwise the return is OsNet_EnqueueFileOutputLocked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f67e",
+      "size": 19,
+      "name": "OsNet_TailCallVfunc24_B",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null object calls SErr_SetCachedError(0x57) and returns; otherwise it tail-calls virtual +0x24 and does not add a result of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043f67e",
+          "detail": "A null argument calls SErr_SetCachedError(0x57); otherwise the only call is the virtual at +0x24."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

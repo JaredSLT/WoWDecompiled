@@ -1,0 +1,129 @@
+{
+  "batch": "wave9-02",
+  "functions": [
+    {
+      "addr": "0x006c9f80",
+      "size": 26,
+      "name": "WardenClient_FreeByteCopy",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Frees the byte pointer at offset 4 through FUN_00646430 at WardenClient.cpp line 0xad when it is nonzero, and returns; a null pointer skips the free and there is no other result.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006c9f80", "detail": "The only branch frees the dword at this +4 through FUN_00646430 when it is nonzero, then returns."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\WardenClient.cpp", "detail": "The free is asserted at WardenClient.cpp line 0xad."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca010",
+      "size": 83,
+      "name": "WardenClient_CopyByteRecord",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Stores the caller's count and a FUN_006462e0 copy of that many source bytes in the out record and returns the record; a null source stores 0 and 0 and returns without calling FUN_006462e0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca010", "detail": "A null source writes 0 and 0 and returns the record; otherwise the count is stored and FUN_006462e0 supplies the copy."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\WardenClient.cpp", "detail": "The allocation is asserted at WardenClient.cpp line 0xd4."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "This address builds the length-plus-copy record, and a null source stores 0 and 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca0c0",
+      "size": 94,
+      "name": "WardenClient_ReadByteRecord",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Reads a count through FUN_00418eb0 into the out record and, when the count is 0, stores a null pointer and returns; otherwise FUN_006462e0 allocates that count and TheByteReader writes each byte.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca0c0", "detail": "FUN_00418eb0 supplies the count, a zero count stores a null pointer and returns, and TheByteReader fills every allocated byte."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\WardenClient.cpp", "detail": "The allocation is asserted at WardenClient.cpp line 0xf9."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca360",
+      "size": 596,
+      "name": "WardenClient_LoadCheckedModule",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Returns 0 immediately when the length is below 0x108 or the first FUN_006462e0 fails, and otherwise copies the span and returns 0 after FUN_00646430 when SSignature_Matches returns 0, when a later FUN_006462e0 fails, or when FUN_00734810 is nonzero, while FUN_007a79d0 returning 0 also calls FUN_007a7d80 and deletes the 12-byte object, and success returns that object.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca360", "detail": "A length below 0x108 or a failed first allocation returns 0, SSignature_Matches returning 0 frees the copy, a nonzero FUN_00734810 frees both buffers, and FUN_007a79d0 returning 0 calls FUN_007a7d80."},
+        {"kind": "string", "at": "delete", "detail": "The failed 12-byte object is freed through FUN_00646430 with this tag and size 0xffffffff."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "This address is the loader, and a length below 0x108 returns 0 before the mapped object is returned."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca640",
+      "size": 87,
+      "name": "WardenClient_Teardown",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Enters a critical section through FUN_006579b0, releases the loaded objects through FUN_006ca250 and FUN_006ca290, frees a nonzero scratch pointer through FUN_00646430 and clears DAT_00ce8980 and DAT_00ce8984, calls FUN_005ab670 to drop opcode 0x02E6, and leaves through FUN_006579c0, with no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca640", "detail": "FUN_006579b0 and FUN_006579c0 bracket FUN_006ca250, FUN_006ca290, the scratch free, and FUN_005ab670, and the function always returns."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\WardenClient.cpp", "detail": "The scratch free is asserted at WardenClient.cpp line 0x25c."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "This address is the teardown that drops opcode 0x02E6 through FUN_005ab670 and clears the scratch at DAT_00ce8980."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca8c0",
+      "size": 28,
+      "name": "WardenClient_AllocHostBlock",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Allocates the caller's byte count through FUN_006462e0 at WardenClient.cpp line 0x2ab with flag 0 and returns that pointer; this wrapper has no other branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca8c0", "detail": "The only call is FUN_006462e0 with the caller size, WardenClient.cpp line 0x2ab, and flag 0."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "This host routine allocates the caller's size with FUN_006462e0 and returns the pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca8e0",
+      "size": 28,
+      "name": "WardenClient_FreeHostBlock",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Frees the caller's pointer through FUN_00646430 at WardenClient.cpp line 0x2b2 and returns; there is no other branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca8e0", "detail": "The only call is FUN_00646430 on the caller's pointer, then the function returns."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\WardenClient.cpp", "detail": "The free is asserted at WardenClient.cpp line 0x2b2."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "This host routine frees the caller's pointer with FUN_00646430."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca900",
+      "size": 91,
+      "name": "WardenClient_SaveScratch",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Frees a nonzero scratch pointer at DAT_00ce8980 through FUN_00646430, allocates the caller's count through FUN_006462e0, saves that pointer and the count, and copies the caller bytes into it; it does not send and has no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca900", "detail": "A nonzero DAT_00ce8980 is freed, FUN_006462e0 allocates the new count, and both the pointer and the count are stored before the copy."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\WardenClient.cpp", "detail": "The old block is freed at line 0x2b9 and the new block is allocated at line 0x2ba."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "This routine saves the caller bytes at DAT_00ce8980 with the length at DAT_00ce8984 and does not send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ca960",
+      "size": 112,
+      "name": "WardenClient_TakeScratch",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when DAT_00ce8980 is null; otherwise it clamps the caller's size down to DAT_00ce8984, copies that many bytes, frees the scratch through FUN_00646430, clears both globals, and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ca960", "detail": "A null DAT_00ce8980 returns 0; a larger requested size is reduced to DAT_00ce8984, then FUN_00646430 frees the block and both globals are cleared before returning 1."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Game\\GameClient\\WardenClient.cpp", "detail": "The scratch free is asserted at WardenClient.cpp line 0x2cc."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "An empty scratch buffer returns 0; otherwise the saved bytes are copied out, the size is clamped, and both globals are cleared."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

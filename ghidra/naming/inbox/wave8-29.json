@@ -1,0 +1,323 @@
+{
+  "batch": "wave8-29",
+  "functions": [
+    {
+      "addr": "0x005fa550",
+      "size": 153,
+      "name": "Unit_C_AllowsWidePitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when UNIT_FIELD_FLAGS has bit 1 clear and any of 0x4, 0x400000, or 0x800000 set, returns 1 for a player with an empty CHARMEDBY guid and flag bit 0 clear, and when flag bit 24 is set returns the same test on CHARMEDBY or else CREATEDBY; a missed lookup or any other unit returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The recursive typed lookup of the charm or creator guid is asserted in Unit_C.cpp."},
+        {"kind": "wiki", "at": "re7-move.md", "detail": "0x006334a0 uses a zero return from 0x005fa550 against one pitch cosine and a nonzero return against cos(50 degrees)."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit view +0xa0 is UNIT_FIELD_FLAGS, +0x10 is UNIT_FIELD_CHARMEDBY, and +0x20 is UNIT_FIELD_CREATEDBY."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fb840",
+      "size": 63,
+      "name": "Unit_C_NameQueryCallback",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the last argument is nonzero, looks the callback guid up and 0x00608a10 drops the object at unit +0xe60 while 0x00491a00 refreshes a matching target, and returns; a zero argument or a missed lookup returns without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The typed lookup of the callback guid is asserted in Unit_C.cpp."},
+        {"kind": "call", "at": "0x005fb840", "detail": "0x00609210 and the unit destructor pass this function as the name-cache callback, and a nonzero flag is required before 0x00608a10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fbf70",
+      "size": 928,
+      "name": "Unit_C_PlayFootstep",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Plays the footstep or liquid splash at the point through 0x0061fc00 or 0x0061fcf0, using the third argument as the side, and returns; hover bit 0x40000000, visibility byte +0x213 mask 2, two player type bits, a far point, or a failed 0x90-byte sound allocation skips the play.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The sound object is allocated with 0x90 in Unit_C.cpp before 0x0061f490."},
+        {"kind": "call", "at": "0x005fbf70", "detail": "0x005ffbd0 calls this with 0 for the right-foot fourccs and 1 for the left-foot fourccs."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Movement flag 0x40000000 is hover, and a set bit takes the early return."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fc3f0",
+      "size": 1018,
+      "name": "Unit_C_FinishedAnimId",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Switches on the finished animation id and either replays a follow-up through 0x005fe2f0 or CommandOpcode, or clears a bit at +0xd58, and returns; an unmatched stand state, a failed gate, and the default call 0x005fd9e0 with -1.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "0x005fc3f0 is the finished-id handler and its default calls 0x005fd9e0 with -1."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The finished-id switch and the typed lookup at the mount case are in Unit_C.cpp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff860",
+      "size": 492,
+      "name": "Unit_C_OnPetLoyalty",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues sound slots 8 and 9 through 0x0061fae0 when the byte is below UNIT_FIELD_BYTES_1 pet loyalty at +0x211, otherwise slots 10 and 11, and calls 0x0062d440 when CHARMEDBY or CREATEDBY is the active player; a failed 0x90-byte allocation still reaches 0x006210e0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "Each sound path allocates 0x90 bytes in Unit_C.cpp at lines 0x1190, 0x1194, 0x119b, and 0x119f."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 byte 1 is pet loyalty, and the compared byte is at unit view +0x211."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ffa50",
+      "size": 178,
+      "name": "Unit_C_OnMountDisplay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "A nonzero argument calls 0x00607ce0, a nonzero UNIT_FIELD_MOUNTDISPLAYID at +0x1fc calls 0x00607a00 and queues sound slot 6, and 0x00623800, 0x006074c0, and 0x006c78f0 then always run; a zero mount id skips the sound and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The mount sound allocation is asserted in Unit_C.cpp at line 0x11af."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_MOUNTDISPLAYID is index 0x085, which is unit view +0x1fc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ffbd0",
+      "size": 1870,
+      "name": "Unit_C_HandleAnimEvent",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Dispatches an animation fourcc to a footstep, footprint, weapon, or spell callee and returns; an unmatched fourcc logs UNHANDLEDANIMEVENT|%.4s through 0x0044cbd0 and returns without those calls.",
+      "evidence": [
+        {"kind": "string", "at": "UNHANDLEDANIMEVENT|%.4s", "detail": "The default arm prints the fourcc with this format through 0x0044cbd0."},
+        {"kind": "call", "at": "0x005ffbd0", "detail": "Right-foot fourccs call 0x005fbf70 with 0, left-foot fourccs call it with 1, and $FDn fourccs call 0x006232c0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006005d0",
+      "size": 111,
+      "name": "Unit_C_PlayDeathThud",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When UNIT_DYNAMIC_FLAGS lootable bit 0 is set and the list at +0xb4 is empty, queues 0x0061fa10 with 0x00600640 and returns; a node whose byte at +0x2c has bit 8, or a clear lootable bit, returns without that sound.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The empty-list sound allocation is asserted in Unit_C.cpp at line 0x1326."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_DYNFLAG_LOOTABLE is 0x0001 at UNIT_DYNAMIC_FLAGS, unit view +0x224."},
+        {"kind": "call", "at": "0x006005d0", "detail": "0x006247d0 calls this for the $DTH animation event."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006006e0",
+      "size": 375,
+      "name": "Unit_C_SetActiveMover",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "If the guid differs from the mover pair at 0x00c4da98, stops the old mover through 0x00619d50, stores the guid, and a nonzero guid sends opcode 0x26a through TheSendFanIn before starting the new mover; an equal guid returns with no send.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The old and new mover lookups are asserted in Unit_C.cpp at lines 0x1345 and 0x135f."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Opcode 0x026a is written by 0x006006e0 as two uint32 values, the guid halves."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00600cd0",
+      "size": 841,
+      "name": "Unit_C_SmoothFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes the smoothed facing at +0xc98 from the facing at +0x9c4, and for the active mover sets +0xd58 bits 0 and 1 from 0x005151b0 and 0x00514b40 unless movement bits 0x30 are set; a step below the global at 0x008029d0 stores the facing and clears the sample.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The non-mover angle lookup is asserted in Unit_C.cpp at line 0x142b."},
+        {"kind": "call", "at": "0x00600cd0", "detail": "The active-mover arm compares the unit guid with 0x00c4da98 and returns after the two flag calls."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602e80",
+      "size": 103,
+      "name": "Unit_C_FaceLookedUpGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up, reads both positions through virtual +0x14, and 0x006198e0 applies the angle from 0x0047f220, then returns; a missed lookup returns without turning.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The typed lookup of the face target is asserted in Unit_C.cpp at line 0x180f."},
+        {"kind": "call", "at": "0x00602e80", "detail": "0x006018f0, the monster-move body, calls this with the face guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603ae0",
+      "size": 92,
+      "name": "Unit_C_HandleCheatMoveSpeed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a packed guid and returns 0x006010e0, which applies opcodes 0xcd, 0xcf, 0xd1, 0xd3, 0xd5, and 0xd8 as run, run-back, walk, swim, swim-back, and turn speed; a missed lookup rewinds the packet and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The packed-guid lookup is asserted in Unit_C.cpp at line 0x409."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00603ae0 is the handler for opcodes 0xcd, 0xcf, 0xd1, 0xd3, 0xd5, and 0xd8, and a zero lookup copies the packet cursor back."},
+        {"kind": "wiki", "at": "movement.md", "detail": "The six living speeds are run, run back, walk, swim, swim back, and turn."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603b40",
+      "size": 108,
+      "name": "Unit_C_MoveTimeSkipped",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Opcode 0x319 reads a packed guid and a dword, and 0x00601560 adds that dword to movement +0xac and returns 1; a missed lookup rewinds the packet and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The packed-guid lookup is asserted in Unit_C.cpp at line 0x421."},
+        {"kind": "wiki", "at": "movement.md", "detail": "The server form of move time skipped is opcode 0x0319, a packed guid and the skipped time."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603bb0",
+      "size": 92,
+      "name": "Unit_C_ApplyMoveState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a packed guid and returns 0x00601580, which applies the movement-state opcode and refreshes animation through 0x005fd9e0 when the apply is nonzero; a missed lookup rewinds the packet and returns 0, and an unknown opcode returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The packed-guid lookup is asserted in Unit_C.cpp at line 0x437."},
+        {"kind": "wiki", "at": "protocol.md", "detail": "Move state is opcodes 0x00b5 through 0x00bb and the move heartbeat is 0x00ee, and this handler applies those packets."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603c10",
+      "size": 102,
+      "name": "Unit_C_ApplyDirectMoveSpeed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a packed guid and a float and, for opcodes 0x2fe through 0x303, stores run, run-back, swim, walk, swim-back, or turn speed and returns 1 after 0x005fd9e0; a missed lookup rewinds the packet and returns 0, and any other opcode returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The packed-guid lookup is asserted in Unit_C.cpp at line 0x451."},
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "0x007c7030, 0x007c7080, 0x007c70d0, 0x007c7120, 0x007c7170, and 0x007c6ff0 are the stores acknowledged by 0xe3, 0xe5, 0x2db, 0xe7, 0x2dd, and 0x2df."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603c80",
+      "size": 87,
+      "name": "Unit_C_ApplyMoveMode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a packed guid and, for opcodes 0x304 through 0x30e and 0x31a, sets root, safe fall, hover, water walk, swim, or walk mode on movement +0x40 and returns 1 after 0x005fd9e0; a missed lookup rewinds the packet and returns 0, and any other opcode returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The packed-guid lookup is asserted in Unit_C.cpp at line 0x468."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Root is 0x1000, safe fall is 0x20000000, hover is 0x40000000, water walk is 0x10000000, and walk mode is 0x100."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603ea0",
+      "size": 91,
+      "name": "Unit_C_Opcode159_ControlByte",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x159 reads a packed guid and a byte, and on a hit 0x005fa600 sets or clears bit 0x400 at +0xc58 and may call 0x006006e0, then returns 1; a missed lookup skips that call and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The packed-guid lookup is asserted in Unit_C.cpp at line 0x4c8."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x159 is registered to 0x00603ea0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603f00",
+      "size": 141,
+      "name": "Unit_C_HandleMonsterMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Opcodes 0xdd and 0x2ae read a packed guid, opcode 0x2ae also reads a second guid, and 0x006018f0 consumes the spline and returns 1; a missed lookup rewinds the packet and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The mover lookup is asserted in Unit_C.cpp at line 0x4dd."},
+        {"kind": "wiki", "at": "protocol.md", "detail": "SMSG_MONSTER_MOVE is opcode 0x00dd and carries the spline."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603f90",
+      "size": 89,
+      "name": "Unit_C_HandleMoveForce",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a packed guid and returns 0x00602780, which applies teleport 0xc7, speed forces, root, knockback 0xef, feather fall, and water walk, and returns 1; a missed lookup returns 1 without applying a force.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The packed-guid lookup is asserted in Unit_C.cpp at line 0x4f4."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Teleport ack is 0xc7, knockback is 0xef, and the speed forces are 0xe2, 0xe4, 0xe6, 0x2da, 0x2dc, and 0x2de."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603ff0",
+      "size": 102,
+      "name": "Unit_C_Opcode172_Slot48",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Opcode 0x172 reads a guid and calls virtual +0x48 when the lookup hits, 0x00605650 returns 0, and the guid is not the active player, and every path returns 1; a miss, a nonzero surface test, or the active player skips the call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The guid lookup is asserted in Unit_C.cpp at line 0x50a."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x172 is registered to 0x00603ff0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00604060",
+      "size": 87,
+      "name": "Unit_C_Opcode13c_State",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x13c reads a guid and a dword, and on a hit 0 calls virtual +0x88 with 8 and 0 while 2 calls 0x00623a40 with 0, then returns 1; a missed lookup or any other dword skips both calls and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The guid lookup is asserted in Unit_C.cpp at line 0x51b."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x013c reads one guid and one dword and calls 0x006056e0 only when the unit lookup hits."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006040c0",
+      "size": 115,
+      "name": "Unit_C_Opcode324_State",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x324 reads a guid and a dword, and on a hit 0 calls 0x00623a40 with 1 and 1 calls it with 2, then returns 1; a missed lookup or any other dword skips the call and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The guid lookup is asserted in Unit_C.cpp at line 0x52c."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x0324 reads one guid and one dword, and values 0 and 1 call 0x00623a40 with 1 and 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006044b0",
+      "size": 57,
+      "name": "Unit_C_OnUnitFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the unit up and passes the mirrored dword to 0x005ff580, which XORs it with UNIT_FIELD_FLAGS and updates loot, weapon, PvP, and skinnable state, then returns 1; a missed lookup skips that call and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The mirror lookup is asserted in Unit_C.cpp at line 0x232."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FLAG_LOOTING is 0x400, and 0x005ff580 treats that changed bit as the loot animation."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006044f0",
+      "size": 59,
+      "name": "Unit_C_OnVisByte",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the unit up and passes the mirrored byte to 0x005ff800, which XORs it with the visibility byte at +0x213 and refreshes stealth animation through 0x005fd9e0, then returns 1; a missed lookup skips that call and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The mirror lookup is asserted in Unit_C.cpp at line 0x242."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 byte 3 is the visibility flags, at unit view +0x213."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "Display +0x213 bit 2 selects StealthWalk, and a changed mask-2 bit recomputes the animation."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

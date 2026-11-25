@@ -1,0 +1,294 @@
+{
+  "batch": "wave8-27",
+  "functions": [
+    {
+      "addr": "0x00529fe0",
+      "size": 2613,
+      "name": "Tooltip_SetUnit",
+      "module": "WoW\\Source\\UIUtil+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fills the unit tooltip for the guid with the name, a TOOLTIP_UNIT_LEVEL class or type line, and PLAYER, CORPSE, offline, PVP, rank, and resurrect lines, calls 0x00529ec0 when the unit is skinnable, then virtual +0x88, and returns 0, while a miss of the unit and both corpse lookups clears the tooltip through virtual +0x84 and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "TOOLTIP_UNIT_LEVEL_CLASS_TYPE", "detail": "The level line is one of TOOLTIP_UNIT_LEVEL, TOOLTIP_UNIT_LEVEL_CLASS, TOOLTIP_UNIT_LEVEL_TYPE, or TOOLTIP_UNIT_LEVEL_CLASS_TYPE, with PLAYER, CORPSE, PLAYER_OFFLINE, PVP_ENABLED, RESURRECTABLE, and the PVP rank tokens."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\Tooltip.cpp", "detail": "A miss of the unit and both corpse lookups clears the tooltip and returns 0; a hit sets the filled flag and calls virtual +0x88."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006264e0",
+      "size": 314,
+      "name": "UnitCombatLog_C_ObjectName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the unit name from 0x00609210, the game-object name from 0x005f8100, the item name from 0x0055ba30, a cached player name from 0x0055f080, or an entry name from 0x00556aa0, and when those miss 0x00703bf0 supplies UNKNOWNOBJECT or the literal UKNOWNOBJECT if that global string is empty.",
+      "evidence": [
+        {"kind": "assert", "at": "UNKNOWNOBJECT", "detail": "The fallback calls 0x00703bf0 on UNKNOWNOBJECT and substitutes UKNOWNOBJECT when that return is null or empty."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Bit 3 calls 0x00609210, bit 5 calls 0x005f8100, bit 1 calls 0x0055ba30, a clear high nibble calls 0x0055f080, and high nibble 0xF calls 0x00556aa0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00626630",
+      "size": 472,
+      "name": "UnitCombatLog_C_SourceOrTargetInRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the source, or the target if the source is missing, is strictly inside the first radius from 0x00626810 or the target is strictly inside the second, and returns 0 when the target is missing or both squared distances are outside those radii.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00626630 returns 1 when a squared distance is strictly inside a squared radius, and 0 otherwise."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitCombatLog_C.cpp", "detail": "Two 0x00626810 radii are compared with the active player's squared distance to the source and then to the target."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00626dd0",
+      "size": 1021,
+      "name": "UnitCombatLog_C_HandlePeriodicAuraLog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles SMSG_PERIODICAURALOG 0x024e and always returns 1, writing the packet end into the cursor when CombatLogPeriodicSpells is off or the row is missing, calling 0x00628100 for types 3 and 89, 0x00627240 for 8 and 20, 0x00627500 for 21 and 24, and 0x00627910 for 64, and rewinding the cursor for every other type.",
+      "evidence": [
+        {"kind": "assert", "at": "CombatLogPeriodicSpells", "detail": "A missing cvar or a zero value at the cvar plus 0x28 rewinds the packet cursor and returns 1."},
+        {"kind": "wiki", "at": "combat.md", "detail": "SMSG_PERIODICAURALOG is 0x024e, and the record arms are types 3, 89, 8, 20, 21, 24, and 64."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00627de0",
+      "size": 554,
+      "name": "UnitCombatLog_C_LogHappinessDrain",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after posting SPELLHAPPINESSDRAINSELF or SPELLHAPPINESSDRAINOTHER through 0x00626850 when 0x00628010 accepts the unit and UNIT_FIELD_SUMMONEDBY is inside the 0x00626810 radius, dividing the amount by 0x006e7130, and returns 0 on a miss or range failure, calling 0x006269f0 when the token is empty.",
+      "evidence": [
+        {"kind": "assert", "at": "SPELLHAPPINESSDRAINSELF", "detail": "The in-range path formats SPELLHAPPINESSDRAINSELF or SPELLHAPPINESSDRAINOTHER and posts it through 0x00626850."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_SUMMONEDBY is object index 0x00C, values plus 0x18 once the values pointer starts at unit field 0x006, and that is the guid looked up after the first range test."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628010",
+      "size": 228,
+      "name": "UnitCombatLog_C_ObjectInDeathLogRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the object's squared distance to the active player is strictly inside the CombatDeathLogRange value at the 0x0063de30 result plus 0x24 if the flag is set and the cvar exists, or inside the 0x00626810 radius otherwise, and returns 0 when the object or the player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "CombatDeathLogRange", "detail": "0x0063de30 is called on CombatDeathLogRange, and its value at plus 0x24 is the radius only when the flag is set and the cvar exists."},
+        {"kind": "assert", "at": "0x00628010", "detail": "The compare returns 1 only when the squared radius is strictly greater than the squared distance to the active player."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628ff0",
+      "size": 468,
+      "name": "UnitCombatLog_C_LogEnchantRemove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts ITEMENCHANTMENTREMOVESELF or ITEMENCHANTMENTREMOVEOTHER through 0x00626850 when the object is inside the CombatDeathLogRange radius and the SpellItemEnchantment flags at plus 0x5c have bit 1 clear, formats the missing-string warning when the token is empty, and returns without posting when the object or the row is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "ITEMENCHANTMENTREMOVESELF", "detail": "Relationship 0 uses ITEMENCHANTMENTREMOVESELF and any other relationship uses ITEMENCHANTMENTREMOVEOTHER."},
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "SpellItemEnchantment keeps the localized name at plus 0x34 and the flags dword at plus 0x5c, which this function tests with bit 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062aac0",
+      "size": 532,
+      "name": "UnitCombatLog_C_LogEnvironmentalDamage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts VSENVIRONMENTALDAMAGE_%s_%s for a type below 6 when the guid is nonzero and the unit is inside the CombatDeathLogRange radius, appending resist, absorb, or damage through 0x006268f0 or 0x00626960 on the self path and calling 0x00628410 on the other path, or 0x006269f0 when the token is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "VSENVIRONMENTALDAMAGE_%s_%s", "detail": "The key is built from the FATIGUE type table and SELF or OTHER, then resolved and posted only for a type in 0 through 5."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Environmental damage uses six types, matching the compare that rejects a type at or above 6."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062b000",
+      "size": 387,
+      "name": "UnitCombatLog_C_LogSpellTerse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts SPELLTERSEPERFORM_SELF, SPELLTERSE_SELF, SPELLTERSEPERFORM_OTHER, or SPELLTERSE_OTHER through 0x00626850 when the caster is inside the CombatDeathLogRange radius, calls 0x006269f0 when the token is empty, and returns without posting when the object is missing or the caster is out of range.",
+      "evidence": [
+        {"kind": "assert", "at": "SPELLTERSE_SELF", "detail": "The four terse tokens are SPELLTERSEPERFORM_SELF, SPELLTERSE_SELF, SPELLTERSEPERFORM_OTHER, and SPELLTERSE_OTHER."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x0062b000 selects among those four terse strings and does not store an opcode."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062b1b0",
+      "size": 676,
+      "name": "UnitCombatLog_C_LogSpellCastStart",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts SPELLPERFORMSELFSTART, SPELLCASTSELFSTART, SPELLPERFORMOTHERSTART, or SPELLCASTOTHERSTART through 0x00626850 when the player caster is inside the radius and 0x0062ad70, 0x0062b460, and 0x006e9be0 pass, calls 0x006269f0 when the token is empty, and returns without posting when a gate fails.",
+      "evidence": [
+        {"kind": "assert", "at": "SPELLCASTSELFSTART", "detail": "The four start tokens are SPELLPERFORMSELFSTART, SPELLCASTSELFSTART, SPELLPERFORMOTHERSTART, and SPELLCASTOTHERSTART."},
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "The body continues only inside the squared radius, and the self bit plus 0x0062aff0 select which of the four start strings 0x00703bf0 receives."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062b480",
+      "size": 846,
+      "name": "UnitCombatLog_C_LogAuraAddOrRemove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts AURAREMOVEDSELF, AURAREMOVEDOTHER, or one of the four AURAADDED helpful and harmful tokens through 0x00626850 when the unit is in range, attribute bit 0x40 is clear, and the spell name is nonempty, also requiring UNIT_FIELD_HEALTH above 0 on the flag-clear branch, and calls 0x006269f0 when the token is empty.",
+      "evidence": [
+        {"kind": "assert", "at": "AURAREMOVEDSELF", "detail": "The tokens are AURAREMOVEDSELF, AURAREMOVEDOTHER, and AURAADDED self or other for both HARMFUL and HELPFUL."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_HEALTH is index 0x016, values plus 0x40 when the values pointer starts at unit field 0x006, and the flag-clear branch requires that int above 0."},
+        {"kind": "assert", "at": "0x0062b480", "detail": "The spell dword at plus 0x18 must have bit 0x40 clear before any aura token is posted."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062b800",
+      "size": 685,
+      "name": "UnitCombatLog_C_LogAuraApplication",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts an AURAAPPLICATIONADDED self or other, harmful or helpful line through 0x00626850 when the spell stacks above 1 and the unit is in range, using 0x00627d80 for slots 32 through 47 and 0x006274a0 otherwise, with the count equal to the application byte plus one, and calls 0x006269f0 when the token is empty.",
+      "evidence": [
+        {"kind": "assert", "at": "AURAAPPLICATIONADDEDSELFHARMFUL", "detail": "The four tokens are AURAAPPLICATIONADDED self or other crossed with HARMFUL or HELPFUL."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURA is the spell id array and UNIT_FIELD_AURAAPPLICATIONS stores the stack count minus one, which this log prints plus one."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062c160",
+      "size": 359,
+      "name": "UnitCombatLog_C_LogUnitDies",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts UNITDIESSELF, UNITDIESOTHER, or UNITDESTROYEDOTHER through 0x00626850 when the unit is inside the radius and bit 3 at the object plus 0xc58 is clear, calling 0x0062c2d0 for the other case before the token is chosen and 0x006269f0 when the token is empty, and returns without posting when the bit is set or the range check fails.",
+      "evidence": [
+        {"kind": "assert", "at": "UNITDIESOTHER", "detail": "The death tokens are UNITDIESSELF, UNITDESTROYEDOTHER, and UNITDIESOTHER."},
+        {"kind": "assert", "at": "CombatDeathLogRange", "detail": "The radius is the cvar value at plus 0x24 when CombatDeathLogRange exists, and otherwise the float from 0x00626810."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062c360",
+      "size": 643,
+      "name": "UnitCombatLog_C_LogSpellFail",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts SPELLFAILPERFORMSELF, SPELLFAILPERFORMOTHER, SPELLFAILCASTSELF, or SPELLFAILCASTOTHER through 0x00626850 when the caster is in range and the spell name is nonempty, with 0x0062aff0's attribute bit 0x10 picking PERFORM over CAST, calls 0x006269f0 when the token is empty, and returns without posting when either pointer is null or the range check fails.",
+      "evidence": [
+        {"kind": "assert", "at": "SPELLFAILCASTSELF", "detail": "The four fail tokens are SPELLFAILPERFORMSELF, SPELLFAILPERFORMOTHER, SPELLFAILCASTSELF, and SPELLFAILCASTOTHER."},
+        {"kind": "assert", "at": "0x0062c360", "detail": "0x0062aff0 returns spell attribute bit 0x10, and a null failure string is replaced with the empty placeholder before 0x0064a7f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062cbe0",
+      "size": 413,
+      "name": "UnitCombatLog_C_LogInstakill",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts INSTAKILLSELF or INSTAKILLOTHER through 0x00626850 for SMSG_SPELLINSTAKILLLOG when the victim is inside the CombatDeathLogRange radius and the spell name is nonempty, calls 0x006269f0 when the token is empty, and returns without posting when the spell row is missing or the victim is out of range.",
+      "evidence": [
+        {"kind": "assert", "at": "INSTAKILLSELF", "detail": "Relationship 0 uses INSTAKILLSELF and any other relationship uses INSTAKILLOTHER."},
+        {"kind": "wiki", "at": "combat.md", "detail": "SMSG_SPELLINSTAKILLLOG is opcode 0x032f and carries the victim guid and the spell id."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "The opcode 0x032f handler calls 0x0062cbe0 with the victim guid and the spell id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062d480",
+      "size": 419,
+      "name": "UnitCombatLog_C_LogAuraDispel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts AURADISPELSELF or AURADISPELOTHER through 0x00626850 when the victim is inside the CombatDeathLogRange radius and the spell name is nonempty, calls 0x006269f0 when the token is empty, and returns without posting when the spell row is missing or the victim is out of range.",
+      "evidence": [
+        {"kind": "assert", "at": "AURADISPELSELF", "detail": "Relationship 0 posts AURADISPELSELF and any other relationship posts AURADISPELOTHER, including the dispeller name from 0x006264e0."},
+        {"kind": "assert", "at": "CombatDeathLogRange", "detail": "The post is reached only after the squared distance to the active player is strictly inside the radius from 0x00626810."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062d800",
+      "size": 207,
+      "name": "UnitCombatLog_C_LogFeedPet",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00629760, which posts FEEDPET_LOG_FIRSTPERSON or FEEDPET_LOG_THIRDPERSON, when the caster is inside the CombatDeathLogRange radius for the effect 0x65 spell-log tail, and returns without that call when the caster is outside the radius.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Effect 0x65 of the spell-log execute handler reads one int and calls 0x0062d800, and the spell id is not passed."},
+        {"kind": "assert", "at": "0x0062d800", "detail": "The only call after the in-range test is 0x00629760, whose tokens are FEEDPET_LOG_FIRSTPERSON and FEEDPET_LOG_THIRDPERSON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062d8d0",
+      "size": 207,
+      "name": "UnitCombatLog_C_LogEffect18Item",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00629610 for the effect 0x18 spell-log tail when the caster is inside the CombatDeathLogRange radius, so that callee can resolve the int as an item through 0x0055ba30 and post it or queue a missing item through 0x00629730, and returns with no call when the caster is out of range.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Effect 0x18 reads one int and no guid, does not receive the spell id, and calls 0x0062d8d0."},
+        {"kind": "assert", "at": "CombatDeathLogRange", "detail": "The radius test is the only gate, and the success path calls 0x00629610 with the effect int."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062d9f0",
+      "size": 504,
+      "name": "UnitCombatLog_C_LogExtraAttacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts SPELLEXTRAATTACKSSELF or SPELLEXTRAATTACKSOTHER, appending _SINGULAR when the count is 1, through 0x00626850 when the unit is in range and the spell name is nonempty, calls 0x006269f0 when the token is empty, and returns without posting when the count is 0 or the range check fails.",
+      "evidence": [
+        {"kind": "assert", "at": "SPELLEXTRAATTACKSSELF", "detail": "The token is SPELLEXTRAATTACKSSELF or SPELLEXTRAATTACKSOTHER, and a count of 1 appends _SINGULAR before the global-string lookup."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Effect 0x13 reads one guid and one uint32 and calls 0x0062d9f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062dc10",
+      "size": 577,
+      "name": "UnitCombatLog_C_LogOpenLock",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts OPEN_LOCK_SELF or OPEN_LOCK_OTHER through 0x00626850 when 0x00628010 accepts the caster and the target is an item named by 0x0055ba30 or a game object named by 0x00558560, calls 0x006269f0 when the token is empty, and returns without posting on a failed range check or any other target type.",
+      "evidence": [
+        {"kind": "assert", "at": "OPEN_LOCK_SELF", "detail": "Both the item and game-object arms use OPEN_LOCK_SELF or OPEN_LOCK_OTHER."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Effects 0x21 and 0x3b read one guid and call 0x0062dc10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00637a80",
+      "size": 59,
+      "name": "UnitCombatLogXP_C_LogXpGain",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid, ignores that result, and calls 0x00637ac0, which posts the XP line on chat filter 0x2d and appends _GROUP or _RAID when the split differs, with no separate failure return because the lookup does not change the forwarded arguments.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitCombatLogXP_C.cpp", "detail": "The body is the typed guid lookup followed by one call to 0x00637ac0."},
+        {"kind": "assert", "at": "0x00637a80", "detail": "0x00637ac0 posts chat filter 0x2d and appends _GROUP or _RAID when the split differs, and an empty token calls 0x006269f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00637ec0",
+      "size": 162,
+      "name": "UnitCombatLogXP_C_ApplyXpGain",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Logs a negated amount through COMBATLOG_XPLOSS_FIRSTPERSON_UNNAMED and returns when the guid is the active player, stores the amount, bonus, and rate at plus 0xc80 and sets bit 3 at plus 0xc58 through 0x0060a0c0 when the object resolves and the type byte is 0, and otherwise logs the gain through 0x00637f90 and submits %s: %d through 0x00607260 when the player exists.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x01d0's handler 0x00637e30 reads the guid, the amount, the type byte, and the optional bonus and rate, then calls 0x00637ec0."},
+        {"kind": "assert", "at": "0x00637ec0", "detail": "The player guid calls COMBATLOG_XPLOSS_FIRSTPERSON_UNNAMED, a zero type byte calls 0x0060a0c0, and the remaining path calls 0x00637f90 then 0x00607260."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

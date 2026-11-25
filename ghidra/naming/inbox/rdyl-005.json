@@ -1,0 +1,299 @@
+{
+  "batch": "rdyl-005",
+  "functions": [
+    {
+      "addr": "0x004e1130",
+      "size": 237,
+      "name": "GetQuestLogRewardSpell",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "QuestCache_GetOrQuery loads the selected quest at DAT_00bb7480 and the spell id at +0x30 is looked up; Lua_PushCStringOrNil pushes the +0x1d4 row string or Lua_lua_pushnil, then another string, and lua_pushnumber pushes 1.0 when spell +0x18 bit 0x20 is set, otherwise a third nil, and it returns 3.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "GetQuestLogRewardSpell reads quest cache +0x30; this function passes DAT_00bb7480 to QuestCache_GetOrQuery and reads +0x30 before the spell-row string pushes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e28d0",
+      "size": 93,
+      "name": "Lua_PushLiveSlotPairs_Bbbe90",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks 16 records of stride 0x80c from DAT_00bbbe90 up to 0xbc3f50 and, when the dword at +0x800 is non-negative, luaD_checkstack runs and Lua_PushCStringOrNil pushes two strings, then returns twice the number of live records; a negative +0x800 skips that pair.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e28d0",
+          "detail": "The live test is the signed dword at record +0x800, and each hit calls Lua_PushCStringOrNil twice before the returned count is doubled."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4a20",
+      "size": 86,
+      "name": "Lua_PushSpell1d4_FromBc6378",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses DAT_00bc6378 as a spell-row index and Lua_PushCStringOrNil pushes the string from the +0x1d4 field's row when both rows exist, otherwise Lua_lua_pushnil pushes nil, and either path returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e4a20",
+          "detail": "DAT_00bc6378 indexes the spell table, the dword at +0x1d4 indexes the second table, and only a live second row reaches Lua_PushCStringOrNil."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e95d0",
+      "size": 214,
+      "name": "LFG_PushQuerySlotNames",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each of the three dwords at DAT_00bc70a0, a high byte of 3 calls QuestCache_GetOrQuery on the low 24 bits and Lua_PushCStringOrNil pushes that name or Lua_lua_pushnil, any other type indexes the other row table the same way, then one more string is pushed and 4 is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e95d0",
+          "detail": "The three dwords are read from DAT_00bc70a0; high byte 3 selects QuestCache_GetOrQuery, and a miss on either path calls Lua_lua_pushnil before the final push and return of 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e9a70",
+      "size": 48,
+      "name": "Lua_PushFiveStride4Strings",
+      "module": "",
+      "confidence": "structural",
+      "summary": "luaD_checkstack runs once, Lua_PushCStringOrNil then pushes once for each 4-byte step from 4 while the cursor stays below 0x18, which is five pushes, and the function returns 5 with no other branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e9a70",
+          "detail": "The only result-changing callee is Lua_PushCStringOrNil, invoked while a cursor that starts at 4 and steps by 4 remains below 0x18, and the return is 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ffb60",
+      "size": 181,
+      "name": "TradeSkill_PushMatchedSubclassStrings",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares each subclass pointer counted by DAT_00bde050 with each recipe row at DAT_00c0db90 stride 0x74 and Lua_PushCStringOrNil pushes a string when the first two dwords match, then returns; a miss pushes nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ffb60",
+          "detail": "The match is the two leading dwords of the DAT_00bde050 entry against the DAT_00c0db90 row, and only that match calls Lua_PushCStringOrNil."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ffc20",
+      "size": 79,
+      "name": "TradeSkill_PushSubclassMaskTexts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests the low 24 bits of DAT_00bde058 and, for each set bit, FrameScript_GetText then Lua_PushCStringOrNil push one string, and the function returns how many bits were set; a clear bit pushes nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ffc20",
+          "detail": "DAT_00bde058 bit u selects FrameScript_GetText and Lua_PushCStringOrNil, and the returned count is the number of those hits across 0x18 bits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501df0",
+      "size": 162,
+      "name": "QuestFrame_PushSpellBe0830",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up the spell id at DAT_00be0830 and Lua_PushCStringOrNil pushes the +0x1d4 row string or Lua_lua_pushnil, then another string, and lua_pushnumber pushes 1.0 when spell +0x18 bit 0x20 is set, otherwise a third nil, and it returns 3.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00501df0",
+          "detail": "DAT_00be0830 is the spell-row index; a missing row pushes two nils, a missing +0x1d4 row pushes one nil, and bit 0x20 of +0x18 is what selects lua_pushnumber of 1.0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00516d90",
+      "size": 72,
+      "name": "Lua_PushUnitStringAfterCreatureLevel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "lua_tostring_Index2adr reads the unit token, ScriptEvents_LookupUnit resolves it, and only a hit calls Unit_C_CreatureLevel before Lua_PushCStringOrNil; a miss still calls Lua_PushCStringOrNil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00516d90",
+          "detail": "Unit_C_CreatureLevel runs only when ScriptEvents_LookupUnit returns nonzero, and Lua_PushCStringOrNil is the push on both the hit and the miss before return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e7330",
+      "size": 434,
+      "name": "Spell_HandleCastResult",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "CDataStore_ReadU32 reads the spell id and a result byte; byte 2 calls HandleCastFailed and may call Spell_StoreMoveRefreshSignalGcdOrVisual, a matching current cast calls AbortCast and may call Player_C_TryCast or store the active-player guid, otherwise a non-failure while not IsCasting calls FrameScript_SignalEvent, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_CAST_RESULT is opcode 0x130 at this handler: result byte 2 reads a reason and two ints, and a reason other than 0x3c with attribute 0x2000000 clears the early cooldown while auto-repeat is re-armed from +0x98."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9670",
+      "size": 129,
+      "name": "Spell_On1de_RefreshOrRetireNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CDataStore_ReadU32 and GetInt64 read a spell id and a guid, the guid is compared with DAT_00b714a0, opcode 0x1e1 calls SpellNode_RetireHeadSignalGcdOrVisual, any other opcode calls Spell_StoreMoveRefreshSignalGcdOrVisual with the match and whether the opcode is 0x1de, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x1de is dispatched to 0x006e9670; the body retires the node only when the passed opcode is 0x1e1 and otherwise calls Spell_StoreMoveRefreshSignalGcdOrVisual."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9730",
+      "size": 92,
+      "name": "Spell_On1e1_RetireNodeForPlayerGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GetInt64 reads a guid and TheActivePlayerGetter supplies the player; SpellNode_RetireHeadSignalGcdOrVisual runs when the guid is that player or equals DAT_00b714a0, and a guid that is neither skips the retire, with both paths returning 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x1e1 is dispatched to 0x006e9730; the body calls SpellNode_RetireHeadSignalGcdOrVisual for the active player guid or DAT_00b714a0 and otherwise returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f49e0",
+      "size": 133,
+      "name": "Lua_EnsureNamedGlobalTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua_PushCStringOrNil and luaH_get_CopyBelowTopFixNil look up a named global and Lua_TypeFromIndex2adr returns 0 immediately when that value is already non-nil; otherwise Lua_lua_settop, lua_newtable, and luaV_settable_NilIndexPop install a new table and one string field and it returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006f49e0",
+          "detail": "A nonzero Lua_TypeFromIndex2adr result returns 0 before any write; the nil path is the one that calls lua_newtable and luaV_settable_NilIndexPop and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4a70",
+      "size": 21,
+      "name": "Lua_RawGetNamedGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua_PushCStringOrNil pushes the key and luaH_get_CopyBelowTopFixNil replaces it with the looked-up value, and the function returns without another branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006f4a70",
+          "detail": "The only two callees are Lua_PushCStringOrNil and luaH_get_CopyBelowTopFixNil, in that order, and there is no failure return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4c20",
+      "size": 85,
+      "name": "Lua_CheckOrMeasureCString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When Lua_TypeFromIndex2adr is positive, Lua_CheckStringTag4StoreLen returns the converted string and its length; otherwise the function stores the C-string length of param_1, or 0 when param_1 is null, into param_2 and returns param_1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006f4c20",
+          "detail": "A positive Lua_TypeFromIndex2adr result returns Lua_CheckStringTag4StoreLen; the other path writes the measured length through param_2 and returns the original pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4d00",
+      "size": 95,
+      "name": "Lua_GetMetafield_Tag5Or7",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua_PushMetatable_Tag5Or7 returns 0 when the value has no metatable; otherwise Lua_PushCStringOrNil and luaH_get_CopyBelowTopFixNil fetch the named field, a nil type makes Lua_lua_settop return 0, and a present field is left by lua_remove and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006f4d00",
+          "detail": "A zero Lua_PushMetatable_Tag5Or7 returns 0; a nil Lua_TypeFromIndex2adr after the get also returns 0, and only a non-nil field reaches lua_remove and return 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004e28c0",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x004e3b00",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x004f6c90",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x00501a20",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x00501a30",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x00501a40",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x00501a50",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x00501a60",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    },
+    {
+      "addr": "0x00501a70",
+      "why": "One-call thunk of Lua_PushCStringOrNil returning 1; the listing has no string or store, so thunk_Lua_PushCStringOrNil would collide with the other identical thunks in this batch."
+    }
+  ]
+}

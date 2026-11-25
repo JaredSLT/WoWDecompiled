@@ -1,0 +1,251 @@
+{
+  "batch": "rdyl-001",
+  "functions": [
+    {
+      "addr": "0x0045ae50",
+      "size": 84,
+      "name": "FmodSound_OpenB06098Mod7Vol1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument modulo 7, opens a stream into DAT_00b06098 through FmodSound_OpenStream82000IfGateClear(6,1), applies volume 1.0, and returns after FmodSound_StopFreelistIfNonzero when FmodSound_ToggleSlot88WithZero fails or immediately when the open result is zero.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045ae50",
+          "detail": "Stores param%7, then DAT_00b06098 from FmodSound_OpenStream82000IfGateClear(6,1); volume 1.0 and stop-freelist only if the slot toggle returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045ce60",
+      "size": 152,
+      "name": "SoundDef_Open82000FlaggedVol1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when SoundDef_PtrAtIndexOrZero is zero; otherwise ORs SoundDef_FlagBit5 with bits 4, 0x10, and 2 from the char arguments, returns the handle from FmodSound_OpenStream82000IfGateClear, applies volume 1.0, and calls FmodSound_StopFreelistIfNonzero when the slot toggle fails.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0045ce60",
+          "detail": "Returns 0 if SoundDef_PtrAtIndexOrZero is 0; else returns FmodSound_OpenStream82000IfGateClear of the flagged mode after SoundDef_ApplyVolumeAndFlag400Pitch(1.0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045cf00",
+      "size": 224,
+      "name": "SoundDef_Open1000IfInRadius",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the out byte and returns 0 when the sound def is missing or FSOUND_ListenerPos_InsideRadius fails after storing 1; otherwise opens via FmodSound_OpenStream1000IfGateClear, applies volume and 3D range, stops the freelist when the slot toggle fails, and otherwise calls Sound_SetReverbIf835a4c before returning the handle.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045cf00",
+          "detail": "Writes 0 then 1 to the out byte when the listener check fails; the live path returns FmodSound_OpenStream1000IfGateClear after 3D range and optional reverb."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00460240",
+      "size": 117,
+      "name": "FmodSound_OpenB06cc4SelectedDef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately unless Select_DAT_00b06c6c_or_DAT_00b06cc0 and SoundDef_PtrAtIndexOrZero are both nonzero; otherwise stores the FmodSound_OpenStream82000IfGateClear(6,1) handle in DAT_00b06cc4, applies the def volume at +0x78, stores the selection in DAT_00b06cbc, and stops the freelist when the slot toggle fails.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00460240",
+          "detail": "DAT_00b06cc4 is the open-stream result and DAT_00b06cbc is the selector; FmodSound_StopFreelistIfNonzero runs only when the toggle returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00461170",
+      "size": 41,
+      "name": "FmodSound_StopBindIfB06dc8Idle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without a call when DAT_00b06dc8 is zero or FmodSound_IsChannelPlaying is nonzero; otherwise FmodSound_StopFreelistIfNonzero then FmodSound_BindSlotOrFadeCc4AtFour run and the function returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00461170",
+          "detail": "DAT_00b06dc8 and a zero FmodSound_IsChannelPlaying result gate FmodSound_StopFreelistIfNonzero and FmodSound_BindSlotOrFadeCc4AtFour."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00461480",
+      "size": 21,
+      "name": "FmodSound_BindThenStopFreelist",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FmodSound_BindSlotOrFadeCc4AtFour and then FmodSound_StopFreelistIfNonzero and returns; there is no failure branch of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00461480",
+          "detail": "The body is FmodSound_BindSlotOrFadeCc4AtFour followed by FmodSound_StopFreelistIfNonzero and a void return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00461f80",
+      "size": 50,
+      "name": "FmodSound_FadeE04IfUnpackOk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FmodSound_ClearC00ByteThenFadeE04 with the unpacked value when UnpackHighIndexAndLow16 returns nonzero, and otherwise returns without that fade.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00461f80",
+          "detail": "A nonzero UnpackHighIndexAndLow16 result is the only path into FmodSound_ClearC00ByteThenFadeE04."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00462b10",
+      "size": 34,
+      "name": "FmodSound_FadeOrStopLiveTimes4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FmodSound_FadePlayingOrStopIfLive four times with the same argument and returns; the callee is the only work and this wrapper has no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00462b10",
+          "detail": "A countdown from 4 calls FmodSound_FadePlayingOrStopIfLive(param) each iteration and then returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00463920",
+      "size": 216,
+      "name": "CObjectHeapList_AppendNamedSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the first argument is null; otherwise under the critical section it grows through CObjectHeapList_Realloc0x6c when the count exceeds capacity, stores the object and size, copies the name with SStr_CopyCapped, leaves the lock, and returns the previous index.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00463920",
+          "detail": "Null input returns 0 after SErr_SetCachedError(0x57); the success path returns the pre-increment DAT_00b232a8 after SStr_CopyCapped and LeaveCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00503bd0",
+      "size": 60,
+      "name": "FrameScript_PushBe089cOrSibling",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when FrameScript_HashFindAndPushFour of DAT_00be089c is nonzero, and otherwise returns the result of FrameScript_FindPushOrSibling_be09d8 on both arguments.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00503bd0",
+          "detail": "A nonzero FrameScript_HashFindAndPushFour(&DAT_00be089c) returns 1; the miss path returns FrameScript_FindPushOrSibling_be09d8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005050d0",
+      "size": 60,
+      "name": "FrameScript_PushBe0938OrSibling",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when FrameScript_HashFindAndPushFour of DAT_00be0938 is nonzero, and otherwise returns the result of FrameScript_FindPushOrSibling_be09d8 on both arguments.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x005050d0",
+          "detail": "A nonzero FrameScript_HashFindAndPushFour(&DAT_00be0938) returns 1; the miss path returns FrameScript_FindPushOrSibling_be09d8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aab20",
+      "size": 82,
+      "name": "NetClient_ZeroScratchThenRealmList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the eight-dword tables at DAT_00b41d18 and DAT_00b41cf8 plus DAT_00b41df0, logs status through NetClient_StoreStatusAndLog(2,7,0), calls NetClient_Set1b14AndLogStatus(1,5) only when the object field at +0x1b00 is nonzero, then calls ClientServices_GetLogonObject and thunk_Grunt_SendRealmListIfState6 and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005aab20",
+          "detail": "Clears DAT_00b41d18, DAT_00b41cf8, and DAT_00b41df0, then NetClient_StoreStatusAndLog(2,7,0) and a conditional NetClient_Set1b14AndLogStatus before the realm-list thunk."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0040b9ff",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bb4d",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bc0d",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bc88",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bd36",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bd95",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bf58",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bfb0",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040da4e",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040dad7",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x004e58c0",
+      "why": "One-call thunk of FrameScript_SignalEvent with no argument or store, and thunk_FrameScript_SignalEvent is already used."
+    },
+    {
+      "addr": "0x004e58d0",
+      "why": "One-call thunk of FrameScript_SignalEvent with no argument or store, and thunk_FrameScript_SignalEvent is already used."
+    },
+    {
+      "addr": "0x004e5bf0",
+      "why": "One-call thunk of FrameScript_SignalEvent with no argument or store, and thunk_FrameScript_SignalEvent is already used."
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "rem-150",
+  "functions": [
+    {
+      "addr": "0x006737c0",
+      "size": 33,
+      "name": "CGxDevice_IndexLookupThenVtable9c_Ret1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0058a210, which returns 0 after code 0x57 when the index is above 9, then always calls CGxDevice_Vtable9cIfIndexLe9 and returns 1, so the failed lookup does not change this return.",
+      "evidence": [{"kind": "callee", "at": "0x006737c0", "detail": "FUN_0058a210 then CGxDevice_Vtable9cIfIndexLe9, then constant return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00675ac0",
+      "size": 1692,
+      "name": "RainPatter_EmitCamQuads",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the rain-patter link at +0xac is live, records render state, builds camera-relative quads through Weather_ScaleBitsToFloat and C3Vector_StoreXYZ, submits them with CGxDevice_LoadDeclRow10, and returns after FUN_00589f50; an end-marked link skips the emit.",
+      "evidence": [{"kind": "callee", "at": "0x00675ac0", "detail": "Walks +0xac with RainPatter_NodeOrLinkSentinel and resizes the pool to count*3."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00676160",
+      "size": 2158,
+      "name": "RainDrop_EmitTiltedQuads",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the rain-drop link at +0x8c is live, tilts a basis with Weather_TiltMatByHorizLen, scales with Ribbon_ScaleFromCamLenSq, emits three vertices per drop, and returns after FUN_00589f50; an end-marked link skips the emit.",
+      "evidence": [{"kind": "callee", "at": "0x00676160", "detail": "RainDrop_NodeOrLinkSentinel walks +0x8c after Weather_TiltMatByHorizLen and Ribbon_ScaleFromCamLenSq."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00677380",
+      "size": 68,
+      "name": "Rain_TickAndDrawIfCa80c4",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Always calls Rain_TickDropPatter, returns immediately when DAT_00ca80c4 is 0, and otherwise draws either the motion-blur and RainPatter_DrawQuads path or RainDrop_EmitTiltedQuads plus RainPatter_EmitCamQuads before Mists_TickSlotsAndDrawQuads.",
+      "evidence": [{"kind": "wiki", "at": "re3-light.md", "detail": "0x00677380 returns without 0x0067ae20 when the byte at 0x00ca80c4 is zero, and both branches still reach that draw when the byte is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006790b0",
+      "size": 54,
+      "name": "Snow_TickAndDrawIfCa80c4",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Always calls MapWeather_TickSnowFlakes, returns when DAT_00ca80c4 is 0, and otherwise draws Snow_DrawPointSprites or Ribbon_EmitCZfadeVerts before Mists_TickSlotsAndDrawQuads, with no other failure return.",
+      "evidence": [{"kind": "wiki", "at": "re3-light.md", "detail": "0x006790b0 is one of the three entries to 0x0067ae20 and returns early when 0x00ca80c4 is zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006793f0",
+      "size": 1147,
+      "name": "RainDrop_PlaceRandomInBox",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Places one drop with CRandom::uint32, rotates it through Mat4_ApplyAxisAngleProduct and RainDrop_TransformPointByRows, and on a Weather_ReadCamPlus34 miss stores zeros at +0x18 and +0x1c and returns; a hit stores the caller time and the scaled lifetime from FUN_004549f0.",
+      "evidence": [{"kind": "store", "at": "0x006793f0", "detail": "Miss path stores param_2[6] and param_2[7] as 0; hit path stores param_3 and the SQRT ratio plus param_3."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00679930",
+      "size": 459,
+      "name": "RainDrop_SpawnUpTo1800",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps the spawn count to the room under 0x1800 at +0x3000c, calls RainDrop_PlaceRandomInBox once per rounded step, stores the later Weather_RoundBiasScale expiry at +0x30014, advances +0x30018 by DAT_00c62510, and returns; a non-positive count skips the loop.",
+      "evidence": [{"kind": "store", "at": "0x00679930", "detail": "Compares against 0x1800 minus +0x3000c, increments +0x3000c, and stores +0x30014 from Weather_RoundBiasScale."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00679e50",
+      "size": 854,
+      "name": "Sand_EmitSpanRampPoints",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the sand link at +0x8c is live, seeds Ribbon_StoreInvSpanRamp with 0.2, colors each in-span point from Ribbon_EvalRampClamp and the day-night pointer, submits the buffer, and returns after FUN_00589f50; an end-marked link skips the emit.",
+      "evidence": [{"kind": "callee", "at": "0x00679e50", "detail": "Ribbon_StoreInvSpanRamp(0, 0x3e4ccccd) then WorldFrame_FillDayNight_Ptr while walking +0x8c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067a520",
+      "size": 54,
+      "name": "Sand_TickAndDrawIfCa80c4",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Always calls Sand_TickGrainPackets, returns when DAT_00ca80c4 is 0, and otherwise draws Sand_DrawPointSprites or Sand_EmitSpanRampPoints before Mists_TickSlotsAndDrawQuads, with no other failure return.",
+      "evidence": [{"kind": "wiki", "at": "re3-light.md", "detail": "0x0067a520 is one of the three entries to 0x0067ae20 and returns early when 0x00ca80c4 is zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067a990",
+      "size": 950,
+      "name": "Mists_SpawnOne",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores the start time at +0x120, writes a random wind velocity and a camera-offset position through RainDrop_TransformPointByRows, clamps height with Weather_ReadCamPlus34, stores a random at +0x128 and a Weather_RoundBiasScale end at +0x124, and returns.",
+      "evidence": [{"kind": "wiki", "at": "re-view.md", "detail": "0x0067a990 is the mist spawn and is 950 bytes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067ae20",
+      "size": 2262,
+      "name": "Mists_TickSlotsAndDrawQuads",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when FUN_0044acf0(0) is 0; otherwise walks 300-byte slots, retires expired ones, spawns through Weather_FillRayAndRoundBias, emits four colored vertices and six indices, and submits with thunk_CEffect_FillCch65_Forward3.",
+      "evidence": [{"kind": "wiki", "at": "re3-light.md", "detail": "0x0067ae20 contains the only caller of 0x0067a7a0, which calls the mist spawn, and is entered from the rain, snow, and sand draws."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067b870",
+      "size": 118,
+      "name": "Cvar_weatherDensity_StoreFloat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with SStr_AtoiSigned and, for 0 through 3, stores 0.1, the next two table floats, or 1.0 at DAT_008680ec, sets byte +0x24 when the weather object exists, and returns 1; any other value logs through FUN_0063cd00 and returns 0.",
+      "evidence": [{"kind": "wiki", "at": "re7-cvars.md", "detail": "weatherDensity callback 0x0067b870 accepts integers 0..3 and stores the matching float at 0x8680ec, else logs and fails."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c720",
+      "size": 52,
+      "name": "Weather_DrawSlotsIfByte80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without drawing when byte +0x80 is clear; otherwise calls Rain_TickAndDrawIfCa80c4, Snow_TickAndDrawIfCa80c4, and Sand_TickAndDrawIfCa80c4 only for the non-null slots at +0x28, +0x2c, and +0x30.",
+      "evidence": [{"kind": "callee", "at": "0x0067c720", "detail": "Gates the three weather draw functions on +0x80 and the three slot pointers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e3b0",
+      "size": 10,
+      "name": "StaticCtor_Inc_c2a3c4_lf2_270",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Inc_c2a3c4_lf2_270 and then AtexitReg_Dec_c2a3c4_lf2_270 so the matching decrement is registered, and returns void with no failure path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x0067e3b0", "detail": "Inc_c2a3c4_lf2_270 followed by the atexit registrar of the decrement."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e3e0",
+      "size": 12,
+      "name": "AtexitReg_Dec_c2a3c4_lf2_270",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes Dec_c2a3c4_lf2_270 to FUN_00409aef, which returns 0 or -1 from the registrar, and this wrapper ignores that result and returns void.",
+      "evidence": [{"kind": "wiki", "at": "unassigned.md", "detail": "0x0067e3f0 is Dec_c2a3c4_lf2_270, and this function is the only call of FUN_00409aef with that pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067efa0",
+      "size": 10,
+      "name": "StaticCtor_ZeroNineTriples_c7ccc8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ZeroNineTriples_Ending_c7ccc8 and then AtexitReg_OrFlag1_c7b668, and returns void with no failure path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x0067efa0", "detail": "ZeroNineTriples_Ending_c7ccc8 then the atexit registrar."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067efd0",
+      "size": 12,
+      "name": "AtexitReg_OrFlag1_c7b668",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes OrFlag1_c7b668 to FUN_00409aef and returns void, ignoring the registrar result of 0 or -1.",
+      "evidence": [{"kind": "wiki", "at": "unassigned.md", "detail": "0x0067efe0 is OrFlag1_c7b668, registered by the sole FUN_00409aef call here."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f000",
+      "size": 10,
+      "name": "StaticCtor_StoreIdentity4x4_c7b700",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls StoreIdentity4x4_c7b700 and then AtexitReg_OrFlag2_c7b668, and returns void with no failure path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x0067f000", "detail": "StoreIdentity4x4_c7b700 then the atexit registrar."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f0c0",
+      "size": 12,
+      "name": "AtexitReg_OrFlag2_c7b668",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes OrFlag2_c7b668 to FUN_00409aef and returns void, ignoring the registrar result of 0 or -1.",
+      "evidence": [{"kind": "wiki", "at": "unassigned.md", "detail": "0x0067f0d0 is OrFlag2_c7b668, registered by the sole FUN_00409aef call here."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f0f0",
+      "size": 10,
+      "name": "StaticCtor_CMapObj_InitPoolSentinels",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CMapObj_InitPoolSentinels_c7cac0 and then AtexitReg_CMapObj_UnlinkPools_Flag4, and returns void with no failure path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x0067f0f0", "detail": "The pool-sentinel init is followed by the atexit registrar of the flag-4 unlink."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f100",
+      "size": 323,
+      "name": "CMapObj_InitPoolSentinels_c7cac0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Runs FUN_0067f560 thirty-two times, then stores list sizes 0xf4, 0x8c0, 0xd4, 0x16c, 0xcc, 0xd4, and 0xfc on the DAT_00c7cac0 sentinel chain and rings each list, and returns with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0067f100", "detail": "Stores 0xf4 at DAT_00c7cac0, 0x8c0 at DAT_00c7cacc, 0xd4 at DAT_00c7cad8, 0x16c at DAT_00c7cae4, 0xcc at DAT_00c7caf0, 0xd4 at DAT_00c7cafc, and 0xfc at DAT_00c7cb08."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f250",
+      "size": 12,
+      "name": "AtexitReg_CMapObj_UnlinkPools_Flag4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes CMapObj_UnlinkPoolsOnce_Flag4 to FUN_00409aef and returns void, ignoring the registrar result of 0 or -1.",
+      "evidence": [{"kind": "callee", "at": "0x0067f250", "detail": "The only call is FUN_00409aef of the flag-4 pool unlink."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f260",
+      "size": 341,
+      "name": "CMapObj_UnlinkPoolsOnce_Flag4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 2 of DAT_00c7b668 is clear, sets that bit, unlinks the doodad, object, and camera-clip sentinel lists, calls CMapObj_UnlinkSlotLists thirty-two times, and returns; a set bit returns without those calls.",
+      "evidence": [{"kind": "store", "at": "0x0067f260", "detail": "ORs 4 into DAT_00c7b668 once, then drains DAT_00c7cae0, DAT_00c7cad4, and DAT_00c7cac8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f3c0",
+      "size": 410,
+      "name": "CMapObj_UnlinkSlotLists",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the live chains at +0x68, the four stride-0xc heads, CMapObjDef at +0x28, CMapDoodadDef at +0x1c, the list at +0x10, and the camera-clip link at +8, then returns; an end-marked link skips that chain.",
+      "evidence": [{"kind": "callee", "at": "0x0067f3c0", "detail": "CMapObjDef_UnlinkNodeIfLinked, CMapDoodadDef_UnlinkNodeIfLinked, and CameraClip_UnlinkCollideNode clear the slot links."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067f650",
+      "size": 10,
+      "name": "StaticCtor_ZeroFour_c7cd80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ZeroFour_c7cd80 and then the registrar that passes SMem3_OnceFreeGlobal_c7cd88 to FUN_00409aef, and returns void with no failure path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x0067f650", "detail": "ZeroFour_c7cd80 then FUN_0067f680, which registers the once-free of c7cd88."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

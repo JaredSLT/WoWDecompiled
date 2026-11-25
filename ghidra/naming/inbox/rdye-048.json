@@ -1,0 +1,403 @@
+{
+  "batch": "rdye-048",
+  "functions": [
+    {
+      "addr": "0x004ac380",
+      "size": 69,
+      "name": "Battlefield_PushOneIfSelectedPlusA0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 1 through lua_pushnumber when the selected battlefield index at DAT_00b6eba4 is in range and the record at DAT_00c0daa8 has a nonzero dword at plus 0xa0, otherwise pushes nil through Lua_lua_pushnil, and returns 1 on both paths.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ac380",
+          "detail": "The only stores are the lua_pushnumber of 1.0 or Lua_lua_pushnil after the plus-0xa0 test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ac3d0",
+      "size": 88,
+      "name": "Battlefield_PushSelectedFloatA4OrOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the float at plus 0xa4 of the battlefield record chosen by DAT_008457cc and DAT_00b6e9d0 through lua_pushnumber when that record exists, otherwise pushes 1.0, and returns 1 with no other callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ac3d0",
+          "detail": "lua_pushnumber receives either the record float at plus 0xa4 or the constant 1.0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ad6b0",
+      "size": 255,
+      "name": "Mail_Clear140MaybeDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Finds the mail id in the DAT_00b6ef54 list, stores 0 at plus 0x140, and when bit 8 of plus 0x148 is set or the type is 2 with plus 0x120 clear, CDataStore_AppendU32 writes opcode 0x249, TheSendFanIn sends it, and FrameScript_SignalEventArgs fires CLOSE_INBOX_ITEM; a miss returns before FrameScript_SignalEvent.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_MAIL_DELETE is 0x249, mailbox guid then mail id."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x203 is CLOSE_INBOX_ITEM."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ad7b0",
+      "size": 266,
+      "name": "Mail_Clear120MaybeDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Finds the mail id, stores 0 at plus 0x120, and when the type is 2 or both plus 0x114 and plus 0x25c are 0 and plus 0x140 is 0, appends opcode 0x249 through CDataStore_AppendU32, sends with TheSendFanIn, and signals CLOSE_INBOX_ITEM; a miss returns before FrameScript_SignalEvent.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_MAIL_DELETE is 0x249."
+        },
+        {
+          "kind": "store",
+          "at": "0x004ad7b0",
+          "detail": "The found row stores 0 at plus 0x120 before the send test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004adcd0",
+      "size": 259,
+      "name": "Mail_MarkAsReadSetDaysLeft3",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the index is below the mail count and bit 0 of plus 0x148 is clear, appends opcode 0x247 through CDataStore_AppendU32, sends with TheSendFanIn, sets that bit, and if plus 0x144 is 0 and the days float is above the threshold stores 3.0 at plus 0x14c, then FrameScript_SignalEvent runs and DAT_00b6efcc becomes 1; a set bit or a high index returns without sending.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_MAIL_MARK_AS_READ is 0x247: mailbox guid, mail id."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "GetInboxText reaches 0x004adcd0, which writes 0x247."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ae150",
+      "size": 44,
+      "name": "Lua_PushSendMailMoney",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the send-mail copper at DAT_00b6efa4 through lua_pushnumber and returns 1; there is no failure path and no other callee.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Player_C_StoreSendMailMoney stores the amount at 0x00b6efa4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ae1c0",
+      "size": 44,
+      "name": "Lua_PushSendMailCOD",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the send-mail COD dword at DAT_00b6efa8 through lua_pushnumber and returns 1; there is no nil path and no other callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ae1c0",
+          "detail": "The only callee is lua_pushnumber of DAT_00b6efa8, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ae1f0",
+      "size": 64,
+      "name": "Lua_PushSendMailItemCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls Player_C_RefreshSendMailItems when DAT_00b6efbc is 0, then pushes the attachment count at DAT_00b6efb0 through lua_pushnumber and returns 1; a nonzero DAT_00b6efbc skips the refresh.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "Player_C_RefreshSendMailItems zeros 0x00b6efb0 and counts the cached send-mail rows, and that count must wait until 0x00b6efbc is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ae430",
+      "size": 23,
+      "name": "Lua_PushPackageTableCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the package-table count at DAT_00c0da2c through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ae430",
+          "detail": "lua_pushnumber is the only callee and its argument is DAT_00c0da2c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ae730",
+      "size": 202,
+      "name": "Lua_PushSendMailPostage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Starts from 30, and when the selected attachment id matches a zero-guid row ItemStats_GetOrQuery adds the record dword at plus 0x24, then adds the selected package dword at plus 8 and the money at DAT_00b6efa4, pushes that sum through lua_pushnumber, and returns 1; a miss leaves the 30.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ae730",
+          "detail": "ItemStats_GetOrQuery is the only callee that can change the running total before lua_pushnumber."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aeb90",
+      "size": 44,
+      "name": "Lua_PushInboxMailCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the inbox mail count at DAT_00b6efc0 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004aeb90",
+          "detail": "lua_pushnumber receives DAT_00b6efc0, the same count the mail-list walks use."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004afea0",
+      "size": 50,
+      "name": "Lua_PushOneIfMailClockNearZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 1 through lua_pushnumber when the absolute value of the pending-mail float at DAT_00845eac is below the epsilon at DAT_008029d4, otherwise pushes nil through Lua_lua_pushnil, and returns 1 on both paths.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004afea0",
+          "detail": "The branch is only the absolute compare, then lua_pushnumber or Lua_lua_pushnil."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b3cb0",
+      "size": 44,
+      "name": "Lua_PushSpellTabCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the spell-tab count at DAT_00b71170 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "The spellbook sort miss falls through to the tab count at 0x00b71170."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b43f0",
+      "size": 18,
+      "name": "Lua_PushDoubleOne_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the double 1.0 through lua_pushnumber and returns 1; it reads no global and has no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004b43f0",
+          "detail": "The only callee is lua_pushnumber of the high dword 0x3ff00000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b4590",
+      "size": 44,
+      "name": "Lua_PushShapeshiftFormCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the shapeshift-form count at DAT_00b71104 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004b4590",
+          "detail": "lua_pushnumber is called once with DAT_00b71104."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5960",
+      "size": 69,
+      "name": "Tutorial_PushOneIfMaskByteNotFF",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans DAT_00b711ec shifted left by 2 bytes at DAT_00b711f0 and pushes nil through Lua_lua_pushnil when every byte is 0xff, otherwise pushes 1 through lua_pushnumber, and returns 1 either way.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004b5960",
+          "detail": "The byte compare against -1 selects Lua_lua_pushnil or lua_pushnumber."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6010",
+      "size": 10,
+      "name": "thunk_CStatus_Dtor_UnlinkList_Alt5",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls CStatus_Dtor_UnlinkList and returns; it has no other callee, no store, and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004b6010",
+          "detail": "The body is one call to the already-named CStatus_Dtor_UnlinkList."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b7f40",
+      "size": 24,
+      "name": "Lua_PushUIBindingsField0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the first dword of the UIBindings object at DAT_00b71290 through lua_pushnumber and returns 1; a null object is not tested and there is no other callee.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "UIBindings_Destroy treats DAT_00b71290 as the bindings object."
+        },
+        {
+          "kind": "store",
+          "at": "0x004b7f40",
+          "detail": "lua_pushnumber receives the dword at the object base."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8200",
+      "size": 28,
+      "name": "Lua_PushUIBindingsSlotD0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the integer at DAT_00b71290 plus 0xd0 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004b8200",
+          "detail": "The only callee is lua_pushnumber of the dword at plus 0xd0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bb530",
+      "size": 44,
+      "name": "Lua_PushRaidSlotCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the raid-slot count at DAT_00b713e0 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "RaidInfo_AddActivePlayer walks while the index stays below DAT_00b713e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bb8c0",
+      "size": 69,
+      "name": "Lua_PushOneIfActiveIsPartyLeader",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TheActivePlayerGetter and pushes 1 through lua_pushnumber when that guid equals the pair at DAT_00bc75f8, otherwise pushes nil through Lua_lua_pushnil, and returns 1 on both paths.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004bb8c0",
+          "detail": "TheActivePlayerGetter is compared with DAT_00bc75f8 and DAT_00bc75fc, then lua_pushnumber or Lua_lua_pushnil runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bb910",
+      "size": 122,
+      "name": "Lua_PushOneIfPlayerRaidSlotPlusC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the raid slots at DAT_00b712a8 up to DAT_00b713e0 for the guid from TheActivePlayerGetter and pushes 1 through lua_pushnumber when that slot's dword at plus 0xc is positive, otherwise pushes nil through Lua_lua_pushnil, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004bb910",
+          "detail": "A matching slot with plus 0xc greater than 0 selects lua_pushnumber; every other exit selects Lua_lua_pushnil."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bbc90",
+      "size": 137,
+      "name": "Party_SendGroupRaidConvertIfLeader",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the party guid at DAT_00bc6f48 is nonzero and TheActivePlayerGetter matches the leader pair at DAT_00bc75f8, appends opcode 0x28e through CDataStore_AppendU32 and sends it with TheSendFanIn, then returns 0; any other guid returns 0 without sending.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_GROUP_RAID_CONVERT (0x028E) is empty."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004b55c0",
+      "why": "name was a placeholder"
+    },
+    {
+      "addr": "0x004b5660",
+      "why": "name was a placeholder"
+    }
+  ]
+}

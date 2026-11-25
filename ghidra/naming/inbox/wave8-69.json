@@ -1,0 +1,295 @@
+{
+  "batch": "wave8-69",
+  "functions": [
+    {
+      "addr": "0x00625e20",
+      "size": 32,
+      "name": "UnitCombat_C_SetState5WhenBlocked",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores 5 at damage state +0xa4 when the looked-up object is nonzero, total damage at +0x14 is 0, and blocked at +0xb0 is nonzero, and returns without storing when any of those tests fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00625e20", "detail": "A nonzero second argument, a zero dword at +0x14, and a nonzero dword at +0xb0 store 5 at +0xa4."},
+        {"kind": "wiki", "at": "combat.md", "detail": "SMSG_ATTACKERSTATEUPDATE places total damage, damage state, spell id, and blocked in that order, matching +0x14, +0xa4, +0xac, and +0xb0 in the reader."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625e40",
+      "size": 26,
+      "name": "UnitCombat_C_AllowMeleeLog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the spell id at +0xac is nonzero and the damage state at +0xa4 is not 1, and returns 1 otherwise, which is the gate 0x006243e0 and 0x00629b10 use before melee combat text and the hit log.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00625e40", "detail": "The result is 1 unless +0xac is nonzero and +0xa4 is not 1, in which case it is 0."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The uint32 after damage state is the spell id, 0 for a white swing, and the following uint32 is blocked."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006263a0",
+      "size": 129,
+      "name": "UnitCombat_C_InitDamageSchools",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Initializes the 36-dword attacker-state damage body with 0, then -1 in the five school-mask slots, then 0 through index 0x23, and returns with no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006263a0", "detail": "Dword 0 is stored as 0, dwords 1 through 5 as -1, and dwords 6 through 0x23 as 0."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The attacker-state school count fills five parallel school records, and unread school masks stay at the -1 written here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006264b0",
+      "size": 38,
+      "name": "UnitCombatLog_C_ResistancesName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the Resistances locale string at the row plus 0xc plus the locale index times 4 when the id is in range and the row is non-null, and returns 0 when the id is out of range or the row is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006264b0", "detail": "A negative id, an id above the count, or a null row returns 0; otherwise the dword at row +0xc plus DAT_00c0e080 times 4 is returned."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "Resistances is id, flags, fizzle sound, and a localized name, and the name starts at row +0xc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00626810",
+      "size": 59,
+      "name": "UnitCombatLog_C_RelationRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the combat-log cvar float at plus 0x24 from 0x0063de30 for a relation index below 10 whose table name is nonempty, the null-name constant when that pointer is null, and the miss constant when the index is outside 0 through 9, the name is empty, or the cvar is absent.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00626810", "detail": "Index 0 through 9 with a null name pointer returns the first constant, a nonempty name returns the float at the 0x0063de30 result plus 0x24, and every miss returns the second constant."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "The table walk registers the seven CombatLogRange cvars, and 0x00626810 is the radius used with the relation code."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006268f0",
+      "size": 108,
+      "name": "UnitCombatLog_C_CombatTextPair",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fires COMBAT_TEXT_UPDATE 0x21e through 0x00703f50 with format %s%s%s, the token selected by the first argument, and two strings formatted into 256-byte buffers, and it always makes that call with no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "%s%s%s", "detail": "0x00703f50 is called with 0x21e, %s%s%s, the indexed token, and the two formatted buffers."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x21e is COMBAT_TEXT_UPDATE, and re7-spell.md maps token index 5 to ABSORB and index 6 to RESIST."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00627240",
+      "size": 510,
+      "name": "UnitCombatLog_C_LogPeriodicHeal",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts the PERIODICAURAHEAL text from 0x00627440 through 0x00626850 when the spell row is valid, bits 0x180 at +0x18 are clear, the spell name is nonempty, and 0x00626630 returns nonzero; an empty 0x00703bf0 string calls 0x006269f0, and a zero range flag with the +0x78 scale below 0x7531 also calls 0x00626890.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00627240", "detail": "A failed spell-row, attribute, name, or 0x00626630 test returns without posting, and an empty global string calls 0x006269f0."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Aura types 8 and 20 call 0x00627240, and the +0x78 row scale at or below 0x7530 reaches 0x00626890."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00627440",
+      "size": 83,
+      "name": "UnitCombatLog_C_PeriodicAuraHealKey",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns PERIODICAURAHEALSELFSELF, PERIODICAURAHEALSELFOTHER, PERIODICAURAHEALOTHERSELF, or PERIODICAURAHEALOTHEROTHER and stores 0, 2, 1, or 3 for the two source and target flags, and it has no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "PERIODICAURAHEALSELFSELF", "detail": "Both flags zero store 0 and return PERIODICAURAHEALSELFSELF; a nonzero second flag stores 2 and returns PERIODICAURAHEALSELFOTHER."},
+        {"kind": "assert", "at": "PERIODICAURAHEALOTHERSELF", "detail": "A nonzero first flag with a zero second flag stores 1 and returns PERIODICAURAHEALOTHERSELF, and both nonzero store 3 and return PERIODICAURAHEALOTHEROTHER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628100",
+      "size": 675,
+      "name": "UnitCombatLog_C_LogPeriodicDamage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts PERIODICAURADAMAGE when the amount is nonzero, or calls 0x006285b0 for absorb and 0x00628720 for resist when the amount is 0, after the Resistances name, spell row, and 0x00626630 succeed; an empty 0x00703bf0 string calls 0x006269f0, and a posted hit then calls 0x006268f0 or 0x00626960.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00628100", "detail": "A null Resistances name, a bad spell row, bits 0x180, an empty spell name, or a zero 0x00626630 result returns without a log."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Aura types 3 and 89 call 0x00628100, a zero amount with absorb calls 0x006285b0, and a zero amount with resist calls 0x00628720."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006283b0",
+      "size": 83,
+      "name": "UnitCombatLog_C_PeriodicAuraDamageKey",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns PERIODICAURADAMAGESELFSELF, PERIODICAURADAMAGESELFOTHER, PERIODICAURADAMAGEOTHERSELF, or PERIODICAURADAMAGEOTHEROTHER and stores 0, 2, 1, or 3 for the two flags, and it has no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "PERIODICAURADAMAGESELFSELF", "detail": "Both flags zero store 0 and return PERIODICAURADAMAGESELFSELF; a nonzero second flag stores 2 and returns PERIODICAURADAMAGESELFOTHER."},
+        {"kind": "assert", "at": "PERIODICAURADAMAGEOTHEROTHER", "detail": "A nonzero first flag stores 1 and returns PERIODICAURADAMAGEOTHERSELF when the second flag is zero, or stores 3 and returns PERIODICAURADAMAGEOTHEROTHER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628410",
+      "size": 414,
+      "name": "UnitCombatLog_C_PostHitTrailers",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Appends GLANCING_TRAILER for bit 0x4000 and CRUSHING_TRAILER for bit 0x8000, then RESIST_TRAILER, VULNERABLE_TRAILER, BLOCK_TRAILER, and ABSORB_TRAILER for the amount tests, and posts the buffer through 0x00626850; an empty 0x00703bf0 result skips that trailer.",
+      "evidence": [
+        {"kind": "assert", "at": "GLANCING_TRAILER", "detail": "Bit 0x4000 and bit 0x8000 each append one global string, and the positive, negative, and two nonzero amount tests append the later trailer strings."},
+        {"kind": "assert", "at": "ABSORB_TRAILER", "detail": "Each trailer is skipped when 0x00703bf0 returns null or an empty string, and the buffer is then passed to 0x00626850."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006285b0",
+      "size": 265,
+      "name": "UnitCombatLog_C_LogSpellAbsorb",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts the SPELLLOGABSORB key from 0x006286c0 through 0x00626850 when that key and the 0x00703bf0 text are nonempty, calls 0x006269f0 when the text is empty, and calls 0x006269b0 when the saved second argument is 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006285b0", "detail": "A null or empty key returns immediately, an empty 0x00703bf0 string calls 0x006269f0, and a zero saved argument calls 0x006269b0 after the post."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00628100 calls 0x006285b0 for a zero periodic amount when the absorb dword is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006286c0",
+      "size": 83,
+      "name": "UnitCombatLog_C_SpellLogAbsorbKey",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns SPELLLOGABSORBSELFSELF, SPELLLOGABSORBSELFOTHER, SPELLLOGABSORBOTHERSELF, or SPELLLOGABSORBOTHEROTHER and stores 0, 2, 1, or 3 for the two flags, and it has no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "SPELLLOGABSORBSELFSELF", "detail": "Both flags zero store 0 and return SPELLLOGABSORBSELFSELF; a nonzero second flag stores 2 and returns SPELLLOGABSORBSELFOTHER."},
+        {"kind": "assert", "at": "SPELLLOGABSORBOTHEROTHER", "detail": "A nonzero first flag stores 1 and returns SPELLLOGABSORBOTHERSELF, or stores 3 and returns SPELLLOGABSORBOTHEROTHER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00628720",
+      "size": 265,
+      "name": "UnitCombatLog_C_LogSpellResist",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts the SPELLRESIST key from 0x00628830 through 0x00626850 when that key and the 0x00703bf0 text are nonempty, calls 0x006269f0 when the text is empty, and calls 0x006269b0 when the saved second argument is 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00628720", "detail": "A null or empty key from 0x00628830 returns immediately, an empty 0x00703bf0 string calls 0x006269f0, and a zero saved argument calls 0x006269b0."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00628100 calls 0x00628720 for a zero periodic amount when the resist dword is nonzero and absorb was not taken."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629b10",
+      "size": 77,
+      "name": "UnitCombatLog_C_HandleAttackerState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x004b5390 when the attacker guid is the active player and damage state +0xa4 is 1, returns without a log when 0x00625e40 returns 0, and otherwise calls 0x00629b60.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00629b10", "detail": "The active-player compare gates 0x004b5390, and a zero return from 0x00625e40 returns before 0x00629b60."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The record is the SMSG_ATTACKERSTATEUPDATE hit whose damage state is the dword at +0xa4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629b60",
+      "size": 463,
+      "name": "UnitCombatLog_C_DispatchMeleeHit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns with no log when 0x00626630 returns 0, and otherwise sends miss bit 0x10 to 0x0062a1a0, damage state 5 to 0x0062a3b0, a zero-damage absorb bit 0x20 to 0x0062a4d0, resist bit 0x40 to 0x0062a5f0, a state-1 hit to 0x00629d30, and any other hit to 0x0062a710.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00629b60", "detail": "A zero 0x00626630 result returns, and the remaining arms test hit-info bits 0x10, 0x20, and 0x40, damage state 5 or 1, and a zero damage dword."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Hit info 0x10 is a miss, 0x20 is an absorb, and 0x40 is a partial resist."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629d30",
+      "size": 593,
+      "name": "UnitCombatLog_C_LogMeleeHit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts COMBATHIT or COMBATHITCRIT when the school matches 0x0053f830 and the SCHOOL form otherwise, with bit 0x80 selecting the crit key, then 0x00628410 adds trailers; chat type 0x5e from 0x0062a0d0, a null key, or an empty 0x00703bf0 string skips the line and the empty string calls 0x006269f0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00629d30", "detail": "Bit 0x80 of the flag word selects the crit key, an equal 0x0053f830 result selects the plain hit key, and 0x5e, a null key, or an empty global string skips 0x00628410."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Hit info 0x80 is a crit, and the school byte distinguishes a plain hit from a school hit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629f90",
+      "size": 80,
+      "name": "UnitCombatLog_C_CombatHitCritKey",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns COMBATHITCRITOTHERSELF, COMBATHITCRITOTHEROTHER, or COMBATHITCRITSELFOTHER and stores 1, 3, or 2, and returns a null pointer while storing 0 when both flags are 0.",
+      "evidence": [
+        {"kind": "assert", "at": "COMBATHITCRITSELFOTHER", "detail": "Both flags zero store 0 and return null; a zero first flag with a nonzero second flag stores 2 and returns COMBATHITCRITSELFOTHER."},
+        {"kind": "assert", "at": "COMBATHITCRITOTHEROTHER", "detail": "A nonzero first flag stores 1 and returns COMBATHITCRITOTHERSELF, or stores 3 and returns COMBATHITCRITOTHEROTHER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00629fe0",
+      "size": 80,
+      "name": "UnitCombatLog_C_CombatHitKey",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns COMBATHITOTHERSELF, COMBATHITOTHEROTHER, or COMBATHITSELFOTHER and stores 1, 3, or 2, and returns a null pointer while storing 0 when both flags are 0.",
+      "evidence": [
+        {"kind": "assert", "at": "COMBATHITSELFOTHER", "detail": "Both flags zero store 0 and return null; a zero first flag with a nonzero second flag stores 2 and returns COMBATHITSELFOTHER."},
+        {"kind": "assert", "at": "COMBATHITOTHEROTHER", "detail": "A nonzero first flag stores 1 and returns COMBATHITOTHERSELF, or stores 3 and returns COMBATHITOTHEROTHER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a030",
+      "size": 80,
+      "name": "UnitCombatLog_C_CombatHitCritSchoolKey",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns COMBATHITCRITSCHOOLOTHERSELF, COMBATHITCRITSCHOOLOTHEROTHER, or COMBATHITCRITSCHOOLSELFOTHER and stores 1, 3, or 2, and returns a null pointer while storing 0 when both flags are 0.",
+      "evidence": [
+        {"kind": "assert", "at": "COMBATHITCRITSCHOOLSELFOTHER", "detail": "Both flags zero store 0 and return null; a zero first flag with a nonzero second flag stores 2 and returns COMBATHITCRITSCHOOLSELFOTHER."},
+        {"kind": "assert", "at": "COMBATHITCRITSCHOOLOTHEROTHER", "detail": "A nonzero first flag stores 1 and returns COMBATHITCRITSCHOOLOTHERSELF, or stores 3 and returns COMBATHITCRITSCHOOLOTHEROTHER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a080",
+      "size": 80,
+      "name": "UnitCombatLog_C_CombatHitSchoolKey",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns COMBATHITSCHOOLOTHERSELF, COMBATHITSCHOOLOTHEROTHER, or COMBATHITSCHOOLSELFOTHER and stores 1, 3, or 2, and returns a null pointer while storing 0 when both flags are 0.",
+      "evidence": [
+        {"kind": "assert", "at": "COMBATHITSCHOOLSELFOTHER", "detail": "Both flags zero store 0 and return null; a zero first flag with a nonzero second flag stores 2 and returns COMBATHITSCHOOLSELFOTHER."},
+        {"kind": "assert", "at": "COMBATHITSCHOOLOTHEROTHER", "detail": "A nonzero first flag stores 1 and returns COMBATHITSCHOOLOTHERSELF, or stores 3 and returns COMBATHITSCHOOLOTHEROTHER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a0d0",
+      "size": 129,
+      "name": "UnitCombatLog_C_MeleeChatType",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns a melee chat-type id from the relation and the perspective, using 0x1b through 0x29 on the matched arms, and returns 0x5e when the pair matches none, which 0x00626850 treats as do not post.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0062a0d0", "detail": "Relations 0 through 9 return 0x1b, 0x1d, 0x1f, 0x21, 0x23, 0x25, 0x27, or 0x29 depending on the perspective, and every other pair returns 0x5e."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00626850 skips the post when its chat-type argument is 0x5e."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00627500", "why": "thunk of unnamed 0x00627520"},
+    {"addr": "0x00627910", "why": "thunk of unnamed 0x00627930"}
+  ]
+}

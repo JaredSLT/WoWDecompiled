@@ -1,0 +1,256 @@
+{
+  "batch": "rem-025",
+  "functions": [
+    {
+      "addr": "0x0040c7a7",
+      "size": 84,
+      "name": "Crt_Except1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Handles a one-operand float exception: when DAT_00831ac8 is clear, Crt path FUN_0040ce62 with class 1 replaces the result and that float10 is returned; otherwise FUN_004104e6 stores errno 0x21, Crt_ReturnFpuControlWord runs, and the input double is returned.",
+      "evidence": [{"kind": "store", "at": "0x0040c7a7", "detail": "On the DAT_00831ac8 path FUN_004104e6 stores 0x21 and the function returns the input double."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c85b",
+      "size": 152,
+      "name": "Crt_Except2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Handles a two-operand float result: FUN_0040cc4b rewrites it and, if that returns 0, Crt_RaiseFloatException runs; Crt_MapFlagByteToCode then either FUN_0040ce62 returns a new float10 or FUN_0040ceea plus Crt_ReturnFpuControlWord leave the original result.",
+      "evidence": [{"kind": "callee", "at": "0x0040c85b", "detail": "Calls FUN_0040cc4b, Crt_RaiseFloatException, Crt_MapFlagByteToCode, FUN_0040ce62, FUN_0040ceea, and Crt_ReturnFpuControlWord."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040cc4b",
+      "size": 535,
+      "name": "Crt_HandleExc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Masks IEEE status bits in the double at param_2: overflow, divide, and invalid call FUN_0040cfa4 and may clamp the value, underflow calls Crt_DoubleToFloat10StoreExp to denormalize, inexact clears bit 0x10, and it returns whether the remaining mask is zero.",
+      "evidence": [{"kind": "callee", "at": "0x0040cc4b", "detail": "FUN_0040cfa4 is called with 1, 4, 8, 0x10, or 0x20 and Crt_DoubleToFloat10StoreExp rewrites an underflow result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040ce62",
+      "size": 136,
+      "name": "Crt_RaiseExc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a float-exception record when Crt_LookupPairOrZero finds the opcode, restores the control word with Crt_ReturnFpuControlWord, and because Crt_ReturnZero_Alt returns zero calls FUN_0040ceea; both the miss path and the hit path return the incoming result double.",
+      "evidence": [{"kind": "callee", "at": "0x0040ce62", "detail": "Crt_LookupPairOrZero gates the record; Crt_ReturnZero_Alt returning zero selects FUN_0040ceea."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040ceea",
+      "size": 40,
+      "name": "Crt_SetErrnoEdorRange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps a math-error class to errno through FUN_004104e6: class 1 stores 0x21, classes 2 and 3 store 0x22, and any other class stores nothing and returns without an error value.",
+      "evidence": [{"kind": "store", "at": "0x0040ceea", "detail": "FUN_004104e6 result is stored as 0x21 for class 1 and 0x22 for classes 2 and 3."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d108",
+      "size": 429,
+      "name": "Crt_SetMbcp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under lock 0x19, Crt_ResolveCodePageSentinel picks the code page, a builtin table or GetCPInfo fills the lead-byte map and Crt_LangIdFromCodePage, failure calls Crt_ClearLocaleInfoTable and returns -1, and success calls Crt_InitCtypeAndCaseMaps then returns 0 after Crt_SetLocale_LeaveLock.",
+      "evidence": [{"kind": "callee", "at": "0x0040d108", "detail": "Crt_ResolveCodePageSentinel, GetCPInfo, Crt_LangIdFromCodePage, Crt_ClearLocaleInfoTable, and Crt_InitCtypeAndCaseMaps decide the code page and the 0 or -1 return."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d4f0",
+      "size": 28,
+      "name": "Crt_InitMbcpOnce",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If DAT_00cf7608 is clear, calls FUN_0040d108 with 0xfffffffd to install the ANSI multibyte table and then stores 1 into DAT_00cf7608; if the flag is already set it returns without calling that function.",
+      "evidence": [{"kind": "store", "at": "0x0040d4f0", "detail": "Calls FUN_0040d108(0xfffffffd) once and stores DAT_00cf7608 = 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d9b5",
+      "size": 289,
+      "name": "Crt_calloc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates count times size rounded up to 16 bytes: heap kind 3 uses Crt_SbhAllocBlock and kind 2 uses Crt_SbhAllocFromRegion, then _memset zeroes the block, else HeapAlloc with flags 8, and if that fails Crt_CallNewHandler retries or the function returns NULL.",
+      "evidence": [{"kind": "callee", "at": "0x0040d9b5", "detail": "Crt_SbhAllocBlock or Crt_SbhAllocFromRegion or HeapAlloc supplies the pointer and _memset zeroes it."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040daf2",
+      "size": 23,
+      "name": "Crt_strtol",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a signed integer by calling FUN_0040db09 with the same pointer, end pointer, and base plus flag 0, and returns that callee's value; a bad base or no digits makes the callee return 0.",
+      "evidence": [{"kind": "callee", "at": "0x0040daf2", "detail": "Sole call is FUN_0040db09(param_1, param_2, param_3, 0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040db09",
+      "size": 517,
+      "name": "Crt_Strtoxl",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Skips ctype spaces via Crt_IsCtypeMask, accepts a sign and 0x or 0 base, accumulates digits with FUN_0041089b for letters, and returns the value or its negation; overflow stores errno 0x22 through FUN_004104e6 and returns 0x7fffffff, its negative, or 0xffffffff.",
+      "evidence": [{"kind": "store", "at": "0x0040db09", "detail": "Overflow stores 0x22 through FUN_004104e6; flag bit 1 selects the unsigned clamp and bit 0 is the signed entry."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040dd0e",
+      "size": 23,
+      "name": "Crt_strtoul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses an unsigned integer by calling FUN_0040db09 with the same pointer, end pointer, and base plus flag 1, and returns that callee's value; a bad base or no digits makes the callee return 0.",
+      "evidence": [{"kind": "callee", "at": "0x0040dd0e", "detail": "Sole call is FUN_0040db09(param_1, param_2, param_3, 1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f92b",
+      "size": 111,
+      "name": "Crt_tolower",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns a character lowered by 0x20 when it is A-Z and DAT_00883b08 is clear; otherwise under locale lock 0x13 it returns Crt_ToLower of the character, and there is no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x0040f92b", "detail": "Crt_ToLower replaces the character when DAT_00883b08 is set; the ASCII path adds 0x20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00410473",
+      "size": 115,
+      "name": "Crt_DosMapErr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the Win32 code through FUN_004104ef, maps it from the table at DAT_00831960 into errno via FUN_004104e6, and if no row matches stores 0xd for codes 0x13-0x24, 8 for 0xbc-0xca, or 0x16 otherwise, then returns.",
+      "evidence": [{"kind": "store", "at": "0x00410473", "detail": "FUN_004104ef receives the OS code and FUN_004104e6 receives the mapped errno, or 0xd, 8, or 0x16."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004104e6",
+      "size": 9,
+      "name": "Crt_ErrnoPtr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the per-thread data pointer from FUN_0040acbb plus 8, which is the errno slot; it has no error path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x004104e6", "detail": "Returns FUN_0040acbb() + 8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004104ef",
+      "size": 9,
+      "name": "Crt_DosErrnoPtr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the per-thread data pointer from FUN_0040acbb plus 0xc, which is the DOS errno slot; it has no error path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x004104ef", "detail": "Returns FUN_0040acbb() + 0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041089b",
+      "size": 111,
+      "name": "Crt_toupper",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns a character raised by subtracting 0x20 when it is a-z and DAT_00883b08 is clear; otherwise under locale lock 0x13 it returns Crt_ToUpper of the character, and there is no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x0041089b", "detail": "Crt_ToUpper replaces the character when DAT_00883b08 is set; the ASCII path subtracts 0x20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004134e3",
+      "size": 27,
+      "name": "Crt_strftime_LocaleNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats a time string by calling FUN_004134fe with the buffer, count, format, and time plus a null locale pointer, and returns that callee's count; a full buffer makes the callee return 0.",
+      "evidence": [{"kind": "callee", "at": "0x004134e3", "detail": "Sole call is FUN_004134fe(param_1, param_2, param_3, param_4, 0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004134fe",
+      "size": 250,
+      "name": "Crt_StrftimeLocked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under locale lock 0x13, walks a format and for each percent spec calls FUN_004135f8, copying other bytes until the count is exhausted, then returns 0 if the remaining count is zero or the number of bytes written after storing a NUL.",
+      "evidence": [{"kind": "callee", "at": "0x004134fe", "detail": "FUN_004135f8 expands each % specifier and the hash flag is stored in DAT_00cf7284."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004135f8",
+      "size": 1007,
+      "name": "Crt_StrftimeExpandSpecifier",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Expands one strftime specifier from a tm: numbers go through Crt_WriteCountedDecimalDigits, composite c/x/X formats go through crt_strftime_store_am_pm, names and %z/%Z go through FUN_00414561 then Crt_CopyCharsWhileCount, and an unknown specifier returns without writing.",
+      "evidence": [{"kind": "callee", "at": "0x004135f8", "detail": "Crt_WriteCountedDecimalDigits, crt_strftime_store_am_pm, FUN_00414561, and Crt_CopyCharsWhileCount write the field."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00414240",
+      "size": 208,
+      "name": "Crt_stricmp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two strings case-insensitively and returns -1, 0, or 1; the C locale folds A-Z inline, and a multibyte locale uses Crt_ToLower under lock 0x13, stopping at the first unequal folded byte or a NUL.",
+      "evidence": [{"kind": "callee", "at": "0x00414240", "detail": "Crt_ToLower folds both bytes when DAT_00883b08 is set; otherwise A-Z is folded by adding 0x20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00414310",
+      "size": 257,
+      "name": "Crt_strnicmp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares at most param_3 bytes case-insensitively and returns -1, 0, or 1, or 0 immediately when the count is 0; the C locale folds A-Z inline and a multibyte locale uses Crt_ToLower under lock 0x13.",
+      "evidence": [{"kind": "callee", "at": "0x00414310", "detail": "Crt_ToLower folds each pair when DAT_00883b08 is set and param_3 counts the remaining bytes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00414561",
+      "size": 46,
+      "name": "Crt_tzset_Once",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If DAT_00883c60 is clear, takes lock 0xb, calls FUN_004145a5 once to fill timezone globals, stores the incremented flag, and leaves the lock; a later call returns without touching the timezone data.",
+      "evidence": [{"kind": "store", "at": "0x00414561", "detail": "DAT_00883c60 is incremented after FUN_004145a5 under lock 0xb."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004145a5",
+      "size": 647,
+      "name": "Crt_tzset_FromSystem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears cached dst flags, and if FUN_00414eb5 returns a TZ string compares it with _strcmp, copies it with _malloc and Crt_strcpy, and Crt_ParseSignedDecimal fills the bias; if that lookup is null, GetTimeZoneInformation and WideCharToMultiByte fill the bias and names.",
+      "evidence": [{"kind": "callee", "at": "0x004145a5", "detail": "FUN_00414eb5, GetTimeZoneInformation, Crt_ParseSignedDecimal, and _strncpy choose the bias stored in DAT_0083274c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041482c",
+      "size": 33,
+      "name": "Crt_IsTimeInDaylight_Locked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 0xb, returns whatever Crt_IsTimeInDaylight returns for the time argument, and releases the lock with Crt_SetLocale_LeaveLock; it adds no failure value of its own.",
+      "evidence": [{"kind": "callee", "at": "0x0041482c", "detail": "Returns Crt_IsTimeInDaylight(param_1) between lock 0xb and Crt_SetLocale_LeaveLock."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00414e94",
+      "size": 33,
+      "name": "Crt_getenv_Locked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 0xc, returns the pointer from FUN_00414eb5 for the name argument, and releases the lock with Crt_SetLocale_LeaveLock; a missing name is the null that callee returns.",
+      "evidence": [{"kind": "callee", "at": "0x00414e94", "detail": "Returns FUN_00414eb5(param_1) between lock 0xc and Crt_SetLocale_LeaveLock."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

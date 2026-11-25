@@ -1,0 +1,50 @@
+
+void __fastcall CGxShader_Construct(undefined4 *param_1)
+
+{
+  undefined4 *puVar1;
+  uint uVar2;
+  int iVar3;
+  int *piVar4;
+  
+  puVar1 = param_1 + 2;
+  *puVar1 = 0;
+  param_1[3] = 0;
+  *puVar1 = puVar1;
+  param_1[1] = 0xdddddddd;
+  param_1[3] = (uint)puVar1 | 1;
+  param_1[5] = 0;
+  param_1[6] = 0;
+  param_1[7] = 0;
+  param_1[8] = 0;
+  *param_1 = &PTR_FUN_00809e98;
+  param_1[4] = 0;
+  if (param_1[1] != 0x10) {
+    puVar1 = param_1 + 2;
+    while ((uVar2 = param_1[3], (uVar2 & 1) == 0 && (uVar2 != 0))) {
+      iVar3 = *(int *)(param_1[1] + uVar2);
+      piVar4 = (int *)(param_1[1] + uVar2);
+      if (iVar3 != 0) {
+        uVar2 = piVar4[1];
+        if (((uVar2 & 1) == 0) && (uVar2 != 0)) {
+          *(int *)((int)piVar4 + (uVar2 - *(int *)(iVar3 + 4))) = iVar3;
+          *(int *)(*piVar4 + 4) = piVar4[1];
+          *piVar4 = 0;
+          piVar4[1] = 0;
+        }
+        else {
+          *(int *)(uVar2 & 0xfffffffe) = iVar3;
+          *(int *)(*piVar4 + 4) = piVar4[1];
+          *piVar4 = 0;
+          piVar4[1] = 0;
+        }
+      }
+    }
+    *puVar1 = puVar1;
+    param_1[3] = (uint)puVar1 | 1;
+    param_1[1] = 0x10;
+  }
+  param_1[9] = 0xffffffff;
+  return;
+}
+

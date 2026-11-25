@@ -1,0 +1,510 @@
+{
+  "batch": "wave8-25",
+  "functions": [
+    {
+      "addr": "0x006e3130",
+      "size": 121,
+      "name": "Spell_C_GetLevel",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the active-player lookup misses, or when a nonzero second argument makes the follow-up guid lookup miss; otherwise it calls the object virtual at +0xa8 with the spell id and returns that integer divided by 5.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "The level fed to duration and cast time is an object virtual called with the spell id, then an integer divide by 5."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The active-player lookup asserts through Spell_C.cpp at line 0x41b, and a miss returns 0 before the virtual call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e3340",
+      "size": 317,
+      "name": "Spell_C_GetDuration",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the spell id or the SpellDuration index at record +0x48 is out of range; otherwise the row base plus the level delta times the per-level field is floored at the row minimum, 0x006e6af0 applies modifier type 10, and a non-positive result becomes 0 when the last argument is 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Duration reads SpellDuration through the index at record +0x48, adds the level delta times row +8, floors at row +12, then applies spell-mod type 0xa."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The unit used for the duration multiplier is looked up through Spell_C.cpp at line 0x465, and a miss skips that scale."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e3480",
+      "size": 726,
+      "name": "Spell_C_GetMinMaxRange",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Writes 0 to both out floats and returns when the spell id is missing; attribute bits 0x404 store only the 100-yard maximum and return, a melee SpellRange row builds reach, and any other row uses the row min and max, after which 0x006e6bf0 with type 5 can change the maximum.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Attribute bits 0x404 set the maximum to 100, a melee SpellRange row uses combat reach, and other rows use the min and max floats."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The inspect-target lookup asserts through Spell_C.cpp at line 0x4ba before the maximum can be scaled."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e4440",
+      "size": 775,
+      "name": "Spell_C_CanTargetUnit",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the target lookup misses or the target-mask tests accept the object, and returns 1 when 0x006e47b0 reports the target in range; a failed range check calls 0x006e1a00 when the last argument is nonzero and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "TryCast calls CanTargetUnit at this address before ArmCast, and the same implicit-target switch covers the three effect slots."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The target lookup asserts through Spell_C.cpp at line 0x7d6, and a miss returns 1 before any relation test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e5250",
+      "size": 562,
+      "name": "Spell_C_ArmCast",
+      "module": "WoW\\Source\\Magic\\MagicClient+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Copies the target mask from spell record +0x34, adjusts it from the implicit target at +0x148, and returns 1 after 0x006e54f0 when the mask is 0 or after a nonzero return from 0x006e5b40; a failed bind returns 0 unless the guid does not resolve and the max from 0x006e3480 is above 100, which still sends, and the ground-target case returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "ArmCast is this address: a zero mask commits through SendCast, and a nonzero mask goes to BindTarget."
+        },
+        {
+          "kind": "assert",
+          "at": "..\\..\\Object/ObjectClient/Player_C.h",
+          "detail": "The active-player fallback lookup asserts through Player_C.h at line 0x90 before the second bind."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e54f0",
+      "size": 1225,
+      "name": "Spell_C_SendCast",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Frees the in-flight handle and returns without sending when the caster lookup misses or an item check fails through 0x0063cb50; a resolved item sends opcode 0xab, a non-player caster sends opcode 0x1f0, the player path sends opcode 0x12e, and 0x006e2de0 then starts the global cooldown.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Casting item not found",
+          "detail": "The item path reports this string, plus the container, slot, stats, and spell-used failures, through 0x0063cb50 and returns without sending."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-flags.md",
+          "detail": "This writer sends opcode 0x01f0 and a guid when 0x005fa6d0 returns 0, opcode 0x012e otherwise, and opcode 0x00ab on the item path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e59c0",
+      "size": 203,
+      "name": "Spell_C_SpawnGroundReticle",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns without a store when the spell id differs from the pending id, the focus row from 0x00558560 is missing, or the target lookup misses; otherwise it stores the object from 0x006707c0 at 0x00ceca8c and calls 0x00670d40.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006e59c0",
+          "detail": "TryCast passes this address to 0x00558560 as the focus callback, and the body stores the 0x006707c0 result only when the id equals the pending spell."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-transfer.md",
+          "detail": "A nonzero dword at 0x00ceca8c is the handle later passed to 0x00670d50 and then cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e5b10",
+      "size": 34,
+      "name": "Spell_C_BindLookedUpTarget",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid at the argument through the typed lookup and then calls 0x006e5b40, and it returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The guid lookup asserts through Spell_C.cpp at line 0x9be and the only other call is 0x006e5b40."
+        },
+        {
+          "kind": "assert",
+          "at": "0x006e5b10",
+          "detail": "The body is the lookup followed by the bind, not a one-call thunk."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e5b40",
+      "size": 1445,
+      "name": "Spell_C_BindTarget",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the object, the target mask, the caster, or the spell row is missing, or when 0x006e47b0 rejects a bound unit and 0x006e1a00 restores the saved mask; a satisfied bit is cleared, and a mask that reaches 0 calls 0x006e54f0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "BindTarget is this address: it clears one satisfied target bit at a time and calls SendCast when the mask reaches zero."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The caster lookup asserts through Spell_C.cpp at line 0x9c9, and a miss returns 0 before any bit is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e6260",
+      "size": 112,
+      "name": "Spell_C_MatchCorpseTarget",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the pending-caster lookup misses; otherwise it returns 1 when the ally-corpse bit is set and 0x006067d0 reports a corpse, or when the dead bit is set and that callee does not, and it returns 0 for every other combination.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Target bit 0x8000 is the ally corpse and bit 0x0200 is the dead unit, the two bits this predicate tests."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The caster lookup asserts through Spell_C.cpp at line 0xac8, and a miss returns 0 before the corpse test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e6350",
+      "size": 268,
+      "name": "Spell_C_GetCastRadius",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns the zero sentinel when the pending-caster lookup misses; otherwise it takes the larger of the two SpellRadius sums at record +0x160 and +0x164, each base plus the int at view +0x70 times the per-level float, and 0x006e6bf0 with type 6 can change that radius.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Cursor radius is the SpellRadius base plus caster level times the per-level float, using the larger index at +0x160 and +0x164."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The caster lookup asserts through Spell_C.cpp at line 0xb03, and a miss returns the zero sentinel."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e6460",
+      "size": 939,
+      "name": "Spell_C_QueryCanTargetUnit",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the target, the pending caster, or the spell row is missing, or when the relation tests fail; a nonzero second argument also returns 0 unless the squared distance lies inside the bounds from 0x006e3480, and a passing check returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "The read-only target test uses the same relation bits as the cast path, and the range test is squared distance against the squared bounds."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The target lookup asserts through Spell_C.cpp at line 0xb19, and a miss returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e6810",
+      "size": 218,
+      "name": "Spell_C_CheckGroundPointInRange",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when 0x006e6320 reports no location bit or the caster lookup misses; a zero second argument returns 1 without measuring, and otherwise it returns 1 only when the squared distance from virtual +0x14 is inside the bounds written by 0x006e3480.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "The range test is squared distance against the squared min and max, with no extra constant."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The caster lookup asserts through Spell_C.cpp at line 0xb87, and a miss returns 0 before the distance test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e6980",
+      "size": 67,
+      "name": "Spell_C_GetReticleFacing",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns the cached float at 0x00cecad4 when the ground-target flag at 0x00ceca90 is set or the target lookup misses; otherwise it calls virtual +0x18, stores that facing in the cache, and returns it.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Manager +0x74 is the reticle orientation, cached from the target facing, and +0x30 is the ground-target flag."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The target lookup asserts through Spell_C.cpp at line 0xbb2, and a miss returns the cached float."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e7040",
+      "size": 233,
+      "name": "Spell_C_SendCancelAura",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Clears the casting spell through 0x0060d040 and 0x00614150, then returns without sending when record +0x1c has bit 0x2000, lacks bit 4, and the player is missing or 0x005ee290 returns nonzero; otherwise it writes opcode 0x136 and the spell id and sends.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Cancelling an aura sends opcode 0x136."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x006e7040 appends opcode 0x0136 and one more dword, then calls the send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e7700",
+      "size": 870,
+      "name": "Spell_C_HandleSpellStart",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Reads the cast-flag word and the timer, plus two ammo ints when bit 0x20 is set, and returns without an event when the spell row or the caster lookup misses; the active player posts event 0x151 through 0x00703f50 when the timer is nonzero and attribute bit 2 is clear, and another caster calls 0x006ec220 only when cast bit 0 is clear.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "SMSG_SPELL_START is opcode 0x0131 and carries cast flags, a timer, and two ammo ints when flag 0x20 is set."
+        },
+        {
+          "kind": "string",
+          "at": "%s%d",
+          "detail": "The active-player path passes event 0x151, this format, the spell name, and the timer to 0x00703f50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e7a70",
+      "size": 3048,
+      "name": "Spell_C_HandleSpellGo",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Reads cast flags, hit guids, and miss records, returns immediately when the spell id is out of range, and on a missing visual row calls 0x0044cbd0 with SPELLVISUALID_NOT_FOUND; a speed above zero calls 0x006e8a50, a zero speed calls 0x006e8bf0, and one visual path allocates 0x90 bytes.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLVISUALID_NOT_FOUND|%d",
+          "detail": "A null visual row is reported with this format and the spell id through 0x0044cbd0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re2-actor.md",
+          "detail": "Record +0x94 is projectile speed: a nonzero speed spawns a travel visual per hit, and zero is an instant impact."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e8a50",
+      "size": 404,
+      "name": "Spell_C_SpawnTravelVisual",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the visual pointer is null or both companion pointers are null; otherwise it calls 0x0060a3d0 for the travel model, once for an empty hit list or once per resolved guid, and skips a unit when type bit 3 is set and 0x00605f30 returns nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006e8a50",
+          "detail": "HandleSpellGo calls this on the positive projectile-speed path, and each accepted guid is passed to 0x0060a3d0."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "Each hit guid is looked up through Spell_C.cpp at line 0xca7 before the model spawn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e8bf0",
+      "size": 177,
+      "name": "Spell_C_PlayInstantHitVisual",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns without playing when a required pointer is null, the guid count is 0, or the visual index is out of range; for each resolved guid it calls 0x0060edf0, and a return of 2 from 0x006ea280 also calls 0x0060ea70.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006e8bf0",
+          "detail": "HandleSpellGo calls this when the projectile speed is not above zero, and the loop plays the kit through 0x0060edf0."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "Each guid is looked up through Spell_C.cpp at line 0xcc0, and only a hit reaches 0x0060edf0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e8d10",
+      "size": 104,
+      "name": "Spell_C_LookupSpellGoMisses",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "structural",
+      "summary": "Returns without a store when a required pointer is null or the guid count is 0; for each guid the typed lookup resolves, it writes the parallel dword back to the value 0x00624f20 returned, which is that same dword.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006e8d10",
+          "detail": "HandleSpellGo calls this on the travel-visual path before the miss list is passed to 0x006e8a50."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "Each miss guid is looked up through Spell_C.cpp at line 0xce4, and a miss leaves the parallel dword unchanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e8d80",
+      "size": 189,
+      "name": "Spell_C_HandleSpellFailure",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Reads a guid, a spell id, and a result byte and returns 1 when the lookup misses; on a hit it stops that cast through 0x0060d040 and 0x00614150, and result bytes 0x2f, 0x30, and 0x31 on the active player also call 0x006ea080 before 0x0060fc50.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "SMSG_SPELL_FAILURE is a guid, a spell id, and a result byte, which is the read order here."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The caster lookup asserts through Spell_C.cpp at line 0xe50, and a miss returns 1 before the cast is stopped."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e8e40",
+      "size": 106,
+      "name": "Spell_C_HandleSpellFailedOther",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Reads a caster guid and a spell id and returns 1 when the lookup misses; on a hit it stops that cast through 0x0060d040 and 0x00614150 and still returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_SPELL_FAILED_OTHER is a caster guid and a spell id, with no result byte."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The caster lookup asserts through Spell_C.cpp at line 0xe69, and a miss returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e95d0",
+      "size": 155,
+      "name": "Spell_C_HandleItemCooldown",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Reads a guid and a spell id, and when the spell row exists and the object lookup hits it calls 0x006e12c0 with a duration of 30000; a bad id or a missed lookup skips that insert, and the function always returns 1 after 0x004b31b0 and 0x004f93d0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Item on-use cooldown is 30000 ms, and the history insert is the cooldown record."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The object lookup asserts through Spell_C.cpp at line 0xf62, and a miss skips the 30000 ms insert."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9790",
+      "size": 68,
+      "name": "Spell_C_ApplyGameObjectState",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Reads one guid and returns 1 when the lookup misses; on a hit it calls 0x005f8c00, which passes the dword at view +0x20 to 0x005f8bd0 so a changed value is stored at object +0x27c and the strategy virtual at +0x28 runs, and this function still returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re2-fields.md",
+          "detail": "This handler reads one guid, keeps a game object, and stores a changed GAMEOBJECT_STATE at object +0x27c."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp",
+          "detail": "The guid lookup asserts through Spell_C.cpp at line 0xfb1, and a miss returns 1 without calling 0x005f8c00."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

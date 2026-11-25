@@ -1,0 +1,283 @@
+{
+  "batch": "wave2-os",
+  "functions": [
+    {
+      "addr": "0x0042c500",
+      "size": 811,
+      "name": "OsIME_ReadCandidatePage",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Returns 1 when the selection is on the current candidate page after storing page start, page size, count, and selection and converting each page string into the OsIMECandidate array, and returns 0 when the candidate bitmask is 0, ImmGetContext fails, or ImmGetCandidateListA is empty; an off-page selection calls ImmNotifyIME, FUN_00646430 frees the list, and the return is also 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsIME.cpp",
+          "detail": "The CANDIDATELIST is allocated at line 0x105 and freed at 0x13d on success or at 0x109 or 0x11b when the page is adjusted."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUOsIMECandidate@@",
+          "detail": "Each visible candidate is stored in a 0x400-byte OsIMECandidate slot grown on the output array."
+        },
+        {
+          "kind": "import",
+          "at": "0x0042c500",
+          "detail": "ImmGetCandidateListA reads the list selected by the bitmask, and ImmNotifyIME sets page size 9 or the page start before a 0 return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432e70",
+      "size": 389,
+      "name": "OsGui_CreateMaskBitmap",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Returns the HBITMAP from CreateDIBitmap, including a null handle, for a 1-bit top-down mask that sets a bit where the source alpha byte is 0; FUN_006462e0 allocates the BITMAPINFO and FUN_00646430 frees it on the way out.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsGui.cpp",
+          "detail": "The 0x30-byte BITMAPINFO is allocated at line 0xc70 and freed at line 0xc8b."
+        },
+        {
+          "kind": "import",
+          "at": "0x00432e70",
+          "detail": "CreateDIBitmap is called with init flag 4, biBitCount 1, and a negative height on the alpha mask bits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437060",
+      "size": 377,
+      "name": "OsCall_RegisterThread",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Returns nothing: on the first entry it calls TlsAlloc, then FUN_00437c60 unlinks any TLS record and FUN_00646430 deletes it, FUN_006462e0 allocates the replacement, DuplicateHandle keeps the current thread, the name is written with the %s [%u] format, TlsSetValue publishes the record, and the record is linked into the thread list, with a null allocation still written.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsCall.cpp",
+          "detail": "The thread record is allocated at line 0xe5 with size 0x189c."
+        },
+        {
+          "kind": "string",
+          "at": "%s [%u]",
+          "detail": "The name at record +0x181c is formatted from the caller text and GetCurrentThreadId."
+        },
+        {
+          "kind": "import",
+          "at": "0x00437060",
+          "detail": "TlsAlloc runs once, DuplicateHandle copies the current thread with option 2, and the critical section guards the list insert."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437300",
+      "size": 235,
+      "name": "OsCall_CreateContext",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Returns the new record pointer: FUN_006462e0 allocates 0x45a8 bytes, 1024 16-byte slots are cleared, FUN_0064a5a0 copies the name, the field at +0xc is set to -1, and the record is linked into the OsCall context list under the shared critical section; a null allocation is still passed to FUN_0064a5a0 rather than returned as a failure.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsCall.cpp",
+          "detail": "The record is allocated at line 0x135 with size 0x45a8, distinct from the thread record at line 0xe5."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00437300",
+          "detail": "Its only caller formats a Context name with interactive and idleTime values and stores this pointer on that object."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00437300",
+          "detail": "FUN_0064a5a0 copies the 0x80-byte name and FUN_00437ce0 supplies the previous link before the record is relinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437c60",
+      "size": 60,
+      "name": "OsCall_UnlinkRecord",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Returns nothing and calls no callee: a nonzero next pointer is unlinked, using an even nonzero previous field as an offset from the next node and otherwise masking off bit 0, then both link words are cleared, while a null next pointer leaves the record unchanged.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00437c60",
+          "detail": "The link is the next pointer at +0 and the previous field at +4, and both are cleared after the splice."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00437c60",
+          "detail": "OsCall thread registration calls this on the previous TLS record and then deletes that record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437ce0",
+      "size": 41,
+      "name": "OsCall_PreviousLink",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Returns the previous node and calls no callee: an even nonzero previous field is an offset added to the argument, a negative argument is replaced by this link minus the next node's previous field, and every other previous field is returned with bit 0 cleared.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00437ce0",
+          "detail": "Bit 0 of the previous field at +4 selects an absolute pointer; a clear bit selects an offset."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00437ce0",
+          "detail": "OsCall context allocation passes -1 and uses the returned pointer to splice the record out before relinking it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a6cc0",
+      "size": 505,
+      "name": "OsURLDownload_SendGet",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Returns 1 when HttpSendRequestA succeeds or that send reports GetLastError 0x3e5, and returns 0 if InternetCrackUrlA fails or if connect, HttpOpenRequestA, or the send fails after FUN_00646430 deletes the object; InternetOpenA starts the Blizzard Web Client session, a positive timeout is applied with InternetSetOptionA, and the request verb is GET.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsURLDownload.cpp",
+          "detail": "The 0x38-byte download object is allocated at line 0x114 and deleted on the failure path."
+        },
+        {
+          "kind": "string",
+          "at": "Blizzard Web Client",
+          "detail": "InternetOpenA uses this agent string with the async flag 0x10000000."
+        },
+        {
+          "kind": "import",
+          "at": "0x007a6cc0",
+          "detail": "InternetCrackUrlA, InternetConnectA, HttpOpenRequestA, and HttpSendRequestA drive the GET, and a pending 0x3e5 still returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a77b0",
+      "size": 236,
+      "name": "OsClipboard_GetText",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Returns the new text buffer, or 0 when OpenClipboard, GetClipboardData of format 1, or GlobalLock fails, closing the clipboard on each of those failures; MultiByteToWideChar measures the CF_TEXT data, FUN_006462e0 allocates the converted buffer, FUN_0041a660 fills it, and the clipboard is then unlocked and closed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsClipboard.cpp",
+          "detail": "The converted clipboard buffer is allocated at line 0x87."
+        },
+        {
+          "kind": "import",
+          "at": "0x007a77b0",
+          "detail": "OpenClipboard, GetClipboardData with format 1, GlobalLock, and GlobalUnlock bracket the text copy."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007a77b0",
+          "detail": "GetACP and MultiByteToWideChar size the ANSI clipboard text before FUN_0041a660 writes the returned buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a78a0",
+      "size": 23,
+      "name": "OsClipboard_FreeText",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Returns nothing: FUN_00646430 frees a nonzero clipboard buffer using the OsClipboard.cpp tag, and a null pointer returns before that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsClipboard.cpp",
+          "detail": "The free uses this file tag at line 0x98, matching the buffer allocated at line 0x87."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007a78a0",
+          "detail": "The only callee is FUN_00646430, and it is skipped when the pointer is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a9190",
+      "size": 535,
+      "name": "OsISoundCache_AllocBlocks",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Returns nothing: the megabyte argument is clamped to 1 through 16 and FUN_006462e0 allocates 256 blocks of 0x1028 bytes per megabyte, storing a null array when that allocation fails; FUN_007ab0b0 grows the hash when it has fewer buckets than blocks, and every block is then pushed onto the free list.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsISoundCache.cpp",
+          "detail": "The block array is allocated at line 0x35 with a leading count and one 0x1028-byte slot per 4KB."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007a9190",
+          "detail": "FUN_007ab0b0 grows the hash, and FUN_007aa2f0 plus FUN_007aa340 reset the temporary list used to rehash."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa2f0",
+      "size": 33,
+      "name": "OsISoundCache_InitListHead",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Returns nothing and calls no callee: the list next pointer is set to the head, the previous pointer is that address with bit 0 set, and the offset word is set to 0xdddddddd, which is the empty-head state the sound-cache rehash uses before any node is inserted.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007aa2f0",
+          "detail": "Offset +0 becomes 0xdddddddd, +4 points at itself, and +8 is that address with bit 0 set."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007aa2f0",
+          "detail": "The only caller is the sound-cache block allocator, which builds this temporary list before rehashing buckets."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa340",
+      "size": 108,
+      "name": "OsISoundCache_SetLinkOffset",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Returns nothing and calls no callee: a different link offset unlinks every node whose previous field is a real pointer, then sets next to the head, previous to that address with bit 0 set, and stores the offset, while an equal offset returns immediately.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007aa340",
+          "detail": "The stored offset is the first dword; the sentinel link at +4 is reset only when the new offset differs."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007aa340",
+          "detail": "Sound-cache init calls this with offset 4 on the temporary rehash list and on each new hash bucket."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

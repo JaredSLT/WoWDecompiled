@@ -1,0 +1,451 @@
+{
+  "batch": "str-029",
+  "functions": [
+    {
+      "addr": "0x00594550",
+      "size": 172,
+      "name": "CGxDevice_FreeTrackedNode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the pointer is non-null, unlinks a child list when offset 8 is set, unlinks the node, operator-deletes it with the delete string, and stores null; a null pointer returns without calling the deleter.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The pointed node is passed to FUN_00646430 with the delete string and flag 0xffffffff after its link is cleared."
+        },
+        {
+          "kind": "caller",
+          "at": "delete",
+          "detail": "CGxDevice teardown frees the two nodes allocated at CGxDevice.cpp:0x7bb and stored at device+0x26cc and device+0x26d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594600",
+      "size": 91,
+      "name": "CGxBuf_UnlinkMaybeDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks this CGxBuf from its intrusive list and, only when flag bit 0 is set, operator-deletes it with the delete string, then returns this; flag 0 leaves the object allocated.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 is called only when (param_2 & 1) != 0, with the delete string and flag 0xffffffff."
+        },
+        {
+          "kind": "caller",
+          "at": "delete",
+          "detail": "The CGxDevice destructor calls this with flag 0 on each CGxBuf link, then frees that same node with the CGxBuf RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594840",
+      "size": 166,
+      "name": "CGxDevice_DeleteChildListObj",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the object is non-null, unlinks it, drains the child list at offset 0x28, unlinks again, and always operator-deletes it with the delete string; a null argument returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 receives the object, the delete string, and flag 0xffffffff after the offset-0x28 list is drained."
+        },
+        {
+          "kind": "field",
+          "at": "delete",
+          "detail": "The drained link is param_1[10], and both callers release an API object at offset 0x14 before this free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005948f0",
+      "size": 142,
+      "name": "CGxPool_UnlinkMaybeDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Drains the CGxPool child list at offset 0x24, unlinks that list and the pool node, and operator-deletes this only when flag bit 0 is set, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The pool is passed to FUN_00646430 with the delete string only when (param_2 & 1) != 0."
+        },
+        {
+          "kind": "caller",
+          "at": "delete",
+          "detail": "The CGxDevice destructor calls this with flag 0 and then frees the same node with the CGxPool RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594e60",
+      "size": 186,
+      "name": "CGxDevice_DeleteTexObj",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks the texture at offset 0x4c, decrements the device count at offset 0x84, subtracts the byte size from FUN_00594ce0 at offset 0x88, and operator-deletes the texture with the delete string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The texture pointer is passed to FUN_00646430 with the delete string and flag 0xffffffff after the size counter is reduced."
+        },
+        {
+          "kind": "caller",
+          "at": "delete",
+          "detail": "The OpenGL texture destroy path calls glDeleteTextures and then this on the 0x54-byte CGxDevice.cpp texture object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00595070",
+      "size": 160,
+      "name": "GxResourcePtr_UnlinkDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks the object stored in the pointer at its offset 8, operator-deletes that object with the delete string, and stores null; a null object skips the deleter.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 frees *param_1 with the delete string and flag 0xffffffff, then the slot is set to 0."
+        },
+        {
+          "kind": "caller",
+          "at": "delete",
+          "detail": "Both callers drop the API id first, one through a virtual call and one through the GL deleter at DAT_00c0f33c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00595d90",
+      "size": 49,
+      "name": "GxLog_OpenOnce",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the gx log handle is still 0, calls FUN_0042a960 and FUN_0065a0c0 to open Logs\\gx.log into that handle and clears the companion flag; an existing handle returns without reopening.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Logs\\gx.log",
+          "detail": "FUN_0065a0c0 is called with Logs\\gx.log and DAT_00c0ef80 only when DAT_00c0ef80 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00595e90",
+      "size": 162,
+      "name": "CGxDevice_LogCaps",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes a Caps header and the numTmus, mipmap, anisotropy, render-target, shader-target, shader-constant, and stream counts through FUN_00595e70, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Caps:",
+          "detail": "The first FUN_00595e70 call prints Caps: and the later calls print numTmus, generateMipMaps, texFilterAnisotropic, rttFormat, pixelShaderTarget, vertexShaderTarget, vertexShaderConstants, and numStreams from the caps record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00595fd0",
+      "size": 23,
+      "name": "EGxRenderState_FreeStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the buffer at offset 8 is non-null, operator-deletes it with the EGxRenderState RTTI string and flag 0xfffffffe; a null buffer returns without freeing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AW4EGxRenderState@@",
+          "detail": "FUN_00646430 is called on *(param_1+8) with the EGxRenderState RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005960a0",
+      "size": 23,
+      "name": "C2Vector_FreeStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the buffer at offset 8 is non-null, operator-deletes it with the NTempest::C2Vector RTTI string and flag 0xfffffffe; a null buffer returns without freeing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVC2Vector@NTempest@@",
+          "detail": "FUN_00646430 is called on *(param_1+8) with the C2Vector RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596230",
+      "size": 34,
+      "name": "CGxShader_DeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys the CGxShader parameter lists through CGxShaderParam_list_destroy, then operator-deletes this with the CGxShader RTTI string and flag 0xfffffffe, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCGxShader@@",
+          "detail": "After CGxShaderParam_list_destroy, FUN_00646430 frees param_1 with the CGxShader RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596260",
+      "size": 225,
+      "name": "CGxShader_NewAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a CGxShader with FUN_006462e0, and on success zeros it, installs vtable 0x00809ea8, links it into the caller list, and returns it; a failed allocation returns 0 after relinking the header slot.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCGxShader@@",
+          "detail": "FUN_006462e0 allocates param_2+100 bytes with the CGxShader RTTI string, and the new object is stored in the caller list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596350",
+      "size": 330,
+      "name": "CGxShaderList_Dtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets vtable 0x00809e98, drains the shader-list links, frees the TSExplicitList<CGxShader> element buffer, unlinks this object, and returns nothing without deleting this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@VCGxShader@@$0?CCCCCCCD@@@",
+          "detail": "The element buffer at offset 0x1c is freed with the TSExplicitList<CGxShader> RTTI string."
+        },
+        {
+          "kind": "caller",
+          "at": ".?AV?$TSExplicitList@VCGxShader@@$0?CCCCCCCD@@@",
+          "detail": "The CGxDevice destructor calls this twice on embedded objects and does not operator-delete them."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005964a0",
+      "size": 189,
+      "name": "CGxShaderList_Clear",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Drains the shader-list links, runs FUN_00596a20 once per element, frees the TSExplicitList<CGxShader> buffer, zeros the count and pointer fields, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@VCGxShader@@$0?CCCCCCCD@@@",
+          "detail": "The buffer at offset 0x1c is freed with the TSExplicitList<CGxShader> RTTI string, then offsets 0x14, 0x18, and 0x1c are cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005966a0",
+      "size": 38,
+      "name": "TrivialScalarDeletingDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns this unchanged, and operator-deletes it with the delete string only when flag bit 0 is set and this is non-null; flag 0 does no work.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 is reached only when (param_2 & 1) != 0 and param_1 != 0, using the delete string and flag 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005966d0",
+      "size": 190,
+      "name": "CGxShaderList_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets vtable 0x00809e98, drains the shader lists, frees the element array through FUN_00596ab0, and operator-deletes this with the delete string only when flag bit 0 is set, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 frees this with the delete string when (param_2 & 1) != 0, after FUN_00596ab0 frees the TSExplicitList<CGxShader> buffer."
+        },
+        {
+          "kind": "field",
+          "at": "delete",
+          "detail": "The function installs the same vtable 0x00809e98 used by CGxShaderList_Dtor before tearing the lists down."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596930",
+      "size": 235,
+      "name": "C3Vector_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Adds the requested count to the C3Vector length, optionally rounds the capacity up, and if growth is needed reallocates 12-byte records via FUN_00646320 or FUN_006462e0 and frees the old block; a large enough capacity returns unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVC3Vector@NTempest@@",
+          "detail": "Both the realloc and the fresh allocation pass the C3Vector RTTI string and a byte count of capacity times 0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596ab0",
+      "size": 135,
+      "name": "TSExplicitList_CGxShader_FreeElems",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the count of 0xc-byte TSExplicitList<CGxShader> elements, drains each link, then operator-deletes the element buffer with that RTTI string when it is non-null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@VCGxShader@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 frees the pointer at offset 8 with the TSExplicitList<CGxShader> RTTI string after the per-element drain."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596d50",
+      "size": 154,
+      "name": "CGxPushedRenderState_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the CGxPushedRenderState capacity and tries FUN_00646320, and when that returns 0 allocates with FUN_006462e0, copies the smaller count of 0x18-byte records, and frees the old block even if the new allocation is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCGxPushedRenderState@@",
+          "detail": "The grow and the fresh allocation both pass the CGxPushedRenderState RTTI string, with 0x18 bytes per record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596f00",
+      "size": 133,
+      "name": "EGxRenderState_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the EGxRenderState array capacity and tries FUN_00646320, and when that returns 0 allocates with FUN_006462e0, copies the smaller count of 4-byte values, and frees the old block even if the new allocation is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AW4EGxRenderState@@",
+          "detail": "Both allocations pass the EGxRenderState RTTI string and a byte count of capacity times 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596ff0",
+      "size": 146,
+      "name": "C3Vector_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the C3Vector array capacity and tries FUN_00646320, and when that returns 0 allocates with FUN_006462e0, copies the smaller count of 12-byte vectors, and frees the old block even if the new allocation is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVC3Vector@NTempest@@",
+          "detail": "Both allocations pass the C3Vector RTTI string and a byte count of capacity times 0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005970f0",
+      "size": 144,
+      "name": "C2Vector_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the C2Vector array capacity and tries FUN_00646320, and when that returns 0 allocates with FUN_006462e0, copies the smaller count of 8-byte vectors, and frees the old block even if the new allocation is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVC2Vector@NTempest@@",
+          "detail": "Both allocations pass the C2Vector RTTI string and a byte count of capacity times 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005974c0",
+      "size": 176,
+      "name": "TSExplicitList_CGxShader_ElemDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node in this TSExplicitList<CGxShader> element and, when flag bit 0 is set, operator-deletes the element with the delete string, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "FUN_00646430 frees this with the delete string only when (param_2 & 1) != 0."
+        },
+        {
+          "kind": "caller",
+          "at": "delete",
+          "detail": "FUN_00597360 calls this with flag 0 on each 0xc-byte element above count 4 in the array resized by TSExplicitList_CGxShader_SetCapacity."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005979b0",
+      "size": 264,
+      "name": "TSExplicitList_CGxShader_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys TSExplicitList<CGxShader> elements past the new count, sets the capacity, and on a failed FUN_00646320 allocates with FUN_006462e0, moves 0xc-byte elements, and frees the old block even if the new allocation is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@VCGxShader@@$0?CCCCCCCD@@@",
+          "detail": "The realloc and the fresh allocation both pass the TSExplicitList<CGxShader> RTTI string, with 0xc bytes per element."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00598180",
+      "size": 413,
+      "name": "CGxShaderParam_LoadFromStream",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a parameter count with FUN_00648460 and, for each record, links a new 200-byte CGxShaderParam when FUN_00598090 misses, or copies into the existing node, then destroys the temporary lists; a failed allocation skips that node.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCGxShaderParam@@",
+          "detail": "FUN_006462e0 allocates 200 bytes with the CGxShaderParam RTTI string when the lookup returns 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

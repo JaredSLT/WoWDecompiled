@@ -1,0 +1,32 @@
+{
+  "batch": "wave5-02",
+  "functions": [
+    {
+      "addr": "0x0047aca0",
+      "size": 197,
+      "name": "TextureCache_AllocTCacheEntry",
+      "module": "WoW\\Common",
+      "confidence": "certain",
+      "summary": "If the global pool is null, 0x006462e0 allocates 8 bytes and 0x00463920 registers TCACHEENTRY, then 0x00463a60's entry is returned with a dword at +0xc0 and, if the pool flag is 0, zero links, a null pointer at +0x18, 2 at +0x24, 1 at +0x2c, an empty name at +0x38, and refcount 0 at +0xbc; a null alloc leaves the global null, and a 0 from 0x00463a60 returns before those stores.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Common\\TextureCache.cpp",
+          "detail": "The 8-byte pool record is allocated with TextureCache.cpp line 99; a null result stores a null global and skips registration."
+        },
+        {
+          "kind": "callee",
+          "at": "TCACHEENTRY",
+          "detail": "0x00463920 registers this name and the returned id is stored in the pool record; 0x00463a60 allocates the entry, and a 0 return skips the field writes."
+        },
+        {
+          "kind": "field",
+          "at": "0x0047aca0",
+          "detail": "On success a dword is stored at +0xc0, and when the pool byte at +4 is 0 the entry gets zero links, 0 at +0x18, 2 at +0x24, 1 at +0x2c, 0 at +0x38, and 0 at +0xbc."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "str-095",
+  "functions": [
+    {
+      "addr": "0x00669f40",
+      "size": 151,
+      "name": "BREAKCMD_Register",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the SEvt critical section, allocates a 0xc BREAKCMD, links it at the head of the global list, stores the argument at +8, and returns 1 after LeaveCriticalSection; a null allocation still uses that node pointer.",
+      "evidence": [{"kind": "string", "at": ".?AUBREAKCMD@@", "detail": "FUN_006462e0 of 0xc bytes with the BREAKCMD tag, then linked at DAT_00c5a390"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066a110",
+      "size": 505,
+      "name": "BREAKCMD_FireAndRemove",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the SEvt lock, frees every BREAKCMD whose +8 equals the context, then calls each matching two-key handler with that context and returns 1 if any handler ran; with no further handler it decrements the dispatch count and returns 0.",
+      "evidence": [{"kind": "string", "at": ".?AUBREAKCMD@@", "detail": "FUN_00646430 of the matched node with the BREAKCMD tag, then the hash callback"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066a850",
+      "size": 236,
+      "name": "SEvt_RemoveCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the SEvt critical section, unlinks nested callbacks whose three keys match and whose function matches when the fourth argument is nonzero, deletes each with operator delete, sets the dirty flag, and returns 1; a missing table or key returns 0.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "hash of the first two keys, then operator delete of the param_3 chain and DAT_00c5a39c = 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b0a0",
+      "size": 140,
+      "name": "WNDREC_Link",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0xc WNDREC, links it at the head of the window-record list, and stores the argument at +8; it returns nothing, and a null allocation still writes through that node pointer.",
+      "evidence": [{"kind": "string", "at": ".?AUWNDREC@@", "detail": "FUN_006462e0 of 0xc bytes with the WNDREC tag, linked at DAT_00c5a3b8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b760",
+      "size": 263,
+      "name": "SErr_FormatSymLines",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats each address as <sym-%08X> and, when the symbol lookup misses, as %s %s+%d %s(%d) through SErr_LookupAddrSymbol and SStr_InsertPair, returning 1; FUN_0066b530 returning 0 skips the lock and returns 0.",
+      "evidence": [{"kind": "string", "at": "<sym-%08X>", "detail": "also formats %s %s+%d %s(%d) under DAT_00c5a3d8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c1e0",
+      "size": 43,
+      "name": "DbgHelp_PrintFrameLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls the supplied printer with %5d %5d %s(%d) filled from the frame record at +0x10, +0x14, +0x24, and +0x20, and returns nothing; it has no failure branch.",
+      "evidence": [{"kind": "string", "at": "%5d %5d %s(%d)", "detail": "indirect call through the printer in param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c470",
+      "size": 89,
+      "name": "DbgHelp_StoreModuleName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Appends a module name, or <unknown> when the name is null or empty, into the next 0x104-byte slot, stores the second argument, increments the count, and returns whether that count is still below 0x100.",
+      "evidence": [{"kind": "string", "at": "<unknown>", "detail": "_strncpy of at most 0xff bytes into the slot, then the count compare"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c5c0",
+      "size": 42,
+      "name": "DbgHelp_PrintEnumModule",
+      "module": "",
+      "confidence": "certain",
+      "summary": "SymEnumerateModules callback that prints one line with the format 0x%08X: %s (%d : 0x%08X) through the caller-supplied printer and returns 1; it has no failure path.",
+      "evidence": [{"kind": "string", "at": "    0x%08X: %s (%d : 0x%08X)", "detail": "indirect call through *param_4 and always returns 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066cbe0",
+      "size": 43,
+      "name": "StreamBase_ScalarDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_0066cc10 to install the stream base vtable, then if flag bit 0 is set and the pointer is non-null frees it with operator delete, and returns the pointer.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "FUN_0066cc10 sets PTR_FUN_0080fa70 before operator delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00672350",
+      "size": 49,
+      "name": "CFacet_FreeQueryStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the CFacet query buffer at DAT_00c7b360 with the CFacet tag and the companion buffer at DAT_00c7b370 when each pointer is nonzero, and returns nothing; a null pointer is left unchanged.",
+      "evidence": [{"kind": "string", "at": ".?AUCFacet@NTempest@@", "detail": "FUN_00646430 of DAT_00c7b360 with the NTempest::CFacet tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673050",
+      "size": 66,
+      "name": "Cmd_ToggleDetailDoodads",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Toggles bit 0x100000 of DAT_00c7b2a4 and writes Detail doodads disabled. or Detail doodads enabled. through ConsoleClient_WriteLine, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Detail doodads disabled.", "detail": "paired with Detail doodads enabled. on the set path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673250",
+      "size": 57,
+      "name": "Cmd_ToggleTerrainCulling",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Toggles bit 0x20 of DAT_00c7b2a4 and writes Terrain culling disabled. or Terrain culling enabled. through ConsoleClient_WriteLine, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Terrain culling disabled.", "detail": "paired with Terrain culling enabled. on the set path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673290",
+      "size": 197,
+      "name": "Cmd_setShadow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses four floats with %f %f %f %f, and when each is inside 0.0 through 1.0 packs them with TheTruncateItCalls and calls FUN_00672590, returning 1; any value outside that range writes Color values must be in range (0.0,1.0). and returns 0.",
+      "evidence": [{"kind": "string", "at": "Color values must be in range (0.0,1.0).", "detail": "re3-cvar.md names this handler setShadow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006734f0",
+      "size": 58,
+      "name": "Cmd_SetWeather",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer and a float with %d %f and passes both plus the constant 1 to SetWeather, then returns 1; it does not test the parser result.",
+      "evidence": [{"kind": "string", "at": "%d %f", "detail": "FUN_0073fb5d then SetWeather(local_c, local_8, 1)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673770",
+      "size": 66,
+      "name": "Cmd_ToggleParticulates",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Toggles bit 0x2000000 of DAT_00c7b2a4 and writes Particulates disabled or Particulates enabled through ConsoleClient_WriteLine, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Particulates disabled", "detail": "paired with Particulates enabled on the set path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673850",
+      "size": 180,
+      "name": "Cmd_ToggleZoneBoundaryVisuals",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Toggles bit 0x40000 of DAT_00c7b2a4, writes Zone boundary visuals disabled or enabled through ConsoleClient_WriteLine, writes the new flag with FUN_00418070, and submits it through TheSendFanIn, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Zone boundary visuals disabled", "detail": "paired enable string, then FUN_00418190(10) and TheSendFanIn"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006739a0",
+      "size": 67,
+      "name": "Cmd_detailDoodadAlpha",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses one integer and, when it is at most 255, stores it at DAT_00c7b2fc and returns 1; a larger unsigned value writes Alpha ref range 0 - 255. through ConsoleClient_WriteLine, leaves the global unchanged, and still returns 1.",
+      "evidence": [{"kind": "string", "at": "Alpha ref range 0 - 255.", "detail": "re4-cvar.md names the command detailDoodadAlpha and the unsigned compare with 0xff"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673a30",
+      "size": 57,
+      "name": "Cmd_ToggleTerrainShadow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Toggles bit 0x40 of DAT_00c7b2a4 and writes Terrain shadow disabled. or Terrain shadow enabled. through ConsoleClient_WriteLine, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Terrain shadow disabled.", "detail": "paired with Terrain shadow enabled. on the set path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673a70",
+      "size": 66,
+      "name": "Cmd_ToggleTerrainLowDetail",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Toggles bit 0x4000000 of DAT_00c7b2a4 and writes Terrain low detail disabled. or Terrain low detail enabled. through ConsoleClient_WriteLine, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Terrain low detail disabled.", "detail": "paired with Terrain low detail enabled. on the set path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673ac0",
+      "size": 58,
+      "name": "Cmd_ToggleSimpleDoodads",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Toggles DAT_00c7b2c4 between 0 and 1 and writes Simple doodads disabled. or Simple doodads enabled. through ConsoleClient_WriteLine, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Simple doodads disabled.", "detail": "paired with Simple doodads enabled. on the set path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673b00",
+      "size": 230,
+      "name": "Cmd_LogTerrainTextures",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds Logs\\%s_%s.log from the argument, opens it, and writes the terrain-texture byte total and texture count through FUN_0044b6c0, returning 1; an empty name writes Must specify log file name. and returns 0.",
+      "evidence": [{"kind": "string", "at": "Logs\\%s_%s.log", "detail": "empty argument uses Must specify log file name. via ConsoleClient_WriteLine"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673bf0",
+      "size": 142,
+      "name": "Cmd_LogUnusedTextures",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds Logs\\%s_%s.log from the argument, opens it, and writes the unused-texture report through FUN_0044b4f0, returning 1; an empty name writes Must specify log file name. and returns 0.",
+      "evidence": [{"kind": "string", "at": "Must specify log file name.", "detail": "same Logs\\\\%s_%s.log path as the terrain log, but calls FUN_0044b4f0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00678610",
+      "size": 838,
+      "name": "Snow_DrawPointSprites",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the snow object has a live flake list, sets the point-sprite constants including c_pointSize, c_zfade, and c_currentTime and draws each flake whose expiry is still current, then returns; an empty list returns without drawing.",
+      "evidence": [{"kind": "string", "at": "c_zfade", "detail": "also c_pointSize and c_currentTime; called from the snow updater at 0x006790b0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00679b00",
+      "size": 843,
+      "name": "Sand_TickGrainPackets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Expires sand grain packets, allocates a Packet of Grain@Sand with a WeatherPacket_vtx buffer when density is high enough, and fills it through FUN_00679930; an over-long lifetime is logged and that packet is released, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AU?$Packet@UGrain@Sand@@$0BIAA@$00@@", "detail": "FUN_006462e0 of 0x30030 bytes, also the WeatherPacket_vtx allocation path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067a1b0",
+      "size": 869,
+      "name": "Sand_DrawPointSprites",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the sand object has a live grain list, sets c_pointSize and c_currentTime and draws each grain whose expiry is still current, then returns; an empty list returns without drawing.",
+      "evidence": [{"kind": "string", "at": "c_pointSize", "detail": "also c_currentTime; called from the sand updater at 0x0067a520"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

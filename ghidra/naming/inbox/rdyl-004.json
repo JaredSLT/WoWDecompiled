@@ -1,0 +1,230 @@
+{
+  "batch": "rdyl-004",
+  "functions": [
+    {
+      "addr": "0x0048d8d0",
+      "size": 130,
+      "name": "Lua_PushNumberAndString_C0dc80Stride28",
+      "module": "",
+      "confidence": "structural",
+      "summary": "luaD_checkstack reserves space, then each of DAT_00c0dc84 stride-0x28 records at DAT_00c0dc80 is pushed by lua_pushnumber and Lua_PushCStringOrNil, and twice that count is returned; a zero count skips both push callees and returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0048d8d0",
+          "detail": "The loop steps DAT_00c0dc80 by 0x28 up to DAT_00c0dc84, and lua_pushnumber plus Lua_PushCStringOrNil run once per record before the function returns the count times 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048df90",
+      "size": 24,
+      "name": "Script_PushRealmName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls realmName, passes that result to Lua_PushCStringOrNil, and returns 1; the listing has no failure branch and stores nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0048df90",
+          "detail": "realmName runs, then Lua_PushCStringOrNil, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a02d0",
+      "size": 194,
+      "name": "GetChannelList",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks DAT_00b4fe00 records of stride 0xa0 at DAT_00b4fe04 and, when the id is nonzero and the dword at +0x9c is zero, lua_pushnumber and Lua_PushCStringOrNil push that id and a string, returning twice the push count; an empty table returns 0 before either callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004a02d0",
+          "detail": "Each kept 0xa0-byte record pushes its id with lua_pushnumber and a string with Lua_PushCStringOrNil, and the return is the kept count times 2."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui-script.md",
+          "detail": "GetChannelList returns id, name, id, name, and so on, and does not return every joined channel."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a1790",
+      "size": 178,
+      "name": "Lua_PushFilteredStrings_C0df14Stride54",
+      "module": "",
+      "confidence": "structural",
+      "summary": "luaD_checkstack runs, then when DAT_00b4e314 selects a live row in DAT_00c0e048, Lua_PushCStringOrNil pushes each stride-0x54 record at DAT_00c0df14 whose byte at +4 lacks 0x10 or whose selected row has bit 8 at +0x10, and that count is returned; a bad index returns 0 without pushing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004a1790",
+          "detail": "The DAT_00b4e314 gate uses DAT_00c0e048 and DAT_00c0e04c, the walk steps DAT_00c0df14 by 0x54 for DAT_00c0df18 records, and only Lua_PushCStringOrNil changes the returned count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ae3f0",
+      "size": 57,
+      "name": "Lua_PushStringOrNil_B6efb4Slot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00b6efb4 is a live index in the DAT_00c0d710 table bounded by DAT_00c0d714, Lua_PushCStringOrNil pushes one string; otherwise Lua_lua_pushnil pushes nil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ae3f0",
+          "detail": "The success path calls Lua_PushCStringOrNil and the failed DAT_00b6efb4 slot calls Lua_lua_pushnil; both return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cf970",
+      "size": 79,
+      "name": "Lua_PushStrings_807060Slots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the ten index pairs at DAT_00807060 and Lua_PushCStringOrNil pushes a string for each index that is in range of DAT_00c0dc28 and whose slot at DAT_00c0dc24 is nonzero, returning that push count; no matching slot leaves the count at 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cf970",
+          "detail": "The walk adds 8 until 0x50, reads indexes from DAT_00807060, and Lua_PushCStringOrNil is the only callee that increments the returned count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004da660",
+      "size": 96,
+      "name": "Lua_PushStrings_CountB73a14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua_PushCStringOrNil runs once for each entry counted by DAT_00b73a14 and that count is returned; a zero count skips the callee and returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004da660",
+          "detail": "The loop bound and the return value are both DAT_00b73a14, and Lua_PushCStringOrNil is the only callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dfb60",
+      "size": 117,
+      "name": "QuestCache_PushStringOrNil_Bb7484",
+      "module": "",
+      "confidence": "structural",
+      "summary": "QuestCache_GetOrQuery looks up the quest id at DAT_00bb7484 and Lua_PushCStringOrNil pushes one string when the lookup succeeds; a miss calls Lua_lua_pushnil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004dfb60",
+          "detail": "QuestCache_GetOrQuery receives DAT_00bb7484, a nonzero result calls Lua_PushCStringOrNil, and a zero result calls Lua_lua_pushnil before returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dff20",
+      "size": 215,
+      "name": "GetQuestLogQuestText",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "QuestCache_GetOrQuery loads the selected quest at DAT_00bb7480, TheActivePlayerGetter and QuestTextParser_ExpandTokens expand two texts, and Lua_PushCStringOrNil pushes both before returning 2; a failed lookup pushes two nils through Lua_lua_pushnil and still returns 2.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004dff20",
+          "detail": "The success path calls QuestTextParser_ExpandTokens twice and Lua_PushCStringOrNil twice; the miss path calls Lua_lua_pushnil twice and both paths return 2."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui-script.md",
+          "detail": "GetQuestLogQuestText returns the description, then the objectives, after the quest log selection is set."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source.md",
+          "detail": "Quest-log clear zeroes the selection at 0x00bb7480, which this function passes to QuestCache_GetOrQuery."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0048d8b0",
+      "why": "Only Lua_PushCStringOrNil and a return of 1; the listing stores nothing and matches 0x004ca5b0, 0x004d11f0, 0x004d2370, and 0x004d8f40."
+    },
+    {
+      "addr": "0x004913a0",
+      "why": "When DAT_00b4b2bc is nonzero the listing calls unnamed thunk_FUN_00672c40 and otherwise returns; it stores nothing that names the callee."
+    },
+    {
+      "addr": "0x0049fef0",
+      "why": "One-call thunk of EnableLogFile_Logs with no store, and thunk_EnableLogFile_Logs is already used."
+    },
+    {
+      "addr": "0x004ac190",
+      "why": "Argument-less call of FrameScript_SignalEvent with no store; thunk_FrameScript_SignalEvent is already used and the body matches 0x004bce70."
+    },
+    {
+      "addr": "0x004bce70",
+      "why": "Argument-less call of FrameScript_SignalEvent with no store; thunk_FrameScript_SignalEvent is already used and the body matches 0x004ac190."
+    },
+    {
+      "addr": "0x004bd570",
+      "why": "Calls PetInfo_DispatchPetAction(0,0) and returns; the listing matches 0x004bd5b0 and PetInfo_DispatchPetAction_Args00 is already used."
+    },
+    {
+      "addr": "0x004bd5b0",
+      "why": "Calls PetInfo_DispatchPetAction(0,0) and returns; the listing matches 0x004bd570 and PetInfo_DispatchPetAction_Args00 is already used."
+    },
+    {
+      "addr": "0x004ca5b0",
+      "why": "Only Lua_PushCStringOrNil and a return of 1; the listing stores nothing and matches the other bare push-string wrappers in this batch."
+    },
+    {
+      "addr": "0x004cba50",
+      "why": "Signals FrameScript_SignalEvent only when param_2 is nonzero, with no store or event id, and the body matches the other flag-gated copies."
+    },
+    {
+      "addr": "0x004ce2f0",
+      "why": "Signals FrameScript_SignalEvent only when param_2 is nonzero, with no store or event id, and the body matches the other flag-gated copies."
+    },
+    {
+      "addr": "0x004cf290",
+      "why": "Signals FrameScript_SignalEvent only when param_2 is nonzero, with no store or event id, and the body matches the other flag-gated copies."
+    },
+    {
+      "addr": "0x004cf2b0",
+      "why": "Signals FrameScript_SignalEvent only when param_2 is nonzero, with no store or event id, and the body matches the other flag-gated copies."
+    },
+    {
+      "addr": "0x004cf2d0",
+      "why": "Signals FrameScript_SignalEvent only when param_2 is nonzero, with no store or event id, and the body matches the other flag-gated copies."
+    },
+    {
+      "addr": "0x004d11f0",
+      "why": "Only Lua_PushCStringOrNil and a return of 1; the listing stores nothing and matches the other bare push-string wrappers in this batch."
+    },
+    {
+      "addr": "0x004d2370",
+      "why": "Only Lua_PushCStringOrNil and a return of 1; the listing stores nothing and matches the other bare push-string wrappers in this batch."
+    },
+    {
+      "addr": "0x004d8f40",
+      "why": "Only Lua_PushCStringOrNil and a return of 1; the listing stores nothing and matches the other bare push-string wrappers in this batch."
+    }
+  ]
+}

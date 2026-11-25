@@ -1,0 +1,12 @@
+
+int MapWindowPoints(HWND hWndFrom,HWND hWndTo,LPPOINT lpPoints,UINT cPoints)
+
+{
+  int iVar1;
+  
+                    /* WARNING: Could not recover jumptable at 0x00748f58. Too many branches */
+                    /* WARNING: Treating indirect jump as call */
+  iVar1 = MapWindowPoints(hWndFrom,hWndTo,lpPoints,cPoints);
+  return iVar1;
+}
+

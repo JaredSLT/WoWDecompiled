@@ -1,0 +1,230 @@
+{
+  "batch": "leafc-004",
+  "functions": [
+    {
+      "addr": "0x00422c90",
+      "size": 177,
+      "name": "EvtContext_Enqueue_Relink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node link at offset 4, then inserts that node before the anchor when the mode is 1 or splices it after the anchor otherwise, and returns; a null next pointer skips the unlink stores.",
+      "evidence": [{"kind": "listing", "at": "0x00422c90", "detail": "EvtContext_Enqueue calls this with mode 2; the mode-1 path writes the previous next and stores the node, and the other path splices after the anchor link."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00422d80",
+      "size": 17,
+      "name": "EvtThread_Release_LinkOrSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer argument, or this plus 4 when that argument is 0, stores nothing, and has no other error path.",
+      "evidence": [{"kind": "listing", "at": "0x00422d80", "detail": "EvtThread_Release calls this; a zero argument is replaced by this+4 and that value is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00422fa0",
+      "size": 12,
+      "name": "EvtContext_InitLinkSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes this plus 4 into the link at offset 4 and that address with the low bit set into offset 8, then returns, with no error path.",
+      "evidence": [{"kind": "listing", "at": "0x00422fa0", "detail": "EvtContext_Create calls this; offset 4 stores the link address and offset 8 stores that address ORed with 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00422fc0",
+      "size": 41,
+      "name": "EvtThread_GetOrAlloc_NextObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next link plus the offset, computing that offset from this when the argument is negative, or the next word with the low bit cleared when the word is 0 or odd, and stores nothing.",
+      "evidence": [{"kind": "listing", "at": "0x00422fc0", "detail": "EvtThread_GetOrAlloc calls this; an even nonzero next is adjusted by the offset, otherwise the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004230e0",
+      "size": 57,
+      "name": "EvtThread_Release_Pow2Cap64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the highest power of two not above the size when the size is below 0x40, or 1 when that value collapses to 0; at or above 0x40 it stores 0x40 at offset 0xc and returns 0x40.",
+      "evidence": [{"kind": "listing", "at": "0x004230e0", "detail": "EvtThread_Release calls this; sizes under 0x40 are reduced by clearing low bits, and a large size writes 0x40 at this+0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423120",
+      "size": 31,
+      "name": "EvtThread_Release_AlignUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument rounded up to a multiple of the second, leaves it unchanged when it already divides evenly, stores nothing, and does not check a zero divisor.",
+      "evidence": [{"kind": "listing", "at": "0x00423120", "detail": "EvtThread_Release calls this after EvtThread_Release_Pow2Cap64; a nonzero remainder is added up to the next multiple."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423530",
+      "size": 136,
+      "name": "EvtContext_Dtor_UnlinkAllLate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks every node whose word at offset 8 is even and nonzero, then unlinks and zeros the sentinel at offset 4, and returns; a dead chain skips the node stores.",
+      "evidence": [{"kind": "listing", "at": "0x00423530", "detail": "EvtContext_ScalarDeletingDtor calls this after the earlier drain; each live link is swapped out and then both sentinel words are cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004235c0",
+      "size": 136,
+      "name": "EvtContext_Dtor_UnlinkAllEarly",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks every node whose word at offset 8 is even and nonzero, then unlinks and zeros the sentinel at offset 4, and returns; a dead chain skips the node stores.",
+      "evidence": [{"kind": "listing", "at": "0x004235c0", "detail": "EvtContext_ScalarDeletingDtor calls this before the later drain; each live link is swapped out and then both sentinel words are cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004237a0",
+      "size": 60,
+      "name": "EvtContext_Dtor_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks this two-word link by writing the neighbor pointers and then zeros both words; a zero next pointer returns without a store.",
+      "evidence": [{"kind": "listing", "at": "0x004237a0", "detail": "EvtContext_ScalarDeletingDtor calls this; a live next is written through and both link words become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00425220",
+      "size": 41,
+      "name": "EvtHandler_NextObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next handler link plus the offset, computing that offset from this when the argument is negative, or the next word with the low bit cleared when the word is 0 or odd, and stores nothing.",
+      "evidence": [{"kind": "listing", "at": "0x00425220", "detail": "Dispatch and EvtHandler_Insert call this with 0xffffffff; an even nonzero next is adjusted, otherwise the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00425250",
+      "size": 60,
+      "name": "EvtHandler_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks this handler link by writing the neighbor pointers and then zeros both words; a zero next pointer returns without a store.",
+      "evidence": [{"kind": "listing", "at": "0x00425250", "detail": "Dispatch and EvtHandler_Remove call this; a live next is written through and both link words become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00425290",
+      "size": 41,
+      "name": "EvtMessage_NextObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next message link plus the offset, computing that offset from this when the argument is negative, or the next word with the low bit cleared when the word is 0 or odd, and stores nothing.",
+      "evidence": [{"kind": "listing", "at": "0x00425290", "detail": "EvtMessage_Free calls this; an even nonzero next is adjusted by the offset, otherwise the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00425310",
+      "size": 41,
+      "name": "EvtKeyQueue_NextObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next key-queue link plus the offset, computing that offset from this when the argument is negative, or the next word with the low bit cleared when the word is 0 or odd, and stores nothing.",
+      "evidence": [{"kind": "listing", "at": "0x00425310", "detail": "EvtContext_ClearKeyQueue calls this with 0xffffffff; an even nonzero next is adjusted, otherwise the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00425340",
+      "size": 60,
+      "name": "EvtKeyDown_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks this key-down link by writing the neighbor pointers and then zeros both words; a zero next pointer returns without a store.",
+      "evidence": [{"kind": "listing", "at": "0x00425340", "detail": "EvtKeyDown_SyncQueue calls this; a live next is written through and both link words become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00426d30",
+      "size": 59,
+      "name": "EventReg_ZeroAndInitSentinels",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the EventReg fields through offset 0x30, writes a self-linked sentinel at offset 0x20 and another at offset 0x2c with the low bit set on each second word, and returns with no failure path.",
+      "evidence": [{"kind": "listing", "at": "0x00426d30", "detail": "EventReg_AllocAndLink and EventReg_AllocWithExtra call this; offsets 0x20 and 0x2c store their own addresses and the following words store those addresses ORed with 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00427180",
+      "size": 18,
+      "name": "TSLink_IsNotLiveNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the word is nonzero and even, and 1 when it is 0 or has the low bit set, stores nothing, and uses that 1 result as the end of the caller walks.",
+      "evidence": [{"kind": "listing", "at": "0x00427180", "detail": "OsTcp_ListenThread and the RGN and TSExplicitList destructors call this; only a nonzero even word returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004276c0",
+      "size": 21,
+      "name": "EventReg_AssignAndAddRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the pointer argument into this and, when it is nonzero, increments the dword at offset 4 of that pointer; a null argument stores 0 and skips the increment.",
+      "evidence": [{"kind": "listing", "at": "0x004276c0", "detail": "EventReg_AddDispatch calls this with 0; the body writes the pointer and adds 1 at argument+4 only when the pointer is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00427a80",
+      "size": 60,
+      "name": "EventReg_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks this EventReg link by writing the neighbor pointers and then zeros both words; a zero next pointer returns without a store.",
+      "evidence": [{"kind": "listing", "at": "0x00427a80", "detail": "TSExplicitList_EventReg_Reset, Grow, SetCount, and the EventReg list destructors call this; a live next is written through and both words become 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00427ac0",
+      "size": 41,
+      "name": "EventReg_Callback_NextObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next callback link plus the offset, computing that offset from this when the argument is negative, or the next word with the low bit cleared when the word is 0 or odd, and stores nothing.",
+      "evidence": [{"kind": "listing", "at": "0x00427ac0", "detail": "EventReg_AddCallback calls this with 0xffffffff; an even nonzero next is adjusted, otherwise the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00427b30",
+      "size": 41,
+      "name": "EventReg_Dispatch_NextObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next dispatch link plus the offset, computing that offset from this when the argument is negative, or the next word with the low bit cleared when the word is 0 or odd, and stores nothing.",
+      "evidence": [{"kind": "listing", "at": "0x00427b30", "detail": "EventReg_AddDispatch calls this with 0xffffffff; an even nonzero next is adjusted, otherwise the low bit is masked off."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00427bf0",
+      "size": 25,
+      "name": "EventReg_MemberOrSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object base plus the offset when the offset is nonzero, otherwise the sentinel at this plus 4, stores nothing, and treats a zero offset as that sentinel path.",
+      "evidence": [{"kind": "listing", "at": "0x00427bf0", "detail": "EventRegList_Dtor_WalkBuckets, TSExplicitList_EventReg_FreeBuckets, and SetCount call this; a nonzero offset is added to the stored base."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00427c10",
+      "size": 136,
+      "name": "EventReg_Bucket_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks every EventReg bucket node whose word at offset 8 is even and nonzero, then unlinks and zeros the sentinel at offset 4, and returns; a dead chain skips the node stores.",
+      "evidence": [{"kind": "listing", "at": "0x00427c10", "detail": "TSExplicitList_EventReg_Reset and TSExplicitList_EventReg_Grow call this; each live link is swapped out and then both sentinel words are cleared."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004244f0", "why": "empty return"},
+    {"addr": "0x004253f0", "why": "empty return"},
+    {"addr": "0x00426400", "why": "empty return"}
+  ]
+}

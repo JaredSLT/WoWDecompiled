@@ -1,0 +1,347 @@
+{
+  "batch": "str-060",
+  "functions": [
+    {
+      "addr": "0x00785830",
+      "size": 180,
+      "name": "CSimpleMessageFrame_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the CSimpleMessageFrameLine vector through 00786720, clears the MessageData strings through 00785e00, drops the font proxy and line refs, frees both buffers, then calls 007693b0 and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleMessageFrameLine@@",
+          "detail": "00646430 frees the line buffer with the CSimpleMessageFrameLine tag after the per-line refcounts hit zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00785910",
+      "size": 622,
+      "name": "CSimpleMessageFrame_LoadXML",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads the base frame through CSimpleFrame_LoadXML, resolves font, fade, displayDuration, fadeDuration, insertMode BOTTOM, FontString bytes, and TextInsets, reports a missing font or FontString override through the log callback, and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "displayDuration",
+          "detail": "A non-empty displayDuration value is parsed by 0064aaa0 and, when positive, passed to 00785c20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00785e00",
+      "size": 121,
+      "name": "CSimpleMessageFrame_FreeMessageData",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deletes each live MessageData string through 00646430, frees the MessageData array with its tag, zeros the count and buffer fields, and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUMessageData@@",
+          "detail": "00646430 frees this+0x360 with the MessageData tag after each entry string is deleted."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786200",
+      "size": 421,
+      "name": "CSimpleMessageFrame_UpdateFade",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Advances the frame through 0076b2c0, rebuilds and clears the MessageData list when 00768320 says so, then subtracts elapsed time from each line display and fade timer, writes alpha through TheTruncateItCalls and 0077f750, and drops an expired line through 00786570.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Each rebuilt MessageData string is freed with the delete tag before the fade timers at line+0x10 and line+0x14 are reduced."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786720",
+      "size": 69,
+      "name": "CSimpleMessageFrameLine_FreeVector",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements every CSimpleMessageFrameLine ref and calls its releaser at zero, frees the vector storage through 00646430 with that tag, and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleMessageFrameLine@@",
+          "detail": "00646430 frees this+8 with the CSimpleMessageFrameLine tag after the 0xc-stride refcount walk."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007868e0",
+      "size": 229,
+      "name": "CSimpleMessageFrameLine_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases line refs from the requested index to the end, reallocates the CSimpleMessageFrameLine vector through 00646320 or copies into a 006462e0 block, frees the old buffer, and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleMessageFrameLine@@",
+          "detail": "Both 00646320 and 006462e0 allocate count*0xc bytes tagged CSimpleMessageFrameLine."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786ae0",
+      "size": 89,
+      "name": "CSimpleScrollFrame_IsObjectType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the argument through 0064a4c0 with ScrollFrame, then Frame, then Region, and returns 1 when any compare is equal or 0 when every compare fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ScrollFrame",
+          "detail": "The first 0064a4c0 compare is ScrollFrame; a zero result returns 1 before Frame and Region are tried."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786b40",
+      "size": 6,
+      "name": "CSimpleScrollFrame_GetObjectType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the ScrollFrame type-name pointer and does nothing else.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ScrollFrame",
+          "detail": "The function returns PTR_s_ScrollFrame and has no other instructions."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786bc0",
+      "size": 125,
+      "name": "CSimpleScrollFrame_LoadXML",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads the base frame through CSimpleFrame_LoadXML, reads ScrollChild, logs Frame %s: Scroll frame created without scroll child when the child node is empty, otherwise builds the child through 006ee280 and passes it to 00786ce0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ScrollChild",
+          "detail": "006f2c50 looks up ScrollChild; a missing child body logs the scroll-frame error and skips 00786ce0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786c40",
+      "size": 124,
+      "name": "CSimpleScrollFrame_GetScript",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Asks 0076a0d0 for a parent script and, on a miss, returns this+0x32c for OnHorizontalScroll, this+0x334 for OnVerticalScroll, this+0x33c for OnScrollRangeChanged, or 0 when none match.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OnScrollRangeChanged",
+          "detail": "A 0064a4c0 match on OnScrollRangeChanged returns the script slot at this+0x33c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786e30",
+      "size": 322,
+      "name": "CSimpleScrollFrame_ApplyScrollOffsets",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When a scroll child exists, refreshes layout through 00786f80, writes the clamped horizontal and vertical offsets, and if either changed and OnScrollRangeChanged is set fires it through 007026f0 with two ThePixelSnap values; otherwise it returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%f%f",
+          "detail": "007026f0 is called with the %f%f format and the script slot at this+0x33c after both offsets are stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00787940",
+      "size": 89,
+      "name": "CSimpleMessageScrollFrame_IsObjectType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the argument through 0064a4c0 with ScrollingMessageFrame, then Frame, then Region, and returns 1 when any compare is equal or 0 when every compare fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ScrollingMessageFrame",
+          "detail": "The first 0064a4c0 compare is ScrollingMessageFrame; a zero result returns 1 before Frame and Region are tried."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007879a0",
+      "size": 6,
+      "name": "CSimpleMessageScrollFrame_GetObjectType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the ScrollingMessageFrame type-name pointer and does nothing else.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ScrollingMessageFrame",
+          "detail": "The function returns PTR_s_ScrollingMessageFrame and has no other instructions."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007879b0",
+      "size": 43,
+      "name": "CSimpleMessageScrollFrame_ScalarDelete",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the CSimpleMessageScrollFrame destructor at 007879e0 and, when the low flag bit is set and this is non-null, frees the object through 00646430 with the delete tag, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "00646430 is called with the delete tag only after 007879e0 and only when the scalar-delete flag is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007879e0",
+      "size": 311,
+      "name": "CSimpleMessageScrollFrame_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the line array through CSimpleMessageScrollFrame_FreeLineArray, the display-node vector through 00788f90, layout through 00788c00, and each line text through CSimpleMessageScrollFrameLine_FreeText, then calls 007a35e0 and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleMessageScrollFrameLine@@",
+          "detail": "00646430 frees the line buffer with the CSimpleMessageScrollFrameLine tag after CSimpleMessageScrollFrameLine_FreeText."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00787b20",
+      "size": 615,
+      "name": "CSimpleMessageScrollFrame_LoadXML",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads the base frame through CSimpleFrame_LoadXML, applies font, fade, displayDuration, fadeDuration, maxLines through CSimpleMessageScrollFrame_SetMaxLines, FontString bytes, and TextInsets, logs a missing font or FontString override, and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "maxLines",
+          "detail": "A positive maxLines integer from 0064ac60 is passed to CSimpleMessageScrollFrame_SetMaxLines."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00787d90",
+      "size": 60,
+      "name": "CSimpleMessageScrollFrame_GetScript",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Asks 007a3700 for a parent script and, on a miss, returns this+0x3bc when the name is OnMessageScrollChanged or 0 otherwise.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OnMessageScrollChanged",
+          "detail": "A 0064a4c0 match on OnMessageScrollChanged returns the script slot at this+0x3bc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00788020",
+      "size": 112,
+      "name": "CSimpleMessageScrollFrame_FreeDisplayNodesOnFlags",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When flag bits 0x11 are set, releases each display node, frees the CSimpleMessageScrollFrameDisplayNode array through 00646430, clears the count, calls 00788750 with the stored argument, and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleMessageScrollFrameDisplayNode@@",
+          "detail": "00646430 frees this+0x6c with the DisplayNode tag before 00788750 rebuilds from this+0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00788310",
+      "size": 289,
+      "name": "CSimpleMessageScrollFrame_RebuildDisplayIfRectChanged",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the layout bit is set, recomputes the inset rectangle from scale and, when width or height changed, releases and frees the DisplayNode array through 00646430, then rebuilds it through 00788750 and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleMessageScrollFrameDisplayNode@@",
+          "detail": "00646430 frees this+0x3a4 with the DisplayNode tag only after the recomputed rect differs from the previous one."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00788f90",
+      "size": 67,
+      "name": "CSimpleMessageScrollFrame_FreeDisplayNodeArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls virtual +4 with 0 on every CSimpleMessageScrollFrameDisplayNode, frees the array through 00646430 with that tag, and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleMessageScrollFrameDisplayNode@@",
+          "detail": "00646430 frees this+8 with the DisplayNode tag after the 0x10-stride virtual release."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00786680",
+      "why": "scalar deleting destructor of unnamed 0x007866b0; only the delete tag is visible"
+    },
+    {
+      "addr": "0x00786770",
+      "why": "empty destructor plus optional operator delete; the delete tag does not name a class"
+    },
+    {
+      "addr": "0x007867a0",
+      "why": "releases one ref at this+8 then optionally deletes; no class string identifies the object"
+    },
+    {
+      "addr": "0x00786b50",
+      "why": "scalar deleting destructor of unnamed 0x00786b80; only the delete tag is visible"
+    },
+    {
+      "addr": "0x00788e60",
+      "why": "scalar deleting destructor of unnamed 0x00788ec0; only the delete tag is visible"
+    }
+  ]
+}

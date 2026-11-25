@@ -1,0 +1,395 @@
+{
+  "batch": "rdy-023",
+  "functions": [
+    {
+      "addr": "0x004df340",
+      "size": 117,
+      "name": "QuestLog_QueryCacheField8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For an in-range quest-log index whose DAT_00bb71c8 flag is zero, QuestCache_GetOrQuery loads the id at DAT_00bb71c0 and the function returns the dword at record+8, or 0 when the index is out of range, the flag is set, or the query returns null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004df340",
+          "detail": "Requires param_1 in [0, DAT_00bb7478) and (&DAT_00bb71c8)[param_1*4]==0, zeroes a local pair, calls QuestCache_GetOrQuery on (&DAT_00bb71c0)[param_1*4], and returns *(record+8) or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dfe00",
+      "size": 8,
+      "name": "thunk_Player_C_SendQuestSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_C_SendQuestSlot and returns 0; that callee is the only side effect, and this wrapper has no failure branch of its own.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004dfe00",
+          "detail": "The body is a single call to Player_C_SendQuestSlot followed by return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e0830",
+      "size": 24,
+      "name": "FrameScript_SignalWhenParam2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent when the byte argument is nonzero and otherwise returns without it; the signal is the only callee and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e0830",
+          "detail": "param_2 != 0 is the only gate before FrameScript_SignalEvent; a zero byte returns with no call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3280",
+      "size": 46,
+      "name": "ItemTextFrame_SetGuidOnMatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag byte is set and the guid at param_2 matches DAT_00bc3fa0 and DAT_00bc3fa4, calls ItemTextFrame_SetGuid and returns; a clear flag or a mismatched guid skips the call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e3280",
+          "detail": "ItemTextFrame_SetGuid runs only if param_4 != 0 and *param_2/param_2[1] equal DAT_00bc3fa0/DAT_00bc3fa4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3870",
+      "size": 53,
+      "name": "ItemTextFrame_LoadPrevPage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the item-text guid is nonzero, DAT_00bc3fbc is zero, and the page index DAT_00bc3fc4 is nonzero, decrements that index and ItemTextFrame_Load8000 reloads the page; any failed check returns without the load.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e3870",
+          "detail": "The gate is a nonzero DAT_00bc3fa0/DAT_00bc3fa4 pair, DAT_00bc3fbc==0, and DAT_00bc3fc4!=0; then stores DAT_00bc3fc4-1 and calls ItemTextFrame_Load8000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e38b0",
+      "size": 64,
+      "name": "ItemTextFrame_LoadNextPage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the item-text guid is nonzero, DAT_00bc3fbc is zero, and the next page pointer is positive, increments DAT_00bc3fc4 and ItemTextFrame_Load8000 reloads; a zero guid, a set DAT_00bc3fbc, or a nonpositive next page returns without the load.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e38b0",
+          "detail": "Checks the DAT_00bc3fa0 guid pair, DAT_00bc3fbc==0, and *(DAT_00bc3fd0+(DAT_00bc3fc4+1)*4)>0, then stores DAT_00bc3fc4+1 and calls ItemTextFrame_Load8000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3b70",
+      "size": 52,
+      "name": "ItemTextFrame_SetGuidZeroRet0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ItemTextFrame_SetGuid with two zero arguments and returns 0; that callee is the only writer and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e3b70",
+          "detail": "The body calls ItemTextFrame_SetGuid(0, 0) and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4140",
+      "size": 13,
+      "name": "Player_RefreshAuraListRet1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_C_RefreshAuraList and returns 1; that callee updates the aura list and this wrapper has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e4140",
+          "detail": "The body calls Player_C_RefreshAuraList and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4a80",
+      "size": 18,
+      "name": "Spell_SendCancelAuraIfBc6378",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Spell_C_SendCancelAura when DAT_00bc6378 is nonzero and returns 0; a zero DAT_00bc6378 skips the send and still returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e4a80",
+          "detail": "DAT_00bc6378 != 0 gates Spell_C_SendCancelAura; the function always returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5250",
+      "size": 177,
+      "name": "ActionBar_QueryConsumableSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For an action slot below 120 whose DAT_00bc6980 value has high nibble 8, ItemStats_GetOrQuery resolves the masked id and the function returns 1 when field +0x2c is 0x18 or 0x19 or one of five spell rows matches, and returns 0 on a bad slot, a failed query, or no match.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e5250",
+          "detail": "param_1 must be in [0, 0x78) and (&DAT_00bc6980)[param_1] must have bits 0xf0000000 equal to 0x80000000; ItemStats_GetOrQuery is called with the id masked by 0x7fffffff, then +0x2c is compared to 0x18 and 0x19 and five rows at +0x130 are scanned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7650",
+      "size": 13,
+      "name": "FrameScript_SignalEventReturn0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent and returns 0; the signal is the only callee and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e7650",
+          "detail": "The body calls FrameScript_SignalEvent and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8250",
+      "size": 124,
+      "name": "Party_SetGuidIndexAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the guid differs from DAT_00bc75f8 and DAT_00bc75fc it stores the guid, sets DAT_0084c150 to the matching slot among four pairs at DAT_00bc6f48 or to 0xffffffff, and FrameScript_SignalEvent runs; an equal guid returns without those stores.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e8250",
+          "detail": "A mismatch stores param_1/param_2 into DAT_00bc75f8/DAT_00bc75fc and 0xffffffff into DAT_0084c150, scans four pairs at DAT_00bc6f48, and calls FrameScript_SignalEvent on both the miss and the match path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8490",
+      "size": 13,
+      "name": "thunk_FrameScript_SignalEvent_FrameScriptSignalEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent and returns; that callee is the only side effect and this thunk adds no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e8490",
+          "detail": "The body is a single call to FrameScript_SignalEvent."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8d30",
+      "size": 28,
+      "name": "SignalEvent_AfterBc7620Drain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If DAT_00bc7620 is nonzero it is decremented and a still-nonzero count returns; a zero count before or after that decrement calls FrameScript_SignalEvent and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e8d30",
+          "detail": "DAT_00bc7620 != 0 is stored as DAT_00bc7620-1 and returns while the result is nonzero; otherwise FrameScript_SignalEvent runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8f70",
+      "size": 44,
+      "name": "Player_FormatMsg1c8IfByte0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheByteReader consumes the high byte of the second argument and, when that byte is zero, Player_C_FormatIndexedMessage is called with 0x1c8; the function returns 1 whether or not the format call runs.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e8f70",
+          "detail": "TheByteReader reads (int)&param_2+3; param_2._3_1_==0 calls Player_C_FormatIndexedMessage(0x1c8); return value is 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ebea0",
+      "size": 10,
+      "name": "MinimapFrame_RenderIfThis",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls MinimapFrame_Render when the this pointer is nonzero and returns; a null this returns without the render call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004ebea0",
+          "detail": "param_1 != 0 gates the only call, MinimapFrame_Render."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0ca0",
+      "size": 56,
+      "name": "Macro_BindSlashCastAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the list headed by DAT_00bdcc44 through DAT_00bdcc3c and calls Macro_BindSlashCastSpell on each even nonzero node; a null or odd-tagged link returns without another call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f0ca0",
+          "detail": "Starts at DAT_00bdcc44, returns when the cursor is 0 or has bit 0 set, otherwise calls Macro_BindSlashCastSpell and advances via *(DAT_00bdcc3c+4+cursor)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0ce0",
+      "size": 76,
+      "name": "Macro_BindSlashCastIfNeg564",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the DAT_00bdcc44 list and calls Macro_BindSlashCastSpell only when the node dword at +0x564 is negative or the dword at +0x568 is nonzero; a null or odd-tagged link returns without another call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f0ce0",
+          "detail": "Same DAT_00bdcc44/DAT_00bdcc3c walk as a full bind, but Macro_BindSlashCastSpell runs only if *(node+0x564)<0 or *(node+0x568)!=0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f3ef0",
+      "size": 91,
+      "name": "Petition_CancelNameQueries",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00bdce24 and DAT_00bdce20 are nonzero, NameCache_CancelCallback runs once per 0x10-byte guid at DAT_00bdcdcc, then both counters are stored as zero; a zero flag skips the cancels and still clears both counters.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f3ef0",
+          "detail": "DAT_00bdce24 != 0 and DAT_00bdce20 != 0 gate a loop that calls NameCache_CancelCallback with each pair at DAT_00bdcdcc; DAT_00bdce20 and DAT_00bdce24 are then stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4320",
+      "size": 37,
+      "name": "Petition_SignalOnCountZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00bdce24 is nonzero it is decremented, and if it hits zero while DAT_00bdce28 is nonzero FrameScript_SignalEvent runs; a zero count or a nonzero remainder returns without the signal.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f4320",
+          "detail": "DAT_00bdce24 != 0 is stored as DAT_00bdce24-1; FrameScript_SignalEvent runs only when that store is 0 and DAT_00bdce28 != 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4350",
+      "size": 105,
+      "name": "Petition_GetOrQueryAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument equals DAT_00bdce18, PetitionCache_GetOrQuery stores its result in DAT_00bdce28 and FrameScript_SignalEvent runs if DAT_00bdce24 is zero and the result is nonzero; a mismatched id returns without either call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f4350",
+          "detail": "DAT_00bdce18==param_1 zeroes a local pair, stores PetitionCache_GetOrQuery into DAT_00bdce28, and calls FrameScript_SignalEvent only when DAT_00bdce24==0 and DAT_00bdce28!=0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5900",
+      "size": 8,
+      "name": "Player_ClearOpcode1f2Guid_Ret0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_C_ClearOpcode1f2Guid and returns 0; that callee clears the guid and this wrapper adds no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f5900",
+          "detail": "The body is a single call to Player_C_ClearOpcode1f2Guid followed by return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5fe0",
+      "size": 20,
+      "name": "CraftInfo_ZeroModeAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in the craft-mode dword DAT_00bdcfb8 and then FrameScript_SignalEvent runs; the function returns nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f5fe0",
+          "detail": "DAT_00bdcfb8 is stored as 0 and FrameScript_SignalEvent is called."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f7710",
+      "size": 19,
+      "name": "CraftInfo_RebuildIfParam2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CraftInfo_RebuildAlloc16 when the byte argument is nonzero and otherwise returns; that rebuild is the only callee and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f7710",
+          "detail": "param_2 != 0 gates CraftInfo_RebuildAlloc16; a zero byte returns with no call."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004e32b0",
+      "why": "same flag, DAT_00bc3fa0/DAT_00bc3fa4 guid compare, and ItemTextFrame_SetGuid call as 0x004e3280, so a second name is not evidenced"
+    }
+  ]
+}

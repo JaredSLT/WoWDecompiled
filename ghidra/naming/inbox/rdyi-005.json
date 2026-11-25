@@ -1,0 +1,323 @@
+{
+  "batch": "rdyi-005",
+  "functions": [
+    {
+      "addr": "0x0042ab00",
+      "size": 287,
+      "name": "OsFile_FindCbDeleteFileOrDir",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 0x10 is clear, SStr_CopyCapped and SStr_AppendCapped build a path, SDir_SetFileAttributesUtf8 runs if the entry bit is set, OsFile_DeleteFileUtf8 deletes the file, and it returns 0; when the bit is set, two failed SStr_CmpN checks recurse through OsFile_FindUtf8UntilCallback and it returns 1 only if OsFile_RemoveDirectoryUtf8 returns 0, otherwise 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042ab00",
+          "detail": "Bit 0x10 selects SStr_CmpN plus OsFile_FindUtf8UntilCallback and OsFile_RemoveDirectoryUtf8; the clear path calls SDir_SetFileAttributesUtf8 and OsFile_DeleteFileUtf8 and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042ed8f",
+      "size": 211,
+      "name": "COsMenu_DestroyAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Destroys the menu at +0x14 and any accelerator table at +0x18, swap-removes this pointer from the global menu list, calls COsMenuBarPtr_SetCapacity when the shrunk count needs a new allocation, frees the buffer at +8 through SMem3_FreeLockedAlways1, and returns void; a missing list match still writes through index -1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042ed8f",
+          "detail": "DestroyMenu uses +0x14, DestroyAcceleratorTable uses +0x18, the list count is stored after COsMenuBarPtr_SetCapacity, and SMem3_FreeLockedAlways1 frees +8 with the COsMenu tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430290",
+      "size": 63,
+      "name": "DlgCtrl_PeekThenDispatchOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If PeekMessageA reports a queued message, GetMessageA removes it and DlgCtrl_KeyOrIsDialogMessage handles that MSG; when PeekMessageA finds nothing the function returns without calling the handler.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00430290",
+          "detail": "PeekMessageA gates GetMessageA and the only callee, DlgCtrl_KeyOrIsDialogMessage, and there is no stored result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00449aa0",
+      "size": 23,
+      "name": "SMem_FreeArgIfNonNullLine6eb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the argument is nonzero, SMem3_FreeLockedAlways1 frees it with source line 0x6eb and the function returns void; a null argument returns without that free.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00449aa0",
+          "detail": "The only callee is SMem3_FreeLockedAlways1, passed the argument, line 0x6eb, and a zero flags dword, and only when the argument is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044a560",
+      "size": 551,
+      "name": "CGxTex_LoadBlpDecodeAndAlloc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a BLP2 header and returns 0 after Blp_Free when Blp_InstallHeader, Blp_MapOrDecodeMips, or CGxTexCache_FindPow2MatchOrZero fails; on success it stores mip fields, may set flag 0x40 after Blp_HeaderByteAt0f, calls CGxDevice_ExpandRectIfDevOrErr57, frees the BLP, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0044a560",
+          "detail": "Blp_InstallHeader, Blp_MapOrDecodeMips, and CGxTexCache_FindPow2MatchOrZero each lead to Blp_Free and return 0 on failure; the success path also calls CGxDevice_HalveDimsUntilCap, CGxDevice_MapFmtFromPtr23c, and CGxDevice_ExpandRectIfDevOrErr57 before returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00461150",
+      "size": 25,
+      "name": "SMem_FreeGlobalB06d5cIfSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the global at 0x00b06d5c is nonzero, SMem3_FreeLockedAlways1 frees it with tag I and line 0xfffffffe and the function returns void; a zero global skips the free.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00461150",
+          "detail": "The only callee is SMem3_FreeLockedAlways1 on DAT_00b06d5c, and only when that global is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004701f0",
+      "size": 47,
+      "name": "SMem_FreeOnceB42060Bit2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 2 of the byte at 0x00b42024 is clear, it sets that bit and, when the pointer at 0x00b42060 is nonzero, SMem3_FreeLockedAlways1 frees it with tag H; a set bit returns without the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004701f0",
+          "detail": "The function ORs 2 into DAT_00b42024 once, then calls SMem3_FreeLockedAlways1 on DAT_00b42060 only inside that first-time path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004791c0",
+      "size": 67,
+      "name": "CharComponent_ApplyCacheSlot0Flag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the enable byte is set, CACHEENTRY_ReplaceSlot228IfKeyDiffers writes cache slot 0 from the stride-0x28 key at 0x00803bf8; otherwise CACHEENTRY_ReleaseSlot228AndClear248 clears that slot, and either path sets flag bit 1 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004791c0",
+          "detail": "Both branches OR 1 into +0x10; the enable byte selects CACHEENTRY_ReplaceSlot228IfKeyDiffers(0) versus CACHEENTRY_ReleaseSlot228AndClear248(0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00479210",
+      "size": 116,
+      "name": "CharComponent_ApplyCacheSlot1Flag2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CharComponent_SectionPresent can replace the stride-0x28 key with 6 for index 8 or 5 for index 3, then a set enable byte calls CACHEENTRY_ReplaceSlot228IfKeyDiffers on slot 1 and a clear byte calls CACHEENTRY_ReleaseSlot228AndClear248, and either path sets flag bit 2 and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00479210",
+          "detail": "CharComponent_SectionPresent changes the key before slot 1 is passed to CACHEENTRY_ReplaceSlot228IfKeyDiffers or CACHEENTRY_ReleaseSlot228AndClear248, and +0x10 is ORed with 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00479290",
+      "size": 67,
+      "name": "CharComponent_ApplyCacheSlot2Flag4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the enable byte is set, CACHEENTRY_ReplaceSlot228IfKeyDiffers writes cache slot 2 from the stride-0x28 key at 0x00803c00; otherwise CACHEENTRY_ReleaseSlot228AndClear248 clears that slot, and either path sets flag bit 4 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00479290",
+          "detail": "Both branches OR 4 into +0x10; the enable byte selects CACHEENTRY_ReplaceSlot228IfKeyDiffers(2) versus CACHEENTRY_ReleaseSlot228AndClear248(2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00479300",
+      "size": 67,
+      "name": "CharComponent_ApplyCacheSlot3Flag8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the enable byte is set, CACHEENTRY_ReplaceSlot228IfKeyDiffers writes cache slot 3 from the stride-0x28 key at 0x00803c04; otherwise CACHEENTRY_ReleaseSlot228AndClear248 clears that slot, and either path sets flag bit 8 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00479300",
+          "detail": "Both branches OR 8 into +0x10; the enable byte selects CACHEENTRY_ReplaceSlot228IfKeyDiffers(3) versus CACHEENTRY_ReleaseSlot228AndClear248(3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00479350",
+      "size": 67,
+      "name": "CharComponent_ApplyCacheSlot4Flag10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the enable byte is set, CACHEENTRY_ReplaceSlot228IfKeyDiffers writes cache slot 4 from the stride-0x28 key at 0x00803c08; otherwise CACHEENTRY_ReleaseSlot228AndClear248 clears that slot, and either path sets flag bit 0x10 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00479350",
+          "detail": "Both branches OR 0x10 into +0x10; the enable byte selects CACHEENTRY_ReplaceSlot228IfKeyDiffers(4) versus CACHEENTRY_ReleaseSlot228AndClear248(4)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004793a0",
+      "size": 67,
+      "name": "CharComponent_ApplyCacheSlot5Flag20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the enable byte is set, CACHEENTRY_ReplaceSlot228IfKeyDiffers writes cache slot 5 from the stride-0x28 key at 0x00803c0c; otherwise CACHEENTRY_ReleaseSlot228AndClear248 clears that slot, and either path sets flag bit 0x20 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004793a0",
+          "detail": "Both branches OR 0x20 into +0x10; the enable byte selects CACHEENTRY_ReplaceSlot228IfKeyDiffers(5) versus CACHEENTRY_ReleaseSlot228AndClear248(5)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004793f0",
+      "size": 300,
+      "name": "CharComponent_ApplyCacheSlot6Flag40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CharComponent_SectionPresent rewrites the slot-6 key for indexes 6, 3, and 5 and can store byte 1 at +10, then a clear enable byte may release and replace an extra section before CACHEENTRY_ReplaceSlot228IfKeyDiffers, while a set byte only replaces, and the function always sets flag bit 0x40 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004793f0",
+          "detail": "Section hits store 1 at +10 and change the key passed to CACHEENTRY_ReleaseSlot228AndClear248 or CACHEENTRY_ReplaceSlot228IfKeyDiffers on slot 6, and +0x10 is ORed with 0x40 on every path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00479520",
+      "size": 81,
+      "name": "CharComponent_ApplyCacheSlot7Flag80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CACHEENTRY_ReplaceSlot228IfKeyDiffers writes cache slot 7 from the key at 0x00803c14 only when byte +0xb is 0 and the enable byte is set; otherwise CACHEENTRY_ReleaseSlot228AndClear248 clears that slot, and either path sets flag bit 0x80 and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00479520",
+          "detail": "Byte +0xb and the enable byte gate CACHEENTRY_ReplaceSlot228IfKeyDiffers(7) versus CACHEENTRY_ReleaseSlot228AndClear248(7), and both paths OR 0x80 into +0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00489390",
+      "size": 19,
+      "name": "ClientServices_SendLogoutArgsZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ClientServices_GetNetConnection with arguments 0 and 0, then NetClient_SendLogout4bOr4a with arguments 0 and 0, and returns 0; the connection call does not change the constants passed to the send.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00489390",
+          "detail": "Both ClientServices_GetNetConnection and NetClient_SendLogout4bOr4a are called with 0,0, and the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004893b0",
+      "size": 19,
+      "name": "ClientServices_SendLogoutArgsOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ClientServices_GetNetConnection with arguments 1 and 0, then NetClient_SendLogout4bOr4a with arguments 1 and 0, and returns 0; the connection call does not change the constants passed to the send.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004893b0",
+          "detail": "ClientServices_GetNetConnection is called with 1,0 and NetClient_SendLogout4bOr4a is called with 1,0, and the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a5c60",
+      "size": 47,
+      "name": "SMem_FreeOnceB6e630Bit1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 1 of the byte at 0x00b6e619 is clear, it sets that bit and, when the pointer at 0x00b6e630 is nonzero, SMem3_FreeLockedAlways1 frees it with tag H; a set bit returns without the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004a5c60",
+          "detail": "The function ORs 1 into DAT_00b6e619 once, then calls SMem3_FreeLockedAlways1 on DAT_00b6e630 only inside that first-time path."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00443190",
+      "why": "thunk of unnamed 0x006599a0"
+    },
+    {
+      "addr": "0x004431d0",
+      "why": "thunk of unnamed 0x006599a0"
+    },
+    {
+      "addr": "0x00443210",
+      "why": "thunk of unnamed 0x006599a0"
+    },
+    {
+      "addr": "0x0048c980",
+      "why": "Only calls Lua_lua_pushnil and returns 1, with no store or string that distinguishes it from 0x0048c990 and 0x0048d4b0."
+    },
+    {
+      "addr": "0x0048c990",
+      "why": "Only calls Lua_lua_pushnil and returns 1, with no store or string that distinguishes it from 0x0048c980 and 0x0048d4b0."
+    },
+    {
+      "addr": "0x0048d4b0",
+      "why": "Only calls Lua_lua_pushnil and returns 1, with no store or string that distinguishes it from 0x0048c980 and 0x0048c990."
+    },
+    {
+      "addr": "0x0049fef0",
+      "why": "One-call thunk of EnableLogFile_Logs, but thunk_EnableLogFile_Logs is already used and the body has no extra store."
+    }
+  ]
+}

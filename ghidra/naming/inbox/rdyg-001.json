@@ -1,0 +1,295 @@
+{
+  "batch": "rdyg-001",
+  "functions": [
+    {
+      "addr": "0x004022d0",
+      "size": 74,
+      "name": "FormatDataPrefix_FirstFileIndexOrTwo",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Tries prefix index 0 then 1 by calling FormatDataPrefix_ss and OsFile_Utf8PathIsFile, returns the first index whose path is a file, and returns 2 when neither call reports a file.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004022d0",
+          "detail": "OsFile_Utf8PathIsFile is the only nonzero test; a hit returns that index and a miss of both indexes returns 2."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "boot.md says 0x004022d0 tries prefix 0, then prefix 1, and returns 2 if both fail."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040b3d5",
+      "size": 18,
+      "name": "Crt_SetX87Cw_Value10000_Mask30000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Crt_SetX87CwExceptDenormal with 0x10000 and 0x30000 and returns nothing; that callee is the only control-word write, and there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040b3d5",
+          "detail": "Sole call is Crt_SetX87CwExceptDenormal(0x10000, 0x30000)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f99a",
+      "size": 203,
+      "name": "Crt_ToLower",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns A-Z plus 0x20 when the locale dword is 0; otherwise Crt_IsCtypeMask with mask 1 rejects non-uppercase and Crt_LCMapStringA with 0x100 supplies the mapped byte or word, leaving the original when that call returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040f99a",
+          "detail": "Crt_IsCtypeMask(param, 1) can return the original early; Crt_LCMapStringA(locale, 0x100) replaces it only when the map length is 1 or 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fc5f",
+      "size": 364,
+      "name": "Crt_Ld12CvtByDesc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Repacks a 12-byte value for a descriptor, using Crt_Big96_RoundAndMask and Crt_Big96_ShiftRight to change the mantissa, and returns 1 on an exponent past the max, 0 when the bits stay in range, or 2 when the value is zero or below the minimum.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040fc5f",
+          "detail": "Stores a 64-bit pair when descriptor field 4 is 0x40 and one dword when it is 0x20; return 1 sets the high bit, return 2 follows Crt_ZeroThreeDwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041090a",
+      "size": 204,
+      "name": "Crt_ToUpper",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns a-z minus 0x20 when the locale dword is 0; otherwise Crt_IsCtypeMask with mask 2 rejects non-lowercase and Crt_LCMapStringA with 0x200 supplies the mapped byte or word, leaving the original when that call returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041090a",
+          "detail": "Crt_IsCtypeMask(param, 2) can return the original early; Crt_LCMapStringA(locale, 0x200) replaces it only when the map length is 1 or 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00414411",
+      "size": 139,
+      "name": "Crt_ParseSignedDecimal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Skips bytes Crt_IsCtypeMask marks with 8, accepts one leading sign, accumulates digits marked with 4 as base 10, negates the total when the sign was minus, and returns 0 when no digit is accepted.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00414411",
+          "detail": "Crt_IsCtypeMask with 8 ends the leading skip and with 4 ends the digit loop; the returned int is the accumulated total or its negation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419c20",
+      "size": 22,
+      "name": "SFile_CopyLinkedNameIntoStatic104",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Passes the id, a static buffer, and 0x104 to SFile_CopyLinkedNameById, which fills or clears that buffer, and returns the buffer pointer with no other error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00419c20",
+          "detail": "Sole call is SFile_CopyLinkedNameById(param_1, &DAT_00883c90, 0x104) and the return is that buffer."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "boot.md says 0x00419c20 copies a command id into 0x00883c90 with cap 0x104."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041e310",
+      "size": 32,
+      "name": "Field1c_SameOrEqualsViaSStrCmpN",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the two object pointers match; otherwise returns Field1c_EqualsViaSStrCmpN of the other object's field at 0x1c, which is the only compare that can fail.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041e310",
+          "detail": "Equal pointers return 1 before the call; Field1c_EqualsViaSStrCmpN(*(param_2+0x1c)) is the other return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420e20",
+      "size": 49,
+      "name": "Loop_StampTickAndDispatchIfClear",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when bit 1 of field 0x44 is already set; otherwise sets that bit, stores ServerLink_TruncTickOrTsc at field 0x40, calls Dispatch with 0, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00420e20",
+          "detail": "Stores field 0x44 with bit 1 set and field 0x40 with the tick, then Dispatch(0); the bit already set returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "loop.md",
+          "detail": "loop.md says 0x00420e20 marks the frame begun, stamps the last-tick anchor, and then dispatches."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420f70",
+      "size": 113,
+      "name": "Loop_DispatchScaledTickGap",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "After the critical section, returns without Dispatch when field 0x2c is 1; otherwise stores ServerLink_TruncTickOrTsc at field 0x40, scales the signed gap, sets bit 4 of field 0x44 when bit 2 is set, and Dispatch passes that float.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00420f70",
+          "detail": "Stores the new tick at field 0x40 and ORs bit 4 into field 0x44 when bit 2 is set; field 0x2c equal to 1 skips Dispatch."
+        },
+        {
+          "kind": "wiki",
+          "at": "loop.md",
+          "detail": "loop.md says 0x00420f70 subtracts the previous tick from 0x0042c010, multiplies the gap, and dispatches category 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423db0",
+      "size": 101,
+      "name": "EvtInput_OrButtonIntoMaskAndDispatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs the button bit into the mouse-button mask, fills a payload with that bit, the mask, InputModeFlagAsTwoOrZero, and the point from OsWindow_NormPointFromClient, then Dispatch sends it and there is no error return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00423db0",
+          "detail": "Stores DAT_00883f40 OR param_2 back into the mask and copies that bit into the payload before Dispatch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423fe0",
+      "size": 101,
+      "name": "EvtInput_DispatchZeroButtonWithTail",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a payload with button id 0, the current mouse-button mask, InputModeFlagAsTwoOrZero, and the point from OsWindow_NormPointFromClient, stores the second argument as the tail, and Dispatch sends it with no error return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00423fe0",
+          "detail": "Stores local_24 as 0 and local_8 as param_2, without writing DAT_00883f40, then calls Dispatch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424130",
+      "size": 100,
+      "name": "EvtInput_DispatchZeroButtonWithMid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a payload with button id 0, the current mouse-button mask, InputModeFlagAsTwoOrZero, and the point from OsWindow_NormPointFromClient, stores param_2 in the middle field and param_5 in the tail, and Dispatch sends it with no error return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00424130",
+          "detail": "Stores local_24 as 0, local_c as param_2, and local_8 as param_5, without writing DAT_00883f40, then calls Dispatch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004241a0",
+      "size": 90,
+      "name": "EvtInput_LatchCaptureAndApplyCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the first argument is 0, SErr_SetCachedError(0x57) returns immediately; if the requested bits are already in the button mask it stores them as the capture mask, and only a mode mismatch then calls OsWindow_ApplyCursorMode and EvtInput_DispatchStoredMode.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004241a0",
+          "detail": "A null first argument calls SErr_SetCachedError(0x57); otherwise DAT_00883f44 is stored only when (DAT_00883f40 & param_3) == param_3."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0040b9ff",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bb4d",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bc0d",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bc88",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bd36",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bd95",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bf58",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040bfb0",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040da4e",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x0040dad7",
+      "why": "Listing only calls Crt_SetLocale_LeaveLock(9) and has no store that distinguishes it from the other lock-leave handlers in this batch."
+    },
+    {
+      "addr": "0x004111f0",
+      "why": "Listing only clears a local state, skips space, tab, newline, and carriage return, then returns an indirect jump, so the ctype, digit, and power-of-ten callees do not show a specific result."
+    }
+  ]
+}

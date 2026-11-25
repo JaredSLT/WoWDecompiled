@@ -1,0 +1,256 @@
+{
+  "batch": "rem-016",
+  "functions": [
+    {
+      "addr": "0x0074d054",
+      "size": 154,
+      "name": "QuatFromVecLen_CosW_SinOverLen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a quaternion from a vec3 length: stores cos(length) in w and, when FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says sin(length) is not near zero, scales xyz by sin/length, otherwise copies xyz, and returns the destination pointer.",
+      "evidence": [{"kind": "callee", "at": "0x0074d054", "detail": "Stores fcos(length) at param_1[3]; FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c on fsin decides sin/len scale versus an xyz copy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074d37d",
+      "size": 163,
+      "name": "Vec4NormalizeOrCopy_ScaleW_DAT_007ff9d8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes a four-float vector into the destination, writing the scaled w into param_1[3]; FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c skips the scale when the squared length is already near 1 and then copies, and a length at or below the DAT_00818870 epsilon stores four zeros.",
+      "evidence": [{"kind": "store", "at": "0x0074d37d", "detail": "On the non-unit path stores DAT_007ff9d8/SQRT into xyz and param_1[3], or zeros including w when the squared length is at most DAT_00818870."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074db6c",
+      "size": 140,
+      "name": "Vec2NormalizeOrZero_DAT_007ff9d8_DAT_00818870",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes a two-float vector, storing the scaled y in param_1[1]; FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c returns early when the squared length is already near 1 and the pointers alias, otherwise copies, and a length at or below DAT_00818870 stores two zeros.",
+      "evidence": [{"kind": "store", "at": "0x0074db6c", "detail": "Uses DAT_007ff9d8/SQRT on xy when FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c rejects a unit length, else stores 0,0 if the length is at most DAT_00818870."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074dcea",
+      "size": 127,
+      "name": "Vec2TransformCoord_DivWUnlessNearOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms one vec2 by a 4x4 matrix into xy and, when FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says the computed w is not near 1, divides both stores by w; returns void with no other error path.",
+      "evidence": [{"kind": "store", "at": "0x0074dcea", "detail": "Writes matrix row dot products to param_1[0] and param_1[1], then multiplies both by 1/w only if FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c(w, 1.0) is zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074dd69",
+      "size": 154,
+      "name": "Vec2TransformCoordArray_DivWUnlessNearOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a counted array of vec2s, writing each matrix transform into the strided destination and dividing xy by w when FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says w is not near 1, then returns the destination pointer; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0074dd69", "detail": "Per-element stores of xy plus a reciprocal of the w dot, gated by FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c, with strides param_2 and param_4 and count param_6."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074de03",
+      "size": 159,
+      "name": "Vec3NormalizeOrZero_DAT_007ff9d8_DAT_00818870",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes a vec3 into the destination using DAT_007ff9d8 over the square root; FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c copies the source when the squared length is already near 1, and a length at or below DAT_00818870 stores three zeros and returns.",
+      "evidence": [{"kind": "store", "at": "0x0074de03", "detail": "Stores 0,0,0 when the squared length is at most DAT_00818870; otherwise scales xyz by DAT_007ff9d8/SQRT unless FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c reports a unit length."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074dea2",
+      "size": 190,
+      "name": "Vec3TransformCoord_DivWUnlessNearOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms one vec3 by a 4x4 matrix into xyz and, when FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says w is not near 1, divides all three stores by w; returns void with no separate failure store.",
+      "evidence": [{"kind": "store", "at": "0x0074dea2", "detail": "Writes three row dots including translation, then scales param_1[0..2] by 1/w only if FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c(w, 1.0) returns zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074e68f",
+      "size": 184,
+      "name": "Vec4NormalizeOrCopy_LocalW_DAT_007ff9d8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes a four-float vector through a local scaled copy, storing the scaled fourth component at param_1[3]; FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c copies when the squared length is already near 1, and a length at or below DAT_00818870 stores four zeros and returns.",
+      "evidence": [{"kind": "store", "at": "0x0074e68f", "detail": "Builds local_8 as DAT_007ff9d8/SQRT times the fourth source float, or stores four zeros when the squared length is at most DAT_00818870."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074f5f8",
+      "size": 857,
+      "name": "Vec3TriBezier10_EvalArray_DAT_00802990",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Evaluates a cubic triangular Bezier for each sample, building six offset controls with D3DX_RejectOffsetThenScale_StoreXyz and weighting ten xyz controls by the DAT_00802990 sextic term, then copies param_8 floats to the output; a zero sample count leaves the destination untouched and extra channels past xyz are blended linearly.",
+      "evidence": [{"kind": "callee", "at": "0x0074f5f8", "detail": "Six calls to D3DX_RejectOffsetThenScale_StoreXyz fill controls; local_bc[4] uses DAT_00802990 and the ten weights accumulate into local_1cc before the store to param_4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074ff63",
+      "size": 55,
+      "name": "D3DXPSGP_FillSlotsIfIntelMmxSse",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If CpuId_CheckGenuineIntel succeeds and CpuidVersionInfo_ReturnOneIfMmxSseSse2 is set, calls D3DXPSGP_FillSlotsThrough45; if only CpuidVersionInfo_ReturnOneIfMmxAndSse is set, calls D3DXPSGP_FillSlotsThrough47; otherwise returns without filling slots.",
+      "evidence": [{"kind": "callee", "at": "0x0074ff63", "detail": "Branches on CpuId_CheckGenuineIntel, CpuidVersionInfo_ReturnOneIfMmxSseSse2, and CpuidVersionInfo_ReturnOneIfMmxAndSse to D3DXPSGP_FillSlotsThrough45 or D3DXPSGP_FillSlotsThrough47."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00750cd8",
+      "size": 191,
+      "name": "QuatYawPitchRoll_HalfScale_DAT_00818c10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales three angles by DAT_00818c10 and a fourth lane by DAT_007ffd74, runs Vec4OddEvenPoly_DAT_00877f70 for the sin/cos pair, then stores the four quaternion products with sign xors from DAT_00818c00 and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00750cd8", "detail": "Multiplies the three angles by DAT_00818c10 before Vec4OddEvenPoly_DAT_00877f70 and stores four mixed products into param_1[0..3]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00752eef",
+      "size": 467,
+      "name": "Vec3TransformPosArray_Splat4_Gt12_mask0xf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec3 array to vec4 positions with translation, using Splat16_FourLanes_Idx0_4_8_C for groups of four when the count exceeds 12 and Vec3TransformPos_mask0xf for the remainder, and returns the destination pointer; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x00752eef", "detail": "Count masked by 0xc is processed four-wide after Splat16_FourLanes_Idx0_4_8_C; the tail calls Vec3TransformPos_mask0xf and stores translation terms such as fStack_70."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007530c2",
+      "size": 384,
+      "name": "Vec2TransformArray_Splat4_Gt12_Slot0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec2 array into four-float rows with translation, using Splat16_FourLanes_Idx0_4_8_C when the count exceeds 12 and D3DXPSGP_TailCallSlot0 for the tail, and returns the destination; a zero count performs no store.",
+      "evidence": [{"kind": "callee", "at": "0x007530c2", "detail": "Four-wide path after Splat16_FourLanes_Idx0_4_8_C stores two vec4s per source pair plus translation; remainder calls D3DXPSGP_TailCallSlot0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753242",
+      "size": 348,
+      "name": "Vec2TransformCoordArray_Splat4_Rcp_Gt12_Slot9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec2 array and divides xy by a Newton rcpps of w for groups of four when the count exceeds 12 after Splat16_FourLanes_Idx0_4_8_C, sending the tail through D3DXPSGP_TailCallSlot9, and returns the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "store", "at": "0x00753242", "detail": "rcpps refines the w lane and multiplies the translated xy stores; the count above 12 uses Splat16_FourLanes_Idx0_4_8_C and the tail is D3DXPSGP_TailCallSlot9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075339e",
+      "size": 273,
+      "name": "Vec2TransformNormalArray_Splat4_Gt12_Slot5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec2 array by the upper 2x2 with no translation add, four at a time via Splat16_FourLanes_Idx0_4_8_C when the count exceeds 12 and via D3DXPSGP_TailCallSlot5 for the tail, and returns the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0075339e", "detail": "Stores only two products per vector with no translation addend; bulk path calls Splat16_FourLanes_Idx0_4_8_C and the remainder calls D3DXPSGP_TailCallSlot5, gated by count greater than 12."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007534af",
+      "size": 102,
+      "name": "Vec4TransformArray_Splat4_Gt12_align16_row2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec4 array four-wide after Splat16_FourLanes_Idx0_4_8_C when the count exceeds 12, using all four input lanes and no reciprocal, and finishes the tail with Vec4Transform_align16_row2, returning the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x007534af", "detail": "Four source lanes including the second qword feed the 4x4 product; tail calls Vec4Transform_align16_row2 after the count-above-12 splat loop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075367f",
+      "size": 48,
+      "name": "Vec4TransformArray_StrideLoop_align16_row2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loops a caller-supplied count, advancing source and destination by the strides at ebx+0x14 and ebx+0xc and calling Vec4Transform_align16_row2 with the matrix at ebx+0x18, then returns the saved value at ebp-8; a zero count skips the call.",
+      "evidence": [{"kind": "callee", "at": "0x0075367f", "detail": "The only callee is Vec4Transform_align16_row2, invoked once per remaining count with strides from ebx+0xc and ebx+0x14."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007536af",
+      "size": 102,
+      "name": "Vec3TransformNoTransArray_Splat4_Gt12",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec3 array by a 3x3 matrix with no translation, four at a time via Splat16_FourLanes_Idx0_4_8_C when the count exceeds 12 and via Vec3TransformNoTrans_mask0xf for the tail, storing xyz and returning the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x007536af", "detail": "xyz products omit a translation addend; bulk path calls Splat16_FourLanes_Idx0_4_8_C and the remainder calls Vec3TransformNoTrans_mask0xf when count exceeds 12."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753833",
+      "size": 48,
+      "name": "Vec3TransformNoTransArray_StrideLoop_mask0xf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loops a caller-supplied count, striding source and destination from ebx and calling Vec3TransformNoTrans_mask0xf with the matrix at ebx+0x18, then returns the saved value at ebp-8; a zero count performs no call.",
+      "evidence": [{"kind": "callee", "at": "0x00753833", "detail": "The only callee is Vec3TransformNoTrans_mask0xf inside a countdown that steps ebx+0x14 and ebx+0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753863",
+      "size": 102,
+      "name": "Vec3TransformCoordArray_Splat4_Rcp_Gt12",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec3 array with translation and divides by a Newton rcpps of w, four at a time after Splat16_FourLanes_Idx0_4_8_C when the count exceeds 12, and finishes the tail with Vec3TransformPerspDiv_mask0xf, returning the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x00753863", "detail": "rcpps scales the translated xyz stores; the tail callee is Vec3TransformPerspDiv_mask0xf and the bulk path calls Splat16_FourLanes_Idx0_4_8_C above a count of 12."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753a37",
+      "size": 48,
+      "name": "Vec3TransformPerspDivArray_StrideLoop_mask0xf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loops a caller-supplied count, striding source and destination from ebx and calling Vec3TransformPerspDiv_mask0xf with the matrix at ebx+0x18, then returns the saved value at ebp-8; a zero count performs no call.",
+      "evidence": [{"kind": "callee", "at": "0x00753a37", "detail": "The only callee is Vec3TransformPerspDiv_mask0xf, stepped by ebx+0x14 and ebx+0xc until the countdown at ebp-4 hits zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753c67",
+      "size": 467,
+      "name": "Vec3TransformArray_Splat4_Gt10_D3DXVec3Transform",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec3 array to vec4 with translation, using Splat16_FourLanes_Idx0_4_8_C for groups of four when the count exceeds 10 and D3DXVec3Transform for the remainder, and returns the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x00753c67", "detail": "The four-wide threshold is count greater than 10 via mask 0xfffffffc; the tail callee is D3DXVec3Transform and the bulk path calls Splat16_FourLanes_Idx0_4_8_C."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753e3a",
+      "size": 384,
+      "name": "Vec2TransformArray_Splat4_Gt10_Slot0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec2 array into four-float rows with translation when the count exceeds 10, four at a time after Splat16_FourLanes_Idx0_4_8_C, with D3DXPSGP_TailCallSlot0 on the tail, and returns the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x00753e3a", "detail": "Same vec2-to-vec4 stores as the count-above-12 sibling but the splat mask uses 10; tail is D3DXPSGP_TailCallSlot0 after Splat16_FourLanes_Idx0_4_8_C."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753fba",
+      "size": 348,
+      "name": "Vec2TransformCoordArray_Splat4_Rcp_Gt10_Slot9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec2 array and divides xy by a Newton rcpps of w for groups of four when the count exceeds 10 after Splat16_FourLanes_Idx0_4_8_C, sending the tail through D3DXPSGP_TailCallSlot9, and returns the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "store", "at": "0x00753fba", "detail": "rcpps refines w and scales the xy stores; the four-wide gate is count greater than 10, the splat callee is Splat16_FourLanes_Idx0_4_8_C, and the tail is D3DXPSGP_TailCallSlot9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754116",
+      "size": 273,
+      "name": "Vec2TransformNormalArray_Splat4_Gt10_Slot5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a vec2 array by the upper 2x2 with no translation when the count exceeds 10, four at a time via Splat16_FourLanes_Idx0_4_8_C and via D3DXPSGP_TailCallSlot5 for the tail, and returns the destination; a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x00754116", "detail": "Stores two products with no translation addend; the splat threshold is count greater than 10, the bulk callee is Splat16_FourLanes_Idx0_4_8_C, and the tail is D3DXPSGP_TailCallSlot5."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

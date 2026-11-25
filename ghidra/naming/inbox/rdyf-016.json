@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-016",
+  "functions": [
+    {
+      "addr": "0x006f6960",
+      "size": 158,
+      "name": "luaD_pcall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves nCcalls, the call-info base, allowhook, and the error function, then returns the status from luaD_rawrunprotected; on a non-zero status luaF_close, luaD_seterrorobj, and luaD_SetStackLast_ShrinkCI run and that status is returned, otherwise the old error function is restored and it returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f6960",
+          "detail": "luaD_rawrunprotected then, only if status is non-zero, luaF_close, luaD_seterrorobj, and luaD_SetStackLast_ShrinkCI; stores at +0x5c, +0x2e, +0x31, and +0x14 are saved and restored"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6ff0",
+      "size": 140,
+      "name": "luaC_separateudata",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the userdata list at global+0x14 and either clears the to-finalize bit or, when luaT_gettm at global+0x88 finds a tag method and the metatable flag is clear, unlinks the node onto a side list that is spliced onto global+0x18; it returns void and has no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f6ff0",
+          "detail": "luaT_gettm is the only callee and decides whether the node is unlinked onto the list stored at global+0x18"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7120",
+      "size": 167,
+      "name": "luaC_callGCTm",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the userdata metatable lacks the no-gc flag, copies the tag method from luaT_gettm at global+0x88 onto the stack with the userdata and lets luaD_call run it; if the flag is set or the tag method is absent it returns without calling.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7120",
+          "detail": "luaT_gettm gates a 16-byte copy and a tag-7 userdata slot, then luaD_call(0) advances the top by 0x20"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7590",
+      "size": 375,
+      "name": "luaC_traversetable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Marks the metatable with Lua_GC_MarkLinkGrayByType; if luaT_gettm yields a mode string, _strchr for k and v sets weak bits and links the table, then non-weak array and hash slots are marked. It returns void, and a missing mode marks every slot.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7590",
+          "detail": "luaT_gettm plus _strchr on 0x6b and 0x76 choose the weak lists; Lua_GC_MarkLinkGrayByType marks the remaining collectable slots"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7ab0",
+      "size": 101,
+      "name": "luaC_TraverseThread",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Marks the collectable values at the thread global slots +0x30 and +0x40 with Lua_GC_MarkLinkGrayByType when their type is above 3, then marks the thread stack through Lua_GC_MarkThreadStackShrink, and marks the thread itself unless it is the main thread at global+0x50; it returns void and skips objects whose mark byte already has bits 0x11.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7ab0",
+          "detail": "Lua_GC_MarkLinkGrayByType marks two global slots and maybe the thread; Lua_GC_MarkThreadStackShrink marks the stack"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7d60",
+      "size": 99,
+      "name": "luaV_gettable_CallIndexTm",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the metatable index flag is clear, luaT_gettm supplies TM_INDEX: a function tag calls luaV_callTMres and returns the stack top, any other tag returns the pointer from luaV_gettable, and a missing tag or a set flag returns the nil object.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7d60",
+          "detail": "luaT_gettm result type 6 selects luaV_callTMres, otherwise luaV_gettable, else the nil object"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f8210",
+      "size": 129,
+      "name": "luaV_call_orderTM",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the order tag with luaT_gettmbyobj and returns -1 when that tag is nil or Lua_TValue_EqualTagAndValue says the two tags differ; otherwise luaV_callTMres writes the result and the function returns 1 when the top value is not nil or false and 0 when it is.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f8210",
+          "detail": "luaT_gettmbyobj and Lua_TValue_EqualTagAndValue return -1; luaV_callTMres then the top tag selects 0 or 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f8440",
+      "size": 144,
+      "name": "luaV_get_compTM",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the first metatable flag blocks the event or luaT_gettm finds no tag, returns that tag immediately when both metatables are the same, and otherwise returns the tag only when the second metatable also has it and Lua_TValue_EqualTagAndValue matches, else 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f8440",
+          "detail": "luaT_gettm twice and Lua_TValue_EqualTagAndValue decide the returned tag pointer versus 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f8670",
+      "size": 161,
+      "name": "luaV_call_binTM",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tries luaT_gettmbyobj on both operands and returns 0 unless the tag type is a function; luaV_callTMres then produces a value that is copied back into the original stack slot adjusted for the saved top, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f8670",
+          "detail": "luaT_gettmbyobj must yield type 6 or the function returns 0; luaV_callTMres fills the slot that is stored relative to field +0x1c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9900",
+      "size": 210,
+      "name": "luaG_traceexec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the hook mask is above 4 and the count at +0x38 is 0, reloads it from +0x34 and returns after luaD_callhook(-1); if the line bit is clear it returns, if byte +0x32 is 0 it only calls ldebug_syncCiPcSet32, otherwise luaD_callhook gets the old line when it changes and the current pc is stored.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f9900",
+          "detail": "luaD_callhook handles the count and line paths; ldebug_syncCiPcSet32 is the early return when byte +0x32 is 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa800",
+      "size": 50,
+      "name": "luaH_get",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the nil object when the key type is nil; otherwise it starts at luaH_mainposition and walks the node next link until Lua_TValue_EqualTagAndValue matches, returning that node plus 0x10, or the nil object when the chain ends.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fa800",
+          "detail": "luaH_mainposition starts the chain and Lua_TValue_EqualTagAndValue selects the returned value slot"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa9c0",
+      "size": 55,
+      "name": "luaH_rehash",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills key-count slots with luaH_countLog2IntKeys, takes one plus the size from Lua_luaO_log2, and passes both into Lua_ltable_resize; it returns void and has no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fa9c0",
+          "detail": "luaH_countLog2IntKeys and Lua_luaO_log2 feed Lua_ltable_resize"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007056a0",
+      "size": 139,
+      "name": "FrameScriptObject_Variable_RehashIfChainDeep",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the bucket count at +0x24 is at least 0x1fff or the walked chain never exceeds depth 13; otherwise it zeros the depth, calls FrameScriptObject_Variable_ResetBuckets with twice the size plus 2, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007056a0",
+          "detail": "FrameScriptObject_Variable_ResetBuckets runs only after the chain walk pushes field +0x10 past 13"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070dd50",
+      "size": 18,
+      "name": "ReleaseAndDeleteAtZero_IfSlot0Null",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately unless the first pointer is null and the pointer at +0x10 is set, in which case Fastcall_ReleaseAndDeleteAtZero releases that object and the function returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0070dd50",
+          "detail": "Fastcall_ReleaseAndDeleteAtZero is called only when slot 0 is null and slot 4 is not"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071fe10",
+      "size": 130,
+      "name": "pcre_info",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0xfffffffe when the pattern pointer is null; if the first dword is not the PCRE magic it replaces the header through pcre_copy_flipped_header and returns 0xfffffffc when that fails, otherwise it stores the public option bits when requested and returns the ushort capture count at +0x10, also storing the first-byte field when the flipped-options bit is set.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0071fe10",
+          "detail": "pcre_copy_flipped_header runs only when the magic mismatches; the return is the ushort at header+0x10 or an error code"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072a2f0",
+      "size": 87,
+      "name": "LCD_BstFindField1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless the LCD globals are set, thunk_CEzLcd_HandleIsSet is non-zero, and LCD_SlotIndexIsValid accepts the slot; it then walks the binary tree at DAT_00cf0638 by key and returns the matching node field at index 7, or 0 when the walk ends.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072a2f0",
+          "detail": "thunk_CEzLcd_HandleIsSet and LCD_SlotIndexIsValid gate the tree walk that returns node[7]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b0b0",
+      "size": 149,
+      "name": "LCD_BagSumSoulShardOrItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless thunk_CEzLcd_HandleIsSet and LCD_SlotIndexIsValid pass; if TheActivePlayerGetter matches the unit and the class byte is 9, Bag_C_SumStackField20 sums item 0x1879, otherwise it sums the stored item id, or returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072b0b0",
+          "detail": "TheActivePlayerGetter selects the item id and Bag_C_SumStackField20 returns the stack sum, with 0x1879 used when the class byte is 9"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b150",
+      "size": 191,
+      "name": "LCD_BstFindNodeForClass",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless thunk_CEzLcd_HandleIsSet and LCD_SlotIndexIsValid pass; for class bytes 1, 3, and 4 it returns the tree node whose key is 0x14, for class byte 9 the node whose key is 0x2a, and for any other class or a missing node it returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072b150",
+          "detail": "thunk_CEzLcd_HandleIsSet and LCD_SlotIndexIsValid gate a search of DAT_00cf0638 for key 0x14 or 0x2a based on the class byte"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b270",
+      "size": 51,
+      "name": "LCD_TruncateBagSumIfSlotValid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless the LCD globals are set, thunk_CEzLcd_HandleIsSet is non-zero, and LCD_SlotIndexIsValid accepts the slot; otherwise it returns the value from Bag_C_TruncateSumFieldA0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072b270",
+          "detail": "Bag_C_TruncateSumFieldA0 supplies the return only after thunk_CEzLcd_HandleIsSet and LCD_SlotIndexIsValid succeed"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b480",
+      "size": 65,
+      "name": "LCD_SetKindIfChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without stores unless thunk_CEzLcd_HandleIsSet and LCD_SlotIndexIsValid pass and the kind differs from the current one; it then saves the old kind, stores the new kind, and LCD_SwapKindAndStore70 applies it.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072b480",
+          "detail": "LCD_SwapKindAndStore70 runs only after the handle and slot checks and a kind change, which also stores the previous kind"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d1f0",
+      "size": 132,
+      "name": "LCD_SyncButtonsFromInvoke",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when CEzLcd_HandleIsSet is 0; otherwise ClsidServerBinary_InvokeSlot8 fills a button mask, a non-zero result is passed to LCD_OnCodeCallVtable, and if the mask differs from field +0xd8 four LCD_SyncBitSlotToMask calls update bits 1, 2, 4, and 8 and the mask is stored.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072d1f0",
+          "detail": "ClsidServerBinary_InvokeSlot8 produces the mask that LCD_OnCodeCallVtable and LCD_SyncBitSlotToMask consume before the store at +0xd8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d950",
+      "size": 46,
+      "name": "LCD_ReleaseGfxAndLastClsid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Releases the framebuffer through thunk_LCDGfx_ReleaseFramebuffer, drops the virtual handles with LCD_CallVirt84And88, and if the shared count is positive decrements it and calls ClsidServerBinary_ReleaseAndFree only when the decrement reaches 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072d950",
+          "detail": "thunk_LCDGfx_ReleaseFramebuffer and LCD_CallVirt84And88 always run; ClsidServerBinary_ReleaseAndFree runs only when the interlocked count hits 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072daa0",
+      "size": 14,
+      "name": "thunk_thunk_LCDGfx_CopyDibIntoBuffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards to thunk_LCDGfx_CopyDibIntoBuffer and returns; that callee is the only effect and there is no error branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072daa0",
+          "detail": "single call to thunk_LCDGfx_CopyDibIntoBuffer"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072dd40",
+      "size": 83,
+      "name": "LCDWidget_CtorGfxVtable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the widget list node with LCDWidget_InitListNode, installs the graphics vtable with LCDGfx_ZeroAndSetVtable, zeros fields +0x64, +0x68, and +0x6c, stores the widget vtable, and returns the object; the exception frame is unwound on the failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072dd40",
+          "detail": "LCDWidget_InitListNode then LCDGfx_ZeroAndSetVtable, followed by zero stores and the vtable store"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072de30",
+      "size": 104,
+      "name": "LCD_OpenG15Framebuffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If LCDWidget_ReturnZero is negative, virtual slot 8 runs and that status is returned; otherwise origin and size 160 by 43 are set, and a failed LCDGfx_CreateFramebuffer returns after slot 8, while success calls LCD_StoreTickCountLimit(-1) and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072de30",
+          "detail": "LCDWidget_ReturnZero and LCDGfx_CreateFramebuffer are the failure returns; LCD_StoreTickCountLimit runs only on success"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

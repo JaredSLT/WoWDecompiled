@@ -1,0 +1,33 @@
+
+void __thiscall Buf_SetSizeReallocField8Align10(uint *param_1,uint param_2)
+
+{
+  uint uVar1;
+  uint uVar2;
+  
+  uVar1 = param_1[2];
+  *param_1 = param_2;
+  uVar2 = SMem3_ReallocCopyZeroTail(uVar1,param_2,s__D_0083513c,0xfffffffe,0x10);
+  param_1[2] = uVar2;
+  if (uVar2 == 0) {
+    uVar2 = SMem3_AllocThenZeroIfFlag8(param_2,s__D_0083513c,0xfffffffe,0);
+    param_1[2] = uVar2;
+    if (uVar1 != 0) {
+      if (param_1[1] <= param_2) {
+        param_2 = param_1[1];
+      }
+      uVar2 = 0;
+      if (param_2 != 0) {
+        do {
+          if ((undefined1 *)(param_1[2] + uVar2) != (undefined1 *)0x0) {
+            *(undefined1 *)(param_1[2] + uVar2) = *(undefined1 *)(uVar2 + uVar1);
+          }
+          uVar2 = uVar2 + 1;
+        } while (uVar2 < param_2);
+      }
+      SMem3_FreeLockedAlways1(uVar1,s__D_0083513c,0xfffffffe,0);
+    }
+  }
+  return;
+}
+

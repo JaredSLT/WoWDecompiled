@@ -1,0 +1,237 @@
+{
+  "batch": "wave5-05",
+  "functions": [
+    {
+      "addr": "0x007b8360",
+      "size": 19,
+      "name": "CRibbonVertex_Clear",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Zeroes the five dwords of one ribbon simulation vertex and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007b8360",
+          "detail": "Stores 0 through the five dwords at the vertex pointer, matching the 0x14-byte CRibbonVertex slots the sole caller constructs."
+        },
+        {
+          "kind": "wiki",
+          "at": "formats-more.md",
+          "detail": "A ribbon emitter keeps simulation records of 0x14 bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b83e0",
+      "size": 226,
+      "name": "RibbonEdgeAge_Reserve",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Reserves ribbon edge-age slots so capacity covers the count plus the extra argument, rounding up to the chunk when the third argument is nonzero, and returns; 0x00646320 is tried with alignment 0x10, and a null result allocates through 0x006462e0, copies the old dwords, and frees the old block with 0x00646430, or drops the buffer if that allocation fails.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007b83e0",
+          "detail": "Reallocates count times 4 bytes, defaulting the chunk to the high bit below 0x40 or to 0x40, then falls back to a fresh allocation and a dword copy."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007b83e0",
+          "detail": "The sole caller sizes this array to the truncated edge count, and the ribbon step stores each edge age there and retires ages past the lifetime."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b84d0",
+      "size": 232,
+      "name": "CRibbonVertex::Reserve",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Grows CRibbonVertex capacity to the count plus the extra count, rounding up to the chunk when the third argument is nonzero, and returns; 0x00646320 is tried for 0x14-byte elements, and a null result allocates with 0x006462e0, copies five dwords per kept vertex, and frees the old block with 0x00646430, or drops the buffer if that allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCRibbonVertex@@",
+          "detail": "The realloc, the fresh allocation, and the free all pass the CRibbonVertex type string, and each element copied is 0x14 bytes."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007b84d0",
+          "detail": "Below 0xc elements the chunk is the high bit of the count; at 0xc or more the chunk is stored as 0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8710",
+      "size": 49,
+      "name": "CRibbonMat::SetCapacity",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Sets CRibbonMat capacity to the requested count and, unless both the buffer and the count are zero, stores the 8-byte-element realloc from 0x00646320, which frees the buffer when the count is zero, and returns; a failed nonzero realloc stores a null pointer and does not restore the old block.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCRibbonMat@@",
+          "detail": "0x00646320 is called with the CRibbonMat type string and a byte count of the new capacity shifted left by 3."
+        },
+        {
+          "kind": "field",
+          "at": "0x007b8710",
+          "detail": "The capacity dword is replaced before the realloc, and the count dword at +4 is left unchanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9a80",
+      "size": 26,
+      "name": "thunk_TaxiArcLength",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "certain",
+      "summary": "Calls TaxiArcLength with both arguments and returns; TaxiArcLength invokes virtual slot 7 and then 0x004532e0, and this wrapper has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007b9a80",
+          "detail": "The body is one call to TaxiArcLength and a return."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-world.md",
+          "detail": "Taxi arc length is 0x00453360."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9cd0",
+      "size": 19,
+      "name": "M2ParticleSeg_SetLifeFrac",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the low and high life-fraction endpoints at segment +0x54 and +0x58 and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007b9cd0",
+          "detail": "The two arguments are written to +0x54 and +0x58, the pair later scaled into the segment time window."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007b9cd0",
+          "detail": "The M2 particle load passes 0 and the file midpoint, then that midpoint and 1.0, once per life half."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9d40",
+      "size": 13,
+      "name": "M2ParticleSeg_SetCellMode",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the cell-index mode float at segment +0x50 and returns; the sampler treats 1.0 as linear interpolation and any other value as the 0x0073f90a path, and this store has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007b9d40",
+          "detail": "The only write is the argument at +0x50, which the segment sampler compares with 1.0 before choosing the cell fraction."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007b9d40",
+          "detail": "The M2 particle load passes the head-cell mode ushort from the file record converted to float."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9d50",
+      "size": 70,
+      "name": "M2ParticleSeg_SetColor",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the start color, the end color at +0x38, and the unsigned A, R, G, and B byte deltas of end minus start, then returns; it has no callee and no failure path, and a smaller end byte wraps.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007b9d50",
+          "detail": "The first dword is the start color, +0x38 is the end color, and +4 through +0x10 are the four channel differences."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007b9d50",
+          "detail": "The segment sampler adds each delta times the life fraction to the matching start-color byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9da0",
+      "size": 50,
+      "name": "M2ParticleSeg_SetHeadCells",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the head-cell endpoints at +0x3c and +0x40 and the span the camera quad samples, using an inclusive count when the first endpoint is not above the second and a negative count from endpoint plus one otherwise, and returns with no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007b9da0",
+          "detail": "The computed start and count land at +0x14 and +0x18, which the sampler uses as the first texture-cell index."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "Emitter flag bit 2 selects the camera-facing quad, and that builder consumes the first cell index."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9de0",
+      "size": 50,
+      "name": "M2ParticleSeg_SetTailCells",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the tail-cell endpoints at +0x44 and +0x48 and the span the tail quad samples, using an inclusive count when the first endpoint is not above the second and a negative count from endpoint plus one otherwise, and returns with no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007b9de0",
+          "detail": "The computed start and count land at +0x1c and +0x20, which the sampler uses as the second texture-cell index."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "Emitter flag bit 3 selects the tail, and that builder consumes the second cell index."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9e20",
+      "size": 28,
+      "name": "M2ParticleSeg_SetSize",
+      "module": "Engine\\Source\\Model2",
+      "confidence": "evidenced",
+      "summary": "Stores the start size at +0x24, the end size at +0x4c, and the end-minus-start delta at +0x28, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007b9e20",
+          "detail": "The two floats are saved and their difference is written at +0x28, which the sampler adds as fraction times delta to the start size."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007b9e20",
+          "detail": "The M2 particle load passes the file size triple as the start-to-mid pair and then the mid-to-end pair."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

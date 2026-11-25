@@ -1,0 +1,266 @@
+{
+  "batch": "lf2-194",
+  "functions": [
+    {
+      "addr": "0x005a8230",
+      "size": 13,
+      "name": "Blp_SetHeaderByteAt0f",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the byte argument at this+0xf, the BLP header byte Blp_HeaderByteAt0f reads, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a8230", "detail": "Writes param_2 to *(byte *)(this + 0xf)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8910",
+      "size": 302,
+      "name": "Blp_PalTo4444_DAT_0085c8c4",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a 256-entry ARGB4444 table from the BGRA palette at this+0x98 and writes one word per index, then ORs 1-bit alpha from DAT_0085c8c4, 4-bit alpha, or the high nibble of 8-bit alpha when this+0xd is 1, 4, or 8; it returns void and any other alpha depth leaves the color word unchanged.",
+      "evidence": [
+        {"kind": "stores", "at": "0x005a8910", "detail": "Packs (R&0xf0)<<4 | (G&0xf0) | (B>>4) and ORs alpha selected by the byte at +0xd using DAT_0085c8c4 for depth 1."},
+        {"kind": "field", "at": "formats.md", "detail": "Device format 4 is ARGB4444; the in-memory BLP palette starts at +0x98 and alpha depth is the file byte at object +0xd."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8a40",
+      "size": 308,
+      "name": "Blp_PalTo1555_Field0d",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a 256-entry ARGB1555 table from the BGRA palette at this+0x98 and writes one word per index, then ORs one alpha bit from a 1-bit, 4-bit, or 8-bit plane when this+0xd is 1, 4, or 8; it returns void and any other alpha depth leaves the color word unchanged.",
+      "evidence": [
+        {"kind": "stores", "at": "0x005a8a40", "detail": "Packs 5-bit R, G, and B from the palette at +0x99 and ORs bit 15 from the alpha plane selected by the byte at +0xd."},
+        {"kind": "field", "at": "formats.md", "detail": "ARGB1555 is (A>>7)<<15 | (R>>3)<<10 | (G>>3)<<5 | (B>>3)."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8b80",
+      "size": 127,
+      "name": "Blp_PalTo565_Field98",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a 256-entry RGB565 table from the BGRA palette at this+0x98 and stores one word per source index for the given count, returns void, writes no alpha, and has no error path.",
+      "evidence": [
+        {"kind": "stores", "at": "0x005a8b80", "detail": "Packs (R>>3), (G>>2), and (B>>3) from the palette bytes at +0x98 into each destination word."},
+        {"kind": "field", "at": "formats.md", "detail": "RGB565 is (R>>3)<<11 | (G>>2)<<5 | (B>>3), and the in-memory palette starts at +0x98."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8ea0",
+      "size": 398,
+      "name": "Blp_OrdDither4444_DAT_0085c8f0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Ordered-dithers each palette index through DAT_0085c8f0 into a 4-bit RGB word, then ORs 1-bit alpha from DAT_0085c8c4, 4-bit alpha, or the high nibble of 8-bit alpha when this+0xd is 1, 4, or 8; a zero row count writes nothing and any other alpha depth leaves the color word, and it returns void.",
+      "evidence": [
+        {"kind": "stores", "at": "0x005a8ea0", "detail": "Adds DAT_0085c8f0[(y&3)+(x&3)*4] to each palette channel, shifts right 4, clamps at 15, and packs R<<8 | G<<4 | B before the +0xd alpha OR."},
+        {"kind": "field", "at": "formats.md", "detail": "Ordered dither is a separate no-caller path from Floyd-Steinberg; format 4 is ARGB4444."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9030",
+      "size": 405,
+      "name": "Blp_OrdDither1555_DAT_0085c930",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Ordered-dithers each palette index through DAT_0085c930 into a 5-bit RGB word, then ORs one alpha bit from a 1-bit, 4-bit, or 8-bit plane when this+0xd is 1, 4, or 8; a zero row count writes nothing and any other alpha depth leaves the color word, and it returns void.",
+      "evidence": [
+        {"kind": "stores", "at": "0x005a9030", "detail": "Adds DAT_0085c930[(y&3)+(x&3)*4], shifts right 3, clamps at 31, packs R<<10 | G<<5 | B, then ORs bit 15 from the alpha plane at +0xd."},
+        {"kind": "field", "at": "formats.md", "detail": "Format 3 is ARGB1555; ordered dither is distinct from the Floyd-Steinberg converter."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a91d0",
+      "size": 249,
+      "name": "Blp_OrdDither565_DAT_0085c970",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Ordered-dithers each palette index to RGB565 using DAT_0085c930 for red and blue and DAT_0085c970 for green, stores one word per pixel, returns void, writes no alpha, and writes nothing when the row count is 0.",
+      "evidence": [
+        {"kind": "stores", "at": "0x005a91d0", "detail": "Clamps red and blue to 31 after >>3 and green to 63 after >>2, then packs R<<11 | G<<5 | B from the palette at +0x98."},
+        {"kind": "field", "at": "formats.md", "detail": "Format 5 is RGB565, packed (R>>3)<<11 | (G>>2)<<5 | (B>>3)."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9dc0",
+      "size": 15,
+      "name": "AddSelf_DAT_0080a2d4_into_DAT_00c21cc8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2d4 added to itself into DAT_00c21cc8, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9dc0", "detail": "Writes DAT_0080a2d4 + DAT_0080a2d4 into DAT_00c21cc8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9de0",
+      "size": 19,
+      "name": "Div_DAT_007ff9d8_over_DAT_00c21cc8_into_DAT_00c15c50",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_007ff9d8 divided by DAT_00c21cc8 into DAT_00c15c50, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9de0", "detail": "Writes DAT_007ff9d8 / DAT_00c21cc8 into DAT_00c15c50."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9e10",
+      "size": 11,
+      "name": "Copy_DAT_0080a2ec_into_DAT_00c27d58",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies DAT_0080a2ec into DAT_00c27d58, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9e10", "detail": "Writes DAT_0080a2ec into DAT_00c27d58."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9e30",
+      "size": 15,
+      "name": "AddSelf_DAT_0080a2f0_into_DAT_00c280fc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2f0 added to itself into DAT_00c280fc, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9e30", "detail": "Writes DAT_0080a2f0 + DAT_0080a2f0 into DAT_00c280fc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9e50",
+      "size": 19,
+      "name": "Div_DAT_007ff9d8_over_DAT_00c280fc_into_DAT_00c27d68",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_007ff9d8 divided by DAT_00c280fc into DAT_00c27d68, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9e50", "detail": "Writes DAT_007ff9d8 / DAT_00c280fc into DAT_00c27d68."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9e80",
+      "size": 19,
+      "name": "Mul_DAT_0080a338_into_DAT_00c27d4c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a338 multiplied by itself into DAT_00c27d4c, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9e80", "detail": "Writes DAT_0080a338 * DAT_0080a338 into DAT_00c27d4c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9eb0",
+      "size": 19,
+      "name": "Div_DAT_007ffa24_over_DAT_0080a338_into_DAT_00c27d54",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_007ffa24 divided by DAT_0080a338 into DAT_00c27d54, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9eb0", "detail": "Writes DAT_007ffa24 / DAT_0080a338 into DAT_00c27d54."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9ee0",
+      "size": 19,
+      "name": "Mul_DAT_0080a2f4_into_DAT_00c280f4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2f4 multiplied by itself into DAT_00c280f4, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9ee0", "detail": "Writes DAT_0080a2f4 * DAT_0080a2f4 into DAT_00c280f4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9f10",
+      "size": 19,
+      "name": "Mul_DAT_0080a2f8_into_DAT_00c28108",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2f8 multiplied by itself into DAT_00c28108, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9f10", "detail": "Writes DAT_0080a2f8 * DAT_0080a2f8 into DAT_00c28108."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9f40",
+      "size": 19,
+      "name": "Mul_DAT_0080a2fc_into_DAT_00c27d6c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a2fc multiplied by itself into DAT_00c27d6c, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9f40", "detail": "Writes DAT_0080a2fc * DAT_0080a2fc into DAT_00c27d6c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9f70",
+      "size": 19,
+      "name": "Mul_DAT_0080a300_into_DAT_00c27eb0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a300 multiplied by itself into DAT_00c27eb0, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9f70", "detail": "Writes DAT_0080a300 * DAT_0080a300 into DAT_00c27eb0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9fa0",
+      "size": 19,
+      "name": "Mul_DAT_0080a304_into_DAT_00c28104",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a304 multiplied by itself into DAT_00c28104, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9fa0", "detail": "Writes DAT_0080a304 * DAT_0080a304 into DAT_00c28104."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a9fd0",
+      "size": 19,
+      "name": "Mul_DAT_0080a308_into_DAT_00c27d00",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a308 multiplied by itself into DAT_00c27d00, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005a9fd0", "detail": "Writes DAT_0080a308 * DAT_0080a308 into DAT_00c27d00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005aa000",
+      "size": 19,
+      "name": "Mul_DAT_0080a30c_into_DAT_00c2810c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a30c multiplied by itself into DAT_00c2810c, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005aa000", "detail": "Writes DAT_0080a30c * DAT_0080a30c into DAT_00c2810c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005aa030",
+      "size": 19,
+      "name": "Mul_DAT_0080a310_into_DAT_00c27d5c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a310 multiplied by itself into DAT_00c27d5c, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005aa030", "detail": "Writes DAT_0080a310 * DAT_0080a310 into DAT_00c27d5c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005aa060",
+      "size": 19,
+      "name": "Mul_DAT_0080a314_into_DAT_00c27d74",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a314 multiplied by itself into DAT_00c27d74, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005aa060", "detail": "Writes DAT_0080a314 * DAT_0080a314 into DAT_00c27d74."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005aa090",
+      "size": 19,
+      "name": "Mul_DAT_0080a318_into_DAT_00c27d64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_0080a318 multiplied by itself into DAT_00c27d64, returns void, calls no callee, and has no error path.",
+      "evidence": [{"kind": "stores", "at": "0x005aa090", "detail": "Writes DAT_0080a318 * DAT_0080a318 into DAT_00c27d64."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x005a8cc3", "why": "19-byte listing does not show its own body; the switch it prints is Blp_ConvertPalette at 0x005a8ce0"}
+  ]
+}

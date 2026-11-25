@@ -1,0 +1,810 @@
+{
+  "batch": "wave2-tcp",
+  "functions": [
+    {
+      "addr": "0x00438180",
+      "size": 84,
+      "name": "OsNet::TCPACCEPT::Construct",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Initializes the critical section, stores the TCPLISTEN owner and a closed socket, calls 0x00438240 to post AcceptEx, and returns this; 0x00438240 logs Socket failed or AcceptEx failed and leaves the accept socket closed.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00438180",
+          "detail": "Sole callee of the TCPLISTEN constructor, which allocates these 0x80-byte nodes; 0x00438240 calls socket and AcceptEx on the socket stored at +0x7c."
+        },
+        {
+          "kind": "import",
+          "at": "0x00438180",
+          "detail": "InitializeCriticalSection is called on the section at this+0x20 before 0x00438240."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00438410",
+      "size": 213,
+      "name": "OsNet::TCPLISTEN::Construct",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Stores the listen socket, port, and callback, sets the TCPLISTEN vtable, and links one TCPACCEPT from 0x00438180 per requested slot after 0x006462e0, returning this; a null 0x006462e0 result still links a null slot.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "0x006462e0 allocates each 0x80-byte TCPACCEPT with OsTcp.cpp line 0x599."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00438410",
+          "detail": "0x00438180 constructs each linked node, and the matching destructor frees those nodes with the TCPACCEPT type tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00438a30",
+      "size": 201,
+      "name": "OsTcp_BindListen",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Opens a nonblocking TCP socket, binds the htons port, and listens with backlog 250, returning the socket; socket, bind, or listen failure is logged through 0x00438eb0, the socket is closed, and the function returns -1.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00438a30",
+          "detail": "Ordinal_23 socket(AF_INET, SOCK_STREAM), Ordinal_12 ioctlsocket FIONBIO, Ordinal_9 htons, Ordinal_2 bind, Ordinal_13 listen, and Ordinal_3 closesocket."
+        },
+        {
+          "kind": "string",
+          "at": "Listen failed",
+          "detail": "0x00438eb0 is called with Listen failed after listen fails, Bind failed after bind fails, and Socket failed when socket returns -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00439eb0",
+      "size": 267,
+      "name": "OsTcp_Shutdown",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Frees two loaded libraries, calls WSACleanup, and when the skip flag is clear waits, terminates each worker, frees its NETADDR and thread record, and signals the event; a set skip flag returns after WSACleanup without touching the threads.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00439eb0",
+          "detail": "FreeLibrary, Ordinal_116 WSACleanup, WaitForSingleObject, TerminateThread, CloseHandle, and SetEvent."
+        },
+        {
+          "kind": "string",
+          "at": ".?ATNETADDR@@",
+          "detail": "Each worker's pointer at +0x2c is freed through 0x00646430 with the NETADDR type tag before the node is deleted."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a3a0",
+      "size": 147,
+      "name": "OsNet::OpenTcpConn",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Allocates a TCP connection through 0x006462e0 and constructs it with 0x0043de60 when the completion port at +0x610 is set, otherwise with 0x0043e150, and returns nothing; a null allocation skips the constructor.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "0x006462e0 uses OsTcp.cpp line 0xa13 for the 0x630-byte IOCP object and line 0xa1d for the 0x650-byte object."
+        },
+        {
+          "kind": "field",
+          "at": "0x0043a3a0",
+          "detail": "The branch is the completion-port handle stored at this+0x610, passed into 0x0043de60."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a440",
+      "size": 58,
+      "name": "OsNet::OpenUdpConn",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x68 bytes through 0x006462e0 and constructs the UDP connection through 0x0043d330, returning nothing; a null allocation skips 0x0043d330.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "0x006462e0 allocates 0x68 bytes with OsTcp.cpp line 0xa34 before 0x0043d330."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043a440",
+          "detail": "The only caller binds a UDP socket with socket, setsockopt SO_BROADCAST, and bind, then passes that socket here."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a480",
+      "size": 131,
+      "name": "OsNet::OpenFileConn",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Allocates a file connection through 0x006462e0 and constructs it with 0x0043eb30 when the completion port at +0x610 is set, otherwise with 0x0043ee60, and returns nothing; a null allocation skips the constructor.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "0x006462e0 uses OsTcp.cpp line 0xa4b for the 0x88-byte IOCP object and line 0xa53 for the 0x90-byte threaded object."
+        },
+        {
+          "kind": "field",
+          "at": "0x0043a480",
+          "detail": "The branch reads the completion-port handle at this+0x610 and passes it to 0x0043eb30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a510",
+      "size": 207,
+      "name": "OsNet::LOOPCONN::OpenPair",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Constructs two loop ends through 0x0043cbb0, stores each in the other's +0x68, optionally copies the initial bytes through 0x0043cfd0, and starts both through 0x0043cdb0; a null 0x006462e0 result skips that end's constructor and is still stored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "Each end is allocated as 0x638 bytes with OsTcp.cpp lines 0xa6a and 0xa70."
+        },
+        {
+          "kind": "field",
+          "at": "0x0043a510",
+          "detail": "Under the critical section at this+0x20 the two objects store each other at +0x68 before 0x0043cdb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a740",
+      "size": 492,
+      "name": "OsNet::AddTcpListen",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Listens through 0x00438a30, associates that socket with the completion port when one is set, constructs a TCPLISTEN through 0x00438410, links it, and returns 1; a zero count, a failed listen, or a failed CreateIoCompletionPort closes the socket and returns 0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043a740",
+          "detail": "CreateIoCompletionPort is called on the listen socket, and Ordinal_3 closes it when that port is not created."
+        },
+        {
+          "kind": "string",
+          "at": "CreateIoCompletionPort failed",
+          "detail": "0x00438eb0 logs CreateIoCompletionPort failed and the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043aa30",
+      "size": 231,
+      "name": "OsNet::EnqueueNetConnect",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Deletes the NETCONNECT through 0x00646430 when its id at +0x1c is zero, and otherwise links it on the queue at +0x554 under the critical section and wakes the net thread with SetEvent, returning nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The zero-id path frees the payload with OsTcp.cpp line 0x37e before 0x00646430 deletes the node."
+        },
+        {
+          "kind": "import",
+          "at": "0x0043aa30",
+          "detail": "The queued path uses EnterCriticalSection, LeaveCriticalSection, InterlockedIncrement, and SetEvent on the handle at this+0x544."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ab20",
+      "size": 502,
+      "name": "OsNet::TcpConnectSocket",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Opens a nonblocking TCP socket and connects to the stored address and port, then queues the NETCONNECT and returns; Socket failed is logged, WSAEWOULDBLOCK leaves the socket queued as in progress, any other connect error closes it, and a missing target deletes the node through 0x00646430.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043ab20",
+          "detail": "Ordinal_23 socket, Ordinal_12 ioctlsocket FIONBIO, Ordinal_9 htons, Ordinal_4 connect, Ordinal_111 WSAGetLastError, and Ordinal_3 closesocket."
+        },
+        {
+          "kind": "string",
+          "at": "Socket failed",
+          "detail": "0x00438eb0 logs Socket failed when socket returns -1, and connect error 0x2733 is treated as would-block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ad20",
+      "size": 253,
+      "name": "OsNet::EnqueueFile",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Closes the file handle and deletes the node through 0x00646430 when the flag at +0x20 is zero, and otherwise links the node on the file queue under the critical section at +0x5f0 and signals the net event, returning nothing.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043ad20",
+          "detail": "CloseHandle is used on the zero-flag path, and SetEvent wakes the handle at this+0x544 after the queue insert."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 deletes the node with the delete tag after freeing the payload at OsTcp.cpp line 0x37e."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043b730",
+      "size": 96,
+      "name": "OsNet::NETCONNECT::Destroy",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Sets the NETCONNECT vtable, frees a nonzero payload through 0x00646430, unlinks the node, and returns nothing; a null payload skips the free and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The payload at +0x14 is freed with OsTcp.cpp line 0x37e, the same cleanup the NETCONNECT deleting path performs before its typed free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043b790",
+      "size": 119,
+      "name": "OsTcp_DnsReq_Destroy",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Frees the hostname through 0x00646430, closes the worker handle, frees the NETADDR, unlinks the request, and returns nothing; a null hostname or NETADDR skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?ATNETADDR@@",
+          "detail": "The pointer at +0x2c is freed through 0x00646430 with the NETADDR type tag."
+        },
+        {
+          "kind": "import",
+          "at": "0x0043b790",
+          "detail": "CloseHandle is called on the thread handle at +0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043bb70",
+      "size": 179,
+      "name": "OsNet::PostNetConnect",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Allocates a NETCONNECT command through 0x006462e0, copies the optional payload, and queues it through 0x0043aa30, returning nothing; a null payload stores empty buffer fields, and a null allocation is still written before the queue call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The command is 0x24 bytes at OsTcp.cpp line 0xcfa and the payload copy uses line 0xcff."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0043bb70",
+          "detail": "0x0043aa30 either deletes the command or links it onto the net queue and signals the thread."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043bc40",
+      "size": 342,
+      "name": "OsNet::TcpConnect",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Posts a NETCONNECT through 0x0043bb70 when the address is zero, and otherwise allocates a connect command, copies the optional payload, and connects it through 0x0043ab20, returning nothing; a null 0x006462e0 result is still passed to 0x0043ab20.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The connect command is allocated as 0x28 bytes with OsTcp.cpp line 0xd2f, and its payload uses line 0xd35."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0043bc40",
+          "detail": "A nonzero address is stored with the port and handed to 0x0043ab20, which calls socket and connect."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c150",
+      "size": 158,
+      "name": "OsNet::OpenFile",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Opens the path with CreateFileA, using overlapped access when a completion port is set, allocates a file command through 0x006462e0, stores the handle, and queues it through 0x0043ad20, returning nothing even when CreateFileA fails.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043c150",
+          "detail": "CreateFileA is called with the path, and the returned handle is stored on the command at +0x1c before 0x0043ad20."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The command allocation is 0x24 bytes at OsTcp.cpp line 0xdf0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c230",
+      "size": 602,
+      "name": "OsTcp_StartDns",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Copies the host, starts a thread named OsTcp_DNS, links the request, and returns 1 after that thread signals its start event; a null host or callback calls 0x0064e850 with 0x57 and returns 0, and a failed thread create frees the NETADDR, logs CreateThread failed, and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OsTcp_DNS",
+          "detail": "0x0064bd20 creates the worker with the thread name OsTcp_DNS."
+        },
+        {
+          "kind": "string",
+          "at": "CreateThread failed",
+          "detail": "0x00438eb0 logs CreateThread failed, 0x00440030 frees the NETADDR, and the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c5c0",
+      "size": 148,
+      "name": "OsNet::LOOPCONN::TakeBuffer",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Returns a recycled loop buffer node when the request is below 0x5b5 and the free list has one, otherwise allocates a node of at least 0x5b4 bytes through 0x006462e0 and returns it; a null allocation stores the size at offset 0x18 of that null result and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "0x006462e0 allocates size plus 0x1c with OsTcp.cpp line 0xe6e and stores the capacity at the node +0x18."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043c5c0",
+          "detail": "The only caller copies queued bytes into the returned node and links it on a loop end."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cbb0",
+      "size": 80,
+      "name": "OsNet::LOOPCONN::Construct",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Initializes the NETCONN base through 0x0043c750 with a closed socket, clears the sibling and buffer list, sets the loop vtable, and returns this; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043cbb0",
+          "detail": "0x0043c750 stores the manager, callback, and address block and initializes the critical section before this vtable is assigned."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043cbb0",
+          "detail": "0x0043a510 constructs two of these objects and stores each in the other's +0x68."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cdb0",
+      "size": 159,
+      "name": "OsNet::LOOPCONN::Start",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0043c9e0 and, when that returns nonzero, moves this end to state 0 through 0x0043c490, links it if the sibling at +0x68 is null, and signals the manager; a zero result from 0x0043c9e0 calls 0x0043c880 with 1 and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043cdb0",
+          "detail": "0x0043c9e0 invokes the connection callback, and 0x0043c880 is the close path taken when that callback returns 0."
+        },
+        {
+          "kind": "import",
+          "at": "0x0043cdb0",
+          "detail": "The success path enters the manager critical section and SetEvent wakes the manager event at +0x544."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d330",
+      "size": 84,
+      "name": "OsNet::NETCONN::ConstructUdp",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Initializes the connection through 0x0043c750, sets the UDP vtable, and on a nonzero 0x0043c9e0 result moves it to state 2 through 0x0043c490 and returns this; a zero callback result closes it through 0x0043c880 with 1 and still returns this.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043d330",
+          "detail": "0x0043c750 stores the bound UDP socket, and the vtable set here is the one whose first method calls recvfrom."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043d330",
+          "detail": "0x0043a440 is the only caller and passes the socket opened as a datagram socket."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d630",
+      "size": 278,
+      "name": "OsNet::NETCONN::DestroyTcp",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Frees every queued OUTPUT through 0x00646430, moves the connection to state 4 through 0x0043c490, unlinks the output list, deletes the critical section, and returns nothing; an empty output list skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUOUTPUT@OsNet@@",
+          "detail": "Each node still linked at +0x70 is freed through 0x00646430 with the OsNet::OUTPUT type tag."
+        },
+        {
+          "kind": "import",
+          "at": "0x0043d630",
+          "detail": "DeleteCriticalSection is called on the section at this+0x44 after the vtable is reset to the NETCONN base."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d750",
+      "size": 147,
+      "name": "OsNet::RetireTcpOutput",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Marks the record state 2 and frees completed OUTPUT nodes through 0x00646430 under the connection lock, then leaves the lock and returns; a node whose state is not 2 is passed to virtual +0x3c and this returns without leaving the lock.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUOUTPUT@OsNet@@",
+          "detail": "Completed nodes are freed through 0x00646430 with the OsNet::OUTPUT type tag after their buffer is released at OsTcp.cpp line 0x174."
+        },
+        {
+          "kind": "import",
+          "at": "0x0043d750",
+          "detail": "EnterCriticalSection and LeaveCriticalSection guard the output list at this+0x70."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d890",
+      "size": 419,
+      "name": "OsNet::AppendTcpOutput",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Copies bytes into the tail OUTPUT when it has room, otherwise allocates an OUTPUT and a buffer of at least 0x5b4 bytes through 0x006462e0, links that node, and returns it; a stalled connection calls virtual +0x24 and returns 0, and a zero length leaves the previous node.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The OUTPUT node is 0x38 bytes at OsTcp.cpp line 0x112a and its buffer is allocated at line 0x112f."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0043d890",
+          "detail": "0x006462e0 provides both the node and the byte buffer, and GetTickCount decides the stall path that returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043de60",
+      "size": 172,
+      "name": "OsNet::NETCONN::ConstructTcpIocp",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Initializes the TCP socket through 0x0043d580, associates it with the completion port, optionally queues bytes through 0x0043da40, and on a nonzero 0x0043c9e0 result moves to state 1 and returns this; a failed CreateIoCompletionPort is logged and closed through 0x0043c880 with 0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043de60",
+          "detail": "CreateIoCompletionPort is called with the socket at this+4 and the port passed in."
+        },
+        {
+          "kind": "string",
+          "at": "CreateIoCompletionPort failed",
+          "detail": "0x00438eb0 logs CreateIoCompletionPort failed and 0x0043c880 closes the connection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e150",
+      "size": 105,
+      "name": "OsNet::NETCONN::ConstructTcp",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Initializes the TCP socket through 0x0043d580, optionally queues bytes through 0x0043da40, and on a nonzero 0x0043c9e0 result moves to state 1 through 0x0043c490 and returns this; a zero callback result closes the connection through 0x0043c880 with 1 and returns this.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043e150",
+          "detail": "0x0043d580 sets SO_KEEPALIVE and nonblocking mode on the socket and assigns the TCP vtable before this overrides it."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043e150",
+          "detail": "0x0043a3a0 calls this only when the manager completion port at +0x610 is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e5d0",
+      "size": 106,
+      "name": "OsNet::OUTPUT::Clear",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Frees the OUTPUT byte buffer through 0x00646430 when both the capacity and the pointer are set, releases the extra record through 0x00659aa0, unlinks the node, and returns nothing; a null buffer or extra record skips that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The buffer at +0x30 is freed with OsTcp.cpp line 0x174, the same line the OUTPUT retirement path uses."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043e5d0",
+          "detail": "The only caller then frees the node with the OsNet::OUTPUT type tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e6d0",
+      "size": 316,
+      "name": "OsNet::CompleteFileOutput",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Marks the record complete and, for each finished OUTPUT, calls 0x0043cab0 and deletes the node, returning after the queue drains; a zero result from 0x0043cab0 calls virtual +0x24 and returns, and a pending head calls virtual +0x28 and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0043e6d0",
+          "detail": "0x0043cab0 receives the OUTPUT buffer, length, and completion fields and its zero result aborts the walk."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Each completed node is freed through 0x00646430 with the delete tag after its buffer is released at OsTcp.cpp line 0x174."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e8f0",
+      "size": 177,
+      "name": "OsNet::EnqueueFileOutput",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Allocates a 0x38-byte OUTPUT through 0x006462e0, stores the caller buffer and lengths, links it at +0x74, and returns nothing; a null allocation is still written and linked.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "0x006462e0 allocates 0x38 bytes with OsTcp.cpp line 0x137b, the OUTPUT node size."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043e8f0",
+          "detail": "The only caller rejects a closed handle and then passes the linked node to virtual +0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ea10",
+      "size": 282,
+      "name": "OsNet::EnqueueInput",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "evidenced",
+      "summary": "Allocates a 0x2c-byte input node through 0x006462e0, links it, calls virtual +0x14 and virtual +0x2c, and returns 1; when the handle at +0x6c is -1 it frees the node through 0x00646430 and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The node is allocated as 0x2c bytes with OsTcp.cpp line 0x13a8."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The closed-handle path frees the node through 0x00646430 with the delete tag and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043eb30",
+      "size": 163,
+      "name": "OsNet::NETCONN::ConstructFileIocp",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Initializes the file connection through 0x0043e3e0, associates its handle with the completion port, and on success moves to state 3 through 0x0043c490 and returns this; a failed CreateIoCompletionPort is logged, the handle is closed, and 0x0043c880 closes the connection.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043eb30",
+          "detail": "CreateIoCompletionPort is called with the handle at this+0x6c, and CloseHandle runs on failure."
+        },
+        {
+          "kind": "string",
+          "at": "CreateIoCompletionPort failed",
+          "detail": "0x00438eb0 logs CreateIoCompletionPort failed before 0x0043c9a0 and 0x0043c880."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ee60",
+      "size": 177,
+      "name": "OsNet::NETCONN::ConstructFileThread",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Initializes the file connection through 0x0043e3e0, creates an event and a worker through 0x0064bd20, and on success moves to state 3 through 0x0043c490 and returns this; a failed event or thread is logged as CreateThread failed and closed through 0x0043c880 with 0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043ee60",
+          "detail": "CreateEventA stores the wake event at this+0x8c before 0x0064bd20 creates the worker."
+        },
+        {
+          "kind": "string",
+          "at": "CreateThread failed",
+          "detail": "0x00438eb0 logs CreateThread failed and 0x0043c880 is called with 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f6a0",
+      "size": 60,
+      "name": "OsNet::OUTPUT::Unlink",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "structural",
+      "summary": "Unlinks this OUTPUT node from its doubly linked list and clears both link fields, returning nothing; a null or sentinel link skips the splice.",
+      "evidence": [
+        {
+          "kind": "caller",
+          "at": "0x0043f6a0",
+          "detail": "Both callers free the node with the OsNet::OUTPUT type tag immediately after this unlink."
+        },
+        {
+          "kind": "field",
+          "at": "0x0043f6a0",
+          "detail": "The link pair at this+0 and this+4 is spliced out and then stored as zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ffe0",
+      "size": 60,
+      "name": "OsTcp_DnsReq_Unlink",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "structural",
+      "summary": "Unlinks this DNS request from its doubly linked list and clears both link fields, returning nothing; a null or sentinel link skips the splice.",
+      "evidence": [
+        {
+          "kind": "caller",
+          "at": "0x0043ffe0",
+          "detail": "0x0043c230 calls this on the OsTcp_DNS request after freeing its NETADDR and before deleting the request."
+        },
+        {
+          "kind": "field",
+          "at": "0x0043ffe0",
+          "detail": "The link pair at this+0 and this+4 is spliced out and then stored as zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00440020",
+      "size": 16,
+      "name": "OsTcp_DnsReq_ClearAddr",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "structural",
+      "summary": "Zeroes the four dwords of the address holder at this and returns this; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "caller",
+          "at": "0x00440020",
+          "detail": "0x0043c230 calls this on the DNS request at +0x24, and 0x00440030 later frees the NETADDR pointer kept in that holder."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00440030",
+      "size": 23,
+      "name": "NETADDR::Free",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Frees the NETADDR pointer at this+8 through 0x00646430 and returns nothing; a null pointer returns without calling 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?ATNETADDR@@",
+          "detail": "0x00646430 is called with the NETADDR type tag and line 0xfffffffe only when the pointer at +8 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00440ab0",
+      "size": 41,
+      "name": "OsNet::OUTPUT::LinkPtr",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "structural",
+      "summary": "Returns the OUTPUT list link adjusted by the node offset, or the sentinel with its low bit cleared when the link is empty; a negative offset is replaced with the node base before the add.",
+      "evidence": [
+        {
+          "kind": "caller",
+          "at": "0x00440ab0",
+          "detail": "0x0043d630 and 0x0043e6d0 pass -1 and use the result to splice an OsNet::OUTPUT node out of its list."
+        },
+        {
+          "kind": "field",
+          "at": "0x00440ab0",
+          "detail": "The value at this+4 is the link, and bit 0 marks the sentinel that is returned masked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004414c0",
+      "size": 151,
+      "name": "OsNet::NETCONNECT::Delete",
+      "module": "ENGINE\\SOURCE\\OS\\W32",
+      "confidence": "certain",
+      "summary": "Unlinks the next NETCONNECT, frees the node's payload, deletes the node through 0x00646430, and returns that next link; a null payload skips the payload free and an empty list returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETCONNECT@OsNet@@",
+          "detail": "The node is freed through 0x00646430 with the OsNet::NETCONNECT type tag after its payload is released."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\OS\\W32\\OsTcp.cpp",
+          "detail": "The payload at +0x14 is freed with OsTcp.cpp line 0x37e before the typed delete."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

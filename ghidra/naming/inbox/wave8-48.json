@@ -1,0 +1,322 @@
+{
+  "batch": "wave8-48",
+  "functions": [
+    {
+      "addr": "0x0055d530",
+      "size": 534,
+      "name": "NPCText_GetOrQuery",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the NPC-text payload at node plus 0x18 when the valid byte at plus 0x15c is set; a miss with a callback inserts the id, queues a 0x20 DBCACHECALLBACK, and returns 0 after TheSendFanIn, while a zero id, a null callback, or a duplicate pending callback returns 0 with no send, and any other invalid hit queues a callback and returns 0 without TheSendFanIn.",
+      "evidence": [
+        {"kind": "call", "at": "0x0055d530", "detail": "A valid node returns puVar2 plus 6; the miss path allocates 0x20 bytes, writes the opcode at cache plus 0x30 and the id through FUN_00418190, and calls TheSendFanIn."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "NPC text stores the valid byte at plus 0x15c and the callback list at plus 0x168, and its chain step is 0x0055d100."},
+        {"kind": "wiki", "at": "databases.md", "detail": "NPC text is the 320-byte npccache record, so the key copy sits at plus 0x158 and the callback list at plus 0x168."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055dcb0",
+      "size": 185,
+      "name": "NPCText_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the NPC-text LRU and frees every DBCACHECALLBACK at node plus 0x168 through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x16d is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x0055dcb0", "detail": "The dispatching byte at plus 0x16d gates a walk of the list at plus 0x168, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The NPC-text fill sets byte 1 at plus 0x16d and uses the callback list at plus 0x168."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055f990",
+      "size": 185,
+      "name": "NameCache_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the name-cache LRU and frees every DBCACHECALLBACK at node plus 0x17c through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x181 is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x0055f990", "detail": "The dispatching byte at plus 0x181 gates a walk of the list at plus 0x17c, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The name-cache store sets byte 1 at plus 0x181 and uses the callback list at plus 0x17c on object 0x00c0e228."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005615b0",
+      "size": 185,
+      "name": "GuildCache_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the guild-cache LRU and frees every DBCACHECALLBACK at node plus 0x320 through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x325 is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x005615b0", "detail": "The dispatching byte at plus 0x325 gates a walk of the list at 800, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The guild-cache store sets byte 1 at plus 0x325 and uses the callback list at plus 0x320."},
+        {"kind": "wiki", "at": "databases.md", "detail": "The guild cache record is 0x2f8 bytes, which places that callback list at plus 0x320."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00561d20",
+      "size": 424,
+      "name": "GuildCache_Remove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the guild id and, when the valid byte at plus 0x314 is clear, invokes each callback at plus 0x320 with 0 and returns FUN_0056cc50; a valid record unlinks its hash and LRU links through FUN_00560e00 and returns the cache vtable call, an empty mask returns that mask, and a missing id returns the bucket slot.",
+      "evidence": [
+        {"kind": "call", "at": "0x00561d20", "detail": "A clear byte at plus 0x314 sets plus 0x325, calls each callback with 0, and returns FUN_0056cc50; a set byte unlinks through FUN_00560e00 and calls the vtable."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00561d20 is called with ecx 0x00c0e1ec, the guild cache object, and one path stores byte 1 at plus 0x325."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00563370",
+      "size": 185,
+      "name": "QuestCache_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the quest-cache LRU and frees every DBCACHECALLBACK at node plus 0x1904 through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x1909 is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x00563370", "detail": "The dispatching byte at plus 0x1909 gates a walk of the list at plus 0x1904, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The opcode 0x005d fill sets byte 1 at plus 0x1909 and walks the callback list at plus 0x1904."},
+        {"kind": "wiki", "at": "databases.md", "detail": "questcache.wdb is 6364 bytes, which places that callback list at plus 0x1904."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00564730",
+      "size": 534,
+      "name": "PageText_GetOrQuery",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the page-text payload at node plus 0x18 when the valid byte at plus 0x420 is set; a miss with a callback inserts the id, queues a 0x20 DBCACHECALLBACK, and returns 0 after TheSendFanIn, while a zero id, a null callback, or a duplicate pending callback returns 0 with no send, and any other invalid hit queues a callback and returns 0 without TheSendFanIn.",
+      "evidence": [
+        {"kind": "call", "at": "0x00564730", "detail": "A valid node returns puVar2 plus 6; the miss path allocates 0x20 bytes, writes the opcode at cache plus 0x30 and the id through FUN_00418190, and calls TheSendFanIn."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The 1024-byte page fill stores the valid byte at plus 0x420 and the callback list at plus 0x42c, and its chain step is 0x00564300."},
+        {"kind": "wiki", "at": "databases.md", "detail": "Page text is 1028 bytes, a 1024-byte text buffer plus a next-page id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00564eb0",
+      "size": 185,
+      "name": "PageText_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the page-text LRU and frees every DBCACHECALLBACK at node plus 0x42c through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x431 is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x00564eb0", "detail": "The dispatching byte at plus 0x431 gates a walk of the list at plus 0x42c, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The page-text fill sets byte 1 at plus 0x431 and uses the callback list at plus 0x42c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00566970",
+      "size": 185,
+      "name": "PetNameCache_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the pet-name LRU and frees every DBCACHECALLBACK at node plus 0x80 through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x85 is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x00566970", "detail": "The dispatching byte at plus 0x85 gates a walk of the list at plus 0x80, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The pet-name store sets byte 1 at plus 0x85 and uses the callback list at plus 0x80."},
+        {"kind": "wiki", "at": "databases.md", "detail": "The pet-name record is 0x58 bytes, which places that callback list at plus 0x80."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005685c0",
+      "size": 185,
+      "name": "PetitionCache_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the petition-cache LRU and frees every DBCACHECALLBACK at node plus 0x13f0 through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x13f5 is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x005685c0", "detail": "The dispatching byte at plus 0x13f5 gates a walk of the list at plus 0x13f0, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x01c7 allocates 0x13c8 bytes and calls 0x00567fa0 with the petition cache object 0x00c0e0fc."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Opcode 0x01c6 is the petitioncache.wdb query on object 0x00c0e0fc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056a100",
+      "size": 185,
+      "name": "ItemTextCache_FreePendingCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the item-text LRU and frees every DBCACHECALLBACK at node plus 0x1f68 through FUN_00646430 after FUN_00556df0 unlinks it, without invoking the callback, then returns; a node whose byte at plus 0x1f6d is already 1 is skipped, and an empty list returns immediately.",
+      "evidence": [
+        {"kind": "call", "at": "0x0056a100", "detail": "The dispatching byte at plus 0x1f6d gates a walk of the list at plus 0x1f68, and each node is freed with the DBCACHECALLBACK RTTI."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "0x00569d00 reads a string capped at 0x1f40, sets byte 1 at plus 0x1f6d, and uses the callback list at plus 0x1f68."},
+        {"kind": "wiki", "at": "databases.md", "detail": "Item text is 8000 bytes, which places that callback list at plus 0x1f68."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056cc50",
+      "size": 137,
+      "name": "DBCache_UnlinkNode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks the node hash link at plus 4 and the LRU link at plus 0xc when the hash-next at plus 8 is nonzero, then calls the cache object's first vtable slot with the node and returns; a zero hash-next skips both unlinks and still makes that call.",
+      "evidence": [
+        {"kind": "call", "at": "0x0056cc50", "detail": "A nonzero dword at plus 8 repairs the pairs at plus 4 and plus 0xc, clearing both next pointers, before the vtable call."},
+        {"kind": "wiki", "at": "databases.md", "detail": "A cache node stores hash links at plus 0x4 and plus 0x8 and LRU links at plus 0xc and plus 0x10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00588d10",
+      "size": 35,
+      "name": "ItemSubClass_ClassRow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the ItemSubClass row for a class at most 15 and a subclass below the per-class count at DAT_00c0ea54, from the pointer array at DAT_00c0ea58, and returns 0 when the class is above 15 or the subclass is past that count.",
+      "evidence": [
+        {"kind": "call", "at": "0x00588d10", "detail": "Class above 0xf returns 0, a subclass at or past DAT_00c0ea54 for that class returns 0, and otherwise the indexed pointer is returned."},
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "0x00588bf0 walks ItemSubClass records of stride 0x74 and stores each row pointer beside the 16 class slots at 0x00c0ea54."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005afed0",
+      "size": 110,
+      "name": "AccountData_SaveIfIdle",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the account-data byte at DAT_0085dcfc for the slot is clear, calls FUN_005af6b0(1) twice, runs the callback, calls FUN_005af830 twice, and FUN_005aff40, then returns; a set byte returns without those calls, and this function does not test a file handle.",
+      "evidence": [
+        {"kind": "call", "at": "0x005afed0", "detail": "A zero byte at DAT_0085dcfc plus the index times 0x2c is required before the two FUN_005af6b0 calls, the callback, the two FUN_005af830 calls, and FUN_005aff40."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "Record plus 0xc is the byte at 0x0085dcfc plus the index times 0x2c, and 0x005afbe0 sets it after the 0x020a request."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aff40",
+      "size": 35,
+      "name": "AccountData_ResetSaveTimer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears any SaveTimerHandler through FUN_005aff70, stores the handle from FUN_00401520 at DAT_0085dd08 for that slot, and returns; a 0 from FUN_00401520 stores 0, and there is no separate failure return.",
+      "evidence": [
+        {"kind": "call", "at": "0x005aff40", "detail": "FUN_005aff70 runs first, then the return of FUN_00401520 is stored at DAT_0085dd08 plus the index times 0xb."},
+        {"kind": "wiki", "at": "re8-cache.md", "detail": "The account-data stride is 0x2c, and DAT_0085dd08 is the dword at record plus 0x18."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aff70",
+      "size": 39,
+      "name": "AccountData_ClearSaveTimer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the save-timer handle at DAT_0085dd08 for the slot is nonzero, passes SaveTimerHandler to FUN_00401550 and stores 0; a zero handle returns without that call.",
+      "evidence": [
+        {"kind": "string", "at": "SaveTimerHandler", "detail": "The nonzero handle path passes this name to FUN_00401550 and then stores 0 at the same slot."},
+        {"kind": "call", "at": "0x005aff70", "detail": "A zero dword at DAT_0085dd08 plus the index times 0xb returns before FUN_00401550."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5100",
+      "size": 51,
+      "name": "DynamicObject_C_BindFieldPtrs",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Stores the dynamic-object field-block start at this plus 8 and its end at this plus 0xc through FUN_00613980, sets the view at plus 0x110 to the block plus 0x18 and plus 0x114 to the end plus 0xc from FUN_0047f2b0, and returns; there is no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x005d5100", "detail": "FUN_00613980 stores the two block pointers, plus 0x110 receives the start plus 0x18, and plus 0x114 receives the end plus FUN_0047f2b0 times 4."},
+        {"kind": "wiki", "at": "re7-formats.md", "detail": "Type 6 is the dynamic object, with the field block at plus 0x1a0 for 0x40 bytes ending at plus 0x1e0, and the end pointer adds 0xc."},
+        {"kind": "wiki", "at": "re-combat.md", "detail": "0x0047f2b0 returns 3, which this store adds as 0xc bytes past the block end."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d58c0",
+      "size": 144,
+      "name": "CGDynamicObject_C_HandleAnimEvent",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Dispatches a CGDynamicObject_C animation fourcc: $SND calls FUN_00458870, $SHK calls FUN_004818f0 and FUN_00511d40 three times when the event row exists, and any other fourcc logs through FUN_0044cbd0 and returns; a missing row still plays $SND, and a missing row skips the shake without logging.",
+      "evidence": [
+        {"kind": "assert", "at": "UNKNOWNANIMEVENT|%.4s|CGDynamicObject_C|CGDynamicObject_C::HandleAnimEvent", "detail": "FUN_0044cbd0 logs this format for a fourcc other than 0x444e5324 or 0x4b485324."},
+        {"kind": "call", "at": "0x005d58c0", "detail": "0x444e5324 calls FUN_00458870, and 0x4b485324 calls FUN_004818f0 and FUN_00511d40 three times only when the row pointer is non-null."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5950",
+      "size": 113,
+      "name": "DynamicObject_C_QueueAnim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues animation 0x9e through CommandOpcode when bit 2 at the dynamic object plus 0x190 is set, and otherwise queues animation 0 with the same speed and flags, including when plus 0xdc is zero; both non-bit2 paths are that same call, and there is no failure return.",
+      "evidence": [
+        {"kind": "call", "at": "0x005d5950", "detail": "Bit 2 at plus 400 selects CommandOpcode animation 0x9e, and both remaining arms pass animation 0, speed 0x3f800000, and flags 1, 1."},
+        {"kind": "wiki", "at": "modules/WoW_Source_Object_ObjectClient.md", "detail": "DynamicObject_C_OnAnimZero calls 0x005d5950 to queue animation 0x9e or animation 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6220",
+      "size": 51,
+      "name": "Corpse_C_BindFieldPtrs",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Stores the corpse field-block start at this plus 8 and its end at this plus 0xc through FUN_00613980, sets the view at plus 0x110 to the block plus 0x18 and plus 0x114 to the end plus 0xc from FUN_0047f2b0, and returns; there is no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x005d6220", "detail": "FUN_00613980 stores the two block pointers, plus 0x110 receives the start plus 0x18, and plus 0x114 receives the end plus FUN_0047f2b0 times 4."},
+        {"kind": "wiki", "at": "re7-formats.md", "detail": "Type 7 is the corpse, with the field block at plus 0x2b8 for 0x98 bytes ending at plus 0x350, and the end pointer adds 0xc."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The corpse descriptor clear is plus 0x2b8 for 0x98 bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6540",
+      "size": 101,
+      "name": "Corpse_C_HeightOverZ",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when FUN_00670630 succeeds and the float it writes, minus the float at the second argument plus 8, is strictly greater than the float at 0x0080abfc; a failed query returns 0, and a smaller or equal difference returns 0 in the low byte.",
+      "evidence": [
+        {"kind": "call", "at": "0x005d6540", "detail": "A zero return from FUN_00670630 returns 0; otherwise the written float minus the float at param_2 plus 8 is compared with the global, and only the strict-greater path returns low byte 1."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The dword at 0x0080abfc is float bits 0x3f2aaaab."},
+        {"kind": "wiki", "at": "modules/WoW_Source_Object_ObjectClient.md", "detail": "Corpse_C_Create queues animation 6 or 0x84 from the result of 0x005d6540."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6d60",
+      "size": 125,
+      "name": "Corpse_C_ReloadModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Drops the model at plus 0x2b4 through FUN_005d6e80, clears plus 0xe0 through FUN_005d6ce0 and plus 0x298, clears plus 0x29c through FUN_00476000 when it is set, reloads through virtual plus 0x28, FUN_00707350, and FUN_00613cf0, and FUN_005d6e30 restores the extra model when FUN_005d6e20 sees dynamic-flag bit 0; a zero FUN_00707350 result skips FUN_007103a0, and it returns nothing.",
+      "evidence": [
+        {"kind": "call", "at": "0x005d6d60", "detail": "FUN_005d6e80 and FUN_005d6ce0 run first, plus 0x29c is cleared only when set, and FUN_005d6e30 runs only when FUN_005d6e20 is nonzero."},
+        {"kind": "wiki", "at": "modules/WoW_Source_Object_ObjectClient.md", "detail": "Corpse_C_RebuildModel calls 0x005d6d60 to drop the old component and reload the corpse model."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "CORPSE_FIELD_DYNAMIC_FLAGS is field 0x24, the dword at the corpse view plus 0x78."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6de0",
+      "size": 58,
+      "name": "Corpse_C_OnDynFlagBit0",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When bit 0 of the corpse view at plus 0x78 differs from the argument, calls FUN_005d6e30 to show the extra model if FUN_005d6e20 sees that bit set and otherwise FUN_005d6e80 to remove it; an unchanged bit returns without either call.",
+      "evidence": [
+        {"kind": "call", "at": "0x005d6de0", "detail": "The test is bit 0 of the dword at the view plus 0x78 xor the argument, and a set FUN_005d6e20 result selects FUN_005d6e30 over FUN_005d6e80."},
+        {"kind": "wiki", "at": "modules/WoW_Source_Object_ObjectClient.md", "detail": "Corpse_C_OnDynamicFlags calls 0x005d6de0 when dynamic-flags bit 0 at the view plus 0x78 changes."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "CORPSE_FIELD_DYNAMIC_FLAGS is field 0x24, the dword at the corpse view plus 0x78."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005adc30",
+      "why": "The loop calls FUN_00704160 stepping by 8 until 0x98, but the listing does not show the script string or which object the count selects."
+    }
+  ]
+}

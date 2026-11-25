@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-005",
+  "functions": [
+    {
+      "addr": "0x00430d70",
+      "size": 37,
+      "name": "OsWindow_SetFocusIfSelected",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares the hwnd stored through parent+8 at +4 with OsWindow_SelectHwnd and calls SetFocus on this+0x14 only when they match; it returns nothing, and a mismatch skips SetFocus.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00430d70",
+          "detail": "OsWindow_SelectHwnd is compared with the hwnd at (*(this+8))+4, and SetFocus uses the hwnd at this+0x14 only on equality."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431a50",
+      "size": 34,
+      "name": "EditMask_Return1IfNoMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the mask pointer at +0x2c is null; otherwise it returns the result of EditMask_CharAllowed, and there is no separate error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00431a50",
+          "detail": "A zero dword at this+0x2c returns 1; any other value returns EditMask_CharAllowed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431b30",
+      "size": 118,
+      "name": "DlgCtrl_EditQueryCmdState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For command ids 0, 1, and 3 it returns whether DlgCtrl_EditSelSpan is positive, for 2 whether delayload_GetClipboardData of format 1 is non-null after OpenClipboard, for 4 it returns 1, and for 5 it returns EM_CANUNDO; any other id or a failed OpenClipboard returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00431b30",
+          "detail": "Cases 0, 1, and 3 use DlgCtrl_EditSelSpan, case 2 uses OpenClipboard and GetClipboardData(1), case 5 sends 0xc6, and the default returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431bc0",
+      "size": 182,
+      "name": "DlgCtrl_EditRunCmd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends WM_CUT, WM_COPY, WM_PASTE, WM_CLEAR, or EM_UNDO for command ids 0, 1, 2, 3, and 5, calls DlgCtrl_EditSelectAll for id 4, and returns 1, or returns 0 for any other id without sending a message.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00431bc0",
+          "detail": "Messages 0x300, 0x301, 0x302, 0x303, and 0xc7 go to the hwnd at +0x14, and case 4 is the only call to DlgCtrl_EditSelectAll."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431fb0",
+      "size": 48,
+      "name": "DlgCtrl_ListSetCurSelUnlessBit10000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the flags at +4 have bit 0x10000, SErr_SetCachedError(0x57) runs and this returns; otherwise SendMessageA LB_SETCURSEL applies the index and nothing else changes the result.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00431fb0",
+          "detail": "Bit 0x10000 at this+4 selects SErr_SetCachedError(0x57); the clear path sends 0x186 to the hwnd at +0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431fe0",
+      "size": 40,
+      "name": "DlgCtrl_ListGetCurSelUnlessBit10000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the flags at +4 have bit 0x10000, SErr_SetCachedError(0x57) runs and this returns -1; otherwise it returns the LRESULT of SendMessageA LB_GETCURSEL.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00431fe0",
+          "detail": "Bit 0x10000 at this+4 returns -1 after SErr_SetCachedError(0x57); otherwise message 0x188 is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432010",
+      "size": 50,
+      "name": "DlgCtrl_ListSetSelIfBit10000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the flags at +4 lack bit 0x10000, SErr_SetCachedError(0x57) runs and this returns; otherwise SendMessageA LB_SETSEL applies the select flag and index.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00432010",
+          "detail": "A clear bit 0x10000 at this+4 calls SErr_SetCachedError(0x57); the set bit sends 0x185 with both arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432470",
+      "size": 55,
+      "name": "DlgCtrl_ButtonNotifyUnlessDeterminate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the notify code is 2 and DlgCtrl_ButtonIsDeterminate returns 0, virtual +0x50 is called with 0; NotifySlot18_InvokeOr0 always runs afterward, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00432470",
+          "detail": "param_3 equal to 2 and a zero DlgCtrl_ButtonIsDeterminate result call vtable+0x50 with 0, then NotifySlot18_InvokeOr0 always runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004334a0",
+      "size": 42,
+      "name": "Tvm_EndEditLabelIfEditing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 after SendMessageA TVM_ENDEDITLABELNOW with cancel 1 when Tvm_SendGetEditControl is nonzero, and returns 0 when that callee finds no edit control.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004334a0",
+          "detail": "A nonzero Tvm_SendGetEditControl result sends 0x1116 with wParam 1 and returns 1; otherwise the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433720",
+      "size": 47,
+      "name": "Tvm_HwndIsEditOrSelf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when Tvm_SendGetEditControl is nonzero and equals the argument, and otherwise returns whether the hwnd at +0x14 equals the argument, with no error callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00433720",
+          "detail": "True only when Tvm_SendGetEditControl matches the argument; the fallback compares this+0x14 with that argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004337c0",
+      "size": 40,
+      "name": "OsGuiTree_ReplaceNormalImageList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls OsGuiTree_DestroyImageList, then stores the LRESULT of TVM_SETIMAGELIST with TVSIL_NORMAL at +0x5c; it returns nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004337c0",
+          "detail": "OsGuiTree_DestroyImageList runs first, then message 0x1112 with wParam 0 is stored at this+0x5c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433810",
+      "size": 92,
+      "name": "Tvm_CopyItemTextRectSwapped",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TVM_GETITEMRECT with the text-only flag, then Rect_SwapAdjacentDwordPairs rewrites the rect and the four swapped dwords are stored to the out pointer; it returns nothing and does not test the send.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00433810",
+          "detail": "Message 0x1104 with wParam 1 fills a rect, Rect_SwapAdjacentDwordPairs runs, and four dwords are written through the out pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433c00",
+      "size": 75,
+      "name": "Tvm_LimitEditTextIfCallback",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the callback at +0x68 is set and returns 0; otherwise if the limit at +0x78 is not -1 it sends EM_LIMITTEXT to the hwnd from Tvm_SendGetEditControl, and it returns 1 even when that hwnd is null.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00433c00",
+          "detail": "A zero result from the code pointer at +0x68 returns 0; a limit at +0x78 other than -1 sends 0xc5 to Tvm_SendGetEditControl, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433c50",
+      "size": 40,
+      "name": "Tvm_SetItemTextIfNonEmpty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 after Tvm_SetItemTextA when the string pointer is non-null and the first byte is not zero, and returns 0 without calling that callee otherwise.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00433c50",
+          "detail": "A null or empty string returns 0; any other string is passed to Tvm_SetItemTextA and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433ce0",
+      "size": 61,
+      "name": "Tvm_EditMaskIfControlAndField",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when Tvm_SendGetEditControl is 0 or the pointer at +0x7c is 0; otherwise it returns the result of EditMask_CharAllowed.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00433ce0",
+          "detail": "A zero Tvm_SendGetEditControl or a zero dword at this+0x7c returns 1; the remaining path returns EditMask_CharAllowed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433fa0",
+      "size": 93,
+      "name": "Tvm_RecordFromItemLParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TVM_GETITEMA with mask 4 so the item lParam is the looked-up index, and returns the 0xc-byte record at +0x8c when that index is inside the count at +0x88; otherwise SErr_SetCachedError(0x57) runs and it returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00433fa0",
+          "detail": "The TVITEM mask stored before message 0x110c is 4, and the dword 0x24 bytes later must be in [0, this+0x88) or SErr_SetCachedError(0x57) returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00434af0",
+      "size": 96,
+      "name": "Lvm_SetItemSelFocusState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps a negative or past-end index to -1 using Lvm_SendGetItemCount, then SendMessageA LVM_SETITEMSTATE writes state 3 with mask 3 for a real index or state 0 for -1; it returns nothing and has no error callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00434af0",
+          "detail": "An out-of-range index becomes -1 after Lvm_SendGetItemCount, and message 0x102b uses mask 8, state 3 or 0, and stateMask 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00434b50",
+      "size": 77,
+      "name": "Lvm_IndexOfFocusedItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks indices below the count from Lvm_SendGetItemCount and returns the first whose LVM_GETITEMSTATE with mask 2 is nonzero, or returns -1 when the count is not positive or no item matches.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00434b50",
+          "detail": "Lvm_SendGetItemCount bounds a loop that sends 0x102c with lParam 2 and returns the first nonzero index, else -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435a50",
+      "size": 81,
+      "name": "OsWindow_SetWindowTextFromUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GuildControl_Utf16LenFromUtf8 sizes the conversion, SDir_Utf8ToWide fills the wide buffer, and delayload SetWindowTextW applies it to the hwnd; it returns nothing and does not check those callees for failure.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435a50",
+          "detail": "GuildControl_Utf16LenFromUtf8 and SDir_Utf8ToWide feed the wide buffer passed to the delayload SetWindowTextW pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435b20",
+      "size": 122,
+      "name": "OsWindow_CopyClientOrWindowRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GetWindowInfo fills the window info, the client rect is chosen when the flag is nonzero and otherwise the window rect, Rect_SwapAdjacentDwordPairs rewrites it, and the four swapped values are stored through the out pointer which is returned; a failed GetWindowInfo is not tested.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435b20",
+          "detail": "GetWindowInfo uses cbSize 0x3c, a nonzero third argument selects rcClient over rcWindow, and Rect_SwapAdjacentDwordPairs supplies the four stored dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435f00",
+      "size": 246,
+      "name": "OsWindow_MessageBoxFromUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SDir_Utf8ToWide converts the text and the caption, using a default caption when that pointer is null, after GuildControl_Utf16LenFromUtf8, maps styles 0, 1, 2, and 3 to MessageBox types 0, 1, 4, and 3, and delayload MessageBoxW decides the return: 0 for result 1 or 6, 1 for result 7, and 2 otherwise.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435f00",
+          "detail": "Two SDir_Utf8ToWide conversions feed delayload MessageBoxW, whose result 1 or 6 returns 0, 7 returns 1, and every other result returns 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00436d80",
+      "size": 35,
+      "name": "SErr_TlsGetOrCachedError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer from TlsGetValue when GetLastError is 0, and when GetLastError is nonzero SErr_SetCachedError(0x57) runs and this returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00436d80",
+          "detail": "TlsGetValue is returned only when GetLastError is 0; any other last-error calls SErr_SetCachedError(0x57) and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00438810",
+      "size": 41,
+      "name": "InvokeCodePtr_Zero32AtField1C",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes a 32-byte local and passes it with the pointer at +0x1c to InvokeCodePtrWithField10, which is the only callee; it returns nothing and does not test that call.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00438810",
+          "detail": "Eight dwords are stored as zero, then InvokeCodePtrWithField10 receives the pointer at this+0x1c and that buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00438860",
+      "size": 94,
+      "name": "InvokeCodePtr_InetThenCloseSock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores family 2, Ordinal_9 of the short at +0x20, and the dword at +0x1c into a zeroed 32-byte buffer, passes that buffer and the pointer at +0x24 to InvokeCodePtrWithField10, then if +4 is not -1 calls Ordinal_3 and stores -1; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00438860",
+          "detail": "The buffer starts with word 2, Ordinal_9 of the short at +0x20, and the dword at +0x1c, and a field at +4 other than -1 is passed to Ordinal_3 then stored as -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00438980",
+      "size": 41,
+      "name": "InvokeCodePtr_Zero32AtField20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes a 32-byte local and passes it with the pointer at +0x20 to InvokeCodePtrWithField10, which is the only callee; it returns nothing and does not test that call.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00438980",
+          "detail": "Eight dwords are stored as zero, then InvokeCodePtrWithField10 receives the pointer at this+0x20 and that buffer."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

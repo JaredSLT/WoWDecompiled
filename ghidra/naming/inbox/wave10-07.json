@@ -1,0 +1,398 @@
+{
+  "batch": "wave10-07",
+  "functions": [
+    {
+      "addr": "0x00495a00",
+      "size": 40,
+      "name": "MinimapFrame_New",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates 0x344 bytes through 0x006462e0 using MinimapFrame.h line 0x1b and, when that pointer is nonzero, returns the frame 0x004edbc0 constructs; a null allocation returns 0 and does not construct.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MinimapFrame.h",
+          "detail": "0x006462e0 is called with size 0x344 and this header at line 0x1b."
+        },
+        {
+          "kind": "call",
+          "at": "0x00495a00",
+          "detail": "A nonzero allocation is passed to 0x004edbc0 and that result is returned; a null allocation returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9f40",
+      "size": 62,
+      "name": "MeetingStoneInfo_QueryInfo",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Frees the tooltip string at 0x00b7203c when it is set, duplicates the string from 0x00703bf0 through 0x0064a620, then calls 0x004ca1c0 which sends CMSG_MEETINGSTONE_INFO opcode 0x296, and returns; a null old string skips the free.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MeetingStoneInfo.cpp",
+          "detail": "The free uses this file at line 0x26 and the duplicate uses line 0x27."
+        },
+        {
+          "kind": "call",
+          "at": "0x004c9f40",
+          "detail": "0x00646430 frees a nonzero 0x00b7203c, 0x0064a620 stores the replacement, and 0x004ca1c0 writes opcode 0x296."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_MEETINGSTONE_INFO is opcode 0x0296, empty, and is sent on enter world."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9f80",
+      "size": 35,
+      "name": "MeetingStoneInfo_FreeTooltip",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the meeting-stone tooltip string at 0x00b7203c through 0x00646430 and stores 0, then returns; a null pointer skips the free and the global is still cleared.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MeetingStoneInfo.cpp",
+          "detail": "0x00646430 is called with this file at line 0x2f when 0x00b7203c is nonzero."
+        },
+        {
+          "kind": "call",
+          "at": "0x004c9f80",
+          "detail": "The only store after the free is 0 into 0x00b7203c, which 0x004c9f40 and MEETINGSTONE_TOOLTIP also own."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ca251",
+      "size": 339,
+      "name": "MeetingStoneInfo_OnSetQueue",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Reads an area id through 0x00418e30 and a status byte through TheByteReader, stores the area at 0x00b72038, posts statuses 0 through 4 through 0x00496720, then calls MEETINGSTONE_TOOLTIP and 0x00703e50 and returns 1; any other status skips the post and still returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "UNKNOWN",
+          "detail": "This status handler references UNKNOWN, and the area id it stores is the index MEETINGSTONE_TOOLTIP formats."
+        },
+        {
+          "kind": "call",
+          "at": "0x004ca251",
+          "detail": "The dword read is stored at 0x00b72038, the same area index MEETINGSTONE_TOOLTIP formats, and every path ends in that call plus 0x00703e50 and returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "SMSG_MEETINGSTONE_SETQUEUE is an area id and a status byte: 0 left, 1 joined, 2 member left, 3 member removed, 4 looking, 5 none."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7c70",
+      "size": 494,
+      "name": "PartyFrame_InitLfgState",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears the four party guids at 0x00bc6f48, allocates fifty 0xc4-byte LFG result objects through 0x006462e0, and groups LfgDungeons row ids by the type dword at plus 0x30, forcing type 3 to 20 entries, then returns; a failed allocation stores null and does not stop the grouping.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PartyFrame.cpp",
+          "detail": "Each of the fifty result objects is allocated with this file at line 0x55 and size 0xc4, and GetLFGResults later indexes that array."
+        },
+        {
+          "kind": "call",
+          "at": "0x004e7c70",
+          "detail": "Rows of stride 0x38 at 0x00c0db2c are bucketed by the dword at plus 0x30 into the six arrays GetLFGTypeEntries reads, and type 3 is resized to 0x14."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "The installed LfgDungeons.dbc columns include a type id, which is the bucket index GetLFGTypeEntries selects."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e81d0",
+      "size": 116,
+      "name": "PartyFrame_GetPartyPetGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the partypet guid for a party index after 0x00467d00 succeeds: TheTypedLookup of that slot yields the guid at the unit plus 0x110, or the cached guid at the member record plus 0x80 when flag bit 0 is set; a failed gate or a missing pet returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PartyFrame.cpp",
+          "detail": "The slot guid is the pair at 0x00bc6f48 and the fallback guid is 0x80 bytes into the 0x148-byte member record."
+        },
+        {
+          "kind": "call",
+          "at": "0x004e81d0",
+          "detail": "The unit-token resolver calls this for the partypet token and calls 0x004e81a0 for the party token."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui.md",
+          "detail": "Script unit tokens include party and partypet."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e82d0",
+      "size": 437,
+      "name": "PartyFrame_StoreMember",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores a party guid in the first empty of the four slots at 0x00bc6f48, copies or zeroes the 0x148-byte member record, and when the unit lookup misses and no record was passed sends CMSG_REQUEST_PARTY_MEMBER_STATS opcode 0x27F through 0x00418190 and TheSendFanIn; a zero guid or a full list returns without storing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PartyFrame.cpp",
+          "detail": "SMSG_GROUP_LIST calls this once per kept member, and the stored blob is 0x52 dwords."
+        },
+        {
+          "kind": "call",
+          "at": "0x004e82d0",
+          "detail": "A missing unit with a null record builds opcode 0x27F, writes the guid through 0x00418370, and sends it with TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_REQUEST_PARTY_MEMBER_STATS is opcode 0x027F and its body is a guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e84a0",
+      "size": 302,
+      "name": "PartyFrame_ClearMembers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Clears the four party guids at 0x00bc6f48 and the leader pair at 0x00bc75f8, and when the argument is nonzero calls 0x00493910 for a missing unit or pet and 0x00703e50 after the loop; a zero argument still clears the slots and skips those two calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PartyFrame.cpp",
+          "detail": "Each nonempty slot is looked up, released, and then both guid dwords are stored as 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_GROUP_UNINVITE is opcode 0x0077 and empty."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The opcode 0x77 handler calls 0x004e84a0 with argument 1, and opcode 0x7c does the same after counting the slots."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8fa0",
+      "size": 170,
+      "name": "PartyFrame_IsMemberOrPet",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the guid matches a party member from 0x004e81a0 or that member's pet guid from the same record 0x004e81d0 reads, and returns 0 for an empty guid, a count of 0 from 0x004e86d0, or no match.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PartyFrame.cpp",
+          "detail": "The loop bound is the occupied-slot count from 0x004e86d0, and each step compares the argument with 0x004e81a0 and with the pet guid at 0x00bc7130."
+        },
+        {
+          "kind": "call",
+          "at": "0x004e8fa0",
+          "detail": "SetRaidTarget skips its extra player check when this returns 1, and an empty guid returns 0 before the loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eaa90",
+      "size": 629,
+      "name": "MinimapFrame_CollectBlip",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after appending an in-range non-player object to a minimap blip bucket, projecting it through 0x004eaa30; TheActivePlayerGetter, the squared radius, stealth bit 2 at display plus 0x213, and a failed tracking test all return 1 without appending.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MinimapFrame.cpp",
+          "detail": "A kept object is stored in the category array grown by 0x004efa00, and 0x004eaa30 writes the minimap offset."
+        },
+        {
+          "kind": "call",
+          "at": "0x004eaa90",
+          "detail": "The active player, a distance past the squared radius, object kinds other than 9, 0x19, and 0x21, and stealth bit 2 return 1 before the append."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eb040",
+      "size": 123,
+      "name": "MinimapFrame_OnUpdate",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Ticks frame animation through 0x0076b2c0, repositions a shown tracking child through 0x004ee100, and stores the float from the player's virtual slot 0x18 into the arrow through 0x004eb8e0; a missed player lookup skips that store and still returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MinimapFrame.cpp",
+          "detail": "0x004818f0 supplies the player guid, TheTypedLookup finds it, and virtual slot 0x18's float is passed to 0x004eb8e0."
+        },
+        {
+          "kind": "call",
+          "at": "0x004eb040",
+          "detail": "0x0076b2c0 always receives the elapsed argument, and 0x004ee100 runs only when the child at plus 0x338 has a nonzero value at plus 0x318 and 0x007103d0 returns nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eb0c0",
+      "size": 1983,
+      "name": "MinimapFrame_UpdateTooltip",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Hit-tests the cursor through 0x0076b320 and, when the blip masks changed, builds the hover string with |cffb0b0b0 on flagged names and sets it through 0x00530380, returning 1; a miss clears the cached masks, hides the label, and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "|cffb0b0b0",
+          "detail": "Flagged blip names are prefixed with this gray color before the name is appended."
+        },
+        {
+          "kind": "call",
+          "at": "0x004eb0c0",
+          "detail": "0x0076b320 returning 0 takes the clear path and returns 0; a hit with unchanged masks returns 1, and a changed hit calls 0x00530380 and shows the label."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004edbc0",
+      "size": 1085,
+      "name": "MinimapFrame_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Constructs the minimap after 0x00769090, installs its vtables, keeps the first instance at 0x00bdcbb8, scales icon constants through scaleY, creates five plus three plus one children of size 0x3dc via 0x0076c8e0, and returns the frame; a null child allocation is stored with no separate failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MinimapFrame.cpp",
+          "detail": "Each child is allocated with this file at lines 0x590, 0x59e, and 0x5aa and size 0x3dc, then constructed by 0x0076c8e0."
+        },
+        {
+          "kind": "call",
+          "at": "0x004edbc0",
+          "detail": "0x00769090 runs first, the first object is stored at 0x00bdcbb8, and the function returns its this pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fadb0",
+      "size": 62,
+      "name": "MerchantFrame_CanRepair",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 1 when TheTypedLookup of the open vendor guid finds a unit whose dword at the unit data plus 0x234 has bit 14 set, which the repair-all and repair-cursor paths require before opcode 0x2a8; a missed lookup or a clear bit returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MerchantFrame.cpp",
+          "detail": "The vendor guid is 0x00bddfa0 and 0x00bddfa4, and the tested bit is bit 14 of the dword at the looked-up data plus 0x234."
+        },
+        {
+          "kind": "call",
+          "at": "0x004fadb0",
+          "detail": "0x004fbfe0 sums repair cost and sends opcode 0x2a8 only when this returns 1, and cursor mode 0x11 does the same."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00728560",
+      "size": 119,
+      "name": "Minigame_C_Create",
+      "module": "WoW\\Source\\Minigame",
+      "confidence": "certain",
+      "summary": "When the type is 1, allocates 0x70 bytes through 0x006462e0, stores vtable 0x008126b4, type 1, and the two ids at plus 0x10 and plus 0x14, zeroes the 0x40-byte buffer at plus 0x2a, and returns the object; any other type or a null allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Minigame\\Minigame_C.cpp",
+          "detail": "The allocation uses this file at line 0x22 and size 0x70, and only an incoming type of 1 reaches it."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-ui.md",
+          "detail": "0x00728560 is the minigame constructor: type other than 1 returns 0, and the 0x40 zeroed bytes start at plus 0x2a."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb250",
+      "size": 1015,
+      "name": "NamePlateFrame_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Constructs a nameplate after 0x007786a0 with the border, glow, health bar from 0x007cc340, NAMEPLATE_FONT strings, skull, and raid-icon textures, and returns the object; a failed child allocation stores 0 and the remaining widgets are still created.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Interface\\Tooltips\\Nameplate-Border",
+          "detail": "The border texture is set from this path, and the glow, bar fill, skull, and raid-target paths are set the same way."
+        },
+        {
+          "kind": "string",
+          "at": "NAMEPLATE_FONT",
+          "detail": "Both font strings are created as CSimpleFontString and take the NAMEPLATE_FONT object."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-plate.md",
+          "detail": "0x007cb250 is the nameplate constructor and stores vtable 0x0081de50 and the layout vtable at plus 0x24."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb950",
+      "size": 212,
+      "name": "NamePlateFrame_OnUpdate",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Subtracts the truncated elapsed time from the counter at plus 0x514 and, once it is below 1, sets white or yellow through 0x0077f750, then sets alpha to 255 when the unit guid is the target or there is no target and otherwise 127, and ticks 0x0076b2c0; a failed lookup uses alpha 127.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\NamePlateFrame.cpp",
+          "detail": "The unit guid at plus 0x4e8 is looked up and compared with the target guid at 0x00b4e2d8, and virtual slot 0x28 receives the alpha."
+        },
+        {
+          "kind": "call",
+          "at": "0x007cb950",
+          "detail": "0x0077f750 receives 0xffffffff or 0xffffff00 when the counter drops below 1, and 0x0076b2c0 always receives the elapsed argument."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

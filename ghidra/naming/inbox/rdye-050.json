@@ -1,0 +1,435 @@
+{
+  "batch": "rdye-050",
+  "functions": [
+    {
+      "addr": "0x004ca120",
+      "size": 154,
+      "name": "MeetingStone_SendLeave293",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the party guid at 0x00bc6f48 is set and TheActivePlayerGetter differs from the leader pair at 0x00bc75f8, Player_C_FormatIndexedMessage posts 0x1af and the function returns; otherwise it appends opcode 0x293, TheSendFanIn sends that empty leave, and the buffer is released when its id is not -1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ca120",
+          "detail": "A nonzero pair at 0x00bc6f48 and a player guid different from 0x00bc75f8 calls Player_C_FormatIndexedMessage with 0x1af and returns; the other path appends 0x293 and calls TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_MEETINGSTONE_LEAVE is 0x0293 and is empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ca570",
+      "size": 38,
+      "name": "MeetingStone_PushOneIfAreaSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the Meeting Stone area at 0x00b72038 is nonzero, lua_pushnumber pushes 1.0, otherwise Lua_lua_pushnil pushes nil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ca570",
+          "detail": "DAT_00b72038 nonzero selects lua_pushnumber of 1.0; zero selects Lua_lua_pushnil; both return 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source.md",
+          "detail": "0x00b72038 is the Meeting Stone selection cleared by MeetingStone_ClearIndex."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cacb0",
+      "size": 232,
+      "name": "StableInfo_OnOpcode273",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads one stable-result byte and returns 1: byte 1 posts 0x25 through Player_C_FormatIndexedMessage, bytes 8 and 9 and byte 10 after incrementing 0x00b7224c resend opcode 0x26f and the stable guid through TheSendFanIn when that guid is set, and byte 0xb calls FrameScript_SignalEvent; a zero guid skips the resend.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cacb0",
+          "detail": "Case 1 calls Player_C_FormatIndexedMessage(0x25); case 10 increments DAT_00b7224c and falls into cases 8 and 9, which append 0x26f and the guid at 0x00b72240; case 0xb calls FrameScript_SignalEvent; every path returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x004cacb0 is the opcode 0x273 handler: byte 1 posts 0x25, bytes 8 and 9 and byte 0xa resend 0x26f, and byte 0xb calls FrameScript_SignalEvent."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cae50",
+      "size": 194,
+      "name": "StableInfo_SendGuidOpcode270",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the stable guid at 0x00b72240 is nonzero, PacketSend_ZeroCursorsSetCap256 prepares the store, opcode 0x270 and that guid are appended, TheSendFanIn sends it, and CDataStore::Free300And4000 plus FreeBuffer run when the id is not -1; a zero guid skips the send, and both paths return 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cae50",
+          "detail": "A nonzero guid pair calls PacketSend_ZeroCursorsSetCap256, appends 0x270 and DAT_00b72240, then TheSendFanIn; a zero guid returns 0 with no send."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x270 at 0x004cae50 sends the two uint32 values at 0x00b72240 and 0x00b72244."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cb1d0",
+      "size": 44,
+      "name": "StableInfo_PushPetCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the stabled-pet count at 0x00b72248 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cb1d0",
+          "detail": "lua_pushnumber receives DAT_00b72248 and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The first count byte of opcode 0x26f is stored at 0x00b72248."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cb200",
+      "size": 44,
+      "name": "StableInfo_PushSlotCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the stable-slot count at 0x00b7224c through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cb200",
+          "detail": "lua_pushnumber receives DAT_00b7224c and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "The second count byte of opcode 0x26f is stored at 0x00b7224c, and opcode 0x273 byte 0xa increments that dword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cb3d0",
+      "size": 73,
+      "name": "StableInfo_PushNextSlotField4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Indexes the table at 0x00c0d724 with the slot count at 0x00b7224c plus one and pushes the row dword at plus 4 through lua_pushnumber, or pushes 0 when the index is negative, above 0x00c0d728, or the row is null, then returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cb3d0",
+          "detail": "local_8 is 0 unless DAT_00b7224c+1 is in range of DAT_00c0d728 and the pointer at DAT_00c0d724 is nonzero, in which case it is that row plus 4; lua_pushnumber receives it and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cb810",
+      "size": 94,
+      "name": "StableInfo_PushSelectedPetIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the 0x19-dword stable records at 0x00b720c8 up to the pet count at 0x00b72248 for the selected id at 0x00b72250 and pushes that index plus one through lua_pushnumber, pushing 0 when the id is -1 and -1 when it is missing or the count is 0, then returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cb810",
+          "detail": "DAT_00b72250 of -1 yields 0xffffffff, a matching dword at 0x00b720c8 keeps the index, and a miss yields 0xfffffffe; lua_pushnumber receives that value plus 1 and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x26f writes pet records at 0x00b720c8 with stride 0x64 and stores 0 at 0x00b72250 from 0x004cadc0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cc420",
+      "size": 60,
+      "name": "AuctionHello_OnOpcode255",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the auctioneer guid through GetInt64 and the house id through CDataStore_ReadU32, passes both to AuctionHello_StoreHouseAndResetLists, and returns 1; this function has no failure branch of its own.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cc420",
+          "detail": "GetInt64 fills the guid and CDataStore_ReadU32 reads the next dword, then AuctionHello_StoreHouseAndResetLists is called and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x004cc420 is registered for opcode 0x255 and reads a guid plus one dword into AuctionHello_StoreHouseAndResetLists."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "MSG_AUCTION_HELLO is 0x0255; the server answer is the auctioneer guid and an auction-house uint32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cd680",
+      "size": 153,
+      "name": "AuctionHouse_SendListOwner259",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When 0x00b7263c is set, appends opcode 0x259, the auctioneer guid at 0x00b725f8, and the list-from argument, TheSendFanIn sends it, the flag is cleared and the argument is stored at 0x00b72650, and the buffer is released when its id is not -1; a clear flag returns without a send.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cd680",
+          "detail": "DAT_00b7263c gates appends of 0x259, DAT_00b725f8, and param_1, then TheSendFanIn, a store of 0 into DAT_00b7263c, and a store of param_1 into DAT_00b72650."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_AUCTION_LIST_OWNER_ITEMS is 0x0259: auctioneer guid and a list-from uint32."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "A list-owner result with a second dword of 0 stores 1 at 0x00b7263c and calls 0x004cd680 with the dword at 0x00b72650."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ce170",
+      "size": 65,
+      "name": "AuctionHouse_PushHouseRowPlus8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the house id at 0x00b72600 is in range of 0x00c0dffc and the row at 0x00c0dff8 is nonzero, lua_pushnumber pushes the dword at that row plus 8; otherwise it pushes 0, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ce170",
+          "detail": "A house id from 0 through DAT_00c0dffc with a nonzero row pushes *(row+8); every other case pushes 0 through lua_pushnumber and returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Auction list readers copy the house id from 0x00b72600 onto each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1190",
+      "size": 81,
+      "name": "GuildRoster_PushTotalOrOnline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the roster dword at 0x00b73124 is nonzero or FrameScript_CoerceEnabled returns nonzero, lua_pushnumber pushes the member count at 0x00b73118; otherwise it pushes 0x00b7311c, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d1190",
+          "detail": "FrameScript_CoerceEnabled or a nonzero DAT_00b73124 selects DAT_00b73118; otherwise DAT_00b7311c is pushed, and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x008a stores the guild member count at 0x00b73118, and 0x004d0f70 stores its argument at 0x00b73124."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1e30",
+      "size": 38,
+      "name": "GuildRoster_PushOneIfSelection",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the roster selection at 0x00b73124 is nonzero, lua_pushnumber pushes 1.0, otherwise Lua_lua_pushnil pushes nil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d1e30",
+          "detail": "DAT_00b73124 nonzero selects lua_pushnumber of 1.0; zero selects Lua_lua_pushnil; both return 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004d0f70 stores its ecx argument at 0x00b73124 when that dword differs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1e60",
+      "size": 44,
+      "name": "GuildRoster_PushRightsCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the guild rights count at 0x00b73120 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d1e60",
+          "detail": "lua_pushnumber receives DAT_00b73120 and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x008a stores the rights count at 0x00b73120."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d22e0",
+      "size": 109,
+      "name": "GuildRoster_SendOpcode233",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the rights count at 0x00b73120 is above 5, appends opcode 0x233, TheSendFanIn sends the empty store, and the buffer is released when its id is not -1; a count of 5 or less skips the send, and both paths return 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d22e0",
+          "detail": "The test 5 < DAT_00b73120 gates CDataStore_AppendU32 of 0x233 and TheSendFanIn; the function returns 0 on both paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d35e0",
+      "size": 44,
+      "name": "SkillInfo_PushLineCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the skill-line count at 0x00b731c0 through lua_pushnumber and returns 1; there is no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d35e0",
+          "detail": "lua_pushnumber receives DAT_00b731c0 and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Ui.md",
+          "detail": "SkillInfo_AllocLines resizes the skill-line pointer tables and stores -1 at 0x00b731c8 beside this count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4090",
+      "size": 80,
+      "name": "SkillInfo_PushSelectedIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the skill-line pointers at 0x00b7318c up to the count at 0x00b731c0 for the selected id at 0x00b731c4 and pushes that index plus one through lua_pushnumber, or pushes 0 when the id is 0 or missing, then returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d4090",
+          "detail": "A hit on **(DAT_00b7318c + index*4) equal to DAT_00b731c4 keeps the index; a miss sets 0xffffffff; lua_pushnumber receives that value plus 1 and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4830",
+      "size": 119,
+      "name": "DuelInfo_SendAccepted16c",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends opcode 0x16c and the duel guid at 0x00b73240, TheSendFanIn sends it, and the buffer is released when its id is not -1; the function returns nothing and has no skip path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d4830",
+          "detail": "CDataStore_AppendU32 writes 0x16c, CDataStore_Append8_SendIgnoredGuid writes DAT_00b73240, and TheSendFanIn follows."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_DUEL_ACCEPTED is 0x016c and carries one guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004d4830 writes opcode 0x016c and the guid stored at 0x00b73240."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d48b0",
+      "size": 119,
+      "name": "DuelInfo_SendCancelled16d",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends opcode 0x16d and the duel guid at 0x00b73240, TheSendFanIn sends it, and the buffer is released when its id is not -1; the function returns nothing and has no skip path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d48b0",
+          "detail": "CDataStore_AppendU32 writes 0x16d, CDataStore_Append8_SendIgnoredGuid writes DAT_00b73240, and TheSendFanIn follows."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_DUEL_CANCELLED is 0x016d and carries one guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004d48b0 writes opcode 0x016d and the same guid at 0x00b73240."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004cb3b0",
+      "why": "Listing only calls FrameScript_SignalEvent when the second argument is nonzero; the event id and any store are absent, so the call is not distinguishable."
+    },
+    {
+      "addr": "0x004cba50",
+      "why": "Listing only calls FrameScript_SignalEvent when the second argument is nonzero; the event id and any store are absent, so the call is not distinguishable."
+    },
+    {
+      "addr": "0x004ce2f0",
+      "why": "Listing only calls FrameScript_SignalEvent when the second argument is nonzero; the event id and any store are absent, so the call is not distinguishable."
+    },
+    {
+      "addr": "0x004cf290",
+      "why": "Listing only calls FrameScript_SignalEvent when the second argument is nonzero; the event id and any store are absent, so the call is not distinguishable."
+    },
+    {
+      "addr": "0x004cf2b0",
+      "why": "Listing only calls FrameScript_SignalEvent when the second argument is nonzero; the event id and any store are absent, so the call is not distinguishable."
+    },
+    {
+      "addr": "0x004cf2d0",
+      "why": "Listing only calls FrameScript_SignalEvent when the second argument is nonzero; the event id and any store are absent, so the call is not distinguishable."
+    }
+  ]
+}

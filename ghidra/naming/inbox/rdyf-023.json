@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-023",
+  "functions": [
+    {
+      "addr": "0x00420bd0",
+      "size": 10,
+      "name": "thunk_CloseHandleAndClear_CallRet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CloseHandleAndClear and then returns, so that callee is the only result change, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00420bd0",
+          "detail": "sole call is CloseHandleAndClear and the body returns"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004242f0",
+      "size": 121,
+      "name": "OsWindow_ClampTruncIntoCachedClient",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsWindow_CopyCachedClientRect fills the cached client rect, TheTruncateItCalls supplies both deltas, the outs are clamped inside that rect, the second out is rewritten as bottom minus the clamped value minus top, and it returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004242f0",
+          "detail": "stores clamped truncated point then rewrites the second out from the cached rect"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424d70",
+      "size": 400,
+      "name": "EvtContext_LockedCallbackOnSplicedList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null context or callback makes SErr_SetCachedError(0x57) and returns; otherwise it locks, splices the list at +0x1b8 when the vptr matches, calls the callback, and ExplicitList_SpliceIfSameVptr plus EvtMessage_NextObject relink the nodes before returning.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424d70",
+          "detail": "SErr_SetCachedError on null args; EvtMessage_NextObject and ExplicitList_SpliceIfSameVptr relink under the critical section"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00426380",
+      "size": 20,
+      "name": "CritSec_DeleteThenFreeChunks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_DeleteCriticalSection_8 and then the chunk free with arguments 0, 0, and 1, and returns nothing; there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00426380",
+          "detail": "DeleteCriticalSection then call with (0,0,1) and return"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429740",
+      "size": 59,
+      "name": "STime_UnixToLocalSystemTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null second argument makes SErr_SetCachedError(0x57) and returns; otherwise STime_UnixSecondsToFileTime, STime_FileTimeToLocalFileTime, and STime_FileTimeToSystemTime convert the value and it returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00429740",
+          "detail": "error 0x57 or the three STime conversions in order"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a180",
+      "size": 24,
+      "name": "Crt_ApplyMaskedX87Cw",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_Crt_MapX87ExceptionBits and then Crt_SetX87CwMasked with 0x9001f and 0xfffff, which installs the masked control word, and returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042a180",
+          "detail": "Crt_SetX87CwMasked(0x9001f, 0xfffff) after the x87 map"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042ac70",
+      "size": 83,
+      "name": "OsFile_GetCurrentDirectoryUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null destination makes SErr_SetCachedError(0x57) and returns 0; delayload_GetCurrentDirectoryW fills a wide buffer and a zero result returns 0, otherwise OsFile_WideToUtf8StoreNul stores the directory and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042ac70",
+          "detail": "GetCurrentDirectoryW then OsFile_WideToUtf8StoreNul, or error 0x57"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042aec0",
+      "size": 85,
+      "name": "Reg_SetHkcuKeyDefaultString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "RegCreateKeyExA opens an HKCU key and, only when the status is zero, SStr_Len sizes the bytes and RegSetValueExA writes them as the default REG_SZ before RegCloseKey; a failed create returns without writing.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0042aec0",
+          "detail": "RegCreateKeyExA on HKCU, RegSetValueExA type 1, RegCloseKey"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b0d0",
+      "size": 149,
+      "name": "OsFile_FreeBytesOfDirPrefix",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null path returns 0; otherwise SStr_CopyCapped copies it, SStr_ChrR_KeepLast cuts at the last separator, SDir_Utf8ToWide converts the prefix, and delayload_GetDiskFreeSpaceExW returns the available-byte pair or 0 on failure.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042b0d0",
+          "detail": "directory prefix to wide then GetDiskFreeSpaceExW qword or 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b430",
+      "size": 58,
+      "name": "SStr_CopyAfterLastChr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a leading zero in the destination, then SStr_ChrR either selects the byte after the last match for SStr_CopyCapped or the whole source is copied, and it returns nothing with no separate error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042b430",
+          "detail": "clears dest then SStr_CopyCapped from ChrR+1 or the whole source"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042e590",
+      "size": 59,
+      "name": "OsGui_CtorMenuLabel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros four dwords, SStr_CopyCapped stores the label, CreateMenu stores the menu handle, the flag byte is stored, and the same object is returned even when the menu handle is null.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042e590",
+          "detail": "zeros +0x28..+0x34, copies label to +8, stores CreateMenu at +4"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042e7f0",
+      "size": 63,
+      "name": "OsGui_AppendMarkerAndHotkeyLabel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsGui_FormatHotkeyLabel fills a local label and SStr_AppendCapped appends the marker and that label onto the destination, then it returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042e7f0",
+          "detail": "FormatHotkeyLabel then two SStr_AppendCapped calls"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042fa80",
+      "size": 17,
+      "name": "thunk_OsGui_DispatchPairCallback_Arg0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls OsGui_DispatchPairCallback with 0 and returns, so that callee is the only work, and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042fa80",
+          "detail": "sole call OsGui_DispatchPairCallback(0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430510",
+      "size": 51,
+      "name": "OsWindow_StoreCopiedRectExtent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsWindow_CopyClientOrWindowRect fills a rect and the two outs become bottom minus top and right minus left, then it returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00430510",
+          "detail": "stores height and width from the copied rect"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431970",
+      "size": 29,
+      "name": "DlgCtrl_NotifyIfSelSpanChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "DlgCtrl_EditSelSpan is compared with the dword at +0x34 and, only when they differ, the field is stored and NotifyThis_InvokeOrKeep1(0x13, 0) runs; an equal span returns without notifying.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00431970",
+          "detail": "stores EditSelSpan at +0x34 then notifies code 0x13"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432a50",
+      "size": 22,
+      "name": "Tvm_StoreRecordPlus8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tvm_RecordFromItemLParam selects the record and the second argument is stored at +8, then it returns nothing and does not test the record.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00432a50",
+          "detail": "writes param_2 at record +8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432a70",
+      "size": 19,
+      "name": "Tvm_ReturnRecordPlus8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tvm_RecordFromItemLParam selects the record and the dword at +8 is returned, with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00432a70",
+          "detail": "returns record +8 from Tvm_RecordFromItemLParam"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432b00",
+      "size": 24,
+      "name": "Tvm_StoreRecordPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tvm_RecordFromItemLParam selects the record and the dword at +4 is stored through the out pointer, then it returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00432b00",
+          "detail": "stores record +4 through the out pointer"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004332c0",
+      "size": 37,
+      "name": "Tvm_SetFocusAndEditLabel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsWindow_SetFocusIfSelected runs, then SendMessageA sends 0x110e to the hwnd at +0x14 with the item as lParam, and it returns nothing with no failure test.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x004332c0",
+          "detail": "SendMessageA(hwnd+0x14, 0x110e, 0, item) after SetFocusIfSelected"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004344a0",
+      "size": 10,
+      "name": "NotifyThis_InvokeCode5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NotifyThis_InvokeOrKeep1 with 5 and 0 and returns, so that callee is the only work, and there is no local error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004344a0",
+          "detail": "sole call NotifyThis_InvokeOrKeep1(5, 0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004359f0",
+      "size": 17,
+      "name": "OsGui_ApplySysCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsGui_LoadSysCursorByIndex supplies the cursor and SetCursor applies it when the handle is nonzero; a zero handle returns without setting a cursor.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x004359f0",
+          "detail": "SetCursor only when LoadSysCursorByIndex is nonzero"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435e10",
+      "size": 129,
+      "name": "OsWindow_HitTestCursorOnSelf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Cursor_StoreScreenPos records the point and WindowFromPoint must match the hwnd or it returns 0; when the extra flag is set, OsWindow_CopyClientOrWindowRect must contain the origin or it returns 0, otherwise it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00435e10",
+          "detail": "WindowFromPoint match, optional rect-contains-origin test, returns 0 or 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004361b0",
+      "size": 36,
+      "name": "OsGui_SetClassHCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "OsGui_LoadSysCursorByIndex supplies the cursor and, when it is nonzero, SetClassLongA stores it as class long -0xc on the hwnd at +4; a zero cursor returns without that store.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x004361b0",
+          "detail": "SetClassLongA(hwnd+4, -0xc, cursor) after LoadSysCursorByIndex"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004372e0",
+      "size": 32,
+      "name": "SErr_TlsSetField10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the global slot flag is set, SErr_TlsGetOrCachedError selects the record and the argument is stored at +0x10; a zero flag or a null record returns without storing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004372e0",
+          "detail": "stores the argument at TLS record +0x10"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00437620",
+      "size": 119,
+      "name": "SErr_TlsAdvanceRing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SErr_TlsGetOrCachedError selects the record and, when the global flag and the child at +0x14 are nonzero, it increments +0x10 and +0x401c, writes a 16-byte ring slot, clears +0xc, copies +0x4524, and advances +0x4018 at base plus 0x401; otherwise it returns without writing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00437620",
+          "detail": "ring slot from TLS child +0x14 indexed by the low 10 bits of +0x401c"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

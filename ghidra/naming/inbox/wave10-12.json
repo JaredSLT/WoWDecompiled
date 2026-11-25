@@ -1,0 +1,480 @@
+{
+  "batch": "wave10-12",
+  "functions": [
+    {
+      "addr": "0x004a3840",
+      "size": 255,
+      "name": "PROFANITYCHECK_ClearHash",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Zeros the count at +0x10, unlinks the chain through 0x004a4220, then destroys each stride-0xc bucket node through the virtual at *this when the flag is 0 or unlinks it when the flag is nonzero, and returns nothing; a zero bucket count skips that walk.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a3840",
+          "detail": "0x004a4220 unlinks the main chain and, when the flag is nonzero, each stride-0xc bucket; a zero flag calls the virtual at *this instead."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3aa0",
+      "size": 255,
+      "name": "SPAMCHECK_ClearHash",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Zeros the count at +0x10, unlinks the chain through 0x004a4330, then destroys each stride-0xc bucket node through the virtual at *this when the flag is 0 or unlinks it when the flag is nonzero, and returns nothing; a zero bucket count skips that walk.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a3aa0",
+          "detail": "0x004a4330 unlinks the main chain and, when the flag is nonzero, each stride-0xc bucket; a zero flag calls the virtual at *this instead."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3db0",
+      "size": 57,
+      "name": "ChatChannel_GrowthStep",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the count is below 8, returns the highest power of two at most that count, or 1 when the count is 0; otherwise stores 8 at +0xc and returns 8, and it calls no callee.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a3db0",
+          "detail": "A count of at least 8 is stored at plus 0xc and returned; a smaller count keeps its highest power of two, and 0 returns 1."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a3db0",
+          "detail": "The only caller passes this step into 0x004a3e10, which reallocates the ChatChannel record array."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3df0",
+      "size": 31,
+      "name": "ChatChannel_RoundCapacity",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the count unchanged when it already divides the step, and otherwise returns the next multiple of the step; a zero step is not handled and there is no callee.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a3df0",
+          "detail": "A nonzero remainder is replaced by the step minus that remainder, added to the count."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a3df0",
+          "detail": "The ChatChannel grow passes the count and the step from 0x004a3db0, and the result is the capacity given to 0x004a3e10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3e10",
+      "size": 420,
+      "name": "ChatChannel::SetCapacity",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, freeing surplus pending-user nodes through 0x004a4040 and unlinking them through 0x004a3fc0, then reallocating that many 0xa0-byte ChatChannel records through 0x00646320, or through 0x006462e0 when that returns 0, copying kept records and freeing the old block through 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUChatChannel@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the ChatChannel tag, and each record is 0xa0 bytes."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGUSERLIST@@",
+          "detail": "Copied records reset the pending-user sentinel, and each old pending node is freed with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3fc0",
+      "size": 128,
+      "name": "PENDINGUSERLIST_UnlinkAll",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node while the link at +8 is nonzero and even, then unlinks the head at +4, and returns nothing; an empty or sentinel link skips that walk, and there is no callee and no free.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a3fc0",
+          "detail": "The walk stops when plus 8 has bit 0 set or is 0, each removed node stores 0 in both link fields, and the head at plus 4 is unlinked the same way."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a3fc0",
+          "detail": "ChatChannel::SetCapacity calls this after 0x004a4040 frees the PENDINGUSERLIST nodes of each dropped or copied record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4040",
+      "size": 92,
+      "name": "PENDINGUSERLIST::FreeChain",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees every PENDINGUSERLIST node while the link at +8 is nonzero and even, unlinking a node whose next pointer is nonzero through 0x004a3d40 before 0x00646430, and returns nothing; a sentinel or null link skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGUSERLIST@@",
+          "detail": "Each node taken from the link at plus 8 is freed through 0x00646430 with this tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a40a0",
+      "size": 41,
+      "name": "PENDINGCHAT_PrevLink",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the absolute previous-link address and calls no callee: a clear low bit adds the offset to the base, a negative base is this minus the next node's previous field, and a set bit or zero returns the field with bit 0 cleared.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a40a0",
+          "detail": "The previous field at plus 4 is returned with bit 0 cleared, or added to the base when that bit is clear and the value is nonzero."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a40a0",
+          "detail": "The only caller passes 0xffffffff and uses the result to unlink a node just before freeing it with the PENDINGCHAT tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4270",
+      "size": 181,
+      "name": "PROFANITYCHECK_SpliceLink",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Unlinks the selected link when its next pointer is nonzero, splices it into the destination list, and returns nothing; a previous field with bit 0 clear is an offset and a set bit is an absolute pointer, and there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a4270",
+          "detail": "A zero offset selects the link at plus 4, and the third argument chooses the previous side when it equals 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004a1a60 calls 0x004a4270 while inserting a record for the filter whose mask is the dword at 0x00b5056c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4950",
+      "size": 337,
+      "name": "PROFANITYCHECK_InitHashMask3",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Sets the mask at +0x24 to 3, grows the bucket array to four 0xc slots through 0x004a5770, 0x004a57b0, and 0x004a57d0 or destroys extras through 0x004a4ab0 with flag 0, resets every bucket whose first dword is not 4, and returns nothing; a count already equal to 4 skips both the grow and the shrink.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a4950",
+          "detail": "The mask store is 3, the new slot count is 4, and each reset bucket receives first dword 4 before its sentinel is rewritten."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004a1a60 calls 0x004a4950 when the dword at 0x00b5056c is still 0xffffffff, before the !@#$%^&* text replacement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4ab0",
+      "size": 176,
+      "name": "PROFANITYCHECK_DestroyBucket",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node and the head link, frees this through 0x00646430 with the delete tag when the flag's low bit is set, and returns this pointer; a clear flag skips that free and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit of the flag frees this through 0x00646430 with the delete tag and line 0xffffffff."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a4ab0",
+          "detail": "PROFANITYCHECK_InitHashMask3 calls this with flag 0 for every bucket past the fourth."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4b60",
+      "size": 33,
+      "name": "PROFANITYCHECK_InitListHead",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Stores offset 0, points the link at +4 at itself, sets bit 0 of the previous field, and returns nothing; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a4b60",
+          "detail": "Offset plus 0 is 0, plus 4 points at itself, and plus 8 is that address with bit 0 set."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a4b60",
+          "detail": "PROFANITYCHECK_InitHashMask3 calls this on each new bucket, then stores 0xdddddddd and resets the sentinel through 0x004a4dd0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4b90",
+      "size": 483,
+      "name": "PROFANITYCHECK_RehashLongChain",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the mask at +0x24 is below 0x1fff, decays the counter at +0x10 and walks that bucket, and if the count passes 13 doubles the buckets through 0x004a4f70, sets the mask to the new count minus 1, reinserts through 0x004a4270, and returns 1; otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a4b90",
+          "detail": "The chain counter at plus 0x10 is compared with 13, the mask at plus 0x24 must be below 0x1fff, and a hit stores the doubled count minus 1 back into the mask."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004a1a60 calls 0x004a4b90 while allocating a record for the filter whose mask is the dword at 0x00b5056c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4d80",
+      "size": 77,
+      "name": "PROFANITYCHECK_UnlinkChain",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node while the previous field at +8 is nonzero and even, clears each node's next and previous fields, and returns nothing; an empty or sentinel-terminated chain makes no further call.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a4d80",
+          "detail": "The walk stops when plus 8 has bit 0 set or is 0, and each removed node stores 0 in both link fields."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a4d80",
+          "detail": "TSExplicitList_PROFANITYCHECK_Realloc calls this for every element past the new capacity, and the rehash uses it while detaching buckets."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4dd0",
+      "size": 12,
+      "name": "PROFANITYCHECK_InitLinkSentinel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Points the link at +4 at itself and stores that address with bit 0 set at +8, leaves the offset word unchanged, and returns nothing; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a4dd0",
+          "detail": "Plus 4 stores its own address and plus 8 stores that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4f70",
+      "size": 316,
+      "name": "TSExplicitList_PROFANITYCHECK_SetCount",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte PROFANITYCHECK list count and returns nothing, rounding capacity up and reallocating through 0x004a57d0 when the count rises, or unlinking each dropped head through 0x004a3800 and 0x004a4220 when it falls; new heads store 0xdddddddd, and a failed realloc is not a separate return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a4f70",
+          "detail": "The count at plus 4 becomes the argument, and each new 0xc-byte head stores 0xdddddddd before its sentinel link."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a4f70",
+          "detail": "Growth past capacity calls 0x004a57d0 after the 0x15 step, and a shrink unlinks through 0x004a3800 and 0x004a4220 before storing the count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a5770",
+      "size": 57,
+      "name": "PROFANITYCHECK_GrowthStep",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the count is below 0x15, returns the highest power of two at most that count, or 1 when the count is 0; otherwise stores 0x15 at +0xc and returns 0x15, and it calls no callee.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a5770",
+          "detail": "A count of at least 0x15 is stored at plus 0xc and returned; a smaller count keeps its highest power of two, and 0 returns 1."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a5770",
+          "detail": "PROFANITYCHECK_InitHashMask3 calls this with 4 when the bucket step is still 0, then rounds and reallocates through 0x004a57d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a57b0",
+      "size": 31,
+      "name": "PROFANITYCHECK_RoundCapacity",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the count unchanged when it already divides the step, and otherwise returns the next multiple of the step; a zero step is not handled and there is no callee.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a57b0",
+          "detail": "A nonzero remainder is replaced by the step minus that remainder, added to the count."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a57b0",
+          "detail": "PROFANITYCHECK_InitHashMask3 passes 4 and the step from 0x004a5770, and the result is the capacity given to 0x004a57d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a57d0",
+      "size": 264,
+      "name": "TSExplicitList_PROFANITYCHECK_Realloc",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, unlinking elements past it through 0x004a4d80 and 0x004a3800, then reallocating the 0xc-byte buffer through 0x00646320 with the PROFANITYCHECK explicit-list tag; a zero result falls back to 0x006462e0, the old buffer is freed through 0x00646430, and that failure is not returned.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AV?$TSExplicitList@UPROFANITYCHECK@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<PROFANITYCHECK> tag with line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a64b0",
+      "size": 240,
+      "name": "WorldMap_ClearLoaded",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Zeros the model pointers at 0x00b6e6b8 and 0x00b6e6bc, calls 0x004088f0 on each continent record and clears three dwords, frees that array through 0x004a9210, frees the WorldMapLandmarkInfo block and two other buffers through 0x00646430, zeros those headers, and returns nothing; a null pointer skips its free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUWorldMapLandmarkInfo@@",
+          "detail": "The block at 0x00b6e650 is freed through 0x00646430 with this tag, and the three landmark header dwords are then cleared."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a64b0",
+          "detail": "0x004a9210 frees the continent array before 0x00b6e660, 0x00b6e664, and 0x00b6e668 are stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7b20",
+      "size": 87,
+      "name": "MinimapArrow_StoreHalfExtents",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Multiplies the floats from virtual slots +0x1c and +0x20 of the object at +0x24 by one half, stores them at +0x390 and +0x394, stores 0 at +0x398, and returns nothing; the virtual results are not checked.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004a7b20",
+          "detail": "The two virtual results are scaled and stored at plus 0x390 and plus 0x394, and plus 0x398 is cleared."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "The scale factor is the float at 0x007ffa24, whose bits are 0x3f000000, one half."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9210",
+      "size": 85,
+      "name": "WorldMapContinentInfo::FreeRecords",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees each record pointer at +0x10, stride 0x10024, through 0x00646430 while the index stays below the count at +4, then frees the array at +8 with the WorldMapContinentInfo tag, and returns nothing; a zero count or a null array skips that free and the fields are left unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUWorldMapContinentInfo@@",
+          "detail": "The array at plus 8 is freed through 0x00646430 with this tag and line 0xfffffffe after the per-record pointers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9d30",
+      "size": 118,
+      "name": "BattlefieldInfo_Shutdown",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005ab670 seven times and frees each nonzero pointer in the 80 slots at 0x00b6e880 through 0x00646430 with the delete tag, then returns nothing; a null slot is skipped and a failed free is not tested.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Each nonzero pointer from 0x00b6e880 through 80 slots is freed through 0x00646430 with the delete tag and line 0xffffffff."
+        },
+        {
+          "kind": "call",
+          "at": "0x004a9d30",
+          "detail": "Seven 0x005ab670 calls match the seven 0x005ab650 registrations in BattlefieldInfo_Init, which allocated these 0x40-byte slots."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004acc40",
+      "size": 204,
+      "name": "Mailbox_ClearItems",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Frees each pointer in the first array with the delete tag, frees that array through 0x004aff30, frees each MailboxItemInfo pointer and its pointer block through 0x00646430, zeros both headers, calls 0x005ab670 four times, and returns nothing; a null pointer is skipped.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUMailboxItemInfo@@",
+          "detail": "The pointer block at 0x00b6ef54 is freed through 0x00646430 with this tag after each item pointer is freed with delete."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "GetInboxHeaderInfo indexes the mailbox record array at 0x00b6ef54, which this clear frees and then zeros."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

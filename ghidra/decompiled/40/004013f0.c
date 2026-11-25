@@ -1,0 +1,11 @@
+
+void Zero_DAT_008826b4_DAT_008826b8_DAT_008826bc_DAT_008826c0(void)
+
+{
+  DAT_008826b4 = 0;
+  DAT_008826b8 = 0;
+  DAT_008826bc = 0;
+  DAT_008826c0 = 0;
+  return;
+}
+

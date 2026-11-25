@@ -1,0 +1,256 @@
+{
+  "batch": "rem-043",
+  "functions": [
+    {
+      "addr": "0x00611cf0",
+      "size": 276,
+      "name": "Player_C_SetSheathSend1E0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores the new sheath at +0xd40 and the previous value at +0xd3c, and when the unit is the active player and the fourth argument is set appends opcode 0x1e0 plus that sheath and lets TheSendFanIn send it, then calls FUN_00611770 if the third argument is set and otherwise FUN_00611b60; mismatched state returns without a store.",
+      "evidence": [{"kind": "wiki", "at": "modules/WoW_Source_Object_ObjectClient.md", "detail": "Player_C_CycleSheath stores sheath +0xd40 through 0x00611cf0, which sends CMSG_SETSHEATHED 0x1e0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00611e10",
+      "size": 468,
+      "name": "Player_C_LoadSheathWeaponModel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads a weapon or shield component through Item_LoadWeaponOrShieldObjectComponent, stores the Unit_C_FindModelLinkBy1d0 result at +0x349, optionally refreshes bag slot 0xb from ItemStats_GetDisplayId, and if the unit is the active player with the special flag calls Unit_C_BeginInteraction; a null virtual +0x98 item returns immediately.",
+      "evidence": [{"kind": "listing", "at": "0x00611e10", "detail": "Stores the FindModelLink result at param_1[0x349] after Item_LoadWeaponOrShieldObjectComponent and releases the previous model."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006127b0",
+      "size": 256,
+      "name": "Player_C_HandleStandStateA4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For the active player calls Player_C_Set1d68FlushOrReleaseStop, may clear sheath through Player_C_SetSheathSend1E0, then on a changed virtual +0xa4 value stores it at +0x307 and branches to clear-target, FUN_005fe2f0, or bit 0x40 plus FUN_005fd9e0, and if this unit is the camera subject calls GameUI_SetCameraSubject; an unchanged stand state skips those stores.",
+      "evidence": [{"kind": "listing", "at": "0x006127b0", "detail": "Compares virtual +0xa4 with field 0x307, stores the new value there, and calls GameUI_SetCameraSubject only when the camera guid matches."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00612a30",
+      "size": 271,
+      "name": "Unit_C_SetD58_10000BloodOrTalk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs 0x10000 into +0xd58 from the creature row at the unit view, and when that row has bit 0x4000 and the unit is the active player calls Unit_C_BeginInteraction, then Unit_C_ApplySpellKitProcs or Unit_C_PlaySpellVisualKit from Unit_BloodRowPtrOrAlt1d0; a missing creature row returns without the flag store.",
+      "evidence": [{"kind": "listing", "at": "0x00612a30", "detail": "Stores +0xd58 with bit 0x10000, then calls Unit_C_ApplySpellKitProcs or Unit_C_PlaySpellVisualKit from the blood row."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613750",
+      "size": 144,
+      "name": "SMemTagK_ReallocPair8Buffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the requested count and grows an 8-byte-pair buffer through FUN_00646320, or on a null result through FUN_006462e0, copies the old pairs, and frees the old block with SMem3_FreeLockedAlways1; a successful first allocation leaves the old block uncopied.",
+      "evidence": [{"kind": "listing", "at": "0x00613750", "detail": "Writes the count to *param_1 and the new pointer to param_1[2], copying 8-byte pairs before SMem3_FreeLockedAlways1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613b40",
+      "size": 429,
+      "name": "UnitVis_DtorClearModelsMissilesLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs vtable PTR_FUN_00803640, releases the map light and both models at +0xd8 and +0xdc through M2Model_Release, frees missile lists and drains effects, then unlinks six mirror nodes plus the object links and returns; a null model slot skips that release.",
+      "evidence": [{"kind": "listing", "at": "0x00613b40", "detail": "Stores the vtable, zeroes fields 0x36 and 0x37 after M2Model_Release, and clears the link heads after ObjUsage_UnlinkMirrorNode."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613cf0",
+      "size": 121,
+      "name": "UnitVis_SetModelAtD8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Replaces the model pointer at +0xd8, taking CModelRecord_IncRef on the new record and M2Model_Release on the old one, then calls ModelSlot88_ReleaseThenStoreIncRef when +0xe0 is set and +0xdc is clear; an equal pointer returns without those calls.",
+      "evidence": [{"kind": "listing", "at": "0x00613cf0", "detail": "Stores param_2 at +0xd8 after IncRef and M2Model_Release, and calls ModelSlot88_ReleaseThenStoreIncRef only when +0xe0 is set and +0xdc is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613d80",
+      "size": 132,
+      "name": "UnitVis_SetModelAtDc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Replaces the model pointer at +0xdc, taking CModelRecord_IncRef on the new record and M2Model_Release on the old one, calls FUN_00615150 when the new pointer is null, and calls ModelSlot88_ReleaseThenStoreIncRef when +0xe0 is set; an equal pointer returns without those calls.",
+      "evidence": [{"kind": "listing", "at": "0x00613d80", "detail": "Stores param_2 at +0xdc and, when it is 0, calls FUN_00615150 instead of the model callback."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613ef0",
+      "size": 430,
+      "name": "UnitVis_ComposeModelMatrixAt30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a scaled rotated translation from the virtual position and facing, optionally halves a model bound from FUN_00713700, and passes that matrix plus the offset to FUN_006717d0; a zero field +0x38 returns before any matrix store.",
+      "evidence": [{"kind": "listing", "at": "0x00613ef0", "detail": "Calls Mat44_AddTransformedOffset, Mat4_ApplyAxisAngleProduct, and Mat44_ScaleBasisUniform, then FUN_006717d0 with the +0x30 matrix."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614150",
+      "size": 154,
+      "name": "UnitVis_RetargetEffectIdOrFinish",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the effect list at +0xb4 for a matching id and either finishes the effect through CEffect_Finish or issues CommandOpcode 0x9f and stores the callback through UnitModel_StoreFields70And78; effects with bit 0x20, or bit 0x1000 when the third argument is 0, are skipped.",
+      "evidence": [{"kind": "listing", "at": "0x00614150", "detail": "Matches piVar2[6] to param_2 and calls CEffect_Finish, or CommandOpcode with 0x9f then UnitModel_StoreFields70And78."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614cd0",
+      "size": 298,
+      "name": "UnitVis_EaseField104AndPushModel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Eases the three floats at +0x104 toward the virtual +0x20 position by the FUN_0073f940 factor and, when a model at +0xdc or +0xd8 exists, pushes the scaled basis through FUN_007106c0; a height below the global skips the ease, and a null model skips the push.",
+      "evidence": [{"kind": "listing", "at": "0x00614cd0", "detail": "Writes param_1[0x41], [0x42], and [0x43] from the FUN_0073f940 blend, then calls FUN_007106c0 when a model slot is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614e00",
+      "size": 116,
+      "name": "UnitVis_RecordStatesIfC4dac4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00c4dac4 and DAT_00c4dafc are both set, records four dword slots through EGxRenderState_RecordDwordSlot8OrErr57, calls FUN_0044acf0 with 0, then two pointer slots through thunk_EGxRenderState_RecordPtrCallIfNeg, and returns; either global clear skips every call.",
+      "evidence": [{"kind": "listing", "at": "0x00614e00", "detail": "Gates four EGxRenderState_RecordDwordSlot8OrErr57 calls and FUN_0044acf0(0) on DAT_00c4dac4 and DAT_00c4dafc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614eb0",
+      "size": 58,
+      "name": "UnitVis_ModelLoadedAtDcOrD8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the model at +0xdc, or +0xd8 if that is null, is nonzero and FUN_007103d0 reports it loaded, and returns 0 when both slots are null or that callee returns 0.",
+      "evidence": [{"kind": "listing", "at": "0x00614eb0", "detail": "Selects +0xdc or else +0xd8 and returns 1 only when FUN_007103d0(0,0) is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614fe0",
+      "size": 58,
+      "name": "UnitVis_ModelResourcesAtDcOrD8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the model at +0xdc, or +0xd8 if that is null, is nonzero and FUN_00710450 reports its resources ready, and returns 0 when both slots are null or that callee returns 0.",
+      "evidence": [{"kind": "listing", "at": "0x00614fe0", "detail": "Selects +0xdc or else +0xd8 and returns 1 only when FUN_00710450(0,0) is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00615150",
+      "size": 81,
+      "name": "UnitVis_CopySixAtC0AndRebuild",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies six dwords from FUN_00713640 into +0xc0, stores the +0xd4 minus +0xc8 difference at +0xbc, and calls FUN_00613ef0 with 1 to rebuild the model matrix; there is no failure branch.",
+      "evidence": [{"kind": "listing", "at": "0x00615150", "detail": "Copies six dwords to +0xc0, stores the height difference at +0xbc, then calls FUN_00613ef0(1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006151b0",
+      "size": 33,
+      "name": "UnitVis_RebuildIfArgIsDcOrD8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00615150 to rebuild the model matrix when the argument equals the model at +0xdc, or +0xd8 if that slot is null, and returns without that call when the pointers differ.",
+      "evidence": [{"kind": "listing", "at": "0x006151b0", "detail": "Compares param_2 with +0xdc or else +0xd8 and calls FUN_00615150 only on a match."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00615bc0",
+      "size": 107,
+      "name": "Movement_C_SendWalkDbOrHeartbeatEe",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the FUN_0060e0a0 result for opcode 0xdb when FUN_007c6f70 fails, returns 0 when the event byte at +0x4d is clear, and otherwise sends opcode 0xee through Unit_C_SendMoveStoreC70ThenFanIn and returns 1.",
+      "evidence": [{"kind": "listing", "at": "0x00615bc0", "detail": "FUN_007c6f70 failure returns FUN_0060e0a0 with 0xdb; a set +0x4d byte calls Unit_C_SendMoveStoreC70ThenFanIn with 0xee and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00615c30",
+      "size": 2381,
+      "name": "Movement_C_DispatchPendingMoveEvents",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drains pending movement events through Movement_RelinkPendingEvent, switches on the event kind to update move state and send the matching opcode via FUN_0060e0a0 or Movement_C_SendWalkDbOrHeartbeatEe, then applies facing, and returns 0 when no event remains and flag 0x20ff is clear, otherwise 1.",
+      "evidence": [{"kind": "listing", "at": "0x00615c30", "detail": "Loops Movement_HasPendingEvent and switches on event+0xc, returning 0 only when the queue is empty and bits 0x20ff of +0x40 are clear."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00616af0",
+      "size": 256,
+      "name": "Movement_C_SplineStepOrSnapPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Samples a spline step through MoveSpline_SampleFacingDelta and returns 0 if that fails; when move flags and distance require a snap it stores the point at +0x10, may store a speed cap from MoveLimit_EaseCapPlusField18, transforms it, and returns 0, otherwise returns 1.",
+      "evidence": [{"kind": "listing", "at": "0x00616af0", "detail": "Returns 0 when MoveSpline_SampleFacingDelta fails or after writing +0x10 and calling Movement_TransformPointOrCopy; otherwise returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00616cb0",
+      "size": 113,
+      "name": "Movement_C_SubmitDeltaZeroZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the delta of the stepped position minus the point at +0x10, zeroes Z unless the spline flags keep it, and returns the result of FUN_00634040; there is no separate failure store.",
+      "evidence": [{"kind": "listing", "at": "0x00616cb0", "detail": "Stores local_10 from +0x44 minus +0x10, clears local_8 unless spline bits allow it, then calls FUN_00634040."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00616d30",
+      "size": 42,
+      "name": "Movement_C_CommitSplinePosSetBit1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00616d60 with the spline point at +0x58, copies spline +0x24 into +0x20, ORs bit 1 into the flag at +0x18, and returns; there is no failure branch.",
+      "evidence": [{"kind": "listing", "at": "0x00616d30", "detail": "Calls FUN_00616d60, copies +0x24 to +0x20 on the spline, and ORs 1 into +0x18."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00616d60",
+      "size": 123,
+      "name": "Movement_C_WritePos10IfBeyondLimit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the squared distance from +0x10 meets the global limit, stores the new point at +0x10, calls FUN_007c6290, and passes the transformed point from Movement_TransformPointOrCopy to FUN_00634030; a nearer point returns without a store.",
+      "evidence": [{"kind": "listing", "at": "0x00616d60", "detail": "Compares the distance to _DAT_0080c5bc, then writes +0x10 and calls Movement_TransformPointOrCopy and FUN_00634030."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00616de0",
+      "size": 439,
+      "name": "Movement_C_IntegrateWhileFlag20ff",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While Movement_PosFiniteInMapRange holds and flag 0x20ff is set, advances +0x58 and integrates either through MoveFlag40_DispatchTimeStep or Movement_C_SplineStepOrSnapPos, then submits the delta through Movement_C_SubmitDeltaZeroZ, and may commit the spline point; a failed step or a non-finite position returns early.",
+      "evidence": [{"kind": "listing", "at": "0x00616de0", "detail": "Adds leftover time to +0x58 and returns when MoveFlag40_DispatchTimeStep or Movement_C_SplineStepOrSnapPos returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00617060",
+      "size": 20,
+      "name": "Movement_C_PrepThenDrainMoveEvents",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007c5950 and then CPlayerMoveEvent_DrainList, which clears the pending player move-event list, and returns; neither result is tested.",
+      "evidence": [{"kind": "listing", "at": "0x00617060", "detail": "Calls FUN_007c5950 and then CPlayerMoveEvent_DrainList with no store of its own."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00617170",
+      "size": 572,
+      "name": "Movement_C_SwapTransportGuid38",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a changed transport guid that is empty or passes Movement_C_HasTransportFlag, unwraps the old yaw through FUN_007c6790 and applies the new one through TaxiArc_InverseMoveMatrixAndWrapYaw, stores the guid at +0x38 and +0x3c, calls CameraClip_SetAttachIfCameraGuid, and returns 1; an unchanged guid or a rejected transport returns 0.",
+      "evidence": [{"kind": "listing", "at": "0x00617170", "detail": "Stores param_2 and param_3 at +0x38 and +0x3c after the yaw wraps and returns 1, or 0 when the guid is unchanged or Movement_C_HasTransportFlag fails."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

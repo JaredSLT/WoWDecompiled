@@ -1,0 +1,176 @@
+{
+  "batch": "str-103",
+  "functions": [
+    {
+      "addr": "0x00702e30",
+      "size": 270,
+      "name": "Lua_luaB_tonumber",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Lua base-library tonumber: base 10 uses the number path and pushes that value, any other base is rejected by FUN_006f4810 with base out of range or parsed with strtoul, and a failed conversion pushes nil via FUN_006f37f0 and returns 1.",
+      "evidence": [{"kind": "string", "at": "base out of range", "detail": "arg check when the optional base is outside 2..36, matching luaB_tonumber"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702f40",
+      "size": 310,
+      "name": "Lua_luaB_tostring",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Lua tostring: if the value's __tostring metamethod exists it returns that call, otherwise it formats nil, boolean, number, string, table: %p, function: %p, userdata: %p, or thread: %p and pushes the result.",
+      "evidence": [{"kind": "string", "at": "__tostring", "detail": "metatable lookup before the type-tag format strings table/function/userdata/thread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007030a0",
+      "size": 78,
+      "name": "Lua_luaB_unpack",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Lua unpack: reads the table length with FUN_006f5050, errors through FUN_006f4b20 with table too big to unpack when the push loop cannot run, otherwise pushes elements 1..n via FUN_006f3bc0 and returns that count.",
+      "evidence": [{"kind": "string", "at": "table too big to unpack", "detail": "passed to FUN_006f4b20 before the element push loop"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007031a0",
+      "size": 81,
+      "name": "Lua_luaB_assert",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Lua assert: if the first argument is false, FUN_006f4940 raises assertion failed! (or the supplied message) and does not return a value; otherwise it pops the condition and returns 1.",
+      "evidence": [{"kind": "string", "at": "assertion failed!", "detail": "default message passed to FUN_006f4c20 then FUN_006f4940 when the condition is false"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007033a0",
+      "size": 411,
+      "name": "Lua_os_date",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Lua os.date: a leading ! selects UTC via FUN_007421da, otherwise local time via FUN_0073f125; the *t form fills hour/month/year/wday/yday/isdst fields, strftime failure returns the FUN_006f4940 error `date' format too long, and a null tm pushes nil.",
+      "evidence": [{"kind": "string", "at": "`date' format too long", "detail": "FUN_006f4940 error when FUN_004134e3 returns 0; *t path uses hour month year wday yday isdst"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007035a0",
+      "size": 269,
+      "name": "Lua_os_time",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Lua os.time: with no argument it pushes the current time from FUN_0073f049; otherwise it fills hour, month, year, and isdst through Lua_os_time_GetDateField and pushes FUN_0074066b, or nil via FUN_006f37f0 when that call returns -1.",
+      "evidence": [{"kind": "string", "at": "isdst", "detail": "date-table fields hour month year isdst read before the time conversion"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007036f0",
+      "size": 106,
+      "name": "Lua_os_time_GetDateField",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads one numeric field from the os.time date table and returns it after TheTruncateItCalls; if the field is missing and the default is -2, FUN_006f4940 errors with field `%s' missing in date table instead of returning the default.",
+      "evidence": [{"kind": "string", "at": "field `%s' missing in date table", "detail": "FUN_006f4940 when the field is absent and the default argument is -2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00703760",
+      "size": 609,
+      "name": "Lua_luaL_traceback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds a Lua traceback: walks frames with FUN_006fbaa0, appends in function `%s', in main chunk, or in function <%s:%d> through FUN_006f38f0, concatenates with FUN_006f44e0, and returns 1.",
+      "evidence": [{"kind": "string", "at": " in function <%s:%d>", "detail": "level text chosen with in function `%s' and in main chunk"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00703cf0",
+      "size": 148,
+      "name": "Lua_GetPluralIndex",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Looks up the Lua global GetPluralIndex, pushes the numeric argument, and calls it via FUN_006f41a0; if that call yields a number, TheTruncateItCalls minus one is returned, otherwise 0.",
+      "evidence": [{"kind": "string", "at": "GetPluralIndex", "detail": "global name pushed before the protected call"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007052d0",
+      "size": 221,
+      "name": "EVENTLISTENERNODE_Insert",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Allocates an EVENTLISTENERNODE with FUN_006462e0 and splices it at the head or after the given node of the listener list; a null allocation is treated as the list header and the function returns without a status code.",
+      "evidence": [{"kind": "string", "at": ".?AUEVENTLISTENERNODE@@", "detail": "RTTI name passed to the allocator before the list splice"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00705f60",
+      "size": 224,
+      "name": "Lua_EnumerateFrames",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Lua EnumerateFrames: a table argument must be a frame or FUN_006f4940 returns 0 for a missing this or the wrong type; it then pushes the next frame object or nil via FUN_006f37f0 and returns 1.",
+      "evidence": [{"kind": "string", "at": "EnumerateFrames: Couldn't find 'this' in current object", "detail": "FUN_006f4940 when the frame userdata is null; sibling string covers the wrong type"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007064c0",
+      "size": 80,
+      "name": "Model2_Dtor_AssertM2Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Model2 destructor: if the object pointer is still set it reports Model2: M2Destroy never called through FUN_004420b0, then deletes the buffer at offset 0x40d with FUN_00646430 and runs three thunk_FUN_006599a0 cleanups.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "FUN_00646430 free after the M2Destroy-never-called check"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710350",
+      "size": 25,
+      "name": "CRibbonMat_FreeStatic",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the static CRibbonMat pointer is non-null, frees it with FUN_00646430 using the .?AUCRibbonMat@@ type name and returns; a null pointer is a no-op.",
+      "evidence": [{"kind": "string", "at": ".?AUCRibbonMat@@", "detail": "type name passed to FUN_00646430 for the static object"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710370",
+      "size": 25,
+      "name": "HTEXTURE_FreeStatic",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the static HTEXTURE pointer is non-null, frees it with FUN_00646430 using the .PAUHTEXTURE__@@ type name and returns; a null pointer is a no-op.",
+      "evidence": [{"kind": "string", "at": ".PAUHTEXTURE__@@", "detail": "type name passed to FUN_00646430 for the static handle"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071dab0",
+      "size": 459,
+      "name": "CM2Shared_FillIdx",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills the CM2Shared index buffer named CM2Shared_idx: allocation through FUN_0058a160 or FUN_0058a080 returns 0 on failure, otherwise indices are copied per skin batch, unlocked with FUN_0058a0a0, and FUN_0058a800 runs before returning 1.",
+      "evidence": [{"kind": "string", "at": "CM2Shared_idx", "detail": "allocation tag for the index buffer at this+0x140"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071dc80",
+      "size": 450,
+      "name": "CM2Shared_FillVtx",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills the CM2Shared vertex buffer named CM2Shared_vtx: allocation through FUN_0058a160 or FUN_0058a080 returns 0 on failure, otherwise 0x30-byte vertices are copied and recolored, unlocked with FUN_0058a0a0, and FUN_0058a7c0 runs before returning 1.",
+      "evidence": [{"kind": "string", "at": "CM2Shared_vtx", "detail": "allocation tag for the vertex buffer at this+0x148"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x007072c0", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"},
+    {"addr": "0x0070e7a0", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"},
+    {"addr": "0x0070e7f0", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"},
+    {"addr": "0x0070e840", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"},
+    {"addr": "0x0070e890", "why": "vector deleting destructor of unnamed thunk 0x0071bb30; no class string beyond delete and delete[]"},
+    {"addr": "0x0070e920", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"},
+    {"addr": "0x0070e970", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"},
+    {"addr": "0x007117e0", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"},
+    {"addr": "0x00711830", "why": "scalar/vector deleting destructor; only strings are delete and delete[] and no class distinguishes it"}
+  ]
+}

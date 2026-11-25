@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-006",
+  "functions": [
+    {
+      "addr": "0x0043a250",
+      "size": 331,
+      "name": "OsNet_TCPLISTEN_JoinWorkersCloseListens",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the stop flag and events, waits out the worker and listen handles, calls OsNet_ShutdownTCPLISTEN_WaitCloseHandles when field 0x610 is zero, then OsNet_TCPLISTEN_CloseListen on each listen node under the critical section, and returns void with the global stop flag cleared.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043a250",
+          "detail": "Stores 1 at +0x548 and at DAT_008855d4, waits on the handles at +0x54c, +0x50c, and +0x18, calls OsNet_ShutdownTCPLISTEN_WaitCloseHandles when +0x610 is 0, and calls OsNet_TCPLISTEN_CloseListen while walking +0x51c before storing 0 at DAT_008855d4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a690",
+      "size": 74,
+      "name": "OsNet_OpenTcpConn_FillThenClearSock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a stack sockaddr with FillLocalAndPeerSockaddr, passes the object socket and address fields to OsNet::OpenTcpConn, stores -1 over the socket at +4, and returns void; neither callee result is tested.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043a690",
+          "detail": "FillLocalAndPeerSockaddr fills the stack buffer passed to OsNet::OpenTcpConn with fields +4, +0x24, +0x10, +0x14, and +0x18, then +4 is stored as 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c490",
+      "size": 289,
+      "name": "OsTcp_ConnectionPump_MoveNodeBucket",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the node critical section, unlinks the node from its old pump bucket with OsTcp_ConnectionPump_UnlinkNode when the state byte is not 4, inserts it into the new bucket unless the new state is 4, stores the new state and slot, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043c490",
+          "detail": "OsTcp_ConnectionPump_UnlinkNode runs for the old byte at +0x10 when it is not 4, the node is spliced into slot (counter & 7) unless the new state is 4, and bytes +0x10 and +0x11 receive the new state and slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c9a0",
+      "size": 58,
+      "name": "OsNet_SeqlockFn_CallCode3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CopyPairUnderSeqlock38 loads the registered function and context; if the function is null this returns 0, otherwise it returns that function's result for object 0, this+0x18, code 3, and an out dword.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0043c9a0",
+          "detail": "CopyPairUnderSeqlock38 writes the function and context, and a non-null function is called as (0, this+0x18, 3, context, 0, 0, &out) with that call's result returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c9e0",
+      "size": 57,
+      "name": "OsNet_SeqlockFn_CallCode0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CopyPairUnderSeqlock38 loads the registered function and context; if the function is null this returns 0, otherwise it returns that function's result for this, this+0x18, code 0, and an out dword.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0043c9e0",
+          "detail": "CopyPairUnderSeqlock38 writes the function and context, and a non-null function is called as (this, this+0x18, 0, context, 0, 0, &out) with that call's result returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ca20",
+      "size": 57,
+      "name": "OsNet_SeqlockFn_CallCode2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CopyPairUnderSeqlock38 loads the registered function and context; if the function is null this returns 0, otherwise it returns that function's result for this, this+0x18, code 2, and an out dword.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0043ca20",
+          "detail": "CopyPairUnderSeqlock38 writes the function and context, and a non-null function is called as (this, this+0x18, 2, context, 0, 0, &out) with that call's result returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ca60",
+      "size": 74,
+      "name": "OsNet_SeqlockFn_CallCode1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CopyPairUnderSeqlock38 loads the registered function and context; if the function is null this returns 0, otherwise it returns that function's result for code 1 using the caller buffer or this+0x18 when the buffer is null.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0043ca60",
+          "detail": "CopyPairUnderSeqlock38 writes the function and context; a null fourth argument is replaced with this+0x18, and a non-null function is called as (this, buffer, 1, context, arg1, arg2, arg3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cab0",
+      "size": 116,
+      "name": "OsNet_SeqlockFn_CallWithRecord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros a 32-byte record, stores the caller function and two fields into it, then CopyPairUnderSeqlock38 loads the registered function; if that function is null this returns 0, otherwise it returns the registered function's result for the record.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043cab0",
+          "detail": "Eight dwords are stored as 0, then the record receives the caller code pointer, param_4, and param_6 before CopyPairUnderSeqlock38 and the indirect call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cfd0",
+      "size": 304,
+      "name": "OsNet_LOOPCONN_AppendTakeBuffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies bytes into the current LOOPCONN buffer while space remains, and if bytes remain calls OsNet::LOOPCONN::TakeBuffer, copies the rest, and links that node with OsNet_FreeNETCONN_PrevLink, then returns void with no null check on the new buffer.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043cfd0",
+          "detail": "The copy advances the cursor at +0x14, and any remainder is copied into the node from OsNet::LOOPCONN::TakeBuffer before that node is linked and OsNet_FreeNETCONN_PrevLink splices it onto the owner list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d430",
+      "size": 86,
+      "name": "OsNet_Sendto_WalkSockaddrs",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the sockaddr pointer is null, SErr_SetCachedError(0x57) runs and the function returns; otherwise it walks that array backward by 16 bytes and calls sendto once per count with the same buffer, ignoring each sendto result.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "modules/WSOCK32.md",
+          "detail": "WSOCK32 ordinal 20 is sendto. The listing calls Ordinal_20 on the socket at +4 with flags 0 and a 16-byte sockaddr, stepping the sockaddr back by 0x10, and calls SErr_SetCachedError(0x57) when the sockaddr pointer is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d580",
+      "size": 127,
+      "name": "OsNet_LOOPCONN_CtorKeepaliveNonblock",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls OsNet_LOOPCONN_InitCritTickAndAddr, stores a self-linked sentinel and vtable, sets SO_KEEPALIVE through setsockopt and nonblocking mode through ioctlsocket, and returns this; both socket calls' results are ignored.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "modules/WSOCK32.md",
+          "detail": "Ordinal 21 is setsockopt and ordinal 12 is ioctlsocket. After OsNet_LOOPCONN_InitCritTickAndAddr the listing stores the sentinel and vtable, then calls Ordinal_21(socket, 0xffff, 8, &1, 4) and Ordinal_12(socket, 0x8004667e, &1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e3e0",
+      "size": 104,
+      "name": "OsNet_LOOPCONN_CtorTwoSentinels",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls OsNet_LOOPCONN_InitCritTickAndAddr with a -1 argument, stores flag 1, the caller field, two self-linked sentinels, and a vtable, and returns this; there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043e3e0",
+          "detail": "OsNet_LOOPCONN_InitCritTickAndAddr is called with 0xffffffff, then +0x1a is stored as 1, +0x1b receives the caller dword, two sentinels are self-linked with the low bit set, and the vtable is stored before this is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00440b90",
+      "size": 255,
+      "name": "NETSELSOCKPTR_ClearCountDrainOrUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 at field +0x10, unlinks the head chain through NETSELSOCKPTR_PrevLink, then either calls the object vfunc on every bucket node or unlinks those nodes the same way when the flag is nonzero, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00440b90",
+          "detail": "param_1[4] is stored as 0, live head links are cleared via NETSELSOCKPTR_PrevLink, and each stride-0xc bucket is either passed to the vfunc or unlinked with NETSELSOCKPTR_PrevLink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00441d10",
+      "size": 316,
+      "name": "NETSELSOCKPTR_SetCountInitStride0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows capacity with TSExplicitList_NETSELSOCKPTR_SetCount and initializes new stride-0xc slots to the 0xdddddddd sentinel, or unlinks dropped slots with NETSELSOCKPTR_UnlinkNode and NETSELSOCKPTR_PrevLink, then stores the new count and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00441d10",
+          "detail": "TSExplicitList_NETSELSOCKPTR_SetCount grows capacity, new slots store 0xdddddddd and a self-link with the low bit set, and a shrink calls NETSELSOCKPTR_UnlinkNode plus NETSELSOCKPTR_PrevLink before the count store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00442b50",
+      "size": 23,
+      "name": "DwordPair_IndexOrCachedErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is above 1, SErr_SetCachedError(0x57) runs and this returns 0; otherwise it returns the dword from the two-entry table at that index and does not call SErr_SetCachedError.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00442b50",
+          "detail": "An index greater than 1 calls SErr_SetCachedError(0x57) and returns 0; a smaller index returns the dword at DAT_0088562c plus that index."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00442bd0",
+      "size": 27,
+      "name": "FloatPair_IndexOrCachedErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is above 1, SErr_SetCachedError(0x57) runs and this returns the failure float global; otherwise it returns the indexed float from the two-entry table and does not call SErr_SetCachedError.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00442bd0",
+          "detail": "An index greater than 1 calls SErr_SetCachedError(0x57) and returns the failure float global; a smaller index returns the float at DAT_0080258c plus index times 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004439b0",
+      "size": 299,
+      "name": "WorkList85670_WaitThenRequeue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the argument equals the busy id, Import_LeaveCriticalSection_3 and Import_Sleep repeat until it changes; the node is then unlinked and inserted at the list head, and the function returns void after Import_LeaveCriticalSection_3.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004439b0",
+          "detail": "Import_EnterCriticalSection guards the compare with DAT_008856d0, Import_Sleep runs until that id changes, then both intrusive links are cleared and the node is stored as DAT_00885674 before Import_LeaveCriticalSection_3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00443ae0",
+      "size": 234,
+      "name": "WorkList8568c_RelinkHeadOrTailSetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under Import_EnterCriticalSection, unlinks the node and inserts it at the tail when it is the current id with byte +0x1d clear, otherwise at the head, then Import_LeaveCriticalSection_3 and Import_SetEvent_2 run and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00443ae0",
+          "detail": "The mode is 1 only when the argument equals DAT_00885684 and byte +0x1d is 0; the node is unlinked and stored either as DAT_00885690 or at the DAT_0088568c head, then Import_SetEvent_2 runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00443e20",
+      "size": 78,
+      "name": "WorkLists_Return1IfPending",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under Import_EnterCriticalSection, returns 0 after Import_LeaveCriticalSection_3 only when the busy id is 0 and both link heads are empty, and otherwise returns 1 after the same leave; there is no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00443e20",
+          "detail": "After Import_EnterCriticalSection, the return is 0 only when DAT_008856d0 is 0 and both DAT_00885690 and DAT_008856cc are odd or zero; every path calls Import_LeaveCriticalSection_3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004441d0",
+      "size": 194,
+      "name": "SpanBlock_DecRefRelinkIfZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the pointer is null, SErr_SetCachedError(0x57) runs and the function returns; otherwise it finds the covering block, decrements its use count, and when that count hits zero unlinks the block and pushes it onto the free list, then returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004441d0",
+          "detail": "A null pointer calls SErr_SetCachedError(0x57); a pointer inside a block's span decrements the dword at block+8, and a zero count clears block+0x10 and stores the block at the head of the owner list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445fc0",
+      "size": 255,
+      "name": "ProfileKEYVALUE_ClearCountDrainOrUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 at field +0x10, unlinks the head chain through NextOffsetEncodedLink, then either calls the object vfunc on every bucket node or unlinks those nodes the same way when the flag is nonzero, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00445fc0",
+          "detail": "param_1[4] is stored as 0, live head links are cleared via NextOffsetEncodedLink, and each stride-0xc bucket is either passed to the vfunc or unlinked with NextOffsetEncodedLink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00446300",
+      "size": 255,
+      "name": "ProfileSECTION_ClearCountDrainOrUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 at field +0x10, unlinks the head chain through ProfileSECTION_ObjectFromLink, then either calls the object vfunc on every bucket node or unlinks those nodes the same way when the flag is nonzero, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00446300",
+          "detail": "param_1[4] is stored as 0, live head links are cleared via ProfileSECTION_ObjectFromLink, and each stride-0xc bucket is either passed to the vfunc or unlinked with ProfileSECTION_ObjectFromLink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00446ae0",
+      "size": 491,
+      "name": "ProfileKEYVALUE_ResizeSlotsAndDrain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resplices live nodes, grows with TSExplicitList_ProfileKEYVALUE_Grow and InitStride0cLinkDddd or destroys extras with ProfileInternal_KEYVALUE_UnlinkDtor, resets each slot through ProfileKEYVALUE_UnlinkNode, stores the new count and count minus one, then TSExplicitList_ProfileKEYVALUE_DrainAndUnlink runs and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00446ae0",
+          "detail": "ProfileSECTION_InitLinkSentinel runs three times, growth uses TSExplicitList_ProfileKEYVALUE_Grow, shrink uses ProfileInternal_KEYVALUE_UnlinkDtor, slots are stored as 4 after ProfileKEYVALUE_UnlinkNode, and +0x18 and +0x24 receive the new count and count-1 before the drain."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00446de0",
+      "size": 316,
+      "name": "ProfileKEYVALUE_SetCountInitStride0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows capacity with TSExplicitList_ProfileKEYVALUE_SetCount and initializes new stride-0xc slots to the 0xdddddddd sentinel, or unlinks dropped slots with ProfileKEYVALUE_UnlinkNode and NextOffsetEncodedLink, then stores the new count and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00446de0",
+          "detail": "TSExplicitList_ProfileKEYVALUE_SetCount grows capacity, new slots store 0xdddddddd and a self-link with the low bit set, and a shrink calls ProfileKEYVALUE_UnlinkNode plus NextOffsetEncodedLink before the count store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00446f20",
+      "size": 477,
+      "name": "ProfileSECTION_ResizeSlotsAndDrain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resplices live nodes after WowIni_InitLinkSentinel, grows with TSExplicitList_ProfileSECTION_Grow and InitLaterStride0cLinkDddd or destroys extras with ProfileInternal_SECTION_UnlinkDtor, resets each slot through ProfileInternal_SECTION_UnlinkNode, stores the new count and count minus one, then TSExplicitList_ProfileSECTION_DrainAndUnlink runs and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00446f20",
+          "detail": "WowIni_InitLinkSentinel runs three times, growth uses TSExplicitList_ProfileSECTION_Grow, shrink uses ProfileInternal_SECTION_UnlinkDtor, slots are stored as 4 after ProfileSECTION_LinkFromOffset and ProfileInternal_SECTION_UnlinkNode, and +0x18 and +0x24 receive the new count and count-1 before the drain."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

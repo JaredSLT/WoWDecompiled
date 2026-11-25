@@ -1,0 +1,262 @@
+{
+  "batch": "leafr-059",
+  "functions": [
+    {
+      "addr": "0x007f1190",
+      "size": 93,
+      "name": "XML_latin1_toUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies each Latin-1 byte to UTF-8, writing a two-byte sequence when the high bit is set, advances both cursors, and returns; it returns early when the source is exhausted or the destination lacks room for the next byte or pair.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f1190",
+          "detail": "A byte below 0x80 is stored as itself; a high byte is stored as 0xc0 plus the top bits and 0x80 plus the low six bits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f11f0",
+      "size": 58,
+      "name": "XML_latin1_toUtf16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zero-extends each source byte into a UTF-16 unit, advances the source by 1 and the destination by 2, and returns when the source meets its end or the destination cursor meets its limit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f11f0",
+          "detail": "Each destination ushort is the source byte, then the destination cursor increases by 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1230",
+      "size": 54,
+      "name": "XML_ascii_toUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies source bytes one-for-one into the destination and returns when the source cursor reaches the end or the destination cursor reaches the limit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f1230",
+          "detail": "Each loop stores the current source byte and increments both cursors by 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1270",
+      "size": 329,
+      "name": "XML_little2_toUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts little-endian UTF-16 units to UTF-8, including a four-byte sequence for a D8-DB surrogate pair, stores the source cursor, and returns; a short destination or an unfinished pair stops before that unit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f1270",
+          "detail": "The high byte is the second byte; ASCII, two-byte, three-byte, and surrogate forms are written, and the source cursor is stored on the short-output paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f14b0",
+      "size": 91,
+      "name": "XML_little2_toUtf16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies little-endian UTF-16 units and, when the destination is shorter and the last unit's high byte is D8-DB, drops that unit, then returns once either cursor hits its limit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f14b0",
+          "detail": "Units are copied unchanged two bytes at a time after the trailing-surrogate end adjustment."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1510",
+      "size": 329,
+      "name": "XML_big2_toUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts big-endian UTF-16 units to UTF-8, including a four-byte sequence for a D8-DB surrogate pair, stores the source cursor, and returns; a short destination stops before the current unit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f1510",
+          "detail": "The high byte is the first byte; the same UTF-8 widths as the little-endian converter are stored, and a short output writes the source cursor and returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1750",
+      "size": 91,
+      "name": "XML_big2_toUtf16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Byte-swaps big-endian UTF-16 units into native units and, when the destination is shorter and the last unit starts with D8-DB, drops that unit, then returns at either limit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f1750",
+          "detail": "Each stored unit is the second source byte in the low half and the first source byte in the high half."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1a10",
+      "size": 67,
+      "name": "XML_unicode_byte_type",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 7 for high byte D8-DB, 8 for DC-DF, and 0 for FF with a second byte above FD; every other pair returns 0x1d.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f1a10",
+          "detail": "The switch on the first argument returns 7, 8, 0, or 0x1d and writes nothing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f2a30",
+      "size": 143,
+      "name": "XML_little2_checkPiTarget",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes 0xb, accepts only a six-byte little-endian XML target, writes 0xc for exact lowercase xml, returns 0 for any uppercase XML spelling, and returns 1 when the length or letters do not match.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f2a30",
+          "detail": "The token pointer is stored as 0xb, then 0xc only when the units are x, m, and l with zero high bytes and no uppercase letter."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4910",
+      "size": 303,
+      "name": "XML_little2_predefinedEntityName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x3e, 0x3c, 0x26, 0x27, or 0x22 for little-endian gt, lt, amp, apos, or quot, and returns 0 when the unit count or letters do not match.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f4910",
+          "detail": "Two, three, and four little-endian units are compared with gt, lt, amp, apos, and quot; no store occurs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4b60",
+      "size": 63,
+      "name": "XML_little2_nameMatchesAscii",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when every little-endian unit is a zero high byte plus the next ASCII character and both ranges end together; a mismatch, a nonzero high byte, or an early end returns false.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f4b60",
+          "detail": "The loop requires the low byte to equal the ASCII cursor and the next byte to be 0, then steps the name by 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f5f50",
+      "size": 144,
+      "name": "XML_big2_checkPiTarget",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes 0xb, accepts only a six-byte big-endian XML target, writes 0xc for exact lowercase xml, returns 0 for any uppercase XML spelling, and returns 1 when the length or letters do not match.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f5f50",
+          "detail": "The token pointer is stored as 0xb, then 0xc only when the odd bytes are x, m, and l, the even bytes are 0, and no letter was uppercase."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7e40",
+      "size": 308,
+      "name": "XML_big2_predefinedEntityName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x3e, 0x3c, 0x26, 0x27, or 0x22 for big-endian gt, lt, amp, apos, or quot, and returns 0 when the unit count or letters do not match.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f7e40",
+          "detail": "Even bytes must be 0 and odd bytes must spell gt, lt, amp, apos, or quot; nothing is stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f80a0",
+      "size": 59,
+      "name": "XML_big2_nameMatchesAscii",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when every big-endian unit is a zero high byte followed by the next ASCII character and both ranges end together; a mismatch, a nonzero high byte, or an early end returns false.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f80a0",
+          "detail": "The loop requires the first byte to be 0 and the second byte to equal the ASCII cursor, then steps the name by 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f8290",
+      "size": 68,
+      "name": "XML_checkCharRefNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 when the code point is a surrogate, U+FFFE, U+FFFF, or a zero high byte whose type byte at DAT_00821e3c is 0; otherwise it returns the code point.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f8290",
+          "detail": "High byte D8-DF, FFFE, FFFF, and a zero type-table entry return -1; other values return the argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f9370",
+      "size": 29,
+      "name": "XmlPrologStateInit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores XmlRole_Prolog0_DOCTYPE in the first field, stores 0 in fields 3 and 5 and 1 in field 4, and returns; there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f9370",
+          "detail": "The object writes FUN_007f9390 at offset 0, 0 at offsets 12 and 20, and 1 at offset 16."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

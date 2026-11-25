@@ -1,0 +1,471 @@
+{
+  "batch": "str-013",
+  "functions": [
+    {
+      "addr": "0x004594f0",
+      "size": 56,
+      "name": "I_Buffer_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Frees the pointer at plus 8 through 0x00646430 when it is nonzero, and when the flag bit is set also frees this through 0x00646430 with the delete tag, then returns this; a null buffer skips the first free and a clear flag skips the second.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete tag to 0x00646430."
+        },
+        {
+          "kind": "field",
+          "at": "delete",
+          "detail": "Plus 8 is freed first, with the same free helper, and a null pointer skips that call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459530",
+      "size": 190,
+      "name": "FOOTSTEPSNDCACHE_HashDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the FOOTSTEPSNDCACHE hash vtable, clears the count at plus 0x10, unlinks the head and every 0xc bucket through 0x00459e60 and 0x004595f0, frees the bucket array through 0x00459940, and if the flag bit is set frees this through 0x00646430, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 is the only path that frees this, and it passes the delete tag to 0x00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "0x00459940 frees the bucket block under the TSExplicitList<FOOTSTEPSNDCACHE> tag after the unlink loops."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459940",
+      "size": 135,
+      "name": "TSExplicitList_FOOTSTEPSNDCACHE_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every live node in each 0xc bucket through 0x00459e60 and 0x004595f0, then frees the bucket block at plus 8 through 0x00646430 with the FOOTSTEPSNDCACHE explicit-list tag and returns nothing; a zero count skips the walk and a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFOOTSTEPSNDCACHE@@$0?CCCCCCCD@@@",
+          "detail": "The block at plus 8 is freed with the TSExplicitList<FOOTSTEPSNDCACHE> tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a1e0",
+      "size": 176,
+      "name": "FOOTSTEPSNDCACHE_ClearBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node on the intrusive chain at plus 8 and then unlinks the head at plus 4, and when the flag bit is set frees this through 0x00646430, then returns this; an empty chain and a clear flag leave the object allocated.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 and a non-null this are required before 0x00646430 receives the delete tag."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The FOOTSTEPSNDCACHE rehash at 0x00459fc0 calls this with 0 while dropping 0xc bucket heads."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a3e0",
+      "size": 319,
+      "name": "TSExplicitList_FOOTSTEPSNDCACHE_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the FOOTSTEPSNDCACHE bucket capacity by the added count and returns nothing, rounding up to the quantum when the third argument is nonzero, then reallocating count times 0xc through 0x00646320; a null result falls back to 0x006462e0, copies kept heads, and frees the old block, and a capacity that already fits returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFOOTSTEPSNDCACHE@@$0?CCCCCCCD@@@",
+          "detail": "Both allocation attempts and the old-buffer free pass the TSExplicitList<FOOTSTEPSNDCACHE> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a570",
+      "size": 264,
+      "name": "TSExplicitList_FOOTSTEPSNDCACHE_Realloc0xc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, unlinking 0xc heads past it through 0x0045a520 and 0x004595f0, then reallocating that count times 0xc through 0x00646320; a zero result falls back to 0x006462e0, copies kept heads, and frees the old buffer through 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFOOTSTEPSNDCACHE@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<FOOTSTEPSNDCACHE> tag."
+        },
+        {
+          "kind": "field",
+          "at": ".?AV?$TSExplicitList@UFOOTSTEPSNDCACHE@@$0?CCCCCCCD@@@",
+          "detail": "Both allocation sizes are the requested count times 0xc, and the capacity dword is replaced before the copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045aeb0",
+      "size": 325,
+      "name": "EnableMusic_ApplyPath",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Applies a music path and returns nothing: a null path or a closed gate stops playback through 0x0045b050 and clears the path byte, an empty path or a new path starts a category-2 stream through 0x007a5620, sets volume through 0x007a5dc0, and on a failed 0x007a5ac0 stops it through 0x007a5700; the same path with a live handle returns early.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "enablemusic",
+          "detail": "This is the play path the EnableMusic setter at 0x00457490 calls when the parsed value is nonzero."
+        },
+        {
+          "kind": "call",
+          "at": "enablemusic",
+          "detail": "0x007a5620 is called with category 2, and a zero handle or a failed 0x007a5ac0 returns without leaving a new stream."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d090",
+      "size": 182,
+      "name": "FileNameBufferIndex_STRINGENTRY_alloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a FileNameBufferIndex::STRINGENTRY of the requested size plus 0x1c through 0x006462e0, zeros the link and string fields, splices it in front of the sentinel, and stores the pointer in the list head; a null allocation still relinks the sentinel and stores 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSTRINGENTRY@FileNameBufferIndex@@",
+          "detail": "0x006462e0 is called with the STRINGENTRY RTTI tag, line 0xfffffffe, and the size plus 0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d210",
+      "size": 189,
+      "name": "FileNameBufferIndex_ClearHash",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the filename-hash by zeroing plus 0x10, unlinking the head and each 0xc bucket through 0x0045e530, setting the mask at plus 0x24 to -1, releasing each bucket through 0x0045db70, freeing the STRINGENTRY explicit-list block, and zeroing the three list fields; a zero bucket count skips both walks.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USTRINGENTRY@FileNameBufferIndex@@$0?CCCCCCCD@@@",
+          "detail": "The block at plus 0x1c is freed with the TSExplicitList<FileNameBufferIndex::STRINGENTRY> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d2d0",
+      "size": 118,
+      "name": "IMPACTSOUNDARRAY_FreeElems",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00456f00 ten times for every element of the count at plus 4, then frees the block at plus 8 through 0x00646430 with the IMPACTSOUNDARRAY tag and returns nothing; a zero count skips the loop and a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUIMPACTSOUNDARRAY@@",
+          "detail": "The element block at plus 8 is freed with the IMPACTSOUNDARRAY RTTI tag."
+        },
+        {
+          "kind": "field",
+          "at": ".?AUIMPACTSOUNDARRAY@@",
+          "detail": "Each element runs 0x00456f00 exactly ten times before the block is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d350",
+      "size": 78,
+      "name": "SHEATHSOUNDHASH_destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the buffers at plus 0x2c and plus 0x20 when they are nonzero, unlinks the two intrusive lists through 0x0045d9f0, then frees this through 0x00646430 with the SHEATHSOUNDHASH tag and returns nothing; a null buffer skips its free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSHEATHSOUNDHASH@@",
+          "detail": "The final 0x00646430 call frees this with the SHEATHSOUNDHASH RTTI tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d3a0",
+      "size": 197,
+      "name": "SHEATHSOUNDHASH_alloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a SHEATHSOUNDHASH of the requested size plus 0x30 through 0x006462e0, zeros the hash and buffer fields, splices it onto the intrusive list, and stores the pointer in the list head; a null allocation still relinks the sentinel and stores 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSHEATHSOUNDHASH@@",
+          "detail": "0x006462e0 is called with the SHEATHSOUNDHASH RTTI tag and the size plus 0x30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d470",
+      "size": 189,
+      "name": "SHEATHSOUNDHASH_ClearHash",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the sheath-sound hash by zeroing plus 0x10, unlinking the head and each 0xc bucket through 0x0045e710, setting the mask at plus 0x24 to -1, releasing each bucket through 0x0045e150, freeing the SHEATHSOUNDHASH explicit-list block, and zeroing the three list fields; a zero bucket count skips both walks.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USHEATHSOUNDHASH@@$0?CCCCCCCD@@@",
+          "detail": "The block at plus 0x1c is freed with the TSExplicitList<SHEATHSOUNDHASH> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d5a0",
+      "size": 182,
+      "name": "UISOUNDLOOKUP_alloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a UISOUNDLOOKUP of the requested size plus 0x1c through 0x006462e0, zeros the link and string fields, splices it in front of the sentinel, and stores the pointer in the list head; a null allocation still relinks the sentinel and stores 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUUISOUNDLOOKUP@@",
+          "detail": "0x006462e0 is called with the UISOUNDLOOKUP RTTI tag and the size plus 0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d660",
+      "size": 189,
+      "name": "UISOUNDLOOKUP_ClearHash",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the UI-sound hash by zeroing plus 0x10, unlinking the head and each 0xc bucket through 0x0045e4f0, setting the mask at plus 0x24 to -1, releasing each bucket through 0x0045e270, freeing the UISOUNDLOOKUP explicit-list block, and zeroing the three list fields; a zero bucket count skips both walks.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UUISOUNDLOOKUP@@$0?CCCCCCCD@@@",
+          "detail": "The block at plus 0x1c is freed with the TSExplicitList<UISOUNDLOOKUP> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d7b0",
+      "size": 190,
+      "name": "FileNameBufferIndex_HashDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the filename-hash vtable, clears plus 0x10, unlinks the head and every STRINGENTRY bucket through 0x0045e6f0 and 0x0045e530, frees the bucket array through 0x0045dc00, and if the flag bit is set frees this through 0x00646430, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 is the only path that frees this, and it passes the delete tag to 0x00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "0x0045dc00 frees the bucket block under the TSExplicitList<FileNameBufferIndex::STRINGENTRY> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d870",
+      "size": 190,
+      "name": "SHEATHSOUNDHASH_HashDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the sheath-sound hash vtable, clears plus 0x10, unlinks the head and every bucket through 0x00459ac0 and 0x0045e710, frees the bucket array through 0x0045e1e0, and if the flag bit is set frees this through 0x00646430, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 is the only path that frees this, and it passes the delete tag to 0x00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "0x0045e1e0 frees the bucket block under the TSExplicitList<SHEATHSOUNDHASH> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d930",
+      "size": 190,
+      "name": "UISOUNDLOOKUP_HashDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the UI-sound hash vtable, clears plus 0x10, unlinks the head and every bucket through 0x0045e750 and 0x0045e4f0, frees the bucket array through 0x0045e370, and if the flag bit is set frees this through 0x00646430, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 is the only path that frees this, and it passes the delete tag to 0x00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "0x0045e370 frees the bucket block under the TSExplicitList<UISOUNDLOOKUP> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045dc00",
+      "size": 135,
+      "name": "TSExplicitList_STRINGENTRY_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every live node in each 0xc bucket through 0x0045e6f0 and 0x0045e530, then frees the bucket block at plus 8 through 0x00646430 with the FileNameBufferIndex::STRINGENTRY explicit-list tag and returns nothing; a zero count skips the walk and a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USTRINGENTRY@FileNameBufferIndex@@$0?CCCCCCCD@@@",
+          "detail": "The block at plus 8 is freed with the TSExplicitList<FileNameBufferIndex::STRINGENTRY> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045dd70",
+      "size": 348,
+      "name": "IMPACTSOUNDARRAY_Realloc0xa0",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new IMPACTSOUNDARRAY capacity and returns nothing, destroying ten subobjects on each dropped 0xa0 element through 0x004044b0 and 0x00456f00, then reallocating count times 0xa0 through 0x00646320; a zero result falls back to 0x006462e0, copies pairs through 0x00456f60, and frees the old block.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUIMPACTSOUNDARRAY@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the IMPACTSOUNDARRAY tag."
+        },
+        {
+          "kind": "field",
+          "at": ".?AUIMPACTSOUNDARRAY@@",
+          "detail": "Both allocation sizes are the requested count times 0xa0, and the capacity dword is replaced before the copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e1e0",
+      "size": 135,
+      "name": "TSExplicitList_SHEATHSOUNDHASH_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every live node in each 0xc bucket through 0x00459ac0 and 0x0045e710, then frees the bucket block at plus 8 through 0x00646430 with the SHEATHSOUNDHASH explicit-list tag and returns nothing; a zero count skips the walk and a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USHEATHSOUNDHASH@@$0?CCCCCCCD@@@",
+          "detail": "The block at plus 8 is freed with the TSExplicitList<SHEATHSOUNDHASH> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e370",
+      "size": 135,
+      "name": "TSExplicitList_UISOUNDLOOKUP_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every live node in each 0xc bucket through 0x0045e750 and 0x0045e4f0, then frees the bucket block at plus 8 through 0x00646430 with the UISOUNDLOOKUP explicit-list tag and returns nothing; a zero count skips the walk and a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UUISOUNDLOOKUP@@$0?CCCCCCCD@@@",
+          "detail": "The block at plus 8 is freed with the TSExplicitList<UISOUNDLOOKUP> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e8c0",
+      "size": 146,
+      "name": "REVERBINFO_Realloc0x4c",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new REVERBINFO capacity and returns nothing, reallocating that count times 0x4c through 0x00646320; a zero result falls back to 0x006462e0, copies each kept record as 0x13 dwords, and frees the old block through 0x00646430, and a null old block skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREVERBINFO@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the REVERBINFO tag."
+        },
+        {
+          "kind": "field",
+          "at": ".?AUREVERBINFO@@",
+          "detail": "Both allocation sizes are the requested count times 0x4c, and each copied record is 0x13 dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045ec10",
+      "size": 176,
+      "name": "SHEATHSOUNDHASH_ClearBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node on the intrusive chain at plus 8 and then unlinks the head at plus 4, and when the flag bit is set frees this through 0x00646430, then returns this; an empty chain and a clear flag leave the object allocated.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 and a non-null this are required before 0x00646430 receives the delete tag."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The sheath-sound rehash at 0x0045e9f0 calls this with 0 while dropping 0xc bucket heads."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045f260",
+      "size": 176,
+      "name": "FileNameBufferIndex_STRINGENTRY_ClearBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node on the intrusive chain at plus 8 and then unlinks the head at plus 4, and when the flag bit is set frees this through 0x00646430, then returns this; an empty chain and a clear flag leave the object allocated.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 and a non-null this are required before 0x00646430 receives the delete tag."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The filename-hash rehash at 0x0045f040 calls this with 0 while dropping 0xc STRINGENTRY bucket heads."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,395 @@
+{
+  "batch": "leafr-002",
+  "functions": [
+    {
+      "addr": "0x0040d2b5",
+      "size": 74,
+      "name": "Crt_ResolveCodePageSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps a code-page sentinel to GetOEMCP when the argument is -2, to GetACP when it is -3, or to DAT_00883b18 when it is -4, stores DAT_00883ae4 for those special cases, and otherwise returns the argument unchanged.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040d2b5",
+          "detail": "Writes DAT_00883ae4 and returns GetOEMCP, GetACP, DAT_00883b18, or the passed code page."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d2ff",
+      "size": 51,
+      "name": "Crt_LangIdFromCodePage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns language ids 0x411, 0x804, 0x412, or 0x404 for code pages 0x3a4, 0x3a8, 0x3b5, and 0x3b6, and returns 0 when the code page is none of those.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040d2ff",
+          "detail": "Compares the argument to four code pages and returns a matching LANGID or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d332",
+      "size": 41,
+      "name": "Crt_ClearLocaleInfoTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes the 0x40 dwords at DAT_00cf73e0 plus one trailing byte and clears DAT_00cf72b4, DAT_00cf72cc, DAT_00cf74e4, DAT_00cf72c0, DAT_00cf72c4, and DAT_00cf72c8, then returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040d332",
+          "detail": "Stores 0 through DAT_00cf73e0 and the six locale globals."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040df8a",
+      "size": 72,
+      "name": "Crt_SbhInitRegionTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "HeapAllocs 0x140 bytes on DAT_00cf74e8 into DAT_00cf72ac, and on success clears the region counters, points DAT_00cf729c at the block, stores the argument in DAT_00cf72b0 and 0x10 in DAT_00cf7294, returning 1, or returns 0 if the allocation is null.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040df8a",
+          "detail": "HeapAlloc into DAT_00cf72ac then initializes DAT_00cf72a4, DAT_00cf72a8, DAT_00cf729c, DAT_00cf72b0, and DAT_00cf7294."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040dfd2",
+      "size": 43,
+      "name": "Crt_SbhFindRegion",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks DAT_00cf72a8 entries of 0x14 bytes from DAT_00cf72ac and returns the entry whose base at offset 0xc is within 0x100000 of the address, or 0 when the scan ends.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040dfd2",
+          "detail": "Compares param against each region base and returns the matching descriptor or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040e62f",
+      "size": 177,
+      "name": "Crt_SbhAllocRegion",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the DAT_00cf72ac region table with HeapReAlloc when it is full, HeapAllocs a 0x41c4 header and VirtualAllocs 0x100000 bytes, stores the new descriptor and increments DAT_00cf72a8, and returns that pointer, or HeapFrees the header and returns 0 if either allocation fails.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040e62f",
+          "detail": "HeapReAlloc, HeapAlloc, and VirtualAlloc fill a 0x14-byte region slot; failure returns 0 after HeapFree."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040e6e0",
+      "size": 251,
+      "name": "Crt_SbhCommitGroup",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds a free group index in the region, links 0x3f free-list nodes, VirtualAllocs 0x8000 bytes, writes page headers and group bitmaps, and returns the group index, or returns -1 when VirtualAlloc fails.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040e6e0",
+          "detail": "VirtualAlloc commits a 32KB group and stores freelist and bitmap fields; the failure path returns -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040e7db",
+      "size": 758,
+      "name": "Crt_SbhResizeBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes a small-block by unlinking a following free neighbor when growing or splitting the tail when shrinking, updates the size-class bitmaps on the region, writes the new block sizes, and returns 1, or returns 0 when the neighbor cannot cover the requested size.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040e7db",
+          "detail": "Rewrites freelist links, size words, and bitmap words, returning 0 if the block cannot grow."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f037",
+      "size": 86,
+      "name": "Crt_SbhFreeGroupHeader",
+      "module": "",
+      "confidence": "structural",
+      "summary": "VirtualFrees the header page at offset 0x10, advances PTR_LOOP_00831700 when it matches, unlinks and HeapFrees the node unless it is the sentinel PTR_LOOP_0082f6e0, in which case it stores -1 in DAT_0082f6f0 and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040f037",
+          "detail": "VirtualFree and HeapFree the group header, or writes DAT_0082f6f0 for the sentinel."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f14f",
+      "size": 87,
+      "name": "Crt_SbhPageListFind",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the circular list at PTR_LOOP_0082f6e0 for a range containing the pointer, rejects misaligned or header-region addresses by returning 0, and otherwise stores the node and page base through the out pointers and returns the interior slot address.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040f14f",
+          "detail": "Writes *param_2 and *param_3 from the matching page node and returns 0 on a miss."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f3f3",
+      "size": 292,
+      "name": "Crt_SbhAllocFromPage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a small-block page for a run of zero size bytes long enough for the request, writes the size byte, advances the page cursor, and returns the user pointer eight bytes past the size byte, or returns 0 when no run fits.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040f3f3",
+          "detail": "Stores the allocation size and updates the page first and count fields, returning 0 if the scan fails."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f517",
+      "size": 169,
+      "name": "Crt_SbhAdjustBlockSize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Shrinks or grows a small-block size byte when the extra bytes are zero, updates the page free-count pair and the rover if it sits in the grown range, and returns 1, or returns 0 when the new size equals the old size or the tail is not free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040f517",
+          "detail": "Writes *param_3 and the page counters, returning 0 if the size cannot change."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fa65",
+      "size": 73,
+      "name": "Crt_Big96_BitsAboveClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests the three dwords at the pointer and returns 1 when every bit at or above the given bit index is clear, otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040fa65",
+          "detail": "Masks the indexed dword and scans the remaining dwords, returning 0 on any set bit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fb90",
+      "size": 27,
+      "name": "Crt_CopyThreeDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies three dwords from the source pointer to the destination pointer and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040fb90",
+          "detail": "Writes three successive dwords from param_2 into the destination."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fbab",
+      "size": 12,
+      "name": "Crt_ZeroThreeDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero into the first three dwords of the pointer and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040fbab",
+          "detail": "Writes 0 to param_1[0], param_1[1], and param_1[2]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fbb7",
+      "size": 27,
+      "name": "Crt_ThreeDwordsAreZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the first three dwords of the pointer are zero, and returns 0 at the first nonzero dword.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040fbb7",
+          "detail": "Scans three dwords and returns 0 or 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040fbd2",
+      "size": 141,
+      "name": "Crt_Big96_ShiftRight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Right-shifts the three dwords at the pointer by the given bit count, propagating bits across words and clearing words shifted fully out, then returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040fbd2",
+          "detail": "Rewrites the three dwords with a bit shift and a dword shift."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004104f8",
+      "size": 3,
+      "name": "Crt_ReturnZero_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 and writes nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004104f8",
+          "detail": "The only result is the constant return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041071f",
+      "size": 43,
+      "name": "Crt_StrnlenStopAtNul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts bytes from the string until a NUL or the limit is exhausted, returns the limit if the stopping byte is not NUL, and otherwise returns the distance to the NUL.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0041071f",
+          "detail": "Walks the string and returns either the cap or the offset of the NUL."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004139e7",
+      "size": 39,
+      "name": "Crt_CopyCharsWhileCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies source bytes into the buffer pointer and decrements the remaining count until the count is zero or a NUL is seen, then returns without writing a terminator of its own.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004139e7",
+          "detail": "Stores each source byte through *param_2 and updates the cursor and count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00413a7d",
+      "size": 73,
+      "name": "Crt_WriteReversedDecimalDigits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes decimal digits of the integer least-significant first into the buffer while the remaining count is at least 2, advances the cursor, reverses those digits in place, and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00413a7d",
+          "detail": "Stores ASCII digits and swaps them, updating the buffer pointer and remaining count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004149f9",
+      "size": 320,
+      "name": "Crt_StoreTzTransitionDate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Computes a transition day-of-year from the leap tables at DAT_008327fc and DAT_00832830 and, when the first argument is 1, stores year, day, and milliseconds in DAT_008327e0, DAT_008327e4, and DAT_008327e8; otherwise stores the standard-time triple at DAT_008327f0 and wraps DAT_008327f8 into a day.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004149f9",
+          "detail": "Writes DAT_008327e0 or DAT_008327f0, DAT_008327f4, and DAT_008327f8 from the transition arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041525c",
+      "size": 43,
+      "name": "Crt_StrnlenOrReturnLimit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts bytes from the string until a NUL or the limit is exhausted, returns the limit when the byte at the stop is not NUL, and otherwise returns the number of bytes before the NUL.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0041525c",
+          "detail": "Walks the string and returns the cap or the NUL offset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00415843",
+      "size": 63,
+      "name": "Crt_CopyStringPadZeros",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source into the destination until a NUL or the count is exhausted, then zero-fills any remaining count and returns the destination pointer.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00415843",
+          "detail": "Writes source bytes and then zero bytes through the destination."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00417bc0",
+      "why": "listing is only an empty return"
+    }
+  ]
+}

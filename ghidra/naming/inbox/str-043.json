@@ -1,0 +1,239 @@
+{
+  "batch": "str-043",
+  "functions": [
+    {
+      "addr": "0x0066bbe0",
+      "size": 64,
+      "name": "CrashReport_WriteExeLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls GetModuleFileNameA on the process module into a 260-byte buffer and prints it with the Exe: label through the caller-supplied formatter; the listing has no failure branch, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": "Exe:", "detail": "GetModuleFileNameA fills the buffer that the %-10s%s formatter prints under the Exe: label."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066bc20",
+      "size": 118,
+      "name": "CrashReport_WriteTimeLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the SYSTEMTIME-like fields as month, day, year, and 12-hour clock with an A or P meridian under the Time: label through the caller-supplied formatter; hour 0 becomes 12, hours past 12 are reduced by 12, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": "Time:", "detail": "The Time: label is printed with the month table, day, year, adjusted hour, minute, second, millisecond, and A/P character."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066bca0",
+      "size": 95,
+      "name": "CrashReport_WriteUserLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls GetUserNameA and, when that returns zero, copies <unknown> into the name buffer, then prints the result under the User: label through the caller-supplied formatter and returns nothing.",
+      "evidence": [{"kind": "string", "at": "User:", "detail": "GetUserNameA failure stores <unknown>, and the success or fallback name is printed with the User: label."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066bd00",
+      "size": 78,
+      "name": "CrashReport_WriteComputerLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls GetComputerNameA into a 16-byte buffer and, when that returns zero, copies <unknown>, then prints the result under the Computer: label through the caller-supplied formatter and returns nothing.",
+      "evidence": [{"kind": "string", "at": "Computer:", "detail": "GetComputerNameA failure stores <unknown>, and the name is printed with the Computer: label."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066bea0",
+      "size": 181,
+      "name": "CrashReport_WriteMemoryDump",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints the Memory Dump banner through 0x0066bf60, and when bit 0x100000 is set dumps 16 bytes at the EIP argument while bit 0x200000 dumps 0x400 bytes at the ESP argument through 0x0066bfb0; a clear bit skips that dump, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": "Memory Dump", "detail": "The Memory Dump title is written before the optional Code and Stack range lines and their hex dumps."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066bf60",
+      "size": 78,
+      "name": "CrashReport_WriteTitledSection",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints a blank line, a dash run from 0x0066bb80, the title with the indented %s format, another dash run, and a closing blank line through the caller-supplied formatter, then returns nothing.",
+      "evidence": [{"kind": "string", "at": "    %s", "detail": "The title argument is printed between two 0x0066bb80 dash calls using the indented %s format."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066bfb0",
+      "size": 470,
+      "name": "CrashReport_HexDumpRegion",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints 16-byte rows as an address, four hex groups, and printable bytes, optionally marking the unaligned start, and stops the dump by printing <can't read from this address> when IsBadReadPtr fails; a finished row count returns without that message.",
+      "evidence": [{"kind": "string", "at": "<can't read from this address>", "detail": "IsBadReadPtr on a 16-byte row breaks the loop and the formatter receives the can't-read string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c210",
+      "size": 565,
+      "name": "CrashReport_DbghelpStackTrace",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints Stack Trace (Using DBGHELP.DLL), loads and initializes dbghelp through 0x0066b370 and 0x0066b5f0, walks frames with StackWalk into 0x0066c5f0, and when bit 0x400000 is set enumerates modules into 0x0066c4d0; a load, init, walk, or enumerate failure prints the matching error and 0x0066b4d0 still runs before return.",
+      "evidence": [{"kind": "string", "at": "Stack Trace (Using DBGHELP.DLL)", "detail": "The DBGHELP title is printed before the load and initialize error strings and the StackWalk loop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c4d0",
+      "size": 225,
+      "name": "CrashReport_WriteModuleRange",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Queries the module with SymGetModuleInfo and prints either a base-to-end range or the unknown-end form, and when bit 0x800000 is set prints Dumping Symbols and enumerates symbols; a failed query uses the unknown-end line, a failed enumerate prints the error, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": "    Dumping Symbols", "detail": "After the module range line, bit 0x800000 prints Dumping Symbols and reports a SymEnumerate failure."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c5f0",
+      "size": 306,
+      "name": "CrashReport_FormatDbghelpFrame",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Asks 0x0066b870 for module, line, and symbol data, prints the matching SymGet failure through 0x0066c450 for each set bit, then formats the frame with or without the source line and with or without the four register values when bit 0x40000 is set, and returns nothing.",
+      "evidence": [{"kind": "string", "at": "**** SymGetSymFromAddr() failed, error: %d", "detail": "Bits from 0x0066b870 select the SymGetModuleInfo, SymGetLineFromAddr, and SymGetSymFromAddr error lines before the frame format."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c730",
+      "size": 196,
+      "name": "CrashReport_ManualStackTrace",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints Stack Trace (Manual) and the Address Frame header through 0x0066bf60, walks saved frame pointers while IsBadWritePtr succeeds and the next frame is aligned and higher, and prints each row after 0x0066c800 resolves the module; a bad or misaligned frame returns without another line.",
+      "evidence": [{"kind": "string", "at": "Stack Trace (Manual)", "detail": "The manual-trace title and Address Frame header precede the frame walk that stops on IsBadWritePtr."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c800",
+      "size": 248,
+      "name": "CrashReport_ModuleForAddress",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Seeds the name with <unknown> and zeros the section and offset outputs, then VirtualQuery plus GetModuleFileNameA and the PE section table fill the module name and the section index and offset when the address falls in a section; a failed query or filename leaves <unknown> and returns nothing.",
+      "evidence": [{"kind": "string", "at": "<unknown>", "detail": "The output name starts as <unknown> and is replaced only after GetModuleFileNameA succeeds on the VirtualQuery allocation base."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066c900",
+      "size": 180,
+      "name": "CrashReport_WriteX86Registers",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints the x86 Registers banner through 0x0066bf60, then EAX through ESI, EDI through the flags, and the six segment registers from the context record, followed by a blank line, and returns nothing.",
+      "evidence": [{"kind": "string", "at": "x86 Registers", "detail": "The x86 Registers title is followed by the three context format lines for general registers and segments."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066d480",
+      "size": 43,
+      "name": "IOAlignUnit_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls IOAlignUnit_Destroy and, when flag bit 0 is set and this is nonzero, operator-deletes this through 0x00646430 with the delete tag, then returns this.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "After IOAlignUnit_Destroy, flag bit 0 passes this and the delete tag to 0x00646430."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ded0",
+      "size": 150,
+      "name": "IOAlignUnit_ResizeCacheEntries",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new count and reallocates that many 0x10-byte IOCacheEntry records through 0x00646320, falling back to 0x006462e0, copying the overlapping prefix, and freeing the old block; a null old block skips the copy and free, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUIOCacheEntry@IOAlignUnit@@", "detail": "Both the realloc and the fallback alloc, and the old-block free, use the IOAlignUnit IOCacheEntry tag at 16 bytes per entry."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066e040",
+      "size": 43,
+      "name": "IOARC4Unit_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls IOARC4Unit_Destroy and, when flag bit 0 is set and this is nonzero, operator-deletes this through 0x00646430 with the delete tag, then returns this.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "After IOARC4Unit_Destroy, flag bit 0 passes this and the delete tag to 0x00646430."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066fb00",
+      "size": 223,
+      "name": "ClientShutdown_FreeSWModelFadeout",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the SWModelFadeout list through 0x00672c40 and 0x00673da0, freeing each node with the SWModelFadeout tag, then releases the later globals through 0x00688910, 0x006920c0, 0x006807f0, 0x0058ad60, 0x00693ce0, 0x0068e640, 0x0067b900, and 0x00707320; a null pointer skips that free, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUSWModelFadeout@@", "detail": "Each drained fadeout node is passed to 0x00646430 with the SWModelFadeout RTTI before the remaining shutdown frees."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006707c0",
+      "size": 328,
+      "name": "WorldObj_CreateBranchOnWmo",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Branches on 0x0064b4a0 against the .wmo name: a miss builds the object through 0x00694980 and may call 0x00698110 and 0x00698e20, while a hit builds it through 0x006953e0, links the node from 0x006a0450, and may call 0x00698f50; either path increments the short at +0xe and returns the object.",
+      "evidence": [{"kind": "string", "at": ".wmo", "detail": "The function's .wmo string is the branch key for 0x0064b4a0 between the 0x00694980 and 0x006953e0 create paths."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00672df0",
+      "size": 242,
+      "name": "SWModelFadeout_Push",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the model, the 0x00710450 check, and the fade threshold all pass, allocates an SWModelFadeout, stores the model, time, and fade, links it into the global list, and installs 0x00672d20; otherwise it calls 0x00671ac0, a null model returns immediately, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUSWModelFadeout@@", "detail": "0x006462e0 allocates 0x14 bytes tagged SWModelFadeout before the node is linked and the callback is stored at +0xb4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006742d0",
+      "size": 347,
+      "name": "NTempest_CFacet_GrowArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the NTempest CFacet array to the rounded count, reallocating 0x34-byte records through 0x00646320 or 0x006462e0, moving the kept prefix, and destroying dropped facet tails through 0x004044b0 before freeing the old block; a count already inside capacity returns without reallocating.",
+      "evidence": [{"kind": "string", "at": ".?AUCFacet@NTempest@@", "detail": "The realloc, fallback alloc, and old-block free all use the NTempest CFacet tag at 0x34 bytes per record."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00674830",
+      "size": 420,
+      "name": "Rain_DestroyPatterAndDrop",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns active rain patter and drop nodes to their free lists, deletes every Packet<Patter> and Packet<Drop> through 0x00646430, then tears down the allocators through 0x0067df80, 0x0067e000, 0x0067dec0, 0x0067df40, 0x0067daf0, and 0x0067a770; an empty list skips that walk, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AU?$Packet@UPatter@Rain@@$0BIAA@$02@@", "detail": "Patter packets are freed with the Rain Patter packet RTTI, and the same walk frees Rain Drop packets."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006775d0",
+      "size": 236,
+      "name": "Snow_DestroyFlakePackets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns active snow flakes to the free list, deletes every Packet<Flake> through 0x00646430 with the snow flake RTTI, then releases the allocators through 0x0067e090, 0x0067e040, and 0x0067a770; an empty list skips that walk, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AU?$Packet@UFlake@Snow@@$0BIAA@$00@@", "detail": "Each freed node is passed to 0x00646430 with the Snow Flake packet RTTI after 0x0067d6e0 and 0x0067da00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00679290",
+      "size": 232,
+      "name": "Sand_DestroyGrainPackets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns active sand grains to the free list, deletes every Packet<Grain> through 0x00646430 with the sand grain RTTI, then releases the allocators through 0x0067e120, 0x0067e0d0, and 0x0067a770; an empty list skips that walk, and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AU?$Packet@UGrain@Sand@@$0BIAA@$00@@", "detail": "Each freed node is passed to 0x00646430 with the Sand Grain packet RTTI after 0x0067d700 and 0x0067da60."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0066e2d0", "why": "scalar deleting destructor whose only string is delete; the unnamed callee only stores a shared base vtable and no class is identified"},
+    {"addr": "0x006741a0", "why": "listing only operator-deletes this when flag bit 0 is set and the only string is delete, so no class is identified"}
+  ]
+}

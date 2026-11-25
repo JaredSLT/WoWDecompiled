@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-052",
+  "functions": [
+    {
+      "addr": "0x007a6930",
+      "size": 37,
+      "name": "Sound_SetNearFieldFlag16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from Sound_UpdateNearFieldRolloff: if the flag argument is nonzero it ORs 0x10000 into the dword at +0x38, otherwise it clears that bit, then returns; there is no callee and no failure path.",
+      "evidence": [{"kind": "stores", "at": "0x007a6930", "detail": "OR or AND of mask 0x10000 on the dword at this+0x38"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a6960",
+      "size": 9,
+      "name": "Sound_TestByte3aBit0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from Sound_UpdateNearFieldRolloff: returns the low bit of the byte at +0x3a; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007a6960", "detail": "returns *(byte*)(this+0x3a) & 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a75a0",
+      "size": 44,
+      "name": "CGxDeviceD3d_FormatLastError",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Called from CGxDeviceD3d::DeviceCreate: passes GetLastError to FormatMessageA with flags 0x1300 and returns the pointer written into the local slot; there is no branch when FormatMessageA fails.",
+      "evidence": [{"kind": "import", "at": "0x007a75a0", "detail": "GetLastError then FormatMessageA; return is the buffer pointer"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a7d80",
+      "size": 95,
+      "name": "LoadedModule_FreeHandlesAndRegion",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Called from LoadedModule_FreeStaging and LoadedModule_FreeActive: if the base is null it returns; otherwise it decrements the count and calls GetModuleHandleA plus FreeLibrary for each entry, then VirtualFree with 0x8000 and stores zero into the base and size.",
+      "evidence": [{"kind": "import", "at": "0x007a7d80", "detail": "GetModuleHandleA, FreeLibrary, then VirtualFree and clear base and size"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a95e0",
+      "size": 120,
+      "name": "SoundFileDataCache_UnlinkLinkPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileDataCache_ReleaseGlobals: unlinks the intrusive nodes at +0xc and +4 when next is nonzero, stores zero into both link words, and returns; a null next skips that node and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007a95e0", "detail": "clears link pairs at +4/+8 and +0xc/+0x10"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a9870",
+      "size": 136,
+      "name": "TSExplicitList_SoundFileDataCacheBlock_UnlinkAllThenHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from TSExplicitList_SoundFileDataCacheBlock_Clear and Destroy: walks even nonzero links, unlinks each node, then unlinks the head at +4 and returns; an odd or zero link ends the walk and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007a9870", "detail": "unlink loop on link at +8 then unlink the embedded head at +4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a9900",
+      "size": 181,
+      "name": "SoundFileDataCacheBlock_UnlinkThenInsert",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from OsISoundCache_AllocBlocks: unlinks the node at the first offset, then splices it before the node at the third offset, using the absolute-link store when the middle argument is 1, and returns; a zero offset uses the embedded node and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007a9900", "detail": "clears one node link then writes next and prev to splice it"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a99c0",
+      "size": 77,
+      "name": "TSExplicitList_SoundFileDataCacheBlock_UnlinkWhileLinked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileDataCache_ReleaseGlobals and TSExplicitList_SoundFileDataCacheBlock_SetCount: while the link at +8 is even and nonzero it unlinks that node and clears both link words, then returns; an odd or zero link ends the loop and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007a99c0", "detail": "loop unlinks node at base+link and stores zero into its two link words"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa200",
+      "size": 120,
+      "name": "SoundFileCache_UnlinkLinkPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileCache_DeletingDtor: unlinks the intrusive nodes at +0xc and +4 when next is nonzero, stores zero into both link words, and returns; a null next skips that node and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007aa200", "detail": "clears link pairs at +4/+8 and +0xc/+0x10"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa280",
+      "size": 41,
+      "name": "SoundFileDataCacheBlock_ResolveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileDataCacheBlock_Destroy and OsISoundCache_AllocBlocks: returns the link at +4 plus the offset when that link is even and nonzero, rebasing a negative offset from the predecessor back-pointer, otherwise returns the link with bit 0 cleared; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007aa280", "detail": "returns link+offset or link masked with 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa2b0",
+      "size": 60,
+      "name": "SoundFileDataCacheBlock_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileDataCacheBlock_Destroy and the SoundFileDataCacheBlock list clear and free helpers: if next is nonzero it rewrites the neighbor links and stores zero into both link words, then returns; a null next returns immediately and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007aa2b0", "detail": "stores neighbor next and prev then zeros both link words"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa320",
+      "size": 25,
+      "name": "SoundFileDataCacheBlock_NodeFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from TSExplicitList_SoundFileDataCacheBlock_FreeArray and SetCount: returns the base plus the offset when the offset is nonzero, otherwise returns the embedded node at this+4; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007aa320", "detail": "returns *this+offset or this+4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa440",
+      "size": 41,
+      "name": "SoundFileObject_ResolveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileObject_FreeArray, FreeSlotArray, and SetCount: returns the link at +4 plus the offset when that link is even and nonzero, rebasing a negative offset from the predecessor back-pointer, otherwise returns the link with bit 0 cleared; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007aa440", "detail": "returns link+offset or link masked with 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa790",
+      "size": 136,
+      "name": "TSExplicitList_SoundFileObjectCacheNode_UnlinkAllThenHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from TSExplicitList_SoundFileObjectCacheNode_Clear and Grow: walks even nonzero links, unlinks each node, then unlinks the head at +4 and returns; an odd or zero link ends the walk and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007aa790", "detail": "unlink loop on link at +8 then unlink the embedded head at +4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aab80",
+      "size": 60,
+      "name": "SoundFileObject_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileObject_SetCount: if next is nonzero it rewrites the neighbor links and stores zero into both link words, then returns; a null next returns immediately and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007aab80", "detail": "stores neighbor next and prev then zeros both link words"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ab1f0",
+      "size": 41,
+      "name": "SoundFileObjectCacheNode_ResolveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileObjectCacheNode_Acquire and Destroy: returns the link at +4 plus the offset when that link is even and nonzero, rebasing a negative offset from the predecessor back-pointer, otherwise returns the link with bit 0 cleared; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007ab1f0", "detail": "returns link+offset or link masked with 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ab220",
+      "size": 60,
+      "name": "SoundFileObjectCacheNode_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SoundFileObjectCache_DrainNodes and SoundFileCache_DeletingDtor: if next is nonzero it rewrites the neighbor links and stores zero into both link words, then returns; a null next returns immediately and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007ab220", "detail": "stores neighbor next and prev then zeros both link words"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ab5b0",
+      "size": 25,
+      "name": "SoundFileObjectCacheNode_NodeFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from TSExplicitList_SoundFileObjectCacheNode_FreeArray and SetCount: returns the base plus the offset when the offset is nonzero, otherwise returns the embedded node at this+4; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007ab5b0", "detail": "returns *this+offset or this+4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ab600",
+      "size": 77,
+      "name": "TSExplicitList_SoundFileObjectCacheNode_UnlinkWhileLinked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from TSExplicitList_SoundFileObjectCacheNode_Grow and SetCount: while the link at +8 is even and nonzero it unlinks that node and clears both link words, then returns; an odd or zero link ends the loop and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007ab600", "detail": "loop unlinks node at base+link and stores zero into its two link words"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ac570",
+      "size": 41,
+      "name": "CBaseManagedPtrVec_ResolveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from CBaseManagedPtrVec_Destroy: returns the link at +4 plus the offset when that link is even and nonzero, rebasing a negative offset from the predecessor back-pointer, otherwise returns the link with bit 0 cleared; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007ac570", "detail": "returns link+offset or link masked with 0xfffffffe"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007acb10",
+      "size": 32,
+      "name": "HCAMERA_InitBaseVtable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from HCAMERA_Create: stores zero into the fields from +4 through +0x18, including the bytes at +0xc and +0xd, sets the vtable, and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007acb10", "detail": "zeros seven fields then stores the vtable pointer"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ace30",
+      "size": 69,
+      "name": "HCAMERA_ResetVtableAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from HCAMERA_DeletingDtor: stores the base vtable, then if the next pointer at +4 is nonzero unlinks that node and stores zero into both link words; a null next returns after the vtable store and there is no callee.",
+      "evidence": [{"kind": "stores", "at": "0x007ace30", "detail": "stores vtable then clears the link pair at +4/+8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ad1b0",
+      "size": 25,
+      "name": "HCAMERA_StoreSourceTriple",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from HCAMERA_CreateFromSource: stores the three arguments at +0x10, +0x14, and +0x18 and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007ad1b0", "detail": "writes three dwords at +0x10, +0x14, and +0x18"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ada80",
+      "size": 52,
+      "name": "HCAMERA_InitDerivedFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from HCAMERA_Create and HCAMERA_CreateFromSource: zeros the fields from +4 through +0x18, copies the caller dword to +0x1c, sets the vtable twice, and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007ada80", "detail": "zeros fields, copies param_2[0] to +0x1c, stores two vtables"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007adc50",
+      "size": 33,
+      "name": "HCAMERA_InitSelfLinkCount4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from HCAMERA_Create: stores zero into the link, points next at the embedded node, stores 4 in the first dword, stores that node with bit 0 set as the back link, and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "stores", "at": "0x007adc50", "detail": "self-links the node at +4 and stores count 4 with the end-marker bit"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

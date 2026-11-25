@@ -1,0 +1,227 @@
+{
+  "batch": "rdyb-010",
+  "functions": [
+    {
+      "addr": "0x0074e0ea",
+      "size": 461,
+      "name": "D3DXVec3ProjectArray",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies the optional matrices with D3DXPSGP_TailCallSlot3, folds in a viewport scale and offset when the viewport pointer is set, then D3DXPSGP_TailCallSlot64 writes the projected vectors and the function returns void with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074e0ea",
+          "detail": "Slot 3 combines the present matrices, the viewport stores a scale and offset into that product, and slot 64 is the final call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074e2d7",
+      "size": 383,
+      "name": "D3DXVec3Unproject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the optional matrix product with D3DXPSGP_TailCallSlot3, inverts it with D3DXPSGP_TailCallSlot19, maps a viewport point into clip space when a viewport is present, and returns the vector written by D3DXPSGP_TailCallSlot10.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074e2d7",
+          "detail": "Slot 3 multiplies present matrices, slot 19 inverts that product, viewport x/y/z are stored into the output, and slot 10's result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074e476",
+      "size": 505,
+      "name": "D3DXVec3UnprojectArray",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies optional matrices with D3DXPSGP_TailCallSlot3, inverts them with D3DXPSGP_TailCallSlot19, stores an inverted viewport scale and offset when a viewport is set, then D3DXPSGP_TailCallSlot64 transforms the array and the function returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074e476",
+          "detail": "Slot 3 and slot 19 form the inverse product, the viewport path stores reciprocal scales, and slot 64 consumes that matrix."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074e747",
+      "size": 912,
+      "name": "D3DXMatrixDecompose",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores axis lengths and the translation row, rebuilds short axes, and D3DXPSGP_TailCallSlot7 normalizes them; D3DXPSGP_TailCallSlot11's sign can flip one scale, then D3DXPSGP_TailCallSlot25 writes the rotation and 0 is returned, or 0x8876086c is returned when that residual is large.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074e747",
+          "detail": "Scale and translation are stored from the matrix, slots 7 and 11 adjust the basis, and slot 25 runs only on the near-one path that returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074ead7",
+      "size": 41,
+      "name": "D3DXPSGP_CopySlot20Vec4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls D3DXPSGP_TailCallSlot20 into a local four-dword vector and stores those four dwords through the output pointer; the function returns void and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074ead7",
+          "detail": "Slot 20 fills local_14 through uStack_8, which are then stored as param_2[0] through param_2[3]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074eb3b",
+      "size": 254,
+      "name": "D3DXMatrixShadow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "D3DXPSGP_TailCallSlot22 supplies the plane, its dot with the light is stored on the diagonal, and the negated outer product fills the other sixteen floats; the function returns void with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074eb3b",
+          "detail": "Slot 22's four floats are dotted with param_2, negated, and stored as a 4x4 shadow matrix in param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074ec39",
+      "size": 193,
+      "name": "D3DXMatrixReflect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "D3DXPSGP_TailCallSlot22 supplies the plane, each component is scaled by one constant, and the outer product plus identity is stored with a zero homogeneous column and 1 in the last element; the function returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074ec39",
+          "detail": "Slot 22's xyzw are scaled, then sixteen stores form the reflect matrix with elements 3, 7, and 11 cleared and element 15 set to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074ecfa",
+      "size": 1025,
+      "name": "D3DXQuaternionSquadSetup",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Negates quaternions that sit in the far hemisphere, then D3DXPSGP_TailCallSlot45, slot 20, slot 56, and slot 57 build the two intermediate results stored in the first two outputs while the third output receives the aligned middle quaternion.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074ecfa",
+          "detail": "Sum-versus-difference tests flip quaternion signs, then slots 45, 20, 56, and 57 feed the three stored outputs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074f1df",
+      "size": 890,
+      "name": "D3DX_AccumulateWeightedVec3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls picks a 64-byte matrix and D3DXPSGP_TailCallSlot10 or slot 6 transforms each channel, the residual weight scales the sum stored to the outputs, and a channel type other than 0, 3, 6, or 7 returns without that store.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0074f1df",
+          "detail": "TheTruncateItCalls indexes the matrix, slot 10 handles type 0, slot 6 handles types 3, 6, and 7, and other types return before the output stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076cdc0",
+      "size": 39,
+      "name": "FrameScript_PushObject_IfArg0AndField3d4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the second argument is zero and the dword at the fourth argument plus 0x3d4 is nonzero, FrameScript_PushObjectCallHandler is called on that field; otherwise the callee is skipped and the function returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0076cdc0",
+          "detail": "FrameScript_PushObjectCallHandler(param_4 + 0x3d4) runs only if param_2 is 0 and *(param_4 + 0x3d4) is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078a530",
+      "size": 10,
+      "name": "thunk_CStatus_Dtor_UnlinkList_Alt4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CStatus_Dtor_UnlinkList and returns; this wrapper adds no store and has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0078a530",
+          "detail": "The body is only the call to CStatus_Dtor_UnlinkList and a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a71d0",
+      "size": 333,
+      "name": "W32Joystick_StoreAxisBiasScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 when the device table is empty and W32Joystick_EnumerateIfEmpty returns 0; otherwise it copies the device record and stores six bias and scale pairs, using 0 and 1 for a masked-off axis, then returns the device index.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007a71d0",
+          "detail": "A failed W32Joystick_EnumerateIfEmpty returns -1; each axis stores -0x8000 minus the minimum and a reciprocal span, or 0 and 1 when the flag is clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007fddd0",
+      "size": 204,
+      "name": "MsgBuffer_AppendCappedString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Caps the measured length at 0x3fff, writes a 6-bit length with a 0x40 extension via MsgBuffer::AppendByte3, then either appends each byte with AppendByte3 or, when the second argument is 0, one MsgBuffer::AppendBytesUntilNul call, and returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007fddd0",
+          "detail": "Length above 0x3fff is clamped, bit 0x40 selects a second AppendByte3, and a zero second argument sets bit 0x80 so AppendBytesUntilNul writes the bytes."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00781bb0",
+      "why": "one-call thunk of Button_GetTextureByIndex with no string or field; thunk_Button_GetTextureByIndex is already used by the size-7 wrapper"
+    },
+    {
+      "addr": "0x00781cd0",
+      "why": "one-call thunk of Button_GetTextureByIndex with no string or field; thunk_Button_GetTextureByIndex is already used by the size-7 wrapper"
+    },
+    {
+      "addr": "0x007b9f80",
+      "why": "Same one-call CRndSeed::SetSeed(0) body as CRndSeed_SetSeedZero; the listing has no store, string, or field that can disambiguate the name."
+    }
+  ]
+}

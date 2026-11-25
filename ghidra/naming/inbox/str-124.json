@@ -1,0 +1,256 @@
+{
+  "batch": "str-124",
+  "functions": [
+    {
+      "addr": "0x007d1b30",
+      "size": 917,
+      "name": "T1_ParseEncoding_notdef",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks a Type 1 encoding array for slash names, stops at def or end, and compares each name with .notdef, storing the match index and synthesizing a leading .notdef when the first name is not .notdef; FUN_007d1ad0 returning 0 or a nonzero name or charstring callback aborts by writing the error into the loader status.",
+      "evidence": [{"kind": "string", "at": ".notdef", "detail": "Each slash name is compared with .notdef, and a missing leading .notdef is inserted through the name and charstring callbacks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d20d0",
+      "size": 664,
+      "name": "T1_FaceInit_psaux",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads the psnames and psaux services, opens the Type 1 face, and on face_index 0 fills family and Regular style, bbox, and charmaps tagged unic plus ADOB, ADBE, or ADBC, returning 6 for a nonzero face index and the open or psaux callback error otherwise.",
+      "evidence": [{"kind": "string", "at": "psaux", "detail": "Both module services are resolved through FUN_007cef50, and a missing style falls back to Regular."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d2370",
+      "size": 654,
+      "name": "T1_OpenFace_notdef",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens a Type 1 face by checking the header and parsing the font and private dictionaries, then maps encoding names onto glyph names and records the .notdef range, returning 3 when FontName or the glyph count is missing and otherwise the first failing parse result after FUN_007d2d20.",
+      "evidence": [{"kind": "string", "at": ".notdef", "detail": "Unmatched encoding slots are filled with .notdef, and a matched name equal to .notdef is excluded from the encoded range."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d2600",
+      "size": 342,
+      "name": "T1_CheckPsAdobeFont1",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the font header and accepts it only when the first bytes are %!PS-AdobeFont-1 or %!FontType, storing the dictionary span and returning 0; any stream failure or a nonmatching header returns the stream error or 2 after FUN_007cd500 releases a temporary frame.",
+      "evidence": [{"kind": "string", "at": "%!PS-AdobeFont-1", "detail": "_strncmp requires this 16-byte header or the 10-byte %!FontType prefix before the dictionary base is stored."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d2a60",
+      "size": 449,
+      "name": "T1_ParseDict_FontInfo",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Scans a Type 1 dictionary for FontDirectory known and, after FontInfo, for slash keywords such as version and Notice, dispatching each hit through FUN_007d2c30 and returning that callback's error, or the stored status when the cursor reaches the end.",
+      "evidence": [{"kind": "string", "at": "FontInfo", "detail": "A FontInfo match arms later keyword callbacks, and FontDirectory known restarts the scan after the known array."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007de6f0",
+      "size": 412,
+      "name": "CID_FaceInit_psaux",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads psnames and psaux, parses the CID face, and for face_index 0 copies the font name, Regular style, and bbox into the face with flags 0x11 or 0x15, returning 6 when the index is nonzero and the parse error from FUN_007de890 otherwise.",
+      "evidence": [{"kind": "string", "at": "psaux", "detail": "psnames and psaux are obtained with FUN_007cef50, and a style with no space is replaced by Regular."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007de900",
+      "size": 350,
+      "name": "CID_ReadHeader_StartData",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the CID loader, requires the header %!PS-Adobe-3.0 Resource-CIDFont, and scans frames until StartData, then records the binary or hex data offset and length and returns 0; a failed read or a header mismatch returns 2 or the stream error.",
+      "evidence": [{"kind": "string", "at": "StartData", "detail": "The scan stops on StartData and stores the following offset; the CIDFont resource header is checked with _strncmp first."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007dea60",
+      "size": 337,
+      "name": "CID_ParseDict_CIDFontName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Scans a CID dictionary, counts %ADOBeginFontDict sections, and matches slash keys beginning at CIDFontName, including CIDFontVersion, through FUN_007debc0, returning that callback error or the saved status at the end of the buffer.",
+      "evidence": [{"kind": "string", "at": "CIDFontName", "detail": "Keyword matching starts at the CIDFontName table, and %ADOBeginFontDict increments the font-dict index."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007dfa80",
+      "size": 701,
+      "name": "CFF_FaceInit_OTTO",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads sfnt and psnames, rejects a face whose format tag is not OTTO, parses the CFF table, and copies names, bbox, style, and charmaps, returning 2 when a service or the tag is missing and otherwise the first failing stream or parse result.",
+      "evidence": [{"kind": "string", "at": "sfnt", "detail": "sfnt is required before the OTTO tag check, and a pure CFF stream is parsed when the sfnt open fails."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007e0910",
+      "size": 41,
+      "name": "CFF_FindEncoding_cinu",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up a platform and encoding id in the charmap table that contains the cinu Unicode tag and returns the matching encoding tag, or 0 when the scan passes the end of the table.",
+      "evidence": [{"kind": "string", "at": "cinu", "detail": "The third field of each table row is the encoding tag, and cinu is the little-endian Unicode tag returned for a matching id pair."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f8bf0",
+      "size": 667,
+      "name": "XmlParseXmlDecl_standalone",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an XML declaration for version, encoding, and standalone, copying the encoding name through the supplied callback and setting standalone to 1 or 0, returning 1 on success and 0 after storing the failure offset when a name, value, or trailing byte is invalid.",
+      "evidence": [{"kind": "string", "at": "standalone", "detail": "The attributes are matched in order as version, encoding, and standalone, and a bad encoding initial is rejected."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f90f0",
+      "size": 146,
+      "name": "XmlFindEncoding_UTF16",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Converts an encoding name with the encoding's converter and, when the name is UTF-16 and the current encoding is two bytes wide, returns that encoding; otherwise returns the matching entry from the non-NS table, or 0 if conversion is incomplete or the name is unknown.",
+      "evidence": [{"kind": "string", "at": "UTF-16", "detail": "FUN_007f8920 compares the converted name with UTF-16 before FUN_007f88e0 indexes PTR_PTR_008820bc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f92a0",
+      "size": 146,
+      "name": "XmlFindEncodingNS_UTF16",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Converts an encoding name and returns the current encoding when it is UTF-16 with two bytes per character; otherwise returns the namespace encoding table entry from FUN_007f88e0, or 0 when the name does not convert fully or is unknown.",
+      "evidence": [{"kind": "string", "at": "UTF-16", "detail": "Same UTF-16 short-circuit as the non-NS lookup, but the success path indexes PTR_PTR_008820d8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f9390",
+      "size": 181,
+      "name": "XmlRole_Prolog0_DOCTYPE",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Handles the first XML prolog state, moving to prolog1 for a PI, comment, whitespace, or XML declaration and to the doctype-name state when the declaration name is DOCTYPE, returning the matching role or the common-token result from FUN_007fa9c0.",
+      "evidence": [{"kind": "string", "at": "DOCTYPE", "detail": "A declaration-open token is accepted only when the name at ptr plus two min-bytes equals DOCTYPE."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f9480",
+      "size": 133,
+      "name": "XmlRole_Prolog1_DOCTYPE",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Handles the later XML prolog, returning the PI or comment role without changing state and switching to the doctype-name state only when the declaration is DOCTYPE, otherwise returning 0 or the role from FUN_007fa9c0.",
+      "evidence": [{"kind": "string", "at": "DOCTYPE", "detail": "DOCTYPE is matched the same way as prolog0, but PI and comment tokens do not change the handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f9580",
+      "size": 177,
+      "name": "XmlRole_Doctype1_SYSTEM",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After the doctype name, accepts SYSTEM or PUBLIC and switches to the corresponding literal state, closes the doctype, or opens the internal subset, returning role 3, 8, or 7, and FUN_007fa9c0 for any other token.",
+      "evidence": [{"kind": "string", "at": "SYSTEM", "detail": "SYSTEM and PUBLIC are the only names accepted; an open bracket moves to the internal-subset handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f97b0",
+      "size": 293,
+      "name": "XmlRole_InternalSubset_ENTITY",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Dispatches an internal-subset declaration by matching ENTITY, ATTLIST, ELEMENT, or NOTATION and selecting that declaration's next state, returning its role, or returns the PI, comment, or close role and FUN_007fa9c0 when the token is none of those.",
+      "evidence": [{"kind": "string", "at": "ENTITY", "detail": "ENTITY, ATTLIST, ELEMENT, and NOTATION each install a distinct handler and role."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f99e0",
+      "size": 154,
+      "name": "XmlRole_Entity1_SYSTEM",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After a general entity name, matches SYSTEM or PUBLIC and moves to that literal state, or on a value literal stores role 0xb and returns the entity-value role, otherwise returning FUN_007fa9c0.",
+      "evidence": [{"kind": "string", "at": "SYSTEM", "detail": "SYSTEM leads toward the NDATA state, while PUBLIC leads to the public-id literal first."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f9b00",
+      "size": 112,
+      "name": "XmlRole_Entity3_NDATA",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After a general entity's external id, accepts NDATA and switches to the notation-name state, or on declaration close returns to the internal subset when documentEntity is set and to the external-subset state otherwise, else returns FUN_007fa9c0.",
+      "evidence": [{"kind": "string", "at": "NDATA", "detail": "Only the NDATA name is recognized; declaration close uses state field +0x10 to pick the subset handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f9c60",
+      "size": 154,
+      "name": "XmlRole_ParamEntity1_SYSTEM",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After a parameter-entity name, matches SYSTEM or PUBLIC and selects that literal state, which closes without NDATA, or on a value literal returns the entity-value role, with FUN_007fa9c0 handling every other token.",
+      "evidence": [{"kind": "string", "at": "PUBLIC", "detail": "PUBLIC and SYSTEM return entity-none, and the following literal states close the declaration without an NDATA keyword."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f9e10",
+      "size": 123,
+      "name": "XmlRole_Notation1_SYSTEM",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After a notation name, matches SYSTEM or PUBLIC and switches to the matching literal state, returning notation-none, or returns FUN_007fa9c0 for whitespace already handled and for every other token.",
+      "evidence": [{"kind": "string", "at": "SYSTEM", "detail": "SYSTEM and PUBLIC are matched, and the returned role is notation-none rather than entity-none."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007fa040",
+      "size": 159,
+      "name": "XmlRole_Attlist2_CDATA",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Matches an ATTLIST type name against the eight strings starting at CDATA and returns the corresponding attribute-type role, or matches NOTATION and moves to the notation-enumeration state, otherwise returning FUN_007fa9c0.",
+      "evidence": [{"kind": "string", "at": "CDATA", "detail": "The eight type names are indexed from CDATA, and NOTATION is a separate match that changes the handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007fa260",
+      "size": 207,
+      "name": "XmlRole_Attlist8_IMPLIED",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads an ATTLIST default keyword, returning implied or required and resetting the attribute state, or for FIXED moving to the fixed-value state, and for a default literal returning the default-value role; other tokens go to FUN_007fa9c0.",
+      "evidence": [{"kind": "string", "at": "IMPLIED", "detail": "IMPLIED and REQUIRED share the next state, while FIXED installs the fixed-default handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007fa3b0",
+      "size": 182,
+      "name": "XmlRole_Element1_EMPTY",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After an element name, matches EMPTY or ANY and arms the declaration-close state with the content role, or on a group open enters the content-model state, returning FUN_007fa9c0 when the token matches neither.",
+      "evidence": [{"kind": "string", "at": "EMPTY", "detail": "EMPTY returns the content-empty role; a group-open token installs the PCDATA content handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007fa470",
+      "size": 196,
+      "name": "XmlRole_Element2_PCDATA",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an element content group, recognizing PCDATA, element names, and group open, close, optional, repeat, and plus tokens and setting the next group state, returning the content role or FUN_007fa9c0 for an unrecognized token.",
+      "evidence": [{"kind": "string", "at": "PCDATA", "detail": "PCDATA switches to the mixed-content state and returns the content-PCDATA role."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

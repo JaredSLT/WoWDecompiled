@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-017",
+  "functions": [
+    {
+      "addr": "0x004f1f40",
+      "size": 136,
+      "name": "TSExplicitList_MACRONODE_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the MACRONODE list link word is a nonzero even offset, unlinks that node by relinking its neighbors and clearing its two link slots, then unlinks the head slot at the following field the same way and returns; a null head pointer skips the final unlink, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x004f1f40", "detail": "Called by TSExplicitList_MACRONODE_ShutdownOnce, Clear, and Grow; walks param[2] and zeroes each node pair plus the head at param+1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2400",
+      "size": 41,
+      "name": "MACRONODE_PrevFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the MACRONODE previous-link word with its low flag cleared when the link is odd or zero; when the link is a nonzero even offset, adds the supplied delta, substituting this minus the next node's stored back-offset when that delta is negative, and returns that pointer with no callee and no failure branch.",
+      "evidence": [{"kind": "return", "at": "0x004f2400", "detail": "MACRONODE_DestroyNode caller; returns param[1]+delta for a relative link, else param[1] masked by ~1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2430",
+      "size": 25,
+      "name": "TSExplicitList_MACRONODE_PtrFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the MACRONODE base pointer plus the supplied offset when that offset is nonzero, and returns the embedded link at this+4 when the offset is zero; there is no callee and no other error path.",
+      "evidence": [{"kind": "return", "at": "0x004f2430", "detail": "Used by TSExplicitList_MACRONODE shutdown, destroy, free, and set-capacity plus UIMacros_Shutdown and BindingFile_ParseMacro."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a0b0",
+      "size": 60,
+      "name": "BFSNODE_UnlinkFreeLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the BFSNODE link pointer is nonzero, writes this node into the previous link and the previous word into the next node, then stores zero in both link slots and returns; a null pointer returns without stores, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x0050a0b0", "detail": "Only named caller is BFSNODE_FreeListsAndRects, which unlinks once before freeing the first BFSNODE chain."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a120",
+      "size": 60,
+      "name": "BFSNODE_UnlinkAllocLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the BFSNODE link pointer is nonzero, relinks the previous slot to this node's next and the next node's back-link to this previous word, then zeroes both slots and returns; a null pointer returns unchanged, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x0050a120", "detail": "Named callers are BFSNODE_FreeListsAndRects and BFSNODE_AllocLinked; same two-slot unlink as the free-only helper but a separate leaf."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00510120",
+      "size": 395,
+      "name": "CameraClip_AddMouseLookYaw",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the mouse-look delta to the camera floats at 0x1e0, 0x1e4, and 0xf4, clamps each sum between the two angle globals, then wraps 0x1e4 and 0xf4 toward the stored 0x1e0 by the step global while their difference exceeds the limit global, and returns void with no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00510120", "detail": "CameraClip_OnMouseLook passes one scaled mouse axis into this leaf, which writes param+0x1e0, param+0x1e4, and param+0xf4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00510750",
+      "size": 3,
+      "name": "CameraClip_BeginSmooth_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the constant 0 to CameraClip_BeginSmooth, which treats a nonzero result as the smooth-active path, so this leaf always takes the inactive path; it has no stores and no callee.",
+      "evidence": [{"kind": "return", "at": "0x00510750", "detail": "The only named caller is CameraClip_BeginSmooth and the body returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005132f0",
+      "size": 34,
+      "name": "CameraClip_ScaleVec3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies the three floats at the destination by the supplied scale and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x005132f0", "detail": "Named caller CameraClip_ApplyAttachScale; stores scale times each of the first three floats."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00513320",
+      "size": 16,
+      "name": "CameraClip_ZeroSharedVec4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in four consecutive dwords and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00513320", "detail": "Named callers include CameraClip_TraceDistance, Unit_C_ChaseOrFaceAttack, and LightningObject_Create0x50."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00513460",
+      "size": 16,
+      "name": "CameraClip_Trace_ZeroVec4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in four consecutive dwords used by the camera trace and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00513460", "detail": "The only named caller is CameraClip_TraceDistance; the body writes four zero dwords."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00513570",
+      "size": 60,
+      "name": "CameraClip_UnlinkCollideNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the collide-node link pointer is nonzero, relinks the previous slot to this next pointer and the next node's back-link to this previous word, then zeroes both link slots and returns; a null pointer returns without stores, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x00513570", "detail": "Named callers are CameraClip_TraceDistance, CWFrustum_FreeAll, Collide_GatherCellFacets, and Camera_CollideLoadedObjects."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005139d0",
+      "size": 41,
+      "name": "CameraClip_ShakePrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the shake-node previous-link word with the low flag cleared when that word is odd or zero; when it is a nonzero even offset, adds the supplied delta, using this minus the next node's back-offset when the delta is negative, and returns that address with no callee and no failure branch.",
+      "evidence": [{"kind": "return", "at": "0x005139d0", "detail": "Named callers are Camera_SyncTargetOrClearShakes and CameraClip_TickShakes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00513a00",
+      "size": 60,
+      "name": "CameraClip_UnlinkShake",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the shake link pointer is nonzero, relinks the previous slot to this next pointer and the next node's back-link to this previous word, then zeroes both slots and returns; a null pointer returns unchanged, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x00513a00", "detail": "Named callers are Camera_Destroy, Camera_SyncTargetOrClearShakes, and CameraClip_TickShakes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00513a40",
+      "size": 31,
+      "name": "CameraClip_SetSixDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the supplied value into six consecutive dwords and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00513a40", "detail": "Named callers include CameraClip_ApplyAttachScale, Resist_Immune_Effect_m2, and CMissile_StepBySpeedDt."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005143e0",
+      "size": 6,
+      "name": "Client_GetTickPtr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the global pointer DAT_00be1148, which callers dereference as a millisecond tick, and ignores any passed argument; there is no callee and no error path.",
+      "evidence": [{"kind": "return", "at": "0x005143e0", "detail": "IDLE_MESSAGE subtracts the dereferenced value from another tick and compares a 90000 ms gap; also called from Player_C_EnterWorldOnce and CameraClip_FollowTarget."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051def0",
+      "size": 6,
+      "name": "AddOn_GetCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the global addon count in DAT_00be1b90; there is no callee and no error path.",
+      "evidence": [{"kind": "return", "at": "0x0051def0", "detail": "Named callers are the GetAddOnInfo, GetAddOnDependencies, GetAddOnEnableState, EnableAddOn, and DisableAddOn index helpers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051df00",
+      "size": 20,
+      "name": "AddOn_GetByIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the index is greater than or equal to the addon count in DAT_00be1b90; otherwise returns the pointer at DAT_00be1b94 plus index times four, with no callee.",
+      "evidence": [{"kind": "return", "at": "0x0051df00", "detail": "Bounds check against DAT_00be1b90 then a dword load from DAT_00be1b94; same GetAddOn index callers as AddOn_GetCount."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00520670",
+      "size": 9,
+      "name": "UIADDON_ZeroDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in the first dword of the UIADDON object passed by UIADDON_AllocAndLink and returns; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00520670", "detail": "The only named caller is UIADDON_AllocAndLink, which calls this once while zeroing the new node."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00520680",
+      "size": 16,
+      "name": "UIADDON_ZeroFourDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in four consecutive UIADDON dwords and returns; UIADDON_AllocAndLink calls it twice, and there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00520680", "detail": "Only named caller UIADDON_AllocAndLink invokes this leaf twice before the later four-dword clear."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00520690",
+      "size": 16,
+      "name": "UIADDON_ZeroLaterQuad",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero in four consecutive UIADDON dwords and returns; UIADDON_AllocAndLink calls it once after the paired four-dword clear, and there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00520690", "detail": "Only named caller UIADDON_AllocAndLink invokes this distinct leaf once after FUN_00520680."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005206a0",
+      "size": 180,
+      "name": "UIADDON_ConstructHash",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the UIADDON hash subobject by pointing its link at itself, seeding the count with 0xdddddddd, setting the flagged sentinel link, clearing the following slots, installing vtable PTR_FUN_00808c9c, unlinking any existing chain when the count is not 0xc, then forcing the count to 0xc and the tail slot to -1 before returning; there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x005206a0", "detail": "UIADDON_AllocAndLink calls this last; stores the self-sentinel, 0xdddddddd, vtable, count 0xc, and 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00520a60",
+      "size": 60,
+      "name": "TSExplicitList_UIADDON_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the UIADDON node link is nonzero, relinks the previous slot to this next pointer and the next node's back-link to this previous word, then zeroes both slots and returns; a null pointer returns without stores, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x00520a60", "detail": "Named callers include UIADDON::destroy, UIADDON_ExplicitList_Destroy, AddOn_Shutdown, and the UIADDON reset, free, and realloc list helpers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00520aa0",
+      "size": 60,
+      "name": "TSExplicitList_UIADDON_METADATA_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the UIADDON metadata link is nonzero, relinks the previous slot to this next pointer and the next node's back-link to this previous word, then zeroes both slots and returns; a null pointer returns unchanged, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x00520aa0", "detail": "Named callers include UIADDON::METADATA::destroy and the METADATA reset, free, grow, and realloc helpers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00520d30",
+      "size": 136,
+      "name": "TSExplicitList_UIADDON_METADATA_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the UIADDON metadata list link is a nonzero even offset, unlinks that node and clears its two link slots, then unlinks the head at the following field and returns; a null head skips the final unlink, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x00520d30", "detail": "Named callers are TSExplicitList_UIADDON_METADATA_ResetBuckets and TSExplicitList_UIADDON_METADATA_Grow."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00521000",
+      "size": 136,
+      "name": "TSExplicitList_ADDONSTATE_UnlinkAll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the ADDONSTATE list link is a nonzero even offset, unlinks that node and clears its two link slots, then unlinks the head at the following field and returns; a null head skips the final unlink, and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x00521000", "detail": "Named callers are ADDONSTATELIST::FreeByName, ADDONSTATE_FreeHash, ADDONSTATE_Rehash, and the ADDONSTATE reset and grow helpers."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

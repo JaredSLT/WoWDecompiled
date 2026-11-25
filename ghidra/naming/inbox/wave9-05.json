@@ -1,0 +1,288 @@
+{
+  "batch": "wave9-05",
+  "functions": [
+    {
+      "addr": "0x00699bd0",
+      "size": 347,
+      "name": "Map_InitFootprintTextures",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: 0x00484700 builds two sentinels, the footprint cursors are reset, the texture array grows or shrinks to the FootprintTextures max id plus one through 0x0069aad0, new slots are zeroed by 0x00699d30 or extras are destroyed by 0x0069a890, and each empty id slot stores the handle from 0x00449d90; a zero handle leaves that slot empty and 0x00419e30 still runs.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00699bd0", "detail": "DAT_00c0dd2c plus one is the slot count, DAT_00c0dd20 rows of stride 8 supply the id, and a zero first dword is the only slot that stores 0x00449d90."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00699d30",
+      "size": 22,
+      "name": "CMapFootprintTexture_InitSlot",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Zeros the six dwords of one footprint texture slot and returns nothing; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00699d30", "detail": "The six stores cover +0 through +0x14, and 0x00699bd0 calls this once per newly grown slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069a890",
+      "size": 60,
+      "name": "CMapFootprintTexture_Destroy",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Frees the buffer at +0xc through 0x00646430 when it is set, and when flag bit 0 is set also deletes this with the delete tag, then returns this; a null buffer skips the free and a null this skips the delete.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "0x00646430 receives this and the delete tag only when flag bit 0 is set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069aa70",
+      "size": 57,
+      "name": "CMapFootprintTexture_GrowthStep",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "When the count is below 10, returns the highest power of two at most that count, or 1 when the count is 0; otherwise stores 10 at +0xc and returns 10.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0069aa70", "detail": "0x00699bd0 uses the returned step as the grain when DAT_00ca0580 is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069aab0",
+      "size": 31,
+      "name": "CMapFootprintTexture_RoundCapacity",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns the count unchanged when it already divides the step, and otherwise returns the next multiple of the step; a zero step is not handled.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0069aab0", "detail": "0x00699bd0 passes the needed slot count and the grain, and gives the result to 0x0069aad0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069aad0",
+      "size": 280,
+      "name": "CMapFootprintTexture::Resize",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "On a shrink, calls 0x004088f0 for each dropped slot, stores the new capacity, and asks 0x00646320 for that many 0x18-byte rows under .?AVCMapFootprintTexture@@; a null result allocates with 0x006462e0, copies the lesser row count through 0x0069abf0, and 0x00646430 frees the old block, including when the fresh allocation is also null.",
+      "evidence": [
+        {"kind": "string", "at": ".?AVCMapFootprintTexture@@", "detail": "Both the grow and the fresh allocation pass this record name, and each copied slot is 0x18 bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069abf0",
+      "size": 98,
+      "name": "CMapFootprintTexture_CopyU32s",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Sets the capacity, reallocates the dword buffer at +8 to the new count through 0x00646320 with tag H, copies that many source dwords, sets the count, and returns nothing; a null pointer from 0x00646320 is stored and each copy write is skipped.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0069abf0", "detail": "0x0069aad0 calls this to move the inner dword vector of each copied footprint row."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a03f0",
+      "size": 95,
+      "name": "MapObj_ReleaseGroup",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks the intrusive node at +0x168 when it is set, then always calls 0x006b8880 and 0x00463b00, and returns nothing; a null node skips only the unlink.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006a03f0", "detail": "The unlink uses the link word at +0x16c, and both callees run after that test."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006a3040",
+      "size": 191,
+      "name": "Map_LoadMapObjPixelShaders",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Clears the map-object shader gate, sets the limit dword to 0x800, loads the eight MapObj pixel shader paths through 0x0058b2b0, sets the loaded flag, and returns nothing; the result of 0x0058b2b0 is ignored.",
+      "evidence": [
+        {"kind": "string", "at": "Shaders\\Pixel\\MapObjOverbright.bls", "detail": "This path is the first of the eight arguments passed to 0x0058b2b0 before the loaded flag is set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ae4f0",
+      "size": 76,
+      "name": "Map_InitChunkVertState",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x006aef50, sets the three chunk growth steps to 0x100, clears the chunk counters, sets the rebuild latch, and returns nothing; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ae4f0", "detail": "DAT_00ca82f0, DAT_00cac3c0, and DAT_00ca8300 become 0x100, and DAT_00ca82b0 becomes 1 after 0x006aef50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006aef50",
+      "size": 639,
+      "name": "Map_BuildChunk145Grid",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Fills the scaled and unscaled 145-point chunk grids, fans four index tables into the output buffers at stride 0x91, writes four batch headers, selection-sorts each index list by its second ushort, and returns nothing; a null index table is skipped.",
+      "evidence": [
+        {"kind": "wiki", "at": "formats.md", "detail": "145 floats are the 9 by 9 outer grid plus the 8 by 8 inner grid, and this body writes that pair count."},
+        {"kind": "assert", "at": "0x006aef50", "detail": "Each of the four passes adds 0x91 before the next, and a null index pointer skips that fan-out and that sort."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b2400",
+      "size": 22,
+      "name": "CDetailDoodadData_Construct",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at +0, zeros +4 and +8, and returns nothing; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006b2400", "detail": "The three stores are the whole body, and the detail-doodad init passes the dword at the source record +8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b2f30",
+      "size": 57,
+      "name": "DetailDoodad_GrowthStep",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "When the count is below 0x40, returns the highest power of two at most that count, or 1 when the count is 0; otherwise stores 0x40 at +0xc and returns 0x40.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006b2f30", "detail": "The cap write is the only store, and the detail-doodad init uses the result as the grain when that grain is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b2f70",
+      "size": 31,
+      "name": "DetailDoodad_RoundCapacity",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns the count unchanged when it already divides the step, and otherwise returns the next multiple of the step; a zero step is not handled.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006b2f70", "detail": "The detail-doodad init passes the needed pointer count and the grain, and gives the result to 0x006b2f90."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b2f90",
+      "size": 133,
+      "name": "CDetailDoodadData_ReallocPtrs",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and asks 0x00646320 for that many pointers under .PAVCDetailDoodadData@@; a null result allocates with 0x006462e0, copies the lesser count, and 0x00646430 frees the old block, including when the fresh allocation is also null, and the count field stays unchanged.",
+      "evidence": [
+        {"kind": "string", "at": ".PAVCDetailDoodadData@@", "detail": "Both the grow and the fresh allocation pass this record name, and each copied slot is one pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b87c0",
+      "size": 39,
+      "name": "Map_CreateVBBLists",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Creates the vertex buffer through 0x006ba1e0 with size 0x400000 and the index buffer with size 0xaaaaa, and returns nothing; neither result is tested.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006b87c0", "detail": "The first call passes 0 and 0x400000, and the second passes 1 and 0xaaaaa."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b8880",
+      "size": 86,
+      "name": "MapObjGroup_Release",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x006b98c0, unlinks the node at +0x168 when it is set, then calls thunk_AaBsp_Free, and returns nothing; a null node skips the unlink.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006b8880", "detail": "0x006b98c0 runs first, the +0x168 unlink is conditional, and thunk_AaBsp_Free runs afterward."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ba1e0",
+      "size": 149,
+      "name": "VBBList_Create",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Selects VBBList_vtx or VBBList_idx, creates that buffer through 0x0058a160, allocates a block through 0x006ba340, links it after 0x006ba180, and returns nothing; a null block uses the node at +0x14.",
+      "evidence": [
+        {"kind": "string", "at": "VBBList_vtx", "detail": "A zero selector passes VBBList_vtx to 0x0058a160, and any other selector passes VBBList_idx."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006bbe70",
+      "size": 163,
+      "name": "CMapObjGroup_ReleaseVertArray",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks the node at the owner pointer and pushes it onto the global VertArray list, then clears that owner pointer and returns nothing; a null node returns immediately and there is no callee.",
+      "evidence": [
+        {"kind": "wiki", "at": "world.md", "detail": "VertArray belongs to CMapObjGroup, and this body returns its node to the list headed at DAT_00ce26d0."},
+        {"kind": "assert", "at": "0x006bbe70", "detail": "A null owner pointer returns before the unlink, and every other path stores 0 back through that pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006bd440",
+      "size": 223,
+      "name": "FVBBList_Create",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Selects FVBBList_vtx or FVBBList_idx, stores the product of the two size arguments as the count, creates the buffer through 0x0058a160, and for each trailing count allocates a .?AUBlock@FVBBList@@ block and stores the 0x00589f80 result at +0xc; a null block leaves that pointer null and the store is not guarded, and this returns nothing.",
+      "evidence": [
+        {"kind": "string", "at": "FVBBList_vtx", "detail": "A zero selector passes FVBBList_vtx to 0x0058a160, and any other selector passes FVBBList_idx."},
+        {"kind": "string", "at": ".?AUBlock@FVBBList@@", "detail": "Each loop iteration allocates 0x14 bytes under this block name before storing 0x00589f80."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c7cc0",
+      "size": 591,
+      "name": "PlayerName_ClipLabel",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the category time at stride 0x1c has expired, or when 0x00768320 or 0x00483ee0 returns 0 after KeyframeInterpolation; otherwise TheFadeWriter, TheNormalisedAnimationParameter, scaleY, and ThePixelSnap update the label, three dwords are stored at +0x30, and it returns 1, while a zero at +0x28 skips that write and still returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "re-world.md", "detail": "0x006c7cc0 is the label clip, and after the screen clamp it scales a midpoint by 0.5."},
+        {"kind": "wiki", "at": "re4-plate.md", "detail": "The object stores three dwords at +0x30, +0x34, and +0x38 after 0x00509520."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c7f10",
+      "size": 345,
+      "name": "PlayerName_QueueIconQuad",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Appends one 0x18 icon record for a type from 5 through 19, growing the ring through 0x006c8eb0 and 0x006c8ef0, and returns nothing; a type outside that range returns without appending, and a null record pointer is still written after the empty branch.",
+      "evidence": [
+        {"kind": "wiki", "at": "re-world.md", "detail": "0x006c7f10 is the icon quad, the texture table is 0x00ce88dc indexed by type minus 5, and the ring base is 0x00ce87f8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c86c0",
+      "size": 14,
+      "name": "PlayerName_ClipLabelIfSet",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the object is null, and otherwise returns the result of 0x006c7cc0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006c86c0", "detail": "PlayerName_FreeExpiredSlots calls this, and a null object returns 0 before 0x006c7cc0."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x006c1c60", "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."}
+  ]
+}

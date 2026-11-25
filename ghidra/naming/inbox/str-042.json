@@ -1,0 +1,256 @@
+{
+  "batch": "str-042",
+  "functions": [
+    {
+      "addr": "0x0065f5b0",
+      "size": 264,
+      "name": "TSExplicitList_RGN_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resizes a TSExplicitList of RGN buckets to the requested count, reallocating through FUN_00646320 or allocating through FUN_006462e0 when that returns 0, copying the overlap and freeing the old array with the RGN list tag; a failed second allocation stores a null pointer and it returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@URGN@@$0?CCCCCCCD@@@", "detail": "realloc and fallback alloc use the RGN TSExplicitList tag and 0xc-byte buckets"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00660740",
+      "size": 185,
+      "name": "SComp_Inflate113",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Inflates one buffer with zlib 1.1.3: FUN_00730e80 initializes and FUN_00730ea0 inflates, and status 1 stores the produced size then FUN_00732320 ends the stream; any other inflate status ends the stream and returns -5 when the status was 0, otherwise that status, and a failed init returns its code.",
+      "evidence": [{"kind": "string", "at": "1.1.3", "detail": "version string passed into the zlib init path; Z_STREAM_END is 1 and Z_BUF_ERROR is -5"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00662a60",
+      "size": 43,
+      "name": "OsHandleStream_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor for the ReadFile stream: FUN_00662a90 closes the handle, then flag bit 0 and a non-null pointer free the object with operator delete, and the function returns that pointer.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "operator delete after FUN_00662a90, which CloseHandle's the handle at +0xc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00662ac0",
+      "size": 40,
+      "name": "StreamBase_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Base stream deleting destructor: installs the base vtable and, when flag bit 0 is set, frees the object with operator delete, then returns the object; it has no other cleanup or failure return.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "sets PTR_FUN_0080fa70 then operator delete on flag bit 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00662ed0",
+      "size": 43,
+      "name": "VirtualAllocStream_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor for the VirtualFree stream: calls FUN_00662f00, then if flag bit 0 is set and the pointer is non-null frees it with operator delete and returns that pointer.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "FUN_00662f00 VirtualFree's the mapping before operator delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663940",
+      "size": 129,
+      "name": "SBig_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees an SBig value of the same shape as SBig_CreateZero: releases the buffer at +0x160, sixteen limb groups, and the buffer at +8 through FUN_00646430, then deletes the object; a null pointer returns immediately.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "sixteen 5-dword groups then operator delete, matching the 0x168 SBig allocation"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006676a0",
+      "size": 44,
+      "name": "StormFindData_FindCloseFree",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Closes the find handle at +0x104 with FindClose and frees the directory-search object with operator delete; a null pointer returns without calling FindClose.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "FindClose on the handle at +0x104 then operator delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668360",
+      "size": 212,
+      "name": "ZipFileArchive_Open",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a ZipFileArchive, links it into the global list, and opens it through FUN_00667bd0, FUN_00667c10, and FUN_00667da0, returning the archive when all three succeed; any later failure calls FUN_00667aa0, frees the object with the ZipFileArchive tag, and returns 0.",
+      "evidence": [{"kind": "string", "at": ".?AUZipFileArchive@@", "detail": "SMem alloc of 0x110 bytes tagged ZipFileArchive; failed open frees that tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668440",
+      "size": 30,
+      "name": "ZipFileArchive_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases a ZipFileArchive by calling FUN_00667aa0 and freeing the object with the ZipFileArchive tag, then returns 1; it does not test the pointer.",
+      "evidence": [{"kind": "string", "at": ".?AUZipFileArchive@@", "detail": "FUN_00667aa0 then FUN_00646430 with the ZipFileArchive tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668610",
+      "size": 50,
+      "name": "ZipReadObj_Release",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Drops one reference at the owning ZipFileArchive +0x10c, ends the inflate stream through FUN_00732320 when flag bit 2 is set, deletes the read object, and returns 1.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "refcount at archive +0x10c, optional FUN_00732320, then operator delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668650",
+      "size": 216,
+      "name": "ZipReadObj_Seek113",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Seeks a zip inflate cursor for origin 0, 1, or 2 and returns 1 after storing the offset; an offset inside a live window reinitializes through FUN_00730d60 with version 1.1.3, and a failed init or an offset past the file sets the error bit and returns 0 after FUN_00732320.",
+      "evidence": [{"kind": "string", "at": "1.1.3", "detail": "FUN_00730d60(version 1.1.3, 0x38) on rewind; bit 0 marks failure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668bf0",
+      "size": 41,
+      "name": "ZipFileDirList_FcloseDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Closes the FILE at +4 through FUN_0073f285 and deletes the zip-directory object, returning 1; it does not test the FILE pointer before the close.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "FUN_0073f285 is __fclose_lk on the FILE at +4, then operator delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668cc0",
+      "size": 40,
+      "name": "ZipFileDirList_BaseSlotDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Zip directory-list method that installs the empty base vtable and, when flag bit 0 is set, frees the object with operator delete, then returns it; there is no other error path.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "sets PTR_FUN_0080fd8c, the base installed by FUN_00668d30, then optional operator delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668cf0",
+      "size": 40,
+      "name": "ZipFileDir_EmptyBaseDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the empty zip-directory base: installs that base vtable and, when flag bit 0 is set, frees the object with operator delete, then returns it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "first slot of the vtable at 0x0080fd8c; body only sets that vtable and may operator-delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668d80",
+      "size": 34,
+      "name": "ZipFileDirEntry_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks a ZipFileDirEntry through FUN_006682a0 and frees it with the ZipFileDirEntry tag; it returns nothing and does not test the pointer.",
+      "evidence": [{"kind": "string", "at": ".?AUZipFileDirEntry@@", "detail": "FUN_006682a0 then FUN_00646430 with the ZipFileDirEntry tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668db0",
+      "size": 185,
+      "name": "ZipFileDirEntry_AllocLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a ZipFileDirEntry of the requested size plus 300 through FUN_006462e0, constructs it with FUN_00668280, and links it at the list head; if either call returns 0 it links the list's embedded node instead and still returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUZipFileDirEntry@@", "detail": "FUN_006462e0 size is param_2+300 tagged ZipFileDirEntry"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668e70",
+      "size": 189,
+      "name": "ZipFileDirList_Clear",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears a TSExplicitList of ZipFileDirEntry nodes by draining chains through FUN_00668ff0 and FUN_00669030, frees the bucket array with the list tag, and zeroes the count fields; it returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UZipFileDirEntry@@$0?CCCCCCCD@@@", "detail": "bucket array freed with the ZipFileDirEntry TSExplicitList tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668f30",
+      "size": 190,
+      "name": "ZipFileDirList_DeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destructor for the zip directory list: drains live nodes through FUN_006691f0 and FUN_00668ff0, frees the buckets through FUN_00669130, and if flag bit 0 is set deletes the object, then returns it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "installs PTR_FUN_0080fd70, calls ZipFileDirList_FreeBuckets, optional operator delete"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00669130",
+      "size": 135,
+      "name": "ZipFileDirList_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every ZipFileDirEntry chain in the bucket array through FUN_006691f0 and FUN_00668ff0, then frees the array with the TSExplicitList tag; a null array skips that free and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UZipFileDirEntry@@$0?CCCCCCCD@@@", "detail": "FUN_00646430 of the bucket pointer with the ZipFileDirEntry list tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006696c0",
+      "size": 264,
+      "name": "ZipFileDirList_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resizes the TSExplicitList of ZipFileDirEntry buckets, using FUN_00646320 and on failure FUN_006462e0, then copies the overlapping buckets and frees the old array; it returns nothing, and a failed allocation stores a null pointer.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UZipFileDirEntry@@$0?CCCCCCCD@@@", "detail": "same 0xc-byte bucket resize as the RGN list, tagged ZipFileDirEntry"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00669db0",
+      "size": 47,
+      "name": "SEvt_LoadTryEnterCriticalSection",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads TryEnterCriticalSection from kernel32.dll into the SEvt global once via LoadLibraryA and FUN_00415611; if LoadLibraryA returns null the pointer stays unset and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": "TryEnterCriticalSection", "detail": "GetProcAddress-style resolve of TryEnterCriticalSection from kernel32.dll when the global is still 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00669fe0",
+      "size": 193,
+      "name": "SEvt_ClearAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the SEvt critical section, frees every nested table through SEvt_FreeTable, deletes each hash node and the bucket array, zeroes the table globals, sets the dirty flag, and returns 1 after LeaveCriticalSection.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "EnterCriticalSection, SEvt_FreeTable, operator delete of nodes and the bucket array"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066a940",
+      "size": 237,
+      "name": "SEvt_RemovePair",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the SEvt critical section, finds the node whose two keys match, frees its nested tables through SEvt_FreeTable, deletes the node, decrements the count, and returns 1; an empty table or a missing key returns 0 after LeaveCriticalSection.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "hash lookup on the two keys, SEvt_FreeTable, operator delete, count at DAT_00c5a3ac"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ac00",
+      "size": 170,
+      "name": "WNDREC_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys the current WNDREC when it is the global window, removes the SMSG, SMSH, SMSI, SMSK, and SMSJ registrations through FUN_0066a940, unlinks the record, and frees it with the WNDREC tag; a null record from FUN_0066acb0 skips the removes and the free.",
+      "evidence": [{"kind": "string", "at": ".?AUWNDREC@@", "detail": "five SMS* keys passed to FUN_0066a940 then FUN_00646430 with the WNDREC tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b870",
+      "size": 410,
+      "name": "SErr_LookupAddrSymbol",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves a code address to a module name, symbol, and source line through the dbghelp callbacks, copying <unknown module> or <unknown symbol> when that call returns 0; the return bits are 1, 4, and 2 for a failed module, symbol, or line query.",
+      "evidence": [{"kind": "string", "at": "<unknown module>", "detail": "also copies <unknown symbol>; callers log SymGetModuleInfo, SymGetSymFromAddr, and SymGetLineFromAddr failures"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-002",
+  "functions": [
+    {
+      "addr": "0x0041db60",
+      "size": 11,
+      "name": "thunk_SErr_TlsGetOrCachedError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SErr_TlsGetOrCachedError and returns without reading or storing the result, so that callee is the whole effect and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041db60",
+          "detail": "Single call is SErr_TlsGetOrCachedError with no further store or test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041db90",
+      "size": 27,
+      "name": "SErr_TlsLoadSlotDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at the SErr_TlsGetOrCachedError block plus the index times four, or 0 when that callee returns a null block.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0041db90",
+          "detail": "SErr_TlsGetOrCachedError null returns 0; otherwise the dword at base plus index*4 is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041dbb0",
+      "size": 27,
+      "name": "SErr_TlsStoreSlotDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the value at the SErr_TlsGetOrCachedError block plus the index times four and returns, skipping the store when that callee returns null.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0041dbb0",
+          "detail": "A non-null SErr_TlsGetOrCachedError result receives the value at base plus index*4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041e2d0",
+      "size": 53,
+      "name": "Field1c_EqualsViaSStrCmpN",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether the text argument equals the pointer at this+0x1c, using SStr_CmpN with a huge limit, true when both are null, and false when only one side is null.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0041e2d0",
+          "detail": "Null this+0x1c returns param_2==0; null param_2 returns false; else SStr_CmpN(param_2, this+0x1c, 0x7fffffff)==0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041e3a0",
+      "size": 131,
+      "name": "ZeroKey_AssignOrEmptyRep",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Releases the object at this+8 and stores a ZeroKey_find_or_insert node after bumping its ref at +4, or the empty global when the text is null, and returns after SErr_SetCachedError(0x57) when SStr_Len exceeds 1023 or RCString::InitGlobal fails.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0041e3a0",
+          "detail": "Null text bumps the empty counter and stores the empty global at +8; otherwise ZeroKey_find_or_insert is stored after +4 is incremented, unless length or RCString::InitGlobal fails via SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423e20",
+      "size": 407,
+      "name": "OsWindow_NormPointFromClient",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes unit x and one-minus-y from a client point divided by the rect from OsWindow_CopyCachedClientRect, and when the point is outside a non-empty cache TheTruncateItCalls clamps it and OsWindow_SetCursorFromClient moves the cursor.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00423e20",
+          "detail": "Outside points go through TheTruncateItCalls and OsWindow_SetCursorFromClient; OsWindow_CopyCachedClientRect supplies the divisors stored into the two float outs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00426470",
+      "size": 308,
+      "name": "EventReg_SweepAndMaybeFreeTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the table at +8, calls EventReg_UnlinkMatchOrAllAt24 and EventReg_ReleaseMatchOrAllAt30, unlinks and destroys nodes whose +0x24 and +0x30 links are dead, and if every node was removed calls vfunc +8(1) and clears +8.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00426470",
+          "detail": "Each node gets EventReg_UnlinkMatchOrAllAt24(0) and EventReg_ReleaseMatchOrAllAt30(0); a fully cleared walk calls the table vfunc +8(1) and stores 0 at +8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004266c0",
+      "size": 388,
+      "name": "EventReg_FindOrAllocObserverKey",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when CObserver_EnsureTable fails or the key is missing and the second argument is 0; otherwise it returns the matching hash node or a new one from vfunc +4 after EventReg_ResetBucketCount grows a long chain and OffsetLink_UnlinkThenSplice links it.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004266c0",
+          "detail": "CObserver_EnsureTable null returns 0; a hash hit returns that node; insert uses TSExplicitList_EventReg_ResizeSlots, EventReg_ResetBucketCount, vfunc +4, and OffsetLink_UnlinkThenSplice."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a4e0",
+      "size": 32,
+      "name": "OsFile_Utf8PathIsFile",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the path is non-empty and OsFile_GetAttributesUtf8 is not the failure value and lacks the directory bit, and returns 0 otherwise.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042a4e0",
+          "detail": "Empty path returns 0; OsFile_GetAttributesUtf8 must be other than 0xffffffff and have bit 0x10 clear to return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a500",
+      "size": 32,
+      "name": "OsFile_Utf8PathIsDir",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the path is non-empty and OsFile_GetAttributesUtf8 is not the failure value and has the directory bit set, and returns 0 otherwise.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042a500",
+          "detail": "Empty path returns 0; OsFile_GetAttributesUtf8 must be other than 0xffffffff and have bit 0x10 set to return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b1c0",
+      "size": 101,
+      "name": "OsPath_RootPrefixLength",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when SStr_Len is under 2, 2 or 3 for a drive letter depending on a following backslash, and for a UNC prefix the offset after two SStr_Chr separators or the full length if that scan fails.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042b1c0",
+          "detail": "SStr_Len under 2 returns 0; 'X:' returns (third==backslash)+2; a leading double backslash walks SStr_Chr twice."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b250",
+      "size": 78,
+      "name": "OsText_ModulePathUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Probes the stack, calls delayload_GetModuleFileNameW with a wide capacity of the size argument times six, then OsText_WideToUtf8StoreNul with that size, and returns with no error test.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042b250",
+          "detail": "delayload_GetModuleFileNameW(module, stack, size*6) then OsText_WideToUtf8StoreNul(size)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b6f0",
+      "size": 91,
+      "name": "SSync_SetEventThenSpin20ms",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the first SSync_LockedExchange is 0; otherwise it calls thunk_Import_SetEvent_2, exchanges again, and Sleep(0) loops while GetTickCount has advanced under 20 and the flag global is still set.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042b6f0",
+          "detail": "A nonzero SSync_LockedExchange leads to thunk_Import_SetEvent_2 and a GetTickCount/Sleep(0) loop bounded by 0x14 while DAT_00884c78 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b790",
+      "size": 41,
+      "name": "ServerLink_TruncTickOrTsc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the value TheTruncateItCalls produces from the qword of ServerLink_TickCountOrTsc, with no store and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042b790",
+          "detail": "ServerLink_TickCountOrTsc feeds TheTruncateItCalls and that truncated result is what callers observe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c250",
+      "size": 16,
+      "name": "thunk_OsIme_CompositionToUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the second fastcall argument to OsIme_CompositionToUtf8 and returns, so that callee produces the UTF-8 text and this wrapper has no error path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042c250",
+          "detail": "Single call is OsIme_CompositionToUtf8(param_2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c310",
+      "size": 16,
+      "name": "thunk_OsIme_CompositionToUtf8B",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the second fastcall argument to OsIme_CompositionToUtf8 and returns, so that callee produces the UTF-8 text and this second wrapper has no error path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042c310",
+          "detail": "Single call is OsIme_CompositionToUtf8(param_2), same shape as the other 16-byte wrapper."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042cc90",
+      "size": 58,
+      "name": "OsWindow_ApplyCursorMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Ignores a mode that already matches the saved value, mode 1 stores that value and calls OsWindow_CenterCursorOnWindow, leaving mode 1 stores 0 and calls Wnd_SetCursorFromSavedClientPoint, and a mode of 2 or more calls SErr_SetCachedError(0x57).",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042cc90",
+          "detail": "Mode 1 calls OsWindow_CenterCursorOnWindow; drop from 1 calls Wnd_SetCursorFromSavedClientPoint; mode>=2 calls SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042e0a0",
+      "size": 206,
+      "name": "Wnd_HandleNcHitAction",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the hit code matches the saved code it moves, minimizes, toggles zoom, or sizes via Wnd_MoveWindowBySavedRect, ShowWindow, IsZoomed, and Wnd_ApplyDragDelta, posts quit on close, then ReleaseCapture if capture is held and clears the busy flag.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042e0a0",
+          "detail": "Hit 2 uses Wnd_MoveWindowBySavedRect, 8 ShowWindow minimize, 9 IsZoomed plus ShowWindow, 10 through 17 Wnd_ApplyDragDelta, 20 PostQuitMessage, then ReleaseCapture."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430e30",
+      "size": 124,
+      "name": "OsGui_TextExtentFromFont",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Gets the DC and font for the hwnd at +0x14, lets SStr_Len size the string for GetTextExtentPoint32A, stores the width and optional height, releases the DC, and has no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00430e30",
+          "detail": "SendMessageA font select, SStr_Len, GetTextExtentPoint32A; cx is always stored and cy only when the height pointer is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430f80",
+      "size": 131,
+      "name": "OsGui_WindowPointInParent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the GetWindowRect origin of the hwnd at +0x14, and when a parent-relative result is requested and GetParent is non-null subtracts the origin from OsWindow_CopyClientOrWindowRect before returning.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00430f80",
+          "detail": "GetWindowRect left/top are stored directly, or minus the OsWindow_CopyClientOrWindowRect(1) origin when GetParent is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431170",
+      "size": 100,
+      "name": "OsGuiWnd_TrackPopupVfunc8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless the menu and flag slots are set; otherwise NotifyThis_InvokeOrKeep1(0x11, 0) runs, TrackPopupMenu returns a command, and a nonzero command is returned from vfunc +8 with -3 and that command packed with the short at +0xc.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00431170",
+          "detail": "NotifyThis_InvokeOrKeep1(0x11,0) then TrackPopupMenu; zero command returns 0, else vfunc +8(0xfffffffd, short<<16|cmd, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431200",
+      "size": 44,
+      "name": "OsGui_PairNotifyOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when PairTable801640_LookupThird returns -1, and otherwise returns NotifyThis_InvokeOrKeep1 of that index and 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00431200",
+          "detail": "PairTable801640_LookupThird result -1 returns 0; any other index is passed to NotifyThis_InvokeOrKeep1(index, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431270",
+      "size": 47,
+      "name": "OsGui_PairNotifyOrZeroB",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when PairTable801640_LookupThird returns -1, and otherwise returns NotifyThis_InvokeOrKeep1 of that index and 0, matching the other pair-notify copies.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00431270",
+          "detail": "PairTable801640_LookupThird result -1 returns 0; else NotifyThis_InvokeOrKeep1(index, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004312a0",
+      "size": 45,
+      "name": "OsGui_PairNotifyOrZeroC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when PairTable801640_LookupThird returns -1, and otherwise returns NotifyThis_InvokeOrKeep1 of that index and 0, matching the other pair-notify copies.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004312a0",
+          "detail": "PairTable801640_LookupThird result -1 returns 0; else NotifyThis_InvokeOrKeep1(index, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431990",
+      "size": 10,
+      "name": "NotifyThis_InvokeMsg0C",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NotifyThis_InvokeOrKeep1 with message 0xc and a zero argument and returns, so that callee decides the notify result and this wrapper has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00431990",
+          "detail": "Single call is NotifyThis_InvokeOrKeep1(0xc, 0)."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

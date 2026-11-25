@@ -1,0 +1,256 @@
+{
+  "batch": "str-074",
+  "functions": [
+    {
+      "addr": "0x00489060",
+      "size": 36,
+      "name": "GetDoodadAnim",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the doodadAnim cvar through 0x0063de30, pushes the float at object +0x24 through 0x006f3810, and returns 1; the body has no failure path.",
+      "evidence": [{"kind": "string", "at": "doodadAnim", "detail": "The lookup argument is doodadAnim, and the next function is the SetDoodadAnim setter."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00489110",
+      "size": 36,
+      "name": "GetTexLodBias",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the texLodBias cvar through 0x0063de30, pushes the float at object +0x24 through 0x006f3810, and returns 1; the body has no failure path.",
+      "evidence": [{"kind": "string", "at": "texLodBias", "detail": "The lookup argument is texLodBias, and the next function is the SetTexLodBias setter."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004891c0",
+      "size": 42,
+      "name": "GetGamma",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the gamma cvar through 0x0063de30, pushes 1.0 minus the float at object +0x24 through 0x006f3810, and returns 1; a missing object is not tested.",
+      "evidence": [{"kind": "wiki", "at": "graphics.md", "detail": "GetGamma uses the cvar gamma and the value 1.0 minus that cvar."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00489280",
+      "size": 42,
+      "name": "GetBaseMip",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the baseMip cvar through 0x0063de30, pushes 1.0 minus the float at object +0x24 through 0x006f3810, and returns 1; the next function is the SetBaseMip setter.",
+      "evidence": [{"kind": "string", "at": "baseMip", "detail": "The lookup argument is baseMip and the subtract-from-1.0 shape matches GetGamma."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048a750",
+      "size": 97,
+      "name": "LastInstance_PushNone",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the last-instance index at 0x00b4e378 is in range and the row in the table at 0x00c0daa8 is nonzero, pushes nil through 0x006f37f0 if row +8 is 0 and 1.0 through 0x006f3810 otherwise, then pushes none through 0x006f3890, and returns 2; an out-of-range index still returns 2 without those pushes.",
+      "evidence": [{"kind": "string", "at": "none", "detail": "The only string is none, pushed after the row +8 test on the map table also used by the last-instance index."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048bba0",
+      "size": 25,
+      "name": "C2iVector_ScalarDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the C2iVector pointer at 0x00b4b3d8 is nonzero, calls 0x00646430 with that pointer, the C2iVector RTTI, and flag 0xfffffffe, then returns; a null pointer returns without the call.",
+      "evidence": [{"kind": "string", "at": ".?AVC2iVector@NTempest@@", "detail": "The RTTI argument is NTempest::C2iVector and the caller 0x0048bb90 registers this as an atexit destructor."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048bc00",
+      "size": 25,
+      "name": "C3iVector_ScalarDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the C3iVector pointer at 0x00b4b444 is nonzero, calls 0x00646430 with that pointer, the C3iVector RTTI, and flag 0xfffffffe, then returns; a null pointer returns without the call.",
+      "evidence": [{"kind": "string", "at": ".?AVC3iVector@NTempest@@", "detail": "The RTTI argument is NTempest::C3iVector and the call uses the deleting-destructor flag 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048bc20",
+      "size": 98,
+      "name": "GetScreenResolutions",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills the mode list through 0x0048bc90, calls 0x006f2f30, then formats each width and height pair with %dx%d and pushes it through 0x006f3890; an empty count skips the loop and the function returns nothing.",
+      "evidence": [{"kind": "string", "at": "%dx%d", "detail": "Each stored mode pair is formatted with %dx%d and pushed as a Lua string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048bc90",
+      "size": 628,
+      "name": "GxResolution_FillModes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the mode count at 0x00b4b3d4 is already nonzero, returns immediately; otherwise reads widescreen, and if that cvar's dword at +0x28 is 0 or 0x00496b00 leaves the count at 0, appends 800x600, 1024x768, 1280x1024, and 1600x1200, growing the C2iVector store through 0x00497040.",
+      "evidence": [{"kind": "wiki", "at": "graphics.md", "detail": "0x0048bc90 fills the mode list once, and a zero widescreen dword selects 800x600, 1024x768, 1280x1024, and 1600x1200."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048bf10",
+      "size": 182,
+      "name": "GetCurrentResolution",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills the mode list, parses gxResolution with %d%c%d, pushes the matching index plus 1 through 0x006f3810, and returns 1; a missing cvar or no matching pair pushes 1.0 and still returns 1.",
+      "evidence": [{"kind": "wiki", "at": "graphics.md", "detail": "0x0048bf10 matches gxResolution against the mode list and passes index + 1, or 1.0 when there is no match."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048bfd0",
+      "size": 249,
+      "name": "SetScreenResolution",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a Lua index, clamps it to the mode count, and when that pair differs from the parsed gxResolution text writes %dx%d through ConsoleVar_Set and calls 0x0063ce00 for gxRestart, then returns 0; a missing cvar or an already matching pair skips the store.",
+      "evidence": [{"kind": "string", "at": "gxResolution", "detail": "The selected mode is written back to gxResolution and gxRestart is the following cvar signal."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048c0d0",
+      "size": 355,
+      "name": "CGxMonitorMode_SelectIndex",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Fills the resolution list, reads a Lua index, and when that index is below the mode count calls 0x005899c0 and 0x0040a280, then returns 0; an out-of-range index returns 0 without those calls, and the function also carries the CGxMonitorMode RTTI for 0x00646430.",
+      "evidence": [{"kind": "string", "at": ".?AUCGxMonitorMode@@", "detail": "The RTTI is CGxMonitorMode, and the visible path selects one entry of the resolution list then returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048c3e0",
+      "size": 406,
+      "name": "CGxFormat_EnsureList",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the format count at 0x00b4b440 is 0, loads gxApi through 0x0063de30, compares its text with OpenGl, then calls 0x00419c10 twice and 0x00589a00; a nonzero count returns without those calls, and the body also names CGxFormat.",
+      "evidence": [{"kind": "string", "at": "OpenGl", "detail": "A zero format count compares the gxApi text with OpenGl before the CGxFormat list is built."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048c580",
+      "size": 185,
+      "name": "GetCurrentGxFormat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds the format list, reads the numeric values of gxColorBits, gxDepthBits, and gxMultisample, pushes the matching triple's index plus 1 through 0x006f3810, and returns 1; no match or an empty list pushes 1.0 and still returns 1.",
+      "evidence": [{"kind": "string", "at": "gxMultisample", "detail": "The three compared cvars are gxColorBits, gxDepthBits, and gxMultisample."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048c640",
+      "size": 361,
+      "name": "SetCurrentGxFormat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a Lua index into the CGxFormat triples and, when color, depth, or multisample differs, writes each field through ConsoleVar_Set and calls 0x0063ce00 for gxRestart, then returns 0; a missing cvar or an already matching triple skips the store.",
+      "evidence": [{"kind": "string", "at": "gxRestart", "detail": "A changed gxColorBits, gxDepthBits, or gxMultisample triple ends in the gxRestart signal."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d4c0",
+      "size": 17,
+      "name": "AccessDenied_NearGetCoinIcon",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Logs Access Denied through 0x006f4940 and returns 0; this is the script stub immediately before GetCoinIcon and it has no success path.",
+      "evidence": [{"kind": "string", "at": "Access Denied", "detail": "The only call passes Access Denied to the script error logger and the function returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d780",
+      "size": 290,
+      "name": "SetPortraitToTexture",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves a texture argument and applies it through 0x00525d30 when the object type check passes, returning 0; a missing name, a missing this pointer, or the wrong object type logs the matching SetPortraitToTexture error through 0x006f4940 and returns 0.",
+      "evidence": [{"kind": "string", "at": "SetPortraitToTexture(): Wrong object type, expected texture", "detail": "The three error strings name SetPortraitToTexture and cover a missing texture, a missing this, and the wrong object type."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048dab0",
+      "size": 18,
+      "name": "RestartGx",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x0063ce00 for the gxRestart cvar and returns 0; the body has no failure branch.",
+      "evidence": [{"kind": "string", "at": "gxRestart", "detail": "The only call is the gxRestart cvar signal used by the resolution and format setters."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048dae0",
+      "size": 88,
+      "name": "GetBindLocation",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Asks 0x005ed420 for an area index and, when that index is in range and the row is nonzero, pushes the area name through 0x006f3890 and returns 1; otherwise looks up HOME_INN through 0x00703bf0, pushes that text, and still returns 1.",
+      "evidence": [{"kind": "string", "at": "HOME_INN", "detail": "HOME_INN is the fallback text when the bind-location area row is missing."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048f450",
+      "size": 21,
+      "name": "GameUI_PostGuildInviteRequest",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Posts event 0x11a through 0x00703f50 with the format %s%s and the two string arguments, then returns; it does not store and has no failure branch.",
+      "evidence": [{"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x11a is GUILD_INVITE_REQUEST, and re7-packets.md says 0x0048f450 posts that event with the two strings."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00490380",
+      "size": 596,
+      "name": "FrameStack_ParseSavedLines",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the file argument is not -1, reads lines and on a Frame: prefix calls 0x004905e0 with the accumulated numbers, parsing FrameLevel: into one of those numbers, then applies a final 0x004905e0 call; a file id of -1 returns without reading.",
+      "evidence": [{"kind": "string", "at": "FrameLevel: ", "detail": "Lines are matched against Frame: and FrameLevel:, the labels written by the frame-stack dump."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00490720",
+      "size": 77,
+      "name": "targetNearestDistance_AcceptRange",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a float through 0x0064aaa0 and returns 1 in the low byte when it is from 1.0 through 50.0 inclusive; any other value logs TargetNearestDistance must be between 1 and %f through 0x0063cd50 and returns 0.",
+      "evidence": [{"kind": "wiki", "at": "re3-cvar.md", "detail": "0x00490720 is the shared callback for targetNearestDistance and targetNearestDistanceRadius and accepts 1.0 through 50.0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00491ee0",
+      "size": 103,
+      "name": "GameUI_ShowItemPush_ThenDelete",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the flag is nonzero, calls GameUI_ShowItemPush with the queued record fields and then frees the record through 0x00646430 with the delete tag; a zero flag only frees a non-null record and returns.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Both paths pass delete to 0x00646430, and the nonzero path first calls GameUI_ShowItemPush."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00494740",
+      "size": 33,
+      "name": "UnitCombat_PostHeal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Forwards the amount and a critical flag of 0x80 when the character argument is nonzero, otherwise 0, into 0x00494600, which posts UNIT_COMBAT; the HEAL token is the string attached to this function and there is no failure return.",
+      "evidence": [{"kind": "string", "at": "HEAL", "detail": "re7-spell.md sends periodic heal types 8 and 20 through 0x00494740 into the UNIT_COMBAT poster."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00494cc0",
+      "size": 87,
+      "name": "CursorMoney_PickupWithCoinSound",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When 0x00b4b3e4 is nonzero and the amount is nonzero or the cursor state is already 2, plays LOOTWINDOWCOINSOUND through 0x00495190, and a nonzero amount stores 2 at 0x00b4d900, stores the amount at 0x00b4e2f0, and calls 0x00458030, 0x005239d0, and 0x00703e50; otherwise it returns.",
+      "evidence": [{"kind": "wiki", "at": "re7-script-ret.md", "detail": "PickupPlayerMoney calls 0x00494cc0, which stores the amount at 0x00b4e2f0 and state 2 at 0x00b4d900."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

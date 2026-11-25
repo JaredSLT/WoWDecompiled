@@ -1,0 +1,256 @@
+{
+  "batch": "str-038",
+  "functions": [
+    {
+      "addr": "0x00616910",
+      "size": 211,
+      "name": "CPlayer_DeleteAndClearMoveEvents",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the active-object thunk returns null; otherwise it clears two child pointers, drains the list at +0x120 through FUN_00613610, deletes that object, and frees every CPlayerMoveEvent on the global list.",
+      "evidence": [{"kind": "string", "at": ".?AUCPlayerMoveEvent@@", "detail": "Each drained global node is released with the CPlayerMoveEvent type string after the active object is deleted."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006175d0",
+      "size": 202,
+      "name": "CPlayerMoveEvent_AllocOrReuse",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reuses the head CPlayerMoveEvent when the global list has a node, otherwise allocates 0x50 bytes through FUN_006462e0 with the CPlayerMoveEvent type string, then stores both arguments and returns nothing; a failed allocation still writes those fields.",
+      "evidence": [{"kind": "string", "at": ".?AUCPlayerMoveEvent@@", "detail": "FUN_006462e0 is called with this type string when the list head cannot be unlinked."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b240",
+      "size": 74,
+      "name": "PendingLootRoll_FreeAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the PendingLootRoll list, unlinks each node, releases it through FUN_00646430 with the PendingLootRoll type string, zeros the count global, and returns nothing; a null or odd-tagged head stops the walk.",
+      "evidence": [{"kind": "string", "at": ".?AUPendingLootRoll@@", "detail": "FUN_00646430 receives this type string for every node taken off the list."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061cc40",
+      "size": 35,
+      "name": "CMissile_DeleteHolder",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deletes the CMissile holder global through FUN_00646430 with the delete string when that pointer is nonzero, then stores zero and returns nothing; a null holder skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "The only call is FUN_00646430 on the holder global with the delete string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061cd70",
+      "size": 130,
+      "name": "CMissile_FreeMissReason",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the missile record's live pointers, calls FUN_007a5a10 when the timed slot is set, and releases the MISS_REASON array through FUN_00646430, returning nothing; a null MISS_REASON pointer skips that free.",
+      "evidence": [{"kind": "string", "at": ".?AW4MISS_REASON@@", "detail": "The array at the record's MISS_REASON slot is passed to FUN_00646430 with this type string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061f5b0",
+      "size": 143,
+      "name": "FootstepTerrainLookup_BindWaterSprays",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears fourteen slots, compares each stride-0x14 row name with the hardcoded footstep water spray strings through FUN_0064a480, stores the matching row id, and always returns 1.",
+      "evidence": [{"kind": "string", "at": "HARDCODED Footstep Water Run Spray", "detail": "FUN_0064a480 compares row names with the hardcoded water run and walk spray strings."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006210e0",
+      "size": 33,
+      "name": "CEffect_DecRefAt84",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Decrements the effect refcount at +0x84 and returns when it stays nonzero; zero calls FUN_0061f520 and then FUN_00646430 with the delete string.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "The zero-refcount path passes the object and the delete string to FUN_00646430."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006230d0",
+      "size": 54,
+      "name": "DEATTHUDSOUNDINFO_ClearFive",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks five death-thud sound slots, releases a nonzero record through FUN_00646430 with the DEATTHUDSOUNDINFO type string, zeros the three fields of each slot, and returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUDEATTHUDSOUNDINFO@@", "detail": "Each occupied slot is freed with this type string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00626960",
+      "size": 73,
+      "name": "UnitCombatLog_C_PostInterruptKeyFormatted",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the second argument into a 256-byte buffer and posts chat category 0x21e through FUN_00703f50 using the INTERRUPT-table key and the %s%s format, then returns nothing.",
+      "evidence": [{"kind": "string", "at": "%s%s", "detail": "FUN_00703f50 is called with category 0x21e, this format, and the key from the INTERRUPT string table."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006269b0",
+      "size": 28,
+      "name": "UnitCombatLog_C_PostInterruptKeyDirect",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Posts chat category 0x21e through FUN_00703f50 with the INTERRUPT-table key, the %s%s format, and the caller's text unchanged, then returns nothing.",
+      "evidence": [{"kind": "string", "at": "%s%s", "detail": "Unlike the formatted sibling, the second argument is passed straight to FUN_00703f50."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006269f0",
+      "size": 26,
+      "name": "UnitCombatLog_C_WarnStringfileMiss",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns without a call when the key is null or empty; otherwise it reports the missing stringfile key through FUN_00626850 and returns nothing.",
+      "evidence": [{"kind": "string", "at": "Warning, string %s not found in stringfile.", "detail": "FUN_00626850 receives category 0x19 and this format with the key."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00629a90",
+      "size": 124,
+      "name": "GenericItemCacheDesc_Shutdown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls FUN_006301b0 and FUN_00637fb0, frees a nonzero GENERICITEMCACHEDESC through FUN_00646430, zeros the three cache globals, calls FUN_005ab670 six times, and returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUGENERICITEMCACHEDESC@@", "detail": "The cache pointer is released with this type string before the globals are cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00630ca0",
+      "size": 128,
+      "name": "Movement_DeleteSplineNode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the spline node is null; otherwise it unlinks the node at +100, walks the count at +0x38 through FUN_005966a0, frees the NTempest C3Vector, deletes the node, and returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AVC3Vector@NTempest@@", "detail": "The pointer at +0x3c is released with the NTempest C3Vector type string before the node delete."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639100",
+      "size": 307,
+      "name": "ConsoleClient_ResetArialNFont",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes the default console colors, copies Fonts\\ARIALN.ttf, replaces the font through scaleY and HTEXTFONT_find_or_insert, refreshes lines through FUN_00638ff0, sets the line count to ten, and returns 1.",
+      "evidence": [{"kind": "string", "at": "Fonts\\ARIALN.ttf", "detail": "The font path buffer is filled with this path before HTEXTFONT_find_or_insert."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639300",
+      "size": 161,
+      "name": "ConsoleClient_PrintFontStatus",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the font height, font name, and console line count and writes each line through ConsoleClient_WriteLine, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Font Height is %f", "detail": "Three ConsoleClient_WriteLine calls use the font height, font name, and console line-count formats."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006393b0",
+      "size": 490,
+      "name": "ConsoleClient_SetColorClass",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a color-class name and three channels, maps input, default, echo, error, warning, admin, or global onto a slot, stores the color through FUN_006395a0, and returns 1; a bad count, unknown class, or channel above 255 writes an error through ConsoleClient_WriteLine and returns 0.",
+      "evidence": [{"kind": "string", "at": "Unknown color class. Choose 'input','echo','warning','admin',or 'global' as the first parameter", "detail": "Class names are compared before FUN_006395a0, and this text is the unknown-class error."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006395c0",
+      "size": 150,
+      "name": "ConsoleClient_SetConsoleLines",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses one float as the console line count and stores it with the derived line metric, returning 1; an empty argument prints the usage line and returns 1, and a parse that is not one value returns 0 after ConsoleClient_WriteLine.",
+      "evidence": [{"kind": "string", "at": "Please specify how many lines to display", "detail": "An empty argument is reported with this string through ConsoleClient_WriteLine."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639700",
+      "size": 196,
+      "name": "ConsoleClient_SetTtfFont",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds a Fonts\\ path ending in .ttf, loads it through scaleY and HTEXTFONT_find_or_insert, copies the path when that call is nonzero, refreshes lines through FUN_00638ff0, and returns 1.",
+      "evidence": [{"kind": "string", "at": ".ttf", "detail": "The argument is appended to Fonts\\ and then to the .ttf suffix before HTEXTFONT_find_or_insert."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006397d0",
+      "size": 192,
+      "name": "ConsoleClient_SetRgbaFirst",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses four channels with %d %d %d %d and, when each is below 256, packs them and stores the color through FUN_006395a0, returning 1; a count other than four or an out-of-range channel writes an error through ConsoleClient_WriteLine and returns 0.",
+      "evidence": [{"kind": "string", "at": "%d %d %d %d", "detail": "This is the first of the two identical four-channel console color handlers and it calls FUN_006395a0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639890",
+      "size": 192,
+      "name": "ConsoleClient_SetRgbaSecond",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses four channels with %d %d %d %d and, when each is below 256, packs them and stores the color through FUN_006395a0, returning 1; a count other than four or an out-of-range channel writes an error through ConsoleClient_WriteLine and returns 0.",
+      "evidence": [{"kind": "string", "at": "One or more colors are not in the 0 to 255 range or missing.", "detail": "This second four-channel handler reports the same range error and calls FUN_006395a0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639c40",
+      "size": 627,
+      "name": "GxMode_SetCvarsFromRecord",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes the mode record's api, resolution formatted as %dx%d, refresh, and flag bytes through ConsoleVar_Set, then applies the latched values through FUN_00639ec0 and returns nothing.",
+      "evidence": [{"kind": "string", "at": "%dx%d", "detail": "Width and height at +0x10 and +0x14 are formatted with this string and passed to ConsoleVar_Set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063a060",
+      "size": 448,
+      "name": "ValidateFormatMonitor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Matches the mode width and height to a monitor mode and returns when the requested refresh is listed; otherwise it logs that the refresh is missing or invalid, stores the lowest listed rate or 60, and returns nothing.",
+      "evidence": [{"kind": "string", "at": "ValidateFormatMonitor(): invalid refresh rate %d, set to %d", "detail": "FUN_0058b600 logs this text and the function writes the replacement refresh into the mode."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b460",
+      "size": 352,
+      "name": "ConsoleClient_InitArialAndCommands",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the console scale, loads Fonts\\ARIALN.ttf through HTEXTFONT_find_or_insert, registers the color-class help strings, runs one command through the dispatcher, stores the text batch from FUN_005c1d60, and returns nothing.",
+      "evidence": [{"kind": "string", "at": "[ColorClassName] [Red 0-255] [Green 0-255] [Blue 0-255]", "detail": "The init loop registers this help text and the alpha-channel help text before calling the command dispatcher."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063ce00",
+      "size": 329,
+      "name": "ConsoleClient_ExecLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Skips the line when the console state is 0, 1, or 2 and FUN_006419e0 returns 0; otherwise it looks up the command and calls its handler, and a miss with no fallback writes Unknown command through ConsoleClient_WriteLine and returns nothing.",
+      "evidence": [{"kind": "string", "at": "Unknown command", "detail": "The failed hash lookup calls ConsoleClient_WriteLine with this string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063d820",
+      "size": 239,
+      "name": "ConsoleClient_LoadSetFile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads the path, or WTF\\%s if that open fails, through SFile2_LoadFile and returns 0 when both opens fail; otherwise it skips a UTF-8 BOM, sends lines starting with SET to the command dispatcher, frees the bytes, and returns 1.",
+      "evidence": [{"kind": "string", "at": "WTF\\%s", "detail": "The second SFile2_LoadFile path is this format, and matching SET lines call the dispatcher."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

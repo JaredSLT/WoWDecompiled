@@ -1,0 +1,310 @@
+{
+  "batch": "wave6-35",
+  "functions": [
+    {
+      "addr": "0x0063d440",
+      "size": 192,
+      "name": "ConfigWtf_CreateDirectoryChain",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the path is null or empty, a component is at least 0x104 bytes, or 0x0042a960's CreateDirectoryW fails and 0x0042a760's GetFileAttributesW is 0xffffffff or lacks bit 0x10; otherwise returns 1 after every prefix from 0x0064a3c0 is created or is already a directory.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0063d440",
+          "detail": "0x0042a960 calls CreateDirectoryW and 0x0042a760 calls GetFileAttributesW; a failed create is kept only when the attribute has the 0x10 directory bit."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "0x0063d380 is the Config.wtf loader, and its body calls this after formatting the directory with %s%s\\."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063fc60",
+      "size": 326,
+      "name": "Console_CompletePrefix",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after writing the next command name that matches as a case-insensitive prefix through 0x0064a4c0, walking the link selected by the third argument from the named node or from the head when that pointer is null; returns 0 when the hash mask is -1, the node is missing, or no name matches.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0063fc60",
+          "detail": "0x0064b3f0 hashes the current name, 0x0064a4c0 compares with strlen of the query, and a hit stores the name at the matched node plus 0x14."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "The console command table is the hash at 0x00c4f864 with the mask at 0x00c4f86c, which this function walks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006400e0",
+      "size": 80,
+      "name": "Console_Register_help_quit_setmap",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Calls 0x0063f9e0 four times and returns nothing: category 2 with the help description, then three category-5 calls with a null description, for the names help, quit, and setmap; a duplicate or a name longer than 0x3f makes 0x0063f9e0 return 0, which this function ignores.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Provides help information about a command.",
+          "detail": "The first 0x0063f9e0 call passes category 2 and this description; the other calls pass category 5 and a null description."
+        },
+        {
+          "kind": "string",
+          "at": "setmap",
+          "detail": "help, quit, and setmap are the command names referenced by the four registrar calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00641610",
+      "size": 84,
+      "name": "VideoHardware_MatchRow",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: from index 1, compares the argument's first two ushorts with the dwords at +4 and +8 of each 0x58-byte row and, on a match, stores that row's first dword at ushort offset 0xe; a count below 2 or no match returns without writing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00641610",
+          "detail": "The walk uses the row base at DAT_00c518c8, the count at DAT_00c518cc, and a stride of 0x58, which is the loaded VideoHardware row."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "VideoHardware rows are 88 bytes, matching the 0x58 stride of this search."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00641670",
+      "size": 420,
+      "name": "VideoHardware_PromptHWVideoID",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Reads HWCpuIdx, HWMemIdx, HWVideoID, and HWSoundIdx through 0x0064c650, keeping the struct value when a read returns 0, and sets the out byte to 0 when cpu, memory, and sound match and the saved video id is 1, 0xa8, 0xa9, 0xaa, or equal; otherwise sets it to 1 only when 0x00435f00 returns 0, then writes the four current values through 0x0064c9a0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Hardware changed.  Reload default settings?",
+          "detail": "On a mismatch this text is passed to 0x00435f00, and the out byte is 1 only when that call returns 0."
+        },
+        {
+          "kind": "string",
+          "at": "HWVideoID",
+          "detail": "HWCpuIdx, HWMemIdx, HWVideoID, and HWSoundIdx are read and then written under World of Warcraft\\Client."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00641950",
+      "size": 19,
+      "name": "VideoHardware_StorePresetPtr",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Writes into the destination at +0x34 the 0x38-byte slot at DAT_00c518e0 indexed by the dword at +0x40 of the record pointer at the second argument +0x28, and returns; there is no compare and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00641950",
+          "detail": "The only store is that indexed pointer. The hardware-changed filler writes the same expression at the same offset among the other preset fields."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648890",
+      "size": 30,
+      "name": "SFile_CopyBasePath",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Copies the stored base directory into the caller buffer through 0x0064a5a0, limited by the second argument, and returns 1; a null buffer makes 0x0064a5a0 call 0x0064e850 with 0x57, and this function still returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00648890",
+          "detail": "0x0064a5a0 copies the global that the adjacent setter fills and, when nonempty, forces to end in a slash or backslash."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "The data-directory probe at 0x00402210 stores that directory before the Config.wtf loader copies it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f3c0",
+      "size": 231,
+      "name": "SCmd_ProcessCommandLine",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x0064e850 with 0x57 when the line is null; a nonzero second argument skips the first token through 0x0064ae50, 0x0064f5d0 returning 0 returns 0, and a definition whose bits 0x3000000 are 0x2000000 also returns 0, calling 0x0064f4b0 on that flag failure when the fourth argument is nonzero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0064f3c0",
+          "detail": "A null line uses error 0x57. Token rejection returns before the flag walk, and 0x0064f4b0 runs only for the 0x2000000 flag when the fourth argument is nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "Startup registers command definitions and then processes the command line through this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064fda0",
+      "size": 29,
+      "name": "SCmd_ProcessOsCommandLine",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Reads the process command line with GetCommandLineA and passes it to 0x0064f3c0 with the skip-program-name flag set, forwarding both arguments, and returns nothing; the processor result is ignored, and a null line makes 0x0064f3c0 call 0x0064e850 with 0x57.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0064fda0",
+          "detail": "GetCommandLineA is the line passed to 0x0064f3c0 with the second argument set to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064fdc0",
+      "size": 90,
+      "name": "SCmd_RegisterDefList",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x0064e850 with 0x57 when the list pointer is null, and returns 0 when any 16-byte entry fails 0x0064fe20; each entry is passed as flag, id, name, and its fourth dword with set-bit 1 and mask 0xffffffff, and a completed walk returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0064fdc0",
+          "detail": "A null pointer uses error 0x57. The loop steps four dwords and returns 0 as soon as 0x0064fe20 returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "0x0064fdc0 is the registrar for the 17-row and 15-row catalogs: flag, id, name, and a zero dword, stored with set-bit 1 and mask 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064fe20",
+      "size": 410,
+      "name": "SCmd_RegisterDef",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Allocates a 0x40-byte CMDDEF through 0x006462e0, links it on the flag-selected list, copies the name, stores the id at +0xc and the flags at +8, and returns 1; a null name becomes the empty string, and a name of 0x10 bytes or a rejected flag calls 0x0064e850 with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCMDDEF@@",
+          "detail": "The 0x40-byte node is allocated with this type string, then linked and filled."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "The registrar stores the id at the command node +0xc, the flag at +8, set-bit 1, and mask 0xffffffff, which are the stores here."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688470",
+      "size": 1179,
+      "name": "CVar_Register_fullAlpha_lodDist",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Calls CVar_find_or_insert once per video-option cvar from lod through spellEffectLevel, including fullAlpha, lodDist, farclip, and nearclip, each with a default string and a callback, and returns nothing; the registrar's result is not checked and it has no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "fullAlpha",
+          "detail": "fullAlpha, lodDist, farclip, nearclip, and the other video-option names in this function are passed to CVar_find_or_insert."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The callbacks from 0x00688920 through 0x00689510 are lod through spellEffectLevel, matching the registrar calls and the stored nodes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00689aa0",
+      "size": 804,
+      "name": "VideoHardwareRec_Copy",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Copies 22 VideoHardware dwords through 0x00648460, adds a nonzero string base at +0x48 and +0x4c and returns 1, or stores 0x00882748 and returns the address 0x00882701 when the base is zero; any failed read passes Error reading VideoHardwareRec to 0x0063cb50 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Error reading VideoHardwareRec",
+          "detail": "A failed 0x00648460 passes this text to 0x0063cb50 and the copy returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "0x00689aa0 copies 88 bytes. The pointers at +0x48 and +0x4c add the file dword to the base, or store 0x00882748."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073f4e5",
+      "size": 143,
+      "name": "_ismbcspace",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns the ctype space bit for a value below 0x100, using 0x0040f8ae when the multibyte flag is above 1 and otherwise masking the table with 8; a larger value returns 1 only when 0x0041074a's GetStringTypeA result has that bit set and a clear high word, and otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0073f4e5",
+          "detail": "Bit 8 is the space class. Values at or above 0x100 go through 0x0041074a, which calls GetStringTypeA with type 1, and failure returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073fc37",
+      "size": 45,
+      "name": "isxdigit",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Returns the hex-digit ctype bit 0x80, calling 0x0040f8ae when the multibyte flag is above 1 and otherwise masking the ctype-table byte; there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0073fc37",
+          "detail": "The same ctype helper is used by the neighboring classifiers, and 0x80 is the hex-digit bit while 8 is space and 4 is digit."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00689a80",
+      "why": "Returns the fastcall argument unchanged and has no strings or callees, so the body does not identify a DBC copy, cache, or cvar."
+    },
+    {
+      "addr": "0x00689a90",
+      "why": "Empty return with no strings or callees, so the body does not identify a DBC copy, cache, or cvar."
+    }
+  ]
+}

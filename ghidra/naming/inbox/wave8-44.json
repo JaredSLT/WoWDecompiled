@@ -1,0 +1,429 @@
+{
+  "batch": "wave8-44",
+  "functions": [
+    {
+      "addr": "0x004e5e60",
+      "size": 119,
+      "name": "ActionBar_ReplaceMatchedSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks action slots 0 through 0x77 and, when 0x004e5a50 resolves the same spell and the slot is nonzero, clears a plain spell through 0x004e5db0 and rewrites it through 0x004e5d60, or stores the replacement at macro node +0x564 from 0x004f0f40; an unmatched, empty, or item-tagged slot is left unchanged.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004e5e60",
+          "detail": "A high nibble of 0 takes 0x004e5db0 then 0x004e5d60, and a high nibble of 0x40000000 stores the second argument at the node from 0x004f0f40 plus 0x564."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e77b0",
+      "size": 27,
+      "name": "ActionBarFrame_NilScriptFns",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Nils the 21 ActionBarFrame script slots by calling 0x00704160 every 8 bytes until the cursor reaches 0xa8, then returns; the matching register loop uses that same bound, and this loop has no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004e77b0",
+          "detail": "The body only calls 0x00704160 and adds 8 until the cursor is no longer below 0xa8, which is 21 slots."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "ActionBarFrame.cpp lists the script bindings that end immediately before the matching register loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7f00",
+      "size": 10,
+      "name": "Player_C_RefreshLfgAndQuests",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x004e89c0 to level-filter and name-sort LfgDungeons groups, then 0x004e8be0 to copy quest-log ids and name-sort them, and returns; each callee returns immediately when the player lookup misses, and this function has no error branch of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004e7f00",
+          "detail": "The body calls 0x004e89c0 and then 0x004e8be0 and returns."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc.md",
+          "detail": "LfgDungeons.dbc is the table 0x004e89c0 indexes by level and name."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "The quest log is 20 slots of three uint32s, matching the stride-0xc copy in 0x004e8be0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e9c10",
+      "size": 27,
+      "name": "PartyFrame_NilScriptFns",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Nils the 16 PartyFrame script slots by calling 0x00704160 every 8 bytes until the cursor reaches 0x80, then returns; the matching register loop uses that same bound, and this loop has no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004e9c10",
+          "detail": "The body only calls 0x00704160 and adds 8 until the cursor is no longer below 0x80, which is 16 slots."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "PartyFrame.cpp ends at GetLFGTypeEntries, which sits immediately before the matching register loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ead90",
+      "size": 113,
+      "name": "MinimapFrame_ReflectEdgePoint",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes four doubled deltas of the point against the quadrant edges at 0x00bc7810 plus the index times 0x18 and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ead90",
+          "detail": "Each output is twice the difference between an input coordinate and the edge stored at 0x00bc7810 plus index times 0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eae10",
+      "size": 229,
+      "name": "MinimapFrame_DrawEdgePiece",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Draws one minimap edge quad through 0x0058a2a0, 0x0058a2e0, and 0x0058a340 when this+0x94 bit 0 and this+0x90 are set and 0x0044acf0 returns nonzero; otherwise it returns without drawing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004eae10",
+          "detail": "The draw calls run only after the bit test, the pointer test at +0x90, and a nonzero return from 0x0044acf0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eaf00",
+      "size": 319,
+      "name": "MinimapFrame_ClipEdgeCircle",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears this+0x94 bit 0, and when the index is below 4 and the circle overlaps the quadrant rect at 0x00bc7810 it calls 0x004eb910 and sets that bit; an index of 4 or more, or a miss, returns with the bit clear.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004eaf00",
+          "detail": "The overlap path calls 0x004eb910 and ors bit 0 at this+0x94; every other path returns after the bit was cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eb910",
+      "size": 639,
+      "name": "MinimapFrame_FillEdgeQuad",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Fills 28 floats of the edge quad from the clipped position, the radius, and the reflection written by 0x004ead90, scaled by the float at 0x007ff9d8 over twice the radius, and returns; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004eb910",
+          "detail": "0x004ef370 stores the four edge deltas and 0x004ead90 fills the reflected corners before the scaled terms are written."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ebb90",
+      "size": 97,
+      "name": "MinimapFrame_UpdateEdgeBlips",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Runs 512 iterations, each taking a float from the virtual at this+0x24 plus 0x1c and calling 0x004eaf00, then returns; 0x004eaf00 keeps the visible bit clear when its index is 4 or more.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ebb90",
+          "detail": "The loop count starts at 0x200 and each pass calls 0x004eaf00 with the virtual float and the blip coordinates."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ebc00",
+      "size": 589,
+      "name": "MinimapFrame_DrawIconLayers",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Draws up to five icon layers of 0x18-byte records through 0x0058a2a0, using 0xffb0b0b0 when the byte at record +0x10 is nonzero and 0xffffffff otherwise, and skips a layer when its count or the flag at 0x00bc822c is 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ebc00",
+          "detail": "Five layers step 0x18-byte records into 0x0058a2a0, 0x0058a2e0, and 0x0058a340, and a zero count or a zero flag at 0x00bc822c skips the layer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ec440",
+      "size": 1006,
+      "name": "MinimapFrame_DrawTrackingQuad",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets a square ortho from the tracking scale through 0x005c3d90 and draws the unit quad through 0x0058a2a0, 0x0058a2e0, and 0x0058a340, then returns; the once-init of that quad has no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ec440",
+          "detail": "0x005c3d90 receives the scaled half-extent on all four sides, and 0x0058a2a0 draws the unit quad stored at 0x00bc7938."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ed9d0",
+      "size": 164,
+      "name": "MinimapFrame_InitTrackingTexture",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets the tracking-ready flag and the 10.0 scale at 0x00bc830c, calls 0x006d8e10, chooses device mode 1, 4, or 0 from 0x0058a230, creates the texture through 0x0058a980 and 0x0058aa30 with callback 0x004ec840, zeros five globals, and returns with no explicit failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ed9d0",
+          "detail": "0x0058a230 selects mode 1 when +0x70 is set, else 4 when +0x7c is set, else 0, and 0x0058aa30 receives that mode and 0x004ec840."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ef390",
+      "size": 39,
+      "name": "POIINFO_ClearFields",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros four vec3s at this+4 and the dwords at this+0x34 and this+0x38 of a 0x40-byte POIINFO slot and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ef390",
+          "detail": "The loop clears four groups of three dwords from this+4, then stores 0 at this+0x34 and this+0x38."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ef3c0",
+      "size": 38,
+      "name": "MinimapFrame_IconDeletingDtor",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns this after freeing it through 0x00646430 with the delete tag when flag bit 0 is set and this is nonzero; a clear flag or a null this returns this without freeing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 and a nonzero this pass this and the delete tag to 0x00646430."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ef7d0",
+      "size": 132,
+      "name": "MinimapFrame_LerpRgb",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Moves the destination RGB bytes toward the source by the factor over 256, keeps the destination alpha, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ef7d0",
+          "detail": "Each RGB channel adds the scaled source delta, and the stored dword keeps the destination bits 0xff000000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ef860",
+      "size": 348,
+      "name": "POIINFO_Grow",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Grows a POIINFO vector so capacity is at least size plus the added count, reallocating count shifted left by 6 through 0x00646320, and when that returns null allocates through 0x006462e0, copies the old elements, and frees the old block; a sufficient capacity returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPOIINFO@@",
+          "detail": "0x00646320 and the null fallback 0x006462e0 both receive this tag and a byte count of the element count shifted left by 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0c60",
+      "size": 54,
+      "name": "UIMacros_SaveIfDirty",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the macro dirty flag at 0x00bdcbf8 is 0; otherwise it clears the flag and calls 0x005afed0 for slots 0 and 1, which writes the account cache only when that slot's saved byte is 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004f0c60",
+          "detail": "A nonzero flag at 0x00bdcbf8 is cleared and then 0x005afed0 is called with 0 and with 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f1460",
+      "size": 98,
+      "name": "UIMacros_RunMacro",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the macro id in the hash at 0x00bdcc54 and calls 0x004f14e0 on a match, and also calls 0x004f14e0 when the hash misses or the mask is 0xffffffff, where a null node returns immediately.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004f1460",
+          "detail": "A matching node calls 0x004f14e0 and returns, and the miss path calls 0x004f14e0 as well."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f14e0",
+      "size": 111,
+      "name": "UIMacros_ExecuteBodyLines",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the macro node is null; otherwise it splits the body at node +0x164 on the delimiter at 0x0082edfc and fires event 0x188 through 0x00703f50 for each nonempty line, skipping empty tokens.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004f14e0",
+          "detail": "0x0064ae50 splits the string at node +0x164, and a nonempty token is passed to 0x00703f50 with event 0x188."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x188 is EXECUTE_CHAT_LINE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f1bb0",
+      "size": 24,
+      "name": "UIMacros_NilScriptFns",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Nils the nine UIMacros script slots by calling 0x00704160 every 8 bytes until the cursor reaches 0x48, then returns; the matching register loop uses that same bound, and this loop has no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004f1bb0",
+          "detail": "The body only calls 0x00704160 and adds 8 until the cursor is no longer below 0x48, which is nine slots."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "UIMacros.h lists the macro script bindings that end immediately before the matching register loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2e50",
+      "size": 66,
+      "name": "TalentTab_ClassRaceMaskAllows",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when a nonzero TalentTab mask at row +0x2c or +0x30 lacks bit (id-1), and returns 1 when both masks allow the ids or are zero; it has no callee, and a zero mask skips that check.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004f2e50",
+          "detail": "Each nonzero mask must include 1 shifted by id-1, and the first failing mask returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables.md",
+          "detail": "TalentTab.dbc lists race mask and class mask after the icon."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "TalentTab rows are 60 bytes, with raw dwords from +0x24 through +0x34."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f3850",
+      "size": 24,
+      "name": "TalentInfo_NilScriptFns",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Nils the six TalentInfo script slots by calling 0x00704160 every 8 bytes until the cursor reaches 0x30, then returns; the matching register loop uses that same bound, and this loop has no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004f3850",
+          "detail": "The body only calls 0x00704160 and adds 8 until the cursor is no longer below 0x30, which is six slots."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "TalentInfo.cpp lists the talent script bindings that end immediately before the matching register loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f38c0",
+      "size": 56,
+      "name": "TalentTabInfo_FreeAndMaybeDelete",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the pointer at this+8 through 0x00646430 with the TalentTabInfo tag when it is nonzero, then frees this with the delete tag when flag bit 0 is set, and returns this; a clear flag skips the self free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUTalentTabInfo@@",
+          "detail": "A nonzero pointer at this+8 is passed to 0x00646430 with this tag."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete tag to 0x00646430."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004ef310",
+      "why": "thunk of unnamed 0x00701f20"
+    }
+  ]
+}

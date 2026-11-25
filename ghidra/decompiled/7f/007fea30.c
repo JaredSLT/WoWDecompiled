@@ -1,0 +1,10 @@
+
+void Unwind_007fea30(void)
+
+{
+  int unaff_EBP;
+  
+  RetOnly_432(*(undefined4 *)(unaff_EBP + -0x14),*(undefined4 *)(unaff_EBP + -0x10));
+  return;
+}
+

@@ -1,0 +1,296 @@
+{
+  "batch": "wave10-15",
+  "functions": [
+    {
+      "addr": "0x004e7f20",
+      "size": 70,
+      "name": "PartyFrame_FreeLfgResults",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Deletes each of the fifty LFG result pointers at 0x00bc6fd8 through 0x00646430 with the delete tag when the pointer is nonzero, then calls 0x005ab670 three times, and returns; a null slot skips that free and there is no other failure path.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "Each nonzero pointer in the 50 slots at 0x00bc6fd8 is passed to 0x00646430 with the delete tag and 0xffffffff, then 0x005ab670 runs three times."},
+        {"kind": "assert", "at": "0x004e7f20", "detail": "The loop steps 4 bytes while the index is below 200, so a null slot is left alone and the three 0x005ab670 calls always run."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004eb8e0",
+      "size": 34,
+      "name": "MinimapFrame_SetArrowFacing",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the facing argument at this+0x33c and, when the child at +0x338 is nonzero, also stores it at that child +0x39c, and returns nothing; a null child skips the second store and there is no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004eb8e0", "detail": "MinimapFrame_OnUpdate passes the player's virtual +0x18 facing float here, and a null child at +0x338 skips the store at +0x39c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004edb70",
+      "size": 68,
+      "name": "MinimapFrame_ReleaseTextures",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Releases the mask, icon, and blip texture refs at 0x00bc7968, 0x00bc827c, and 0x00bc822c through 0x0041aed0 when each is nonzero, stores 0 in all three, and returns; a null pointer skips that release.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004edb70", "detail": "Each of the three globals is passed to 0x0041aed0 only when nonzero, and all three are stored as 0 before the return."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2ea0",
+      "size": 102,
+      "name": "TalentTabInfo_DeleteAll",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Calls 0x00646430 with delete on every TalentTabInfo pointer while the count at 0x00bdcd24 is nonzero, frees the pointer block with .PAUTalentTabInfo@@ when it is nonzero, zeros 0x00bdcd20, the count, the block, and 0x00bdcd88, and returns; a zero count skips the object loop and a null block skips the array free.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUTalentTabInfo@@", "detail": "The pointer block at 0x00bdcd28 is freed with this class tag and 0xfffffffe after each live object is deleted."},
+        {"kind": "string", "at": "delete", "detail": "Each nonzero TalentTabInfo pointer is passed to 0x00646430 with the delete tag and 0xffffffff."},
+        {"kind": "assert", "at": "0x004f2ea0", "detail": "A zero count at 0x00bdcd24 skips the object loop, and a null block skips the array free before the four globals are cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5f00",
+      "size": 216,
+      "name": "CraftInfo_FreeInfoAndLines",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees each CraftInfo and CraftSkillLineInfo pointer through 0x00646430 with delete, frees both pointer blocks with .PAUCraftInfo@@ and .PAUCraftSkillLineInfo@@, zeros the counts, blocks, and the scalars from 0x00bdcfb8 through 0x00bdcfc8, and returns; a null block skips that array free.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUCraftInfo@@", "detail": "The CraftInfo pointer block at 0x00bdcf78 is freed with this tag and 0xfffffffe after its objects are deleted."},
+        {"kind": "string", "at": ".PAUCraftSkillLineInfo@@", "detail": "The CraftSkillLineInfo pointer block at 0x00bdcf88 is freed with this tag and 0xfffffffe."},
+        {"kind": "string", "at": "delete", "detail": "Each nonzero object in both arrays is passed to 0x00646430 with the delete tag and 0xffffffff."},
+        {"kind": "assert", "at": "0x004f5f00", "detail": "A zero count skips that object loop, and a null block skips that array free before the scalar slots are cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f9370",
+      "size": 92,
+      "name": "ContainerFrame_NotifyBagUpdate",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Calls 0x004e5c00, then posts BAG_UPDATE 0x148 through 0x00703f50 with 0 when the guid is the active player or with the matching slot plus one among the ten guids at 0x00bdd060, and returns; a guid that matches neither returns before 0x00703f50.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x148 is BAG_UPDATE, which 0x00703f50 posts with index 0 or slot+1."},
+        {"kind": "assert", "at": "0x004f9370", "detail": "TheActivePlayerGetter selects index 0, the ten guid pairs at 0x00bdd060 select slot+1, and any other guid returns before 0x00703f50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fc790",
+      "size": 210,
+      "name": "TradeSkillInfo_FreeLists",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees each TradeSkillInfo and TradeSkillSubClassInfo pointer through 0x00646430 with delete, frees both pointer blocks with their .PAU class tags, zeros the counts, blocks, 0x00bde040, 0x00bde04c, 0x00bde050, and 0x00bde054, and returns; a null block skips that array free.",
+      "evidence": [
+        {"kind": "string", "at": ".PAUTradeSkillInfo@@", "detail": "The TradeSkillInfo pointer block at 0x00bddfc0 is freed with this tag and 0xfffffffe."},
+        {"kind": "string", "at": ".PAUTradeSkillSubClassInfo@@", "detail": "The TradeSkillSubClassInfo pointer block at 0x00bde000 is freed with this tag and 0xfffffffe."},
+        {"kind": "string", "at": "delete", "detail": "Each nonzero object in both arrays is passed to 0x00646430 with the delete tag and 0xffffffff."},
+        {"kind": "assert", "at": "0x004fc790", "detail": "A zero count skips that object loop, and a null block skips that array free before the extra scalar slots are cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00502780",
+      "size": 35,
+      "name": "TabardModelFrame_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Calls 0x00505680 with the same argument, installs vtables 0x00808260 and 0x00808234, and returns this; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00502780", "detail": "TabardModelFrame_New passes a nonzero 0x410-byte allocation here, and this function only builds the base and installs the two vtables."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005041d0",
+      "size": 45,
+      "name": "DressUpModelFrame_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Calls 0x00505680, stores 0 at +0x3f8, installs vtables 0x008083a8 and 0x0080837c, and returns this; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005041d0", "detail": "DressUpModelFrame_New passes a nonzero 0x410-byte allocation here, and +0x3f8 is cleared before the two vtables are installed."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00505680",
+      "size": 249,
+      "name": "CharacterModelBase_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Calls 0x0076c8e0, zeros the pending guid and display pointer at +0x3e0 through +0x3f0, stores two directions through 0x0071b6a0 and the 0.8, 0.8, 0.64 and 0.7 scales on this, calls 0x0071b620 with 0 and 0x0071b780 with 1, and returns this; there is no failure test.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00505680", "detail": "CharacterModelBase_New calls this after a nonzero 0x3f8-byte allocation, and the function always returns this after the scale stores and the two direction calls."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005059a0",
+      "size": 208,
+      "name": "CharacterModelBase_ApplyUnitModel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns immediately when the unit is null, and when 0x00707400 returns a model after 0x0076cfc0 attaches it through virtual +0x90, registers 0x005062a0, and plays a stand animation through CommandOpcode, calling 0x00477860 only if unit +0xd30 is set and 0x00479660 only when 0x00712f00 reports slot 2 or 1; a zero model from 0x00707400 skips that attach.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005059a0", "detail": "A null unit returns before any call, and a zero result from 0x00707400 skips the virtual +0x90 attach, the 0x005062a0 registration, and CommandOpcode."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00506950",
+      "size": 41,
+      "name": "TaxiRouteFrame_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Calls 0x00769090, installs vtables 0x00808640 and 0x00808610, stores this at 0x00be0b14, and returns this; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00506950", "detail": "TaxiRouteFrame_New passes a nonzero 0x314-byte allocation here, and the function stores this in the singleton at 0x00be0b14 before returning it."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005070a0",
+      "size": 1264,
+      "name": "UnitName_ExpandFormatToken",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Expands one unit-name token at 0x00be0b80 into the output, using class, race, gender, the name from 0x00609210, or PVP_RANK_%d_%d for a title, and returns 1, or returns 0 when the token is unrecognized or the unit and the fallback record are both missing.",
+      "evidence": [
+        {"kind": "string", "at": "PVP_RANK_%d_%d", "detail": "The title token formats this string and passes it to 0x00703bf0 before the substituted text is appended."},
+        {"kind": "assert", "at": "0x005070a0", "detail": "The switch on the character at 0x00be0b80 returns 0 from the default and from a missing class, gender, name, race, or title record, and returns 1 after 0x0064a760 appends the text."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d720",
+      "size": 97,
+      "name": "CameraClip_ClampPitchWrapYaw",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Clamps the pitch at +0xf4 between the two limit constants and wraps the yaw at +0xf0 and the extra yaw at +0x100 through 0x00455b30, and returns nothing; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050d720", "detail": "0x00455b30 rewrites both yaw slots after the pitch is clamped, and the function always returns."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d810",
+      "size": 227,
+      "name": "CameraClip_StepFacing",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns the input facing when the dword at 0x00be1074+0x28 is 0, the moved flag is 0, or the absolute delta is within the small cap; otherwise steps the facing at +0x184 by the small or large cap, wraps the result into one full turn, and returns that facing, with no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050d810", "detail": "A clear dword at 0x00be1074+0x28 or a zero moved flag returns the input unchanged, and a larger delta is stepped from the facing at +0x184."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050de00",
+      "size": 131,
+      "name": "CameraClip_EyeFromDistance",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Writes the eye as the target minus the distance times the forward vector from virtual +4, plus the offset, into the output, and returns nothing; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050de00", "detail": "Virtual +4 supplies the forward vector that scales the distance, and the three output floats are always written."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050de90",
+      "size": 1685,
+      "name": "CameraClip_TraceDistance",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 1 and zeros the distance when it is already within the clearance at +0x38, shortens it and returns 1 when 0x00686db0 reports a hit, and returns 0 on a miss; the hit and miss paths both clean up through 0x00513570, while the early return does not.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050de90", "detail": "A distance already inside the +0x38 clearance is zeroed and returns 1 immediately, and 0x00686db0 decides the later 1 versus 0 after 0x00513570 runs."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050e570",
+      "size": 857,
+      "name": "CameraClip_CollideAxes",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Sets the vertical and horizontal distances from the stored maxima, probes a vertical span with 0x00672170 and sets flag 0x20000 on a hit, then probes horizontally and sets flag 0x10000 when 0x00672170 or 0x0050de90 hits, and returns the combined flags; a distance already within +0x38 skips that axis.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050e570", "detail": "0x00672170 sets 0x20000 on the vertical probe and 0x10000 on the horizontal probe, and 0x0050de90 can set 0x10000 again before the flag word is returned."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050e8d0",
+      "size": 1914,
+      "name": "CameraClip_FollowTarget",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Smooths and collides the follow camera through 0x0050f160, 0x0050f710, and 0x0050e570, stores the eye from 0x0050de00 at +0x8, and returns nothing; a null target calls 0x0064e850 with 0x57 and returns, and a clear value-4 flag at +0x90 with 0x0050ca90 returning 0 returns before the smooth.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050e8d0", "detail": "A null target calls 0x0064e850 with 0x57 and returns, and the value-4 flag at +0x90 plus a zero result from 0x0050ca90 returns before 0x0050f160 and the eye store."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050f060",
+      "size": 254,
+      "name": "CameraClip_TickCinematic",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Advances the cinematic by the delta from 0x0042b790 through 0x0050ad10 and 0x007074b0 and writes the eye through 0x0050d5d0, and returns nothing; when the value-4 flag at +0x90 is clear it returns immediately unless both 0x007103d0 and 0x0050c740 return nonzero.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050f060", "detail": "A clear value-4 flag at +0x90 returns when 0x007103d0 or 0x0050c740 returns 0, and the continuing path writes the eye through 0x0050d5d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050f160",
+      "size": 1444,
+      "name": "CameraClip_AdvanceSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Cosine-smooths the shake offsets when 0x005106f0 returns nonzero and the other +0x90 channels whose bits are set, skips the yaw write from +0x210 when bit 0 of +0x90 is set, then calls 0x0050d720, 0x0050d900, and 0x0050dbc0, and returns nothing; a yaw already within epsilon copies +0xf0 into +0x210 and clears bit 0x01000000.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "In 0x0050f160 the 0x01000000 bit has to be set before the function writes +0xf0 from +0x210."},
+        {"kind": "assert", "at": "0x0050f160", "detail": "Bit 0 of +0x90 skips the yaw channel, 0x005106f0 gates the shake blend, and 0x0050d720, 0x0050d900, and 0x0050dbc0 always run before the return."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050f710",
+      "size": 356,
+      "name": "CameraClip_EvalYawPitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Writes yaw, pitch, and the third angle from +0xf0, +0xf4, and +0xf8, and when the unit is non-null adds facing and the offsets at +0x100 and +0x108 when the counts at +0xa4 or +0xa8 are below 1, wraps yaw through 0x00455b30, clamps pitch, and calls 0x0050ab50; a null unit returns the stored angles.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050f710", "detail": "A null unit returns the three stored angles, and a live unit updates facing through virtual +0x18 or 0x0050d810 before 0x00455b30 and 0x0050ab50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050fbc0",
+      "size": 108,
+      "name": "CameraClip_ViewEqualsCvars",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Compares the three stored view floats at +0xb0 for the selected slot with the live values from 0x0064aaa0, scaling a component when its flag at 0x0084f474 is set, and returns 1 only when all three match within epsilon, otherwise 0 on the first miss.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0050fbc0", "detail": "0x0064aaa0 supplies each live component, a nonzero flag at 0x0084f474 scales it, and the first miss returns 0 while three matches return 1."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004e4fb0", "why": "listing is only a return"}
+  ]
+}

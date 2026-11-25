@@ -1,0 +1,278 @@
+{
+  "batch": "wave8-43",
+  "functions": [
+    {
+      "addr": "0x004d73e0",
+      "size": 28,
+      "name": "ClassTrainer_ClearOpenSession",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeroes the trainer guid at 0x00b73a00 and 0x00b73a04, the selected service id at 0x00b73a0c, the service count at 0x00b73a10, and the dword at 0x00b737b8, then returns; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004d73e0", "detail": "The five stores are the only body, and 0x00b73a00/0x00b73a04, 0x00b73a0c, and 0x00b73a10 are the trainer guid, selected service, and service count used by the trainer list."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004da7f0",
+      "size": 27,
+      "name": "ClassTrainerFrame_NilGlobals240",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps 240 bytes by 8 and calls 0x00704160 on each record, which gets the Lua state, pushes nil, pushes a string, and drops two stack slots, then returns; the loop has no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004da7f0", "detail": "The loop adds 8 until 0xf0 and the only callee is 0x00704160, the nil-global setter after the ClassTrainerFrame script functions."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "0x006f37f0 pushes nil and 0x006f3890 pushes a string, which is the sequence inside 0x00704160."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004db710",
+      "size": 947,
+      "name": "TaxiMap_OpenKnownNodes",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the flight-master guid already matches; otherwise it closes a previous map through 0x004dc0f0, copies the 32-byte node mask, clears 256 buckets, and if 0x004dbb10 loads the map it builds the node list and returns, while a miss, degenerate bounds, or a failed load leaves the node count at 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004db710", "detail": "A matching guid at 0x00bb4ab8 returns first; the success path requires 0x004dbb10 nonzero before 0x004dc010, 0x004dc5c0, and 0x00703e50."},
+        {"kind": "wiki", "at": "services.md", "detail": "SMSG_SHOWTAXINODES is 0x01A9 and carries the known-node mask this copies in 8-byte steps through 0x20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dbb10",
+      "size": 192,
+      "name": "TaxiMap_LoadTaximapBlp",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns true when the taxi map texture already exists and 0x0044ac70 accepts it; otherwise it formats Interface\\TaxiFrame\\TAXIMAP%d.blp from the node map id, creates the texture through 0x0058a980 and 0x00449d90, and returns whether that pointer is nonzero.",
+      "evidence": [
+        {"kind": "string", "at": "Interface\\TaxiFrame\\TAXIMAP%d.blp", "detail": "0x0064a7f0 formats this path with the dword at the current taxi node plus 4."},
+        {"kind": "assert", "at": "0x004dbb10", "detail": "A live texture accepted by 0x0044ac70 returns true; the created pointer is stored at 0x00bb4a78 and compared with 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dbbd0",
+      "size": 263,
+      "name": "TaxiMap_PathLength",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Sums the 3D length of consecutive 36-byte samples on the taxi path joining the two node indexes and returns that distance; a missing hash record or a mask of -1 skips the sum and returns the float at 0x00807668.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004dbbd0", "detail": "The sum uses a 9-float stride and returns early on a hash hit; the miss path returns the constant at 0x00807668."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "TaxiPathNode records are 36 bytes and carry the three position floats this distance walks."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dcf40",
+      "size": 24,
+      "name": "TaxiMapFrame_NilGlobals112",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps 112 bytes by 8 and calls 0x00704160, which pushes nil and a string onto the Lua state and drops two slots, then returns; there is no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004dcf40", "detail": "The loop adds 8 until 0x70 and the only callee is 0x00704160, placed at the end of the TaxiMapFrame script functions."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "0x006f37f0 pushes nil and 0x006f3890 pushes a string, which is the sequence inside 0x00704160."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dd2f0",
+      "size": 38,
+      "name": "TaxiMap_BucketDeletingDtor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns this, and when flag bit 0 is set and this is nonzero frees it through 0x00646430 with the delete tag; a clear flag returns this without that free.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "Flag bit 0 is the only path that passes this and the delete tag to 0x00646430."},
+        {"kind": "assert", "at": "0x004dd2f0", "detail": "The taxi node rebuild calls this with 0 while clearing each of the 256 path buckets, so those calls do not free."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004de430",
+      "size": 148,
+      "name": "Player_C_Send1ceRebuildQuestLog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Registers quest-log rebuild callback 0x004de4d0 through 0x00467e70 with 0xf0, sends opcode 0x1ce through TheSendFanIn, clears 0x00bb7498, and calls Player_C_RebuildQuestLog; the data-store free runs only when the buffer id is not -1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004de430", "detail": "0x00418190 is called with 0x1ce, TheSendFanIn sends it, 0x00bb7498 is cleared, and 0x004de510 rebuilds the log."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x01ce is the quest-log send also written from 0x004de510 when the timer has passed."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df470",
+      "size": 12,
+      "name": "Player_C_SelectedQuestRowFailed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Finds the selected quest id at 0x00bb7480 with 0x004df010 and returns the result of 0x004df480, which is 1 only when that row is in range, not a header, and has a nonzero failed dword at +0xc; a missing id yields 0xffffffff and then 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004df470", "detail": "The body is 0x004df010 followed by 0x004df480, and 0x004df480 reads the dword at 0x00bb71cc for that row."},
+        {"kind": "assert", "at": "0x004df470", "detail": "0x004df4f0 is what stores 1 at that same +0xc dword when a quest row fails."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df550",
+      "size": 42,
+      "name": "Player_C_FailMatchingQuest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Scans the live quest-log rows for the id and returns 0x004df4f0, which sets the failed dword when the row is not already complete; no matching row returns 0 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004df550", "detail": "The walk stops at 0x00bb7478, compares the row id at 0x00bb71c0, and the only nonzero return is 0x004df4f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df880",
+      "size": 37,
+      "name": "Player_C_FindQuestLogRow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the 1-based index of the first of 40 quest-log rows whose id matches and whose header dword at +8 is 0, and returns 0 when every row is a header or a different id; it has no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004df880", "detail": "The scan steps 16 bytes from 0x00bb71c0 and stops after index 0x27, returning the index plus 1 only when row +8 is 0 and the id matches."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1ab0",
+      "size": 27,
+      "name": "QuestLog_NilGlobals272",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps 272 bytes by 8 and calls 0x00704160, which pushes nil and a string and drops two Lua slots, then returns; the loop does not stop early.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e1ab0", "detail": "The loop adds 8 until 0x110 and the only callee is 0x00704160, placed at the end of the quest-log script functions."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "0x006f37f0 pushes nil and 0x006f3890 pushes a string, which is the sequence inside 0x00704160."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e2b80",
+      "size": 24,
+      "name": "GossipInfo_NilGlobals64",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps 64 bytes by 8 and calls 0x00704160, which pushes nil and a string and drops two Lua slots, then returns; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e2b80", "detail": "The loop adds 8 until 0x40 and the only callee is 0x00704160, placed directly after the SelectGossip script functions."},
+        {"kind": "wiki", "at": "appendix-script-api.md", "detail": "GossipInfo.cpp registers SelectGossipOption, SelectGossipAvailableQuest, and SelectGossipActiveQuest."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3bd0",
+      "size": 24,
+      "name": "ItemTextFrame_NilGlobals72",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps 72 bytes by 8 and calls 0x00704160, which pushes nil and a string and drops two Lua slots, then returns; the loop has no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e3bd0", "detail": "The loop adds 8 until 0x48 and the only callee is 0x00704160, placed at the end of the ItemTextFrame script wrappers."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "0x006f37f0 pushes nil and 0x006f3890 pushes a string, which is the sequence inside 0x00704160."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4100",
+      "size": 51,
+      "name": "Player_C_ResetAndRefreshAuras",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Registers aura-refresh callback 0x004e4140 through 0x00467e70 with 0x138, zeroes the aura count at 0x00bc6378, and calls Player_C_RefreshAuraList; that refresh returns without rebuilding when the player lookup misses.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e4100", "detail": "0x004e4140 only calls Player_C_RefreshAuraList, and this function clears 0x00bc6378 before that refresh."},
+        {"kind": "assert", "at": "0x004e4100", "detail": "Player_C_RefreshAuraList treats 0x00bc6378 as the rebuilt aura count and returns before that when the player is missing."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4390",
+      "size": 32,
+      "name": "Player_C_SetAuraExpireMs",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the slot byte is below 48, stores the millisecond tick from 0x0042c010 plus the second argument at 0x00bc5f68 for that slot and returns; a slot of 48 or above returns without writing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e4390", "detail": "The compare is 0x30, and the store is the tick plus the duration at 0x00bc5f68 indexed by the slot."},
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x0042c010 is the millisecond tick, and it is the thunk this calls."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4ac0",
+      "size": 24,
+      "name": "PlayerBuff_NilGlobals64",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps 64 bytes by 8 and calls 0x00704160, which pushes nil and a string and drops two Lua slots, then returns; there is no early exit.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e4ac0", "detail": "The loop adds 8 until 0x40 and the only callee is 0x00704160, placed directly after the GetPlayerBuff script functions."},
+        {"kind": "wiki", "at": "appendix-script-api.md", "detail": "GetPlayerBuff, GetPlayerBuffTexture, GetPlayerBuffDispelType, GetPlayerBuffTimeLeft, and CancelPlayerBuff are the script names in this span."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4f90",
+      "size": 10,
+      "name": "Player_C_RefreshUsableAndForm",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x004e5c00, which rewrites the 120-slot usable cache and signals only when a slot changes, then calls Player_C_UpdateShapeshiftForm, which stores the form and signals; this wrapper has no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e4f90", "detail": "The body is 0x004e5c00 then Player_C_UpdateShapeshiftForm at 0x004e4fc0, and neither result is tested."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5d60",
+      "size": 79,
+      "name": "ActionBar_StoreSlot120",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the slot is below 120, stores the action at 0x00bc6980 and, for a value whose high nibble is 8, stores the count from 0x004e6d20 at 0x00bc6390, then calls 0x004e58e0; a slot outside that range returns before either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e5d60", "detail": "The slot must be below 0x78, the item test is mask 0xf0000000 equal to 0x80000000, and 0x004e58e0 is the refresh after the store."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x004e58e0 is the opcode 0x0128 writer for the action dword at the slot in 0x00bc6980."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5e20",
+      "size": 49,
+      "name": "ActionBar_ClearSpellSlots",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks all 120 action slots and, when 0x004e5a50 returns the spell id, calls 0x004e5db0 to zero that action and refresh it; slots that do not match are left unchanged and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e5e20", "detail": "The loop runs while the index is below 0x78, and 0x004e5db0 is called only when 0x004e5a50 equals the argument."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004db6f0",
+      "why": "The listing is a single return with no callee, string, store, or field."
+    },
+    {
+      "addr": "0x004e1f50",
+      "why": "The listing is a single return with no callee, string, store, or field."
+    },
+    {
+      "addr": "0x004e3230",
+      "why": "The listing is a single return with no callee, string, store, or field."
+    },
+    {
+      "addr": "0x004e5de0",
+      "why": "The 120-slot loop compares 0x004e5a50 with the argument, but the only call to 0x004e58e0 also requires that argument to be 0 after the outer nonzero test, so the listing shows no reachable side effect."
+    }
+  ]
+}

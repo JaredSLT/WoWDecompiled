@@ -1,0 +1,203 @@
+{
+  "batch": "rem-141",
+  "functions": [
+    {
+      "addr": "0x00642500",
+      "size": 57,
+      "name": "GameTime_AddTicksCarryDay",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the argument to the minute-of-day total from GameTime_SecondsFromMinSec, and when the quotient of 0x5a0 is positive calls FUN_006423c0 with that day count and 0 before GameTime_StoreMinSecFromSeconds stores the remainder; returns void and has no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00642500", "detail": "Calls GameTime_SecondsFromMinSec, FUN_006423c0(param/0x5a0, 0) when the day quotient is positive, then GameTime_StoreMinSecFromSeconds of the 0x5a0 remainder."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00642540",
+      "size": 176,
+      "name": "GameTime_AddOffsetThenFix60",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies seven time fields, carries param_2/0x5a0 days through FUN_006423c0 with flag 1, adds the remainder through FUN_00642500, and if the rebuilt value differs from GameTime_SecondsFromMinSec by 0x3c either stores it via GameTime_StoreMinSecFromSeconds after an optional negative day or adds 0x3c; returns void with no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00642540", "detail": "Stores a seven-int copy, calls FUN_006423c0 with flag 1, FUN_00642500 of param_2%0x5a0, and on a 0x3c gap either GameTime_StoreMinSecFromSeconds or FUN_00642500(0x3c)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00643450",
+      "size": 126,
+      "name": "GameTime_FoldField20ThenSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0x20 is nonzero, folds GameTime_SecondsFromMinSec minus that field into 0x5a0 and calls FUN_006423c0 with -1 or 1 before GameTime_StoreMinSecFromSeconds, then stores param_2 at 0x20 and param_3 at 0x24 after a negative day adjust and calls SetGameTime with param_4; returns void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x00643450", "detail": "Stores param_2 at this+0x20 and param_3 at this+0x24, calls FUN_006423c0 for the 0x5a0 fold and for -field 0x24, then SetGameTime."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00643640",
+      "size": 128,
+      "name": "GameTime_ApplyLocalTmOrSync",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After FUN_0073f049 and FUN_0073f125, builds minute, hour, weekday, day-minus-one, month, and year-minus-100 and calls FillSixDwords_ffffffff_ThenZero, then SetGameTime with flag 1 when the argument is nonzero or GameTimeSync with 0 otherwise; returns void with no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00643640", "detail": "Stores tm+4, tm+8, tm+0x18, tm+0xc-1, tm+0x10, and tm+0x14-100, then SetGameTime(&fields, 1) or GameTimeSync(&fields, 0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00644240",
+      "size": 483,
+      "name": "GameTime_GrowCallbackPastDepth13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the callback count at +0x24 is below 0x1fff, walks the param_2 chain and, once depth at +0x10 passes 13, doubles the table through FUN_006445a0, relinks with GameTime_RelinkCallbackByOffset, unlinks with TSExplicitList_TIMESTAMPSTRUCT_UnlinkNode, and returns 1; otherwise returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00644240", "detail": "On depth above 0xd stores a doubled count at +0x24, calls FUN_006445a0 and GameTime_RelinkCallbackByOffset, then returns 1 or 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00644ff0",
+      "size": 22,
+      "name": "Storm_ShutdownMemHandlerAndLog",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 through SErr_StoreLockedGlobal, runs the memory teardown in FUN_006462b0, then HANDLER_Shutdown and HSLOG_FlushAndShutdown; returns void and has no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00644ff0", "detail": "Calls SErr_StoreLockedGlobal(0), FUN_006462b0, HANDLER_Shutdown, and HSLOG_FlushAndShutdown in order."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00646250",
+      "size": 20,
+      "name": "LoopWhileCalleeNotOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_006454d0 in a loop until that callee returns 1, then returns void; a non-1 result only continues the loop and there is no other failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00646250", "detail": "The only call is FUN_006454d0 inside do-while (result != 1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006462b0",
+      "size": 48,
+      "name": "SMem_DestroyIfFlag_c5209c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00c5209c is nonzero, calls FUN_00667440 and FUN_006455b0 and then stores 0 into DAT_00c5209c; always returns 1, skipping the teardown when the flag is already 0.",
+      "evidence": [{"kind": "store", "at": "0x006462b0", "detail": "If DAT_00c5209c is nonzero, calls FUN_00667440 and FUN_006455b0, stores 0 to DAT_00c5209c, and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006464a0",
+      "size": 56,
+      "name": "CopyThreeDwords_This410_41c_420",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_006458a0 and, for each non-null out pointer, stores the dwords at this+0x410, this+0x41c, and this+0x420, returning the +0x410 value; null outs are skipped and there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x006464a0", "detail": "FUN_006458a0 returns this+0x40c; stores +4, +0x10, and +0x14 of that pointer and returns the +4 dword."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006464f0",
+      "size": 82,
+      "name": "Zero0x4a_Store410_IfArgZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the first argument is 0, zeros 0x4a dwords of the third pointer, stores the this+0x410 dword at index 0x49 and the this+0x41c dword at index 0x45 from FUN_006458a0, stores -1 through the second pointer, and returns 1; any other first argument returns 0 without writing.",
+      "evidence": [{"kind": "store", "at": "0x006464f0", "detail": "On param_1==0 clears 0x4a dwords, stores FUN_006458a0 fields at out[0x49] and out[0x45], sets *param_2 to -1, and returns 1 else 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006466c0",
+      "size": 10,
+      "name": "InitSentinel_c521cc_ThenAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Init_DAT_00c521cc_Sentinel_c521d4 and then FUN_00646790, which registers the follow-up through FUN_00409aef, and returns void with no failure path.",
+      "evidence": [{"kind": "callee", "at": "0x006466c0", "detail": "Calls Init_DAT_00c521cc_Sentinel_c521d4 then FUN_00646790 and returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006470c0",
+      "size": 10,
+      "name": "SSync_CreateAnonEventAlt2_ThenAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_SSync_CreateAnonEvent_Alt2 and then FUN_006470e0, which registers the follow-up through FUN_00409aef, and returns void with no failure path.",
+      "evidence": [{"kind": "callee", "at": "0x006470c0", "detail": "Calls thunk_SSync_CreateAnonEvent_Alt2 then FUN_006470e0 and returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00647100",
+      "size": 10,
+      "name": "InitCritSec_Alt6_ThenAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_Import_InitializeCriticalSection_8_Alt6 and then FUN_00647120, which registers the follow-up through FUN_00409aef, and returns void with no failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00647100", "detail": "Calls thunk_Import_InitializeCriticalSection_8_Alt6 then FUN_00647120 and returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00647160",
+      "size": 10,
+      "name": "SSync_ZeroHandleAlt_ThenAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_SSync_ZeroHandle_Alt and then FUN_00647180, which registers the follow-up through FUN_00409aef, and returns void with no failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00647160", "detail": "Calls thunk_SSync_ZeroHandle_Alt then FUN_00647180 and returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006471a0",
+      "size": 10,
+      "name": "InitSentinel_c52304_ThenAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls InitSentinel_DAT_00c52304 and then FUN_006471e0, which registers the follow-up through FUN_00409aef, and returns void with no failure path.",
+      "evidence": [{"kind": "callee", "at": "0x006471a0", "detail": "Calls InitSentinel_DAT_00c52304 then FUN_006471e0 and returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00647350",
+      "size": 377,
+      "name": "SFile_ReadDispatchByKindThenClose",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters a critical section and switches on the file kind to seek and read through SFile2_SetFilePointer, SFile_ReadFile, or ZipReadObj_Seek113, then decrements the count at file+0x5c, leaves the section, signals Import_SetEvent_2, and if the saved field at +0x58 was nonzero closes the file through SFile_CloseAndFreeFile; returns void with no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x00647350", "detail": "Import_EnterCriticalSection, kind switch to SFile_ReadFile or ZipReadObj_Seek113, decrement at +0x5c, Import_SetEvent_2, then SFile_CloseAndFreeFile when the saved +0x58 field is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a500",
+      "size": 150,
+      "name": "SStr_CmpNI_FoldThenRawSign",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two strings for at most param_3 characters using FUN_0041089b for the folded order, records the first raw-byte inequality, and returns -1 or 1 immediately on a folded difference or the saved raw sign, otherwise 0 when both strings end or the count is exhausted; there is no error path.",
+      "evidence": [{"kind": "callee", "at": "0x0064a500", "detail": "FUN_0041089b folds each byte; returns -1 or 1 on folded order and otherwise the first raw-byte sign, or 0 at dual NUL or count 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a8e0",
+      "size": 434,
+      "name": "SStr_Atof",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses an optional sign, digits, fraction, and exponent into a float10, calling SErr_SetCachedError with 0x57 and returning the global at 00802970 when the string is null, and scaling overflow digits and the SStr_AtoiSigned exponent through FUN_0073f940.",
+      "evidence": [{"kind": "callee", "at": "0x0064a8e0", "detail": "Null string calls SErr_SetCachedError(0x57); digits, a dot fraction from DAT_00c52560, and an e/E exponent via SStr_AtoiSigned are scaled by FUN_0073f940."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064acd0",
+      "size": 269,
+      "name": "SStr_Atoi64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses an optional minus and decimal digits into a 64-bit value, returning 0 after SErr_SetCachedError with 0x57 when the string is null, and widening runs past 0x19999998 through __allmul after TheTruncateItCalls before applying the sign.",
+      "evidence": [{"kind": "callee", "at": "0x0064acd0", "detail": "Null calls SErr_SetCachedError(0x57) and returns 0; digit overflow uses FUN_0073f940, TheTruncateItCalls, and __allmul, then negates the 64-bit result if the first character was minus."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00646790", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x006470e0", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x00647120", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x00647180", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x006471e0", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x006490a0", "why": "thunk of unnamed 0x00655010"}
+  ]
+}

@@ -1,0 +1,393 @@
+{
+  "batch": "rdye-058",
+  "functions": [
+    {
+      "addr": "0x005b03e0",
+      "size": 10,
+      "name": "thunk_Import_DeleteCriticalSection_8_Alt3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "One-call thunk of Import_DeleteCriticalSection_8 that returns as soon as that callee returns, with no store and no failure branch of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b03e0",
+          "detail": "Only callee is Import_DeleteCriticalSection_8 and the listing stores nothing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3a40",
+      "size": 10,
+      "name": "thunk_Import_InitializeCriticalSection_8_Alt4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "One-call thunk of Import_InitializeCriticalSection_8 that returns as soon as that callee returns, with no store and no failure branch of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b3a40",
+          "detail": "Only callee is Import_InitializeCriticalSection_8 and the listing stores nothing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3a60",
+      "size": 31,
+      "name": "CritSec8_DeleteOnce_Bit2Clear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 2 of DAT_00c2a30c is clear, ORs that bit and calls Import_DeleteCriticalSection_8; if the bit is already set it returns without calling the deleter.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b3a60",
+          "detail": "Tests and sets bit 2 of DAT_00c2a30c, then calls Import_DeleteCriticalSection_8 only on the clear path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4630",
+      "size": 73,
+      "name": "SMSG_LOGOUT_RESPONSE_ReadResultByte",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the logout uint32 result with CDataStore_ReadU32 and the uint8 speed with TheByteReader, passes both to the virtual at +0x54, and always returns 1 with no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x4c calls 0x005b4630, which reads one dword and one byte and passes them to the virtual at +0x54, then returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "SMSG_LOGOUT_RESPONSE is opcode 0x004C: a uint32 result and a uint8 speed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7260",
+      "size": 43,
+      "name": "Lock_IncB4_StoreThreadId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the critical section, increments the hold count at +0xb4, stores GetCurrentThreadId at +0xb8, then Import_LeaveCriticalSection_3 returns; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b7260",
+          "detail": "Under EnterCriticalSection, adds 1 at +0xb4 and writes GetCurrentThreadId to +0xb8 before LeaveCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7290",
+      "size": 62,
+      "name": "Lock_DecB4_ApplyPending14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the lock, decrements +0xb4, and if +0xbc is nonzero copies it to +0x14 and clears +0xbc; LeaveCriticalSection always runs and a zero pending field skips the copy.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b7290",
+          "detail": "Subtracts 1 from +0xb4 and, when +0xbc is nonzero, stores it at +0x14 then zeroes +0xbc between enter and leave."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7320",
+      "size": 50,
+      "name": "Lock_SetByte118_WakeField10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the lock stores byte 1 at +0x118, leaves, then thunk_TheOneByteWake_Field10 receives this and the dword at +0x10; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b7320",
+          "detail": "Writes 1 to +0x118 between EnterCriticalSection and LeaveCriticalSection, then calls thunk_TheOneByteWake_Field10 with +0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7410",
+      "size": 42,
+      "name": "Lock_StoreFieldDC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the critical section, stores the argument at +0xdc, and Import_LeaveCriticalSection_3 returns; nothing is stored if the enter callee does not return, and there is no other branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b7410",
+          "detail": "The only store is the argument written to +0xdc between EnterCriticalSection and LeaveCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b82a0",
+      "size": 104,
+      "name": "Lock_UnlinkNode24OrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the lock unlinks the node at +0x24 when the offset is 0, otherwise the node at +0x20 plus the offset, splicing neighbors and clearing both link words; a zero forward link only leaves the lock.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b82a0",
+          "detail": "Selects +0x24 or *(+0x20)+offset, rewires the masked neighbor links, then stores 0 into both link words before LeaveCriticalSection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b85b0",
+      "size": 147,
+      "name": "Lock_FindUnlinkByFieldC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the lock walks the list headed at +0x2c, unlinks the node whose +0xc matches the argument, and returns that node; LeaveCriticalSection runs and the return is 0 when no node matches.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b85b0",
+          "detail": "Compares each node +0xc with the argument, splices the match out by clearing its link words, and returns the node or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ba8d0",
+      "size": 332,
+      "name": "Grunt_ParseRealmListBody",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses a grunt realm-list body (uint16 size, uint32 pad, uint8 count, type/flags/name/address/population/characters/category/id records, uint16 footer) and returns 0 when Grunt_LinkHasBytesLeft fails, 1 on a short or mismatched span, or 2 after rewinding to the count and calling the virtual at +0x34.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "Realm-list body is uint16 size, uint32 padding, uint8 count, then type uint32, flags uint8, two C strings, population float, characters, category, and id bytes, then a uint16 footer."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005ba8d0",
+          "detail": "Grunt_LinkHasBytesLeft gates the reads; CDataStore_ReadU16, ReadU32, TheByteReader, two string reads, and GetFloat fill each record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb050",
+      "size": 139,
+      "name": "Grunt_ReadU16Span_CallSlot30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when Grunt_LinkHasBytesLeft fails, reads a uint16 with CDataStore_ReadU16 and a span with CDataStore_ReadSpan, returns 1 if the cursor passes the buffer end, and otherwise calls the virtual at +0x30 with the span and that uint16 and returns 2.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bb050",
+          "detail": "Grunt_LinkHasBytesLeft can return 0; ReadU16 and ReadSpan fill the arguments of the virtual at +0x30, and a cursor past +0x10 returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bdc10",
+      "size": 147,
+      "name": "SSync_Wait500_ClaimSlot30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_WaitOne with 500 and returns immediately when that wait is nonzero; on zero it bumps the locked counters, stores the payload at the connection +0xe0, claims the first free 0x30-byte slot, and Import_SetEvent_2 runs only after a slot is stored.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bdc10",
+          "detail": "SSync_WaitOne(500) gates the path; a free slot at stride 0x30 is stored under EnterCriticalSection and then Import_SetEvent_2 is called."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bdfe0",
+      "size": 17,
+      "name": "WowConnection_SelectThenSetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WowConnection_SelectSockets and then Import_SetEvent_2, returns void, and has no branch that skips the event after select returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bdfe0",
+          "detail": "The body is WowConnection_SelectSockets followed by Import_SetEvent_2 and a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005becf0",
+      "size": 268,
+      "name": "CGxuLight_UnlinkThreeStaticHeads",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drains the live CGxuLight chain by calling CGxuLight_LinkNextMasked and clearing each node, then unlinks the three static heads at DAT_00c2a714, DAT_00c2a704, and DAT_00c2a6fc; a zero head skips that unlink and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005becf0",
+          "detail": "CGxuLight_LinkNextMasked supplies the next node while DAT_00c2a718 is a live link, then three head/next pairs are spliced out and zeroed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c11d0",
+      "size": 316,
+      "name": "TSExplicitList_CLightList_ResizeCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows a CLightList bucket array through TSExplicitList_CLightList_SetCapacity and plants 0xdddddddd sentinels, or shrinks it by CLightList_UnlinkNode and CLightList_LinkNextOrMasked, then stores the new count; an equal count only stores that count.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c11d0",
+          "detail": "SetCapacity runs when the request exceeds capacity; UnlinkNode and LinkNextOrMasked run while shrinking; new slots store 0xdddddddd and a masked self link."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1f00",
+      "size": 101,
+      "name": "BATCHEDRENDERFONTDESC_UnlinkThenFreeBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when this is null; otherwise clears +0x1c, unlinks every live node through BATCHEDRENDERFONTDESC_UnlinkNode, calls the free virtual on each live bucket link, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c1f00",
+          "detail": "A null this returns 0; BATCHEDRENDERFONTDESC_UnlinkNode drains +0x18, then each 0xc bucket with a live link is passed to the virtual at +0xc before returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3970",
+      "size": 255,
+      "name": "BATCHEDRENDERFONTDESC_ResetOrUnlinkBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears field +0x10 and unlinks the live chain with BATCHEDRENDERFONTDESC_DecodeNext; a zero second argument then frees live bucket nodes, while a nonzero argument only unlinks each bucket and returns without the free virtual.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c3970",
+          "detail": "BATCHEDRENDERFONTDESC_DecodeNext rewires live links; the second argument selects a free-virtual walk versus a second DecodeNext unlink of the 0xc buckets."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c4100",
+      "size": 648,
+      "name": "Mat44_BuildLookAtBasis",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an identity 4x4, orthonormalizes the eye-to-target delta and the up vector through C3Vector_StoreXYZ cross products, and Mat44_AddTransformedOffset writes the negated-eye translation; a near-zero delta or up calls SErr_SetCachedError with 0x57 and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c4100",
+          "detail": "C3Vector_StoreXYZ fills the basis, Mat44_AddTransformedOffset consumes the negated eye, and a short vector calls SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c51f0",
+      "size": 339,
+      "name": "Blit_ScaleFixed16_DwordOrWord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Nearest-neighbor scales a rectangle with 16.16 steps, copying dwords when both depth arguments are 1 and words otherwise, and returns after the rows; a null buffer or a depth of 9 or more calls SErr_SetCachedError with 0x57 and copies nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c51f0",
+          "detail": "The only callee is SErr_SetCachedError(0x57) on a null pointer or a depth at or above 9; the passing path stores scaled source texels into the destination."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c53e0",
+      "size": 265,
+      "name": "Ray_UnitDirHitsSphere",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the default distance, rejects a non-unit direction by calling SErr_SetCachedError with 0x57 and returning 0, and returns 1 with the ray parameter stored when the closest point lies inside the radius; a miss returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c53e0",
+          "detail": "SErr_SetCachedError(0x57) runs when the direction length is not the unit constant; a hit stores the dot product into the out float and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c5e30",
+      "size": 170,
+      "name": "Clip_OutcodeAfterVec4MulMat4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Vec4_MulMat4 and returns the top bits of the six homogeneous comparisons of the resulting xy z w components; there is no failure branch and the callee is what changes those components.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c5e30",
+          "detail": "Vec4_MulMat4 fills four locals whose sums and differences are masked and shifted right by 0x1a to form the return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ce440",
+      "size": 1217,
+      "name": "FontAtlas_ExpandOutlineBits",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Expands a 1-bit glyph into atlas words, writing 0xFFFF for an interior bit, 0xF000 for an outline neighbor, 0x7000 for the extra bit-0x8 pass, and 0 otherwise; Crt_chkstk_Probe only grows the stack and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "graphics.md",
+          "detail": "Both font flag bits call 0x005ce440: cell 1 writes 0xFFFF, cell 4 writes 0xF000, and with bit 0x8 cell 2 writes 0x7000; any other cell writes 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005b4cb0",
+      "why": "One-call thunk of Import_InitializeCriticalSection_8, but thunk_Import_InitializeCriticalSection_8 is already used by 0x005b3a40 and this listing has no field or string to disambiguate."
+    },
+    {
+      "addr": "0x005b4cd0",
+      "why": "One-call thunk of Import_DeleteCriticalSection_8, but thunk_Import_DeleteCriticalSection_8 is already used by 0x005b03e0 and this listing has no field or string to disambiguate."
+    }
+  ]
+}

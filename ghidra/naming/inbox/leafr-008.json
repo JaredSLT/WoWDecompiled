@@ -1,0 +1,371 @@
+{
+  "batch": "leafr-008",
+  "functions": [
+    {
+      "addr": "0x0043cb90",
+      "size": 21,
+      "name": "OsNet_LockConnAndCall0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the critical section at this+0x44 and tail-calls virtual +0xc, so the return is that call; there is no error branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043cb90",
+          "detail": "EnterCriticalSection uses this+0x44, then the function jumps through the vtable slot at +0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cc10",
+      "size": 5,
+      "name": "OsNet_LOOPCONN_ReturnZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 and writes nothing; there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043cc10",
+          "detail": "The only instruction result is a constant 0 return, in the LOOPCONN slot between construct and the deleting destructor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d160",
+      "size": 29,
+      "name": "OsNet_LOOPCONN_StoreVfuncArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls virtual +0x28 with the two arguments, stores the third argument through the out pointer, and returns 0; the virtual call is not tested.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043d160",
+          "detail": "After the vtable call at +0x28 the third argument is written to *param_4 and the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d2e0",
+      "size": 24,
+      "name": "OsNet_LOOPCONN_LockOwnerCall0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the critical section at the owner object +0x20 and tail-calls virtual +0xc, so the return is that call; there is no error branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043d2e0",
+          "detail": "EnterCriticalSection uses the dword at this+0x60 plus 0x20, then the function jumps through vtable +0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d300",
+      "size": 43,
+      "name": "OsNet_LOOPCONN_PeerIsNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the owner critical section at +0x20, reads the peer dword at this+0x68, leaves the section, and returns whether that dword is 0; a nonzero peer returns false.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043d300",
+          "detail": "The value at this+0x68 is sampled between EnterCriticalSection and LeaveCriticalSection on owner+0x20 and compared with 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d490",
+      "size": 37,
+      "name": "OsNet_Udp_CloseSocketLeave",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the UDP socket at +4 is not -1, Ordinal_3 closes it and the slot is stored as -1, then the critical section at +0x44 is left; a slot of -1 skips the close.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043d490",
+          "detail": "Ordinal_3 receives the dword at +4, that dword is then stored as 0xffffffff, and LeaveCriticalSection uses +0x44."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043dd70",
+      "size": 37,
+      "name": "OsNet_Tcp_CloseSocketLeave",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the TCP socket at +4 is not -1, Ordinal_3 closes it and the slot is stored as -1, then the critical section at +0x44 is left; a slot of -1 skips the close.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043dd70",
+          "detail": "Ordinal_3 receives the dword at +4, that dword is then stored as 0xffffffff, and LeaveCriticalSection uses +0x44."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043dda0",
+      "size": 40,
+      "name": "OsNet_Tcp_SetNoDelayInv",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 when the argument is 0 and 0 otherwise, passes that dword to Ordinal_21 on the socket at +4 with level 6 and option 1, and returns void; the Ordinal_21 result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043dda0",
+          "detail": "The argument is replaced with (argument == 0) and Ordinal_21 is called on this+4 with level 6, option 1, and length 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ddd0",
+      "size": 92,
+      "name": "OsNet_Tcp_SetSndRcvBuf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Ordinal_21 on the socket at +4 for option 0x1001 and, only if that returns 0, again for option 0x1002 with the same size, returning true only when the second call returns 0; a nonzero first result returns false.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043ddd0",
+          "detail": "Both Ordinal_21 calls use level 0xffff and a 4-byte value, first option 0x1001 and then 0x1002, and a nonzero first result returns false."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043de30",
+      "size": 39,
+      "name": "OsNet_Tcp_SetRcvTimeout",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the caller dword to Ordinal_21 on the socket at +4 with level 0xffff and option 0x1006 and returns void; the Ordinal_21 result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043de30",
+          "detail": "Ordinal_21 is called on this+4 with level 0xffff, option 0x1006, and a 4-byte argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043df90",
+      "size": 176,
+      "name": "OsNet_Tcp_PostSend",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 at the node +0x20, calls virtual +0x14, leaves the lock at +0x44, and returns after WriteFile on the socket at +4 or after the hook at DAT_008855d0 when that call is not a hard failure; an error other than 0x3e5 calls virtual +0x24 and +0x18.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043df90",
+          "detail": "The node +0x20 is set to 1 before LeaveCriticalSection at this+0x44, and WriteFile or DAT_008855d0 uses the socket at this+4 with the node buffer and overlapped block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e450",
+      "size": 12,
+      "name": "OsNet_File_HandleIsClosed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether the handle dword at this+0x6c equals -1; there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043e450",
+          "detail": "The return is the comparison of the dword at +0x6c with 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ec10",
+      "size": 101,
+      "name": "OsNet_FileIocp_Write",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 at the node +0x20, calls virtual +0x14, leaves the lock at +0x44, and WriteFile on the handle at +0x6c returns without a post when it succeeds or GetLastError is 0x3e5; any other failure posts a zero completion on the owner port at +0x610.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043ec10",
+          "detail": "Node +0x20 is stored as 1, WriteFile uses the handle at this+0x6c, and PostQueuedCompletionStatus uses the port at owner+0x610 only when the error is not 0x3e5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ec80",
+      "size": 77,
+      "name": "OsNet_FileIocp_Read",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ReadFile on the handle at +0x6c uses the node buffer and overlapped block and returns without a post when it succeeds or GetLastError is 0x3e5; any other failure posts a zero completion on the owner port at +0x610.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043ec80",
+          "detail": "ReadFile uses the handle at +0x6c and the node fields at +0x28 and +0x24, and PostQueuedCompletionStatus runs only when GetLastError is not 0x3e5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043ecd0",
+      "size": 70,
+      "name": "OsNet_FileIocp_ClosePost",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the handle at +0x6c is not -1, CloseHandle clears it to -1, the lock at +0x44 is left, and a zero completion is posted on the owner port; a handle of -1 only leaves the lock.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043ecd0",
+          "detail": "CloseHandle is followed by storing 0xffffffff at +0x6c, LeaveCriticalSection at +0x44, and PostQueuedCompletionStatus with a null overlapped pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043efa0",
+      "size": 49,
+      "name": "OsNet_FileThread_Signal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 at the node +0x20, calls virtual +0x14, leaves the lock at +0x44, and SetEvent signals the event at +0x8c; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043efa0",
+          "detail": "Node +0x20 is stored as 1, LeaveCriticalSection uses this+0x44, and SetEvent uses the handle at this+0x8c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043eff0",
+      "size": 50,
+      "name": "OsNet_FileThread_Close",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the handle at +0x6c is not -1, CloseHandle stores -1 there and SetEvent signals the event at +0x8c, then the lock at +0x44 is left; a handle of -1 only leaves the lock.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043eff0",
+          "detail": "CloseHandle is followed by storing 0xffffffff at +0x6c and SetEvent on +0x8c, and LeaveCriticalSection at +0x44 runs on both paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f370",
+      "size": 45,
+      "name": "OsNet_FillInetAddr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores address family 2, the Ordinal_9 result of the port, and the address dword into the 16-byte out buffer and zeroes the rest, returning void; Ordinal_9 is not tested.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043f370",
+          "detail": "The out buffer receives 2, Ordinal_9 of the port, the address dword, and two zero dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f720",
+      "size": 208,
+      "name": "OsNet_RelinkTwoNodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the tagged nodes at +8 and +0x2c, or at the caller offset when it is nonzero, then stores the second node onto the list headed at +0x2c and writes the offset into +0x30; a null link skips that splice.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0043f720",
+          "detail": "Each live link pair is spliced and cleared, then the second node is stored into the list at +0x2c and +0x30 receives the offset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00440f10",
+      "size": 41,
+      "name": "OsNet_ResolveTaggedLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link at +4 plus the adjustment when that link is nonzero and its low bit is clear, replacing a negative adjustment with this minus the dword at the header +4, and otherwise returns the link with bit 0 cleared; there is no failure callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00440f10",
+          "detail": "The dword at +4 is returned either added to the adjusted offset or masked with 0xfffffffe when its low bit is set or the dword is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00441d00",
+      "size": 12,
+      "name": "OsNet_InitTaggedLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the address of the link at +4 into that slot and stores the same address with bit 0 set at +8, returning void; there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00441d00",
+          "detail": "The dword at +4 becomes this+4 and the dword at +8 becomes that address OR 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00442330",
+      "size": 20,
+      "name": "EventDt_AddElapsed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the caller float to DAT_00885608 and returns 1; there is no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00442330",
+          "detail": "DAT_00885608 is increased by the float at the argument and the function returns 1, matching the category 5 dt registration."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0043cc00",
+      "why": "listing is only an empty return"
+    },
+    {
+      "addr": "0x0043cc20",
+      "why": "listing is only an empty return"
+    },
+    {
+      "addr": "0x0043e200",
+      "why": "listing is only an empty return"
+    }
+  ]
+}

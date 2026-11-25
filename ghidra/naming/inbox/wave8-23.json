@@ -1,0 +1,251 @@
+{
+  "batch": "wave8-23",
+  "functions": [
+    {
+      "addr": "0x00612550",
+      "size": 103,
+      "name": "Player_C_IsCivilian",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 only when UNIT_FIELD_FLAGS bit 12 is set, the name cache at +0xb30 has a nonzero byte at +0x30, 0x006061e0 rates the unit below 2 against the active player, and 0x005f0700 accepts the level gap; every other path returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before 0x006061e0 and 0x005f0700."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0xa0 is UNIT_FIELD_FLAGS and +0xb30 is the async name cache."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612cd0",
+      "size": 282,
+      "name": "Player_C_RefreshAuraVision",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the 48 aura ids at the unit view +0xa4 and, for each spell whose dword at +0x2b0 selects a bit in the argument, removes that slot through 0x005ff290 when PLAYER_FIELD_BYTES2 byte 1 lacks the bit or rebuilds it through 0x005ff350 when the bit is set, then calls 0x00515e50 if any slot matched.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the byte at field-block +0x10c1 is tested."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0xa4 is UNIT_FIELD_AURA, 48 slots, and PLAYER_FIELD_BYTES2 is index 0x4EC."},
+        {"kind": "call", "at": "0x00612cd0", "detail": "The tested bit is the byte at the player field block +0x10c1, and 0x00515e50 runs only after a matching slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006251e0",
+      "size": 139,
+      "name": "Player_C_FlushXpMessage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "If the pending value at +0xc80 is nonzero, passes +0xc84 and +0xc88 to 0x00637a80, submits that value through 0x00607260 when an active player exists, and then stores 0; a zero value returns without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h and gates the 0x00607260 submit."},
+        {"kind": "call", "at": "0x006251e0", "detail": "0x0060a0c0 stores the triple and calls this function, which clears +0xc80 after the two submits."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00637ac0",
+      "size": 528,
+      "name": "Player_C_LogRestedXp",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00637cd0 when the victim is missing or the third argument is nonzero, and a missing player returns; with a player it indexes Exhaustion.dbc by the rest-state byte at +0x1b, calls 0x00637cd0 again when that factor is near 0 or 1, and otherwise formats %s_GROUP or %s_RAID plus %s%d, posts message 0x2d through 0x00626850, or calls 0x006269f0 when the global string is missing.",
+      "evidence": [
+        {"kind": "string", "at": "%s_GROUP", "detail": "A truncated value below the fourth argument selects this suffix; a greater value selects %s_RAID, and an equal value uses the base name."},
+        {"kind": "string", "at": "%s%d", "detail": "The signed difference of the second and fourth arguments is formatted with a sign prefix."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_BYTES_2 byte 3 is the rest state."},
+        {"kind": "call", "at": "0x00637ac0", "detail": "The byte at the player field block +0x1b indexes the Exhaustion id map at 0x00c0dd78."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006705d0",
+      "size": 88,
+      "name": "Player_C_ProbeLiquidCamera",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active player exists and bit 4 of PLAYER_FLAGS is set, and otherwise returns the camera liquid-volume probe 0x0069de20, which the fog update treats as active only when the result is exactly 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the flag test and the probe call."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player field block is the pointer at +0xe68, and PLAYER_FLAGS is index 0xBE."},
+        {"kind": "call", "at": "0x006705d0", "detail": "Returns 0 when bit 4 of the dword at +0xe68+8 is set; 0x006cee30 keeps the liquid sample only when 0x0069de20 returns exactly 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cb020",
+      "size": 460,
+      "name": "GlowColorPack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Packs day-night luminance and the player-field byte at +0x1d, clamped to 100, into one colour with a floor of 0x54 when 0x00672470 is not 0xf, draws that colour through the fullscreen quad 0x006cd580, and returns after 0x006cd840; a missing player uses the zero colour channel.",
+      "evidence": [
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x006cb020 is the glow colour pack and 0x006cd580 is the fullscreen-quad builder."},
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and supplies the byte clamped to 100."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cb310",
+      "size": 1232,
+      "name": "GlowPass",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Scrolls the glow quad by the frame time, packs the same day-night and clamped player byte colour, transforms the corners, submits the pass, and returns after 0x006cd840; the player lookup has no separate failure return.",
+      "evidence": [
+        {"kind": "wiki", "at": "re-view.md", "detail": "0x006cb310 is the glow pass and is 1232 bytes."},
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h while the colour byte is clamped to 100."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e1a00",
+      "size": 2138,
+      "name": "HandleCastFailed",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Maps a cast-failure reason onto a Spell_C string, including MANA, RAGE, FOCUS, ENERGY, HAPPINESS, UNKNOWN, and %s_PET, shows it through 0x00496720, calls 0x006ea080 when the id equals 0x00ceac30, calls AbortCast when the id equals 0x00ceca88, and returns before that display for reason 0x17.",
+      "evidence": [
+        {"kind": "string", "at": "MANA", "detail": "Reason 2 selects MANA, RAGE, FOCUS, ENERGY, or HAPPINESS from the power byte at view +0x7b."},
+        {"kind": "string", "at": "%s_PET", "detail": "A pet failure prefixes the format with %s_PET before the Spell_C string lookup."},
+        {"kind": "wiki", "at": "re-combat.md", "detail": "Failure display is HandleCastFailed at this address, and AbortCast is the in-flight cancel."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e2b60",
+      "size": 256,
+      "name": "Spell_C_ModRecoveryTime",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When an active player exists, 0x006e6af0 applies spell-mod 0xb; a zero third argument also scales the integer by a looked-up row's +0x110 over 1000 and adds UNIT_FIELD_RANGEDATTACKTIME when bit 0x2 at record +0x18 is set and bit 0x20000 at +0x20 is clear, and a missing player leaves the integer unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and the body returns when that lookup is zero."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_RANGEDATTACKTIME is index 0x080, which is view +0x1e8."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Attribute bit 0x2 at spell record +0x18 is an auto-repeat spell, and spell-mod 0xb is the recovery modifier."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e31b0",
+      "size": 335,
+      "name": "Spell_C_GetCastTime",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns the cast time in milliseconds from level divided by 5, the base and per-level terms at spell +0x80 and +0x84, the power-scale term when +0x270 is nonzero, and the school flat and multiplier on the unit view, then spell-mod 0xe through 0x006e6af0; a missing row or unit returns -1 and a result below 1 returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp", "detail": "The spell-row and player lookups assert through Spell_C.cpp and Player_C.h before the cast-time math."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Cast time is level divided by 5, the terms at +0x80 and +0x84, the extra term when +0x270 is set, the school flat and factor, then spell-mod type 0xe."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e3d60",
+      "size": 666,
+      "name": "Spell_C_CanCastOnTarget",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 immediately when the effect at +0xf4 is 0x2f, and otherwise returns 1 only after 0x006e4000, CheckPowerAndForm, the form, hostility, and cooldown gates pass and GetCastTime does not exceed the health or power selected by record +0x7c; that last miss sets the out flag and every earlier miss returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Magic\\MagicClient\\Spell_C.cpp", "detail": "The player lookup asserts through Spell_C.cpp before the effect 0x2f test and CheckPowerAndForm."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "Inside this function, effect 0x2f returns 1 before the later attribute tests."},
+        {"kind": "call", "at": "0x006e3d60", "detail": "Record +0x7c equal to -2 selects health at view +0x40; any other value selects a power slot, and 0x006e31b0 is compared with it."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e5a90",
+      "size": 56,
+      "name": "Player_C_TryCast",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Resolves the active player through Player_C.h and returns the result of TryCast on that player for the incoming spell id and target arguments; the lookup result is not tested in this body.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The active-player lookup asserts through Player_C.h and its object is the TryCast receiver."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "This function calls 0x006e4b60, TryCast, with the looked-up player and does not overwrite the result."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ea080",
+      "size": 322,
+      "name": "StopAutoRepeat",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the spell id at 0x00ceac30 is nonzero, sends opcode 0x26d through 0x00418190 and TheSendFanIn, clears bit 0x200 at player +0xd58, calls 0x0060d040 for that id, calls 0x006e4ad0 when the id equals 0x00ceca88, stores 0, and releases the buffer when its id is not -1; a zero id returns immediately.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before bit 0x200 at +0xd58 is cleared."},
+        {"kind": "wiki", "at": "re-combat.md", "detail": "An auto-repeat cast stores the spell id, and 0x006e4ad0 swaps the saved in-flight pair."},
+        {"kind": "call", "at": "0x006ea080", "detail": "A nonzero id at 0x00ceac30 is passed to 0x00418190 as 0x26d and then stored as 0; a zero id returns immediately."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ea1e0",
+      "size": 159,
+      "name": "Player_C_ConfirmAutoRepeat",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the result of BindTarget at 0x006e5b40 when both arguments are nonzero, UNIT_FIELD_PETNUMBER is nonzero, spell id 0x00cecad8 has a live row, the guid at view +0x20 matches the active player, and 0x006e5a90 succeeds; every miss returns with the low byte clear.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the view guid is compared."},
+        {"kind": "wiki", "at": "re-combat.md", "detail": "0x006e5b40 is BindTarget, which finishes a cast whose target mask is still nonzero."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0x214 is UNIT_FIELD_PETNUMBER and view +0x20 is UNIT_FIELD_CREATEDBY."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072a370",
+      "size": 200,
+      "name": "Player_C_SetupClassFrames",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "During enter-world, if the frame gate and the locale check pass, stores the active player and calls 0x0072cf20 twice with keys taken from the class byte at view +0x79, using 1 then 0 for classes 1, 3, and 4, 0 then 1 for class 9, and 0 twice otherwise; a failed gate returns before any frame call.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and the class byte is read from that player's view +0x79."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0x78 is UNIT_FIELD_BYTES_0, so byte +0x79 is class."},
+        {"kind": "call", "at": "0x0072a370", "detail": "0x004908c0 calls this once while bringing the world UI up, and 0x0072a350 rejects a locale index outside 0..3."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072a5f0",
+      "size": 734,
+      "name": "Player_C_RefreshBattlefieldScore",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the battlefield frame and locale gates pass, writes the active player's three score fields, 1-based sorted rank, the two team counts with %d / %d, and minutes from the clock 0x0042b790 minus 0x00cf0704 divided by 60000; a missing player or a failed gate returns without writing.",
+      "evidence": [
+        {"kind": "string", "at": "%d / %d", "detail": "The two counts of score rows split by the flag at row +0x18 are formatted with this string."},
+        {"kind": "assert", "at": "..\\..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and that guid selects the local score row."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cbaa0",
+      "size": 155,
+      "name": "Nameplate_SetReactionColor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores one of four colour dwords at the nameplate +0x510 from 0x006061e0 against the active player and from whether the unit is a player, then applies it through virtual +0x94 of the texture at +0x504; the colour is chosen even when the player lookup is zero.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before 0x006061e0 selects the colour."},
+        {"kind": "call", "at": "0x007cbaa0", "detail": "0x00607080 and the nameplate builder 0x007cb6d0 call this on the frame stored at unit +0xe60."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cbb40",
+      "size": 408,
+      "name": "Nameplate_UpdateLevel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Shows the level text at nameplate +0x500 or the alternate widget at +0x4f4 from classification 3, a reaction below 2, 0x005f0700, and UNIT_FIELD_LEVEL versus 0x007cbce0 minus 10, formats that level when the text widget is shown, and returns without writing when the active player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and a zero player skips both widgets."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0x70 is UNIT_FIELD_LEVEL, compared with 0x007cbce0 minus 10 on the hostile path."},
+        {"kind": "call", "at": "0x007cbb40", "detail": "0x00605620 equal to 3 hides the level text; 0x006061e0 below 2 combined with 0x005f0700 shows it."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

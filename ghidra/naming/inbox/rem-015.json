@@ -1,0 +1,167 @@
+{
+  "batch": "rem-015",
+  "functions": [
+    {
+      "addr": "0x00743fe6",
+      "size": 24,
+      "name": "ClassifyLdExp_ReturnSavedSt0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves ST0, calls ClassifyLdExp_DAT_00876218, and returns that saved value instead of the classifier result; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00743fe6", "detail": "Stack0000000c=in_ST0; ClassifyLdExp_DAT_00876218(); return Stack0000000c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744032",
+      "size": 31,
+      "name": "ClassifyLdExp_Swi6_ReturnClassLd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Issues swi(6) and returns the unkbyte10 result of ClassifyLdExp_DAT_00876218, so that callee supplies the value; there is no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00744032", "detail": "swi(6) then return ClassifyLdExp_DAT_00876218"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744051",
+      "size": 37,
+      "name": "ClassifyLdExp_Swi6_ReturnSwiIgnoreClass",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Issues swi(6), calls ClassifyLdExp_DAT_00876218 and ignores that result, and returns the unkbyte10 from the swi; there is no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00744051", "detail": "Var2=swi(6); ClassifyLdExp_DAT_00876218 discarded; return Var2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074450c",
+      "size": 178,
+      "name": "LdRem_AdjustMantissa_OrSt0MinusQuotient",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If ST1 has a nonzero exponent, or a nonzero mantissa, AdjustLdMantissa_DAT_0087624c supplies the result (the mantissa path scales ST1 by DAT_00876234); otherwise it returns ST0 minus the ST0/ST1 quotient times ST1, with no separate error store.",
+      "evidence": [{"kind": "callee", "at": "0x0074450c", "detail": "exp or mantissa of ST1 calls AdjustLdMantissa_DAT_0087624c else ST0-(ST0/ST1)*ST1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744890",
+      "size": 46,
+      "name": "ExpCore_StoreFe_F2xm1Plus1_FscaleOrDAT_008761d0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0xfe at ebp-0x90 and, when the high argument byte is set and ClassifyST0_IntegerAndDAT_00876392 returns 0, stores 1 if that slot is below 1 and returns DAT_008761d0; otherwise it returns 1 plus the f2xm1 result, optionally replaced by a reciprocal, then fscale unless DL bit 0x40 is set, and negates when CH is set.",
+      "evidence": [{"kind": "store", "at": "0x00744890", "detail": "ebp-0x90=0xfe then maybe 1; ClassifyST0_IntegerAndDAT_00876392==0 returns DAT_008761d0 else 1+f2xm1, optional 1/x, fscale, optional negate"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074495d",
+      "size": 53,
+      "name": "SignedDAT_00876360_OrZero_Store2AtEbp90",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ClassifyST0_IntegerAndDAT_00876392 and, when CL is clear, returns 0 or negative zero if that callee returned 1 and CH is set; otherwise it stores 2 at ebp-0x90 and returns DAT_00876360 or its negation on the same sign test.",
+      "evidence": [{"kind": "store", "at": "0x0074495d", "detail": "CL clear returns 0; else ebp-0x90=2 and return +/- DAT_00876360 when ClassifyST0_IntegerAndDAT_00876392==1 and CH set"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746aeb",
+      "size": 10,
+      "name": "NegateIfCL_ReturnDAT_00876360_Store3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the value from ReturnDAT_00876360_Store3AtSlot90, negated when CL is set, and has no other error path.",
+      "evidence": [{"kind": "callee", "at": "0x00746aeb", "detail": "fVar1=ReturnDAT_00876360_Store3AtSlot90(); if CL fVar1=-fVar1; return fVar1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746b08",
+      "size": 49,
+      "name": "F2xm1_OrRatio_FscaleOnePlus_UnlessDL40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Starts from F2xm1AbsFrac_CmpDAT_0087637e and, when ebp-0x9f bit 0 is set, replaces that with RatioST0_OrNegOnePlus_BH; if DL bit 0x40 is clear it returns fscale of one plus that value, otherwise it returns the unscaled value, with no separate error store.",
+      "evidence": [{"kind": "callee", "at": "0x00746b08", "detail": "F2xm1AbsFrac_CmpDAT_0087637e or RatioST0_OrNegOnePlus_BH when ebp-0x9f bit0; fscale(1+x) unless DL&0x40"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746b39",
+      "size": 18,
+      "name": "RatioST0_AddST1_OrPlusTwoIfBH0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds extra ST1 to the result of RatioST0_OrNegOnePlus_BH and, when BH is zero, adds two more; that callee supplies the base value and there is no error path.",
+      "evidence": [{"kind": "callee", "at": "0x00746b39", "detail": "RatioST0_OrNegOnePlus_BH()+ST1; if BH==0 then +2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746f18",
+      "size": 10,
+      "name": "CxxMagic_E06D7363_ForwardEbpMinus14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the dword at ebp-0x14 to CxxMagic_E06D7363_CallTranslator60 and returns void; that callee is the only work and there is no local error store.",
+      "evidence": [{"kind": "callee", "at": "0x00746f18", "detail": "CxxMagic_E06D7363_CallTranslator60(*(ebp-0x14))"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747085",
+      "size": 10,
+      "name": "CxxException19930520_ForwardEbpMinus14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the dword at ebp-0x14 to CxxException19930520_Param7Zero and returns void; that callee is the only work and there is no local error store.",
+      "evidence": [{"kind": "callee", "at": "0x00747085", "detail": "CxxException19930520_Param7Zero(*(ebp-0x14))"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00749ce4",
+      "size": 225,
+      "name": "Vec3Transform_DivW_UnlessNearOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms param_6 vectors by the 16-float matrix into strided xyz outputs and, when FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says the w term is not near 1, divides xyz by w; it returns param_1 and skips the divide on that nonzero callee result.",
+      "evidence": [{"kind": "callee", "at": "0x00749ce4", "detail": "FloatDeltaInsideWindow(w, 0x3f800000)==0 scales xyz by 1/w; return param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074ce21",
+      "size": 184,
+      "name": "Quat4_NormalizeOrZero_IfNotNearUnit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says the 4-float length squared is not near 1, it writes four zeros when the length is at or below the tiny cutoff, otherwise copies the vector scaled by the reciprocal square root; a near-unit source that is also the destination returns with no write.",
+      "evidence": [{"kind": "callee", "at": "0x0074ce21", "detail": "FloatDeltaInsideWindow(len2, 1)==0 then zero or 1/sqrt scale into param_1[0..3]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074cef2",
+      "size": 179,
+      "name": "QuatInverse_ConjugateOverLen2_OrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a zero quaternion when the length squared is at or below DAT_00818874; otherwise it stores the conjugate and, when FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says the length is not near 1, scales by 1 over that length and returns the scaled pointer, skipping the scale when the callee is nonzero.",
+      "evidence": [{"kind": "store", "at": "0x0074cef2", "detail": "len2<=DAT_00818874 stores 0; else -x -y -z +w then 1/len2 unless FloatDeltaInsideWindow(len2,1) nonzero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074cfbe",
+      "size": 125,
+      "name": "QuatToAxisAngle_AcosOverSin_OrCopyXyz",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the source w is below the unit threshold, CRT_acos_from_st0 supplies the angle and, if FloatDeltaInsideWindow_DAT_00818868_DAT_0081886c says sin of that angle is not near 0, xyz is scaled by angle over sin; otherwise xyz is copied, and w is always stored as 0.",
+      "evidence": [{"kind": "callee", "at": "0x0074cfbe", "detail": "CRT_acos_from_st0 then fsin; FloatDeltaInsideWindow(sin,0)==0 scales xyz; param_1[3]=0"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00743fd2", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x00743ffe", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x00744012", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x00744076", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x0074408a", "why": "identical keep-ST0 call of 0x00743b00; no store that differs from 0x00743fe6"},
+    {"addr": "0x007440a2", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x007440b6", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x007440c9", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x007442dc", "why": "thunk of unnamed 0x00743b00"},
+    {"addr": "0x007442f1", "why": "thunk of unnamed 0x00743b00"}
+  ]
+}

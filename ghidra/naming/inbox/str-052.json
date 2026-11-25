@@ -1,0 +1,406 @@
+{
+  "batch": "str-052",
+  "functions": [
+    {
+      "addr": "0x006f84d0",
+      "size": 413,
+      "name": "luaV_concat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Concatenates total stack strings into one string via luaZ_openspace and returns after the count drops below two, or calls luaG_concaterror when a value is not a string or number and luaG_runerror on string size overflow.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "string size overflow",
+          "detail": "Rejects a summed length above 0xfffffffd before copying string bodies into the buffer from luaZ_openspace."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9a80",
+      "size": 399,
+      "name": "luaV_Arith",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes add, sub, mul, or div into the result slot when both operands are numbers, calls the __pow function for exponentiation, and otherwise calls luaG_aritherror when the arithmetic tag method fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "`__pow' (`^' operator) is not a function",
+          "detail": "Case 9 loads the pow handler and raises this string when its type tag is not a function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa420",
+      "size": 117,
+      "name": "luaV_next",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the previous array index for a valid key, or the hash-node index from the table lookup, and calls luaG_runerror when that lookup is the nil sentinel.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "invalid key for `next'",
+          "detail": "The nil-sentinel result of the table search is the only path that raises this string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa840",
+      "size": 80,
+      "name": "luaV_settable_tableindexisnil",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes a table slot when the key already has a node, rejects a nil key through luaG_runerror, and otherwise inserts the key through the new-key helper.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "table index is nil",
+          "detail": "A missing node whose key tag is nil raises this string before the insert helper runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbc70",
+      "size": 171,
+      "name": "lua_getinfo",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills a lua_Debug record from a stack function or from the value above the top when the what string starts with >, pops that value, grows the stack if f is requested, and returns the auxgetinfo status.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "value for `lua_getinfo' is not a function",
+          "detail": "The > form calls luaG_runerror when the value under the top is not tag 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbd20",
+      "size": 79,
+      "name": "ldebug_info_tailcall",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills a lua_Debug record for a tail call with name =(tail call), namewhat tail, unknown source and lines, then pushes a nil and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "=(tail call)",
+          "detail": "Stores this name and the tail namewhat before chunk-id formatting and a nil push."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbd70",
+      "size": 310,
+      "name": "ldebug_auxgetinfo",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the what options and fills source, current line, name, nups, or the function value, returning 0 on an unknown option and 1 when every option is accepted.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "global",
+          "detail": "Option n stores this namewhat when the name lookup succeeds and the direct name field was empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbf20",
+      "size": 99,
+      "name": "ldebug_funcinfo",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes source, linedefined, and what for a C closure as =[C] or for a Lua closure as main versus Lua, then formats the short source and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "=[C]",
+          "detail": "A nonzero C-closure flag selects this source and what, with linedefined set to -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc010",
+      "size": 865,
+      "name": "luaG_symbexec",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks each opcode through the last requested pc using the opmode table and returns 0 when a register, constant, or jump is out of range, otherwise the instruction that last wrote the tracked register.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "$a $ a4A",
+          "detail": "Each opcode's mode byte from this table selects ABC versus Bx decoding and the test, set, and jump checks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc4c0",
+      "size": 265,
+      "name": "ldebug_getobjname",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns local, global, field, or method for the instruction that produced a register, or 0 when the activation is C or symbolic execution finds no naming instruction.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "field",
+          "detail": "Opcode 6 returns this kind after the name helper resolves the constant or register used as the field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc620",
+      "size": 126,
+      "name": "luaG_typeerror",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Raises a typed operation error through luaG_runerror, including the local or global name when getobjname finds one, and otherwise the shorter type-only message.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "attempt to %s %s `%s' (a %s value)",
+          "detail": "Used only after ldebug_getobjname returns a non-null kind and name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc6d0",
+      "size": 25,
+      "name": "luaG_concaterror",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports a failed concatenation by calling luaG_typeerror with the verb concatenate and does not return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "concatenate",
+          "detail": "The only callee is luaG_typeerror and this string is the operation verb."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc6f0",
+      "size": 51,
+      "name": "luaG_aritherror",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Selects the non-numeric operand with luaV_tonumber and calls luaG_typeerror with perform arithmetic on, which does not return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "perform arithmetic on",
+          "detail": "Passed as the operation verb to luaG_typeerror after the number coercion test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc730",
+      "size": 80,
+      "name": "luaG_ordererror",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 0 after luaG_runerror, using one type name when both operands share a type and two type names when they differ.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "attempt to compare two %s values",
+          "detail": "Chosen when the type-name records of the two operands have the same type character."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc8a0",
+      "size": 85,
+      "name": "luaG_addinfo_sds",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For a Lua activation, replaces the message with source, current line, and the original text and returns; a C activation leaves the message unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s:%d: %s",
+          "detail": "Pushed only when the current call-info flag shows a Lua function, after the current-line and chunk-id helpers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00701b10",
+      "size": 43,
+      "name": "ScalarDtor_FreeTag_delete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the real destructor and, when the low flag is set and the pointer is non-null, frees it through the tagged allocator with the tag delete, then returns the pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Passed as the allocation tag to the free helper only on the scalar-delete flag path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00701bd0",
+      "size": 244,
+      "name": "FrameScript_CreateFramescriptMeta",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Creates and stores the __framescript_meta table the first time the object's script refcount is zero, increments that count, and if requested installs the metatable when the object table is missing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "__framescript_meta",
+          "detail": "Referenced while the zero-refcount path builds the shared script metatable and saves its registry ref."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007024f0",
+      "size": 153,
+      "name": "EVENTLISTENERNODE_FreeOwnedNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each event-id chain, unlinks and frees every EVENTLISTENERNODE whose owner is this object, then frees the id array and clears the count.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEVENTLISTENERNODE@@",
+          "detail": "Passed as the type tag to the free helper for each node whose owner field matches this object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00702590",
+      "size": 44,
+      "name": "FrameScript_OnEventSlot",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns this plus 0xc when the method name compares equal to OnEvent, and returns 0 for every other name.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OnEvent",
+          "detail": "A zero result from the name compare is the only path that returns the OnEvent slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00703bf0",
+      "size": 245,
+      "name": "FrameScript_GetText",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls the Lua GetText global with the key and index, returns the resulting string, and returns an empty string when both arguments are absent or the call yields no string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GetText",
+          "detail": "The Lua call is the global of this name; a failed call or a non-string result keeps the empty default."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00703e50",
+      "size": 246,
+      "name": "FrameScript_SignalEvent",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the event-id record and, when listeners exist, pushes the event name and calls each listener's no-argument handler, then restores the Lua stack.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "event",
+          "detail": "The event-name global is pushed before the listener walk that calls the no-argument script handler."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00703f50",
+      "size": 257,
+      "name": "FrameScript_SignalEventArgs",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the event-id record and calls each listener with the supplied format and arguments, then restores the Lua stack; an empty listener chain returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "event",
+          "detail": "Same event-name push as the no-argument signal, but each node is invoked through the formatted handler."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00704bc0",
+      "size": 162,
+      "name": "FrameScript_LoadFile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads a file through SFile2_LoadFile, optionally records the bytes, compiles them, frees the buffer, and returns 0 after reporting Error loading %s when the load fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Error loading %s",
+          "detail": "Reported through the optional callback only when SFile2_LoadFile returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00704d50",
+      "size": 402,
+      "name": "FrameScript_CallHandler",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the handler name or <unnamed>, prefixes it with DBG:, creates the script table if needed, pushes this, calls the handler, and restores the stack; a null object or method returns after the parameter check.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "this",
+          "detail": "Pushed as the self argument after the DBG-prefixed handler name is looked up."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00704f10",
+      "size": 914,
+      "name": "FrameScript_CallHandlerFormatted",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Pushes %d, %f, %s, and %u arguments as argN globals, calls the handler the same way as the plain call, clears those globals, and returns immediately when the object or format is null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "arg0",
+          "detail": "The first converted format argument is stored under this global name before the handler call."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

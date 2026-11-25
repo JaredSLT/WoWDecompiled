@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-027",
+  "functions": [
+    {
+      "addr": "0x006cc630",
+      "size": 87,
+      "name": "ClassStoreMate_CallVfunc8OnArray",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If ObjectMgr_GetSingleton is non-null and Gfx_ReadClassStoreMate is not 0xf, calls virtual +8 on each object in the array at +0x20 and returns; otherwise it does the same walk on the array at +0x10, and a zero count skips the walk.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006cc630",
+          "detail": "ObjectMgr_GetSingleton and Gfx_ReadClassStoreMate select which counted pointer array receives virtual offset 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006cf800",
+      "size": 104,
+      "name": "ClassStoreMate_ClampedComplement",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when Gfx_ReadClassStoreMate returns 0xf; otherwise multiplies the live float by the scale global, and if that product is below the low clamp returns the high clamp minus the low clamp, else returns the high clamp minus the product clamped up to the high clamp.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006cf800",
+          "detail": "Gfx_ReadClassStoreMate == 0xf returns 1; other results clamp a scaled float and subtract it from the high constant."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d5fb0",
+      "size": 219,
+      "name": "LightSlot_ScaleAndNegateSwizzle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag is set and the three floats at +8 are not all zero, scales five floats by a global and, if ReturnBool_DAT_00c9e384 is false, uses 17066.666 as the origin before storing a negated swizzle of the first three; a zero vector or a clear flag returns without stores.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006d5fb0",
+          "detail": "ReturnBool_DAT_00c9e384 chooses 0 or 17066.666 before the negated component stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d6100",
+      "size": 90,
+      "name": "LightSlot_MulEverySixthByGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the global light-slot count and calls MulFloatRunAt_48_ByGlobalWhenFlag on every index divisible by 6, returning immediately when that count is not positive so the callee never runs.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006d6100",
+          "detail": "The only callee is MulFloatRunAt_48_ByGlobalWhenFlag, invoked when the loop index modulo 6 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d6170",
+      "size": 366,
+      "name": "LightRef_CollectMatchingIdPtrs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts light records whose id matches the argument and whose vector is nonzero, grows the pointer array through ReturnPow2Below40OrStoreCap_0c, AlignUpToPositiveDivisor, and LightRef_PtrArray_SetCapacity when both counts are short, stores the zero-vector slot first, and writes null at slot 0 when no zero vector exists and the fallback count is below 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006d6170",
+          "detail": "LightRef_PtrArray_SetCapacity receives the aligned capacity; unmatched or all-zero fallback stores a null pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d6fa0",
+      "size": 908,
+      "name": "ExtentPair_BuildTwoMat44",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the world-frame vector, builds a half-offset with Vec3_StoreSum, C3Vector_ScaleByFloat, and C3Vector_StoreXYZ, then if both planar extents meet the epsilon writes two 16-float products from AxisAngleToA, TheProduct, and Mat44_AddTransformedOffset into the two outputs, copies through Mat4_CopyProduct16 only when the extra matrix argument is set, and returns without those stores when an ex.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006d6fa0",
+          "detail": "TheProduct writes both matrices; the extent compare returns before those stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d92c0",
+      "size": 215,
+      "name": "MinimapMd5_ResetGlobalsAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resets minimap id and FLT_MAX globals, drains the live MINIMAPMD5NAME list with TSExplicitList_MINIMAPMD5NAME_UnlinkNode until the head is null or odd, then calls the bucket callback on every even live node and returns, skipping that walk when the bucket count is zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006d92c0",
+          "detail": "TSExplicitList_MINIMAPMD5NAME_UnlinkNode is the only callee and runs while the list head is live."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d9a90",
+      "size": 884,
+      "name": "AreaPOI_RefreshVisibleAndFacing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the minimap id global is not -1, scales distance by zoom_to_scale, drops POIs whose WorldState_ValueAtId is zero, grows the visible list with AreaPOIRec_PtrArray_Grow for in-range flagged rows, keeps up to three closest rows, and stores each facing from Facing_Atan2FromPoints; a -1 id returns without those writes.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006d9a90",
+          "detail": "WorldState_ValueAtId gates a POI, AreaPOIRec_PtrArray_Grow records in-range rows, and Facing_Atan2FromPoints writes the selected facings."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dbaa0",
+      "size": 316,
+      "name": "MINIMAPMD5NAME_SetLiveBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the MINIMAPMD5NAME bucket count, calling TSExplicitList_MINIMAPMD5NAME_Realloc0xc when capacity is short and initializing new slots with the dddddddd sentinel, or unlinking live nodes with TSExplicitList_MINIMAPMD5NAME_UnlinkNode and rehoming them through MINIMAPMD5NAME_AdjustedLink when shrinking, and only stores the count when it already matches.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006dbaa0",
+          "detail": "Realloc0xc grows, UnlinkNode plus AdjustedLink shrink, and the count store is the shared result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dc3f0",
+      "size": 114,
+      "name": "Aabb6_ClearThenAccumOffset18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes six zeros into the caller AABB and then always calls AccumAabbMinMaxAgainst3x3 on this plus 0x18, returning with no separate failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006dc3f0",
+          "detail": "Six zero stores precede the only callee AccumAabbMinMaxAgainst3x3 at this+0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dc540",
+      "size": 81,
+      "name": "Aabb6_DupPoint30ThenAccum20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the vector at this+0x30 into both the min and max of the six-float output, then always calls AccumAabbMinMaxAgainst3x3 on this plus 0x20 and returns.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006dc540",
+          "detail": "The point at +0x30 is stored twice before AccumAabbMinMaxAgainst3x3(this+0x20)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ddf90",
+      "size": 169,
+      "name": "SkillLineAbility_FirstRaceClassMatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up the argument in the skill-line hash and returns the first 0x20-byte row for which SkillLineAbility_RaceClassAccept is nonzero, or 0 when the table id is -1, the chain is empty, or no row is accepted.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ddf90",
+          "detail": "SkillLineAbility_RaceClassAccept selects the returned row; every miss returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006de640",
+      "size": 143,
+      "name": "TwoLinks_DetachThenFreelistPush",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the intrusive nodes at +0xc and +4 when each pointer is nonzero, then always passes the object to Freelist_PushNodeDecLive and returns; a null link skips that unlink.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006de640",
+          "detail": "Both link pairs are cleared before the only callee Freelist_PushNodeDecLive."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e6f30",
+      "size": 257,
+      "name": "AbortCast_SendCancelCast12f",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the first indexed unit has flags 0x404 it calls AbortCast with 0x1c, and if the second indexed unit has the same flags and both pending globals are zero it appends opcode 0x12f plus that index with CDataStore_AppendU32, sends through TheSendFanIn, and frees the buffer when the allocation index is not -1, then clears the three globals; a missing unit skips both paths.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMSG_CANCEL_CAST is 0x012F; this function appends 0x12f after AbortCast and sends it with TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9ad0",
+      "size": 134,
+      "name": "ItemCooldown_ClearHashAndSpellLists",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the cooldown count, drains the live head with TSExplicitList_ITEMCOOLDOWNHASHNODE_UnlinkNode, invokes the bucket callback on every even live node, then calls SpellNodeList_MoveLiveHeadToTail twice and returns, skipping the bucket walk when the count is zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006e9ad0",
+          "detail": "UnlinkNode clears the cooldown hash and SpellNodeList_MoveLiveHeadToTail runs twice afterward."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e9b70",
+      "size": 111,
+      "name": "SendU32_Opcode013b",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends opcode 0x13b and the caller uint32 with CDataStore_AppendU32, sends the buffer through TheSendFanIn, and frees it when the allocation index is not -1, with no earlier return.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x013b at 0x006e9b70 is one uint32, the caller's ecx, written by CDataStore_AppendU32 and sent by TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ec1e0",
+      "size": 60,
+      "name": "Unit_BloodRowPtrOrAlt1d0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Starts from the index at +0x1cc, replaces it with +0x1d0 when Unit_BloodRowGlobal is below 2 and that alternate is nonzero, and returns the pointer table entry or 0 when the index is negative or above the table count.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ec1e0",
+          "detail": "Unit_BloodRowGlobal below 2 selects the +0x1d0 index; an out-of-range index returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ee780",
+      "size": 113,
+      "name": "HashedNode_ClearListAndBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the hashed-node count, drains the live head with TSExplicitList_HashedNode_Unlink, then calls the bucket callback on every even live node and returns, skipping the walk when the bucket count is zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ee780",
+          "detail": "TSExplicitList_HashedNode_Unlink is the only callee and runs while the list head is live."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ee800",
+      "size": 113,
+      "name": "FrameFactoryNode_ClearListAndBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the frame-factory count, drains the live head with TSExplicitList_FrameFactoryNode_Unlink, then calls the bucket callback on every even live node and returns, skipping the walk when the bucket count is zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ee800",
+          "detail": "TSExplicitList_FrameFactoryNode_Unlink is the only callee and runs while the list head is live."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f04f0",
+      "size": 562,
+      "name": "LuaHashA_RebuildBucketsToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resets three LuaHashA self-links, rehomes live hashed nodes, grows with TSExplicitList_HashedNode_Grow and LuaHashA_InitBucketDddd or destroys extras with the bucket dtor, marks each bucket 4 through LuaHashA_ResetSelfLink, stores count-1, and on the unwind path unlinks with TSExplicitList_HashedNode_UnlinkChain and Unlink.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f04f0",
+          "detail": "Grow versus BucketScalarDtor changes the bucket array, and UnlinkChain runs on the exit path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f07f0",
+      "size": 317,
+      "name": "LuaHashA_SetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the LuaHashA bucket count, reallocating with TSExplicitList_HashedNode_Realloc0xc and writing dddddddd sentinels when growing, or unlinking with TSExplicitList_HashedNode_Unlink and rehoming through LuaHashA_ReturnAdjustedLink when shrinking, and only stores the count when it already matches.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f07f0",
+          "detail": "Realloc0xc grows and Unlink plus LuaHashA_ReturnAdjustedLink shrink before the count store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f0960",
+      "size": 562,
+      "name": "LuaHashB_RebuildBucketsToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resets three LuaHashB self-links, rehomes live frame-factory nodes, grows with TSExplicitList_FrameFactoryNode_Grow and LuaHashB_InitBucketDddd or destroys extras with the bucket dtor, marks each bucket 4 through LuaHashB_ResetSelfLink, stores count-1, and on the unwind path unlinks with TSExplicitList_FrameFactoryNode_UnlinkChain and Unlink.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f0960",
+          "detail": "Grow versus BucketScalarDtor changes the bucket array, and UnlinkChain runs on the exit path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f0c60",
+      "size": 317,
+      "name": "LuaHashB_SetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the LuaHashB bucket count, reallocating with TSExplicitList_FrameFactoryNode_Realloc0xc and writing dddddddd sentinels when growing, or unlinking with TSExplicitList_FrameFactoryNode_Unlink and rehoming through LuaHashB_ReturnAdjustedLink when shrinking, and only stores the count when it already matches.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f0c60",
+          "detail": "Realloc0xc grows and Unlink plus LuaHashB_ReturnAdjustedLink shrink before the count store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3400",
+      "size": 16,
+      "name": "Lua_TypeFromIndex2adr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Lua_index2adr and returns the first dword of that value, or 0xffffffff when the callee returns null.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f3400",
+          "detail": "Lua_index2adr is the only callee; a null result returns -1 and otherwise the first stored dword is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3660",
+      "size": 36,
+      "name": "Lua_TruthyFromIndex2adr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Lua_index2adr and returns 1 when the value is non-null, its tag is not 0, and it is not a tag-1 value whose field at +8 is 0; otherwise it returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006f3660",
+          "detail": "Lua_index2adr supplies the tested pointer; nil, null, and a zero boolean return 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

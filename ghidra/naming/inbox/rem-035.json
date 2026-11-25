@@ -1,0 +1,248 @@
+{
+  "batch": "rem-035",
+  "functions": [
+    {
+      "addr": "0x0058d060",
+      "size": 27,
+      "name": "CGxDevice_SetDword31cThenApply",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the argument to CGxDevice_SetDword31c and then calls FUN_0059f980, which is the call that applies the new slot, and returns nothing with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0058d060", "detail": "Only CGxDevice_SetDword31c(param) then FUN_0059f980; no local stores"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058d080",
+      "size": 50,
+      "name": "CGxDevice_UploadGammaRampUnlessByte20b",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Always forwards the second argument through FUN_00592060, then if the byte at this+0x20b is zero calls SetDeviceGammaRamp with the HDC at this+0x39f0 and the ramp at this+0x328; returns nothing, and a nonzero byte skips the upload.",
+      "evidence": [{"kind": "store", "at": "0x0058d080", "detail": "SetDeviceGammaRamp(this+0x39f0, this+0x328) gated by byte this+0x20b after FUN_00592060"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058d280",
+      "size": 27,
+      "name": "CGxDevice_SetDword320ThenApply",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the argument to CGxDevice_SetDword320 and then calls FUN_0059f980, which is the call that applies the new slot, and returns nothing with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0058d280", "detail": "Only CGxDevice_SetDword320(param) then FUN_0059f980; distinct from the +0x31c setter"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058e220",
+      "size": 243,
+      "name": "CGxDeviceOpenGl_ReadPixels1902_FlipRows",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps the rect, stores width times height in the buffer count, grows that buffer through Gx_FloorPow2OrCap64, Gx_AlignUpToMultiple, and FUN_004548a0 when it is short, then glReadPixels using 0x1902 and 0x1406 and swaps row pairs in place; returns nothing, and a buffer that already covers the rect skips the grow.",
+      "evidence": [{"kind": "store", "at": "0x0058e220", "detail": "param_2[1] = rect area; glReadPixels after TheTruncateItCalls with 0x1902 and 0x1406; half-height dword swap"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058eb20",
+      "size": 496,
+      "name": "CGxDeviceOpenGl_MapPoolOrEmergencyAlloc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Node1e_SetFlagSlot26bcReturn0, creates the pool with CGxDeviceOpenGl::CreatePoolAPI when the pointer at +0x14 is null, and otherwise maps it or falls back to FUN_005914a0 after CGxDeviceOpenGl_ApplyCachedState; returns that pointer, or 0 when the pool kind is neither 0, 1, nor 2.",
+      "evidence": [{"kind": "store", "at": "0x0058eb20", "detail": "Writes +0x18 from CreatePoolAPI, gl map, or FUN_005914a0; returns 0 for kind other than 0, 1, or 2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058f270",
+      "size": 871,
+      "name": "CGxDeviceOpenGl_BindRenderTargetFbo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Picks the viewport with CGxDevice_PickViewportFromTargets, binds or creates the color texture, looks up or inserts an FBO node through FUN_0058fbe0, stores the four viewport dwords with CGxDevice_StoreFourDwords1ec, then CGxDevice_StoreViewportIfChanged and virtual +0x70; returns nothing, and a null target stores 0 and unbinds instead of inserting.",
+      "evidence": [{"kind": "store", "at": "0x0058f270", "detail": "Slot param_2*3+0xa12 stores the target or 0; glGenTextures and glTexImage2D; FUN_0058fbe0 inserts texture id"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058f5e0",
+      "size": 59,
+      "name": "CGxDeviceOpenGl_SetTargetByField39e0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If this+0x39e0 is 0, calls CGxDeviceOpenGl_RetargetViewportCopyTex with the three arguments; if it is 1, calls FUN_0058f270 instead, which is the call that changes the target; returns nothing, and any other value returns without either call.",
+      "evidence": [{"kind": "store", "at": "0x0058f5e0", "detail": "Branch on dword this+0x39e0 equals 0 versus 1; no local stores"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058fbe0",
+      "size": 372,
+      "name": "FramebufferObjectHash_InsertAndRelink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes four hash buckets with TSExplicitList_FramebufferObject_ResizeTo when the mask is -1, probes the chain, and when the walk passes 0xd calls FUN_0058ff70 to double the mask, then links the node from virtual +4; returns that node, or the head slot when virtual +4 returns 0.",
+      "evidence": [{"kind": "store", "at": "0x0058fbe0", "detail": "field +0x24 starts at 3; field +0x10 counts probes; relink through TSExplicitList_FramebufferObject_AdjustedLink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0058ff70",
+      "size": 491,
+      "name": "FramebufferObjectHash_ResizeToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks live framebuffer nodes, grows with TSExplicitList_FramebufferObject_Grow or shrinks with FUN_00590190 so the count matches the argument, reinitializes each bucket to sentinel 4, stores the mask as count-1, and finishes with TSExplicitList_FramebufferObject_UnlinkHead; returns nothing, and a zero count skips the bucket reset.",
+      "evidence": [{"kind": "store", "at": "0x0058ff70", "detail": "Stores param_2 at +0x18 and param_2-1 at +0x24; bucket dword set to 4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005914a0",
+      "size": 141,
+      "name": "PtrVec_SetCountAlignGrow_Flag10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the requested count exceeds both the live count and the capacity, aligns it to the step at field +0xc or 0x100 and grows through FUN_005268b0, then stores the count and sets the byte at +0x10 to 1; returns the data pointer at field +8, and a count already covered skips the grow.",
+      "evidence": [{"kind": "store", "at": "0x005914a0", "detail": "param_1[1] = requested count; byte at param_1+0x10 = 1; return param_1[2]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00591680",
+      "size": 91,
+      "name": "GammaRamp256_StoreTripleUshort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each of 256 entries calls FUN_0073f940 and TheTruncateItCalls and stores that same ushort at this+0x200, this+0x300, and this+0x400; returns nothing, and the loop always runs to 0x100 with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00591680", "detail": "Three ushort bands of 0x100 entries filled from TheTruncateItCalls"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00592cf0",
+      "size": 584,
+      "name": "GxBatch_PushVertexFlushOnSplit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the incoming xyz, sets flag bit 1, pushes a ushort index through FUN_005971e0, a C3Vector position, each C2Vector texcoord, a grown normal, and a CImVector, then compares GxBatch_DivideCountMinusBias on the index count with the same call on 0x20000 and, when they match, calls virtual +0x80 and +0x7c; returns nothing, and a mismatch skips the flush.",
+      "evidence": [{"kind": "store", "at": "0x00592cf0", "detail": "xyz at +0xbc, flag +0x1d8 or 1, index ushort, position, texcoords, normal, color"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00593950",
+      "size": 244,
+      "name": "DwordStack18_PushStored8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If count+1 at +0x18 exceeds the capacity at +0x14, aligns the capacity by the step at +0x20 or 0x40 and reallocates the dword array at +0x1c through FUN_00646320 or FUN_006462e0, then stores the dword from +8 at the new slot and increments the count; returns nothing, and a failed realloc copies the old dwords before SMem3_FreeLockedAlways1.",
+      "evidence": [{"kind": "store", "at": "0x00593950", "detail": "array +0x1c element size 4; count +0x18 incremented; pushed value is field +8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00593a50",
+      "size": 396,
+      "name": "CGxDevice_PopStateIdStack18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies each render-state record from the popped id down through the live count into the table at +0x2824, recording a new id with EGxRenderState_SetCapacity when slot +0x14 is clear, sets field +8 to that id, then shrinks the id stack at +0x18 by one through FUN_00596e10; returns nothing, and a count already large enough skips each grow.",
+      "evidence": [{"kind": "store", "at": "0x00593a50", "detail": "field +8 becomes the popped id; field +0x18 decremented; five dwords copied into the +0x2824 record"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00595130",
+      "size": 270,
+      "name": "Bls_LoadKindTableAndDispatch",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the kind slot is non-negative, opens the path with thunk_SFile2_OpenFile, checks two dwords read by FUN_00648460, seeks with SFile2_SetFilePointer, calls each object and stores 1 at +0x2c and 0 at +0x34, then SFile_CloseAndFreeFile; returns nothing, and a failed open or mismatched dword skips the dispatch.",
+      "evidence": [{"kind": "wiki", "at": "re-draw.md", "detail": "0x00595130 is the .bls loader, 270 bytes, kind 0 or 1, two magic dwords then an offset table"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005956f0",
+      "size": 1256,
+      "name": "CGxDeviceOpenGl_DrawCursorQuadIf2880",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If +0x2880 is set and +0x2884 is clear, reads OsWindow_ClientCursorPoint and the viewport from CGxDevice_ReturnPtr1ec, records render state, pushes matrices, and writes a 0x20 quad into the four vertices from CGxDevice_CallVfuncA8 using the hotspot at +0x2888; returns nothing, and a cursor outside the viewport or a null pool skips the draw.",
+      "evidence": [{"kind": "store", "at": "0x005956f0", "detail": "Quad of four vertices, side 0x20, offset by this+0x2888 and this+0x288c, gated by +0x2880 and +0x2884"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00595df0",
+      "size": 128,
+      "name": "CGxDevice_FormatLogAndAppend",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the log handle is nonzero, formats into a 0x800 buffer with FUN_0073f6ad, and when the byte counter is below 0x200000 appends that text with FUN_0065ace0 and adds the length to the counter, then calls FUN_00590630; returns nothing, and a null handle or a counter at the cap skips the append.",
+      "evidence": [{"kind": "store", "at": "0x00595df0", "detail": "DAT_00c0ef7c increases by the formatted length only while it stays under 0x200000"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00595e70",
+      "size": 25,
+      "name": "CGxDevice_LogIfFileOpen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the log handle is nonzero, forwards the call to FUN_00595df0, which performs the append, and otherwise returns without writing; returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00595e70", "detail": "Single gated call to FUN_00595df0 on a nonzero log handle; not a bare thunk"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00595f40",
+      "size": 93,
+      "name": "CGxDevice_LogWindowOrFullscreenMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the byte at +7 is nonzero, logs width and height through FUN_00595e70 and returns; otherwise logs width, height, the dword at +0x28, two format-table entries, and the dword at +0x1c through the same callee and returns, with no other failure path.",
+      "evidence": [{"kind": "store", "at": "0x00595f40", "detail": "Branch on byte +7; both arms only call FUN_00595e70 with fields +0x10 and +0x14"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00596e10",
+      "size": 133,
+      "name": "DwordBuf_SetCapacityCopy4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the requested count and reallocates field +8 to count times 4 through FUN_00646320, or on a null result through FUN_006462e0, copying the overlapping prefix and freeing the old block with SMem3_FreeLockedAlways1; returns nothing, and a successful first realloc skips the copy.",
+      "evidence": [{"kind": "store", "at": "0x00596e10", "detail": "*param = count; buffer at +8 resized by count*4; element copy is one dword"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005971e0",
+      "size": 127,
+      "name": "UshortBuf_SetCapacityCopy2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the requested count and reallocates field +8 to count times 2 through FUN_00646320, or on a null result through FUN_006462e0, copying the overlapping ushorts and freeing the old block with SMem3_FreeLockedAlways1; returns nothing, and a successful first realloc skips the copy.",
+      "evidence": [{"kind": "store", "at": "0x005971e0", "detail": "*param = count; buffer at +8 resized by count*2; element copy is one ushort"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00597c50",
+      "size": 121,
+      "name": "GxObj_ReadSixSpansTo0_4c_54",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads 0x40 bytes at +0, a dword at +0x4c, 0x40 bytes at +0x54, and dwords at +0x40, +0x44, and +0x48, each through FUN_00648460, which is the only callee and the call that fills the object; returns nothing with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00597c50", "detail": "Six FUN_00648460 reads: 0x40, 4 at +0x4c, 0x40 at +0x54, then three dwords at +0x40"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00598320",
+      "size": 239,
+      "name": "CGxShader_LoadTwoParamsAndPadBlob",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads two parameters with CGxShaderParam_LoadFromStream at +0x38 and +0x44, reads a dword at +0x50 and a count, grows the byte buffer with FUN_005268b0 when both capacities are smaller, stores the count at +0x58, then reads that many bytes plus 4-byte padding through FUN_00648460; returns nothing, and a count already covered skips the grow.",
+      "evidence": [{"kind": "store", "at": "0x00598320", "detail": "Two CGxShaderParam_LoadFromStream calls; count stored at +0x58; bytes read into +0x5c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005992a0",
+      "size": 139,
+      "name": "CGxDeviceD3d_GetCapsOrDisplayMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the library with CGxDeviceD3d::ILoadD3dLib, calls virtual +0x38 on the object at +0x38a4, and when +0x3a30 is still zero calls virtual +0x20 and stores the four returned dwords at +0x3a24; returns 1 on success, or 0 after FUN_00599330 when the load or either call fails.",
+      "evidence": [{"kind": "store", "at": "0x005992a0", "detail": "Four dwords stored at +0x3a24 through +0x3a30; return 1 or 0 via FUN_00599330"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00592060", "why": "thunk of unnamed 0x00591680"}
+  ]
+}

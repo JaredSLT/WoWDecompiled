@@ -1,0 +1,407 @@
+{
+  "batch": "wave8-76",
+  "functions": [
+    {
+      "addr": "0x006ec780",
+      "size": 240,
+      "name": "SpellVisual_WriteMissileAttachPos",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns the destination after writing a missile attachment: a spell id outside 0..DAT_00c0d78c or a null DAT_00c0d788 row uses attachment 0x22 through 0x00712d50, or virtual +0x14 when 0x00712cb0 returns 0; a valid id uses 0x006ec1e0 unless bit 3 of the unit record is set, then 0x0060d450, and remaps visual +0x24 through DAT_00860a18 with that same fallback.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ec780",
+          "detail": "An invalid spell id uses attachment 0x22, and 0x00712cb0 returning 0 falls back to virtual +0x14; both paths return the destination pointer."
+        },
+        {
+          "kind": "wiki",
+          "at": "characters.md",
+          "detail": "SpellVisual.dbc offset +0x24 is the missile attachment, which this remaps through DAT_00860a18 before 0x00712d50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ec910",
+      "size": 97,
+      "name": "SpellVisual_StoreDurationKeys",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the caller dword at DAT_00cee8d4 and four keys from the clock 0x0042c010: the clock, the clock plus TheTruncateItCalls, the clock plus Spell_C_GetDuration(0), and that sum plus 100, then returns nothing; a zero duration from 0x006e3340 still writes every key.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ec910",
+          "detail": "0x006e3340 is called with 0, TheTruncateItCalls supplies the second offset, and the last key adds 100 to the duration key."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ec980",
+      "size": 158,
+      "name": "LightningObject_FillBoltTimes",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Fills each 0x10-byte bolt at this+0x20 with endpoint shorts, a start of the clock 0x0042c010 plus the index times chain +0x18, an end of that plus chain +0x14, and 0xffffffff, copies each guid backward into this+0x10, and returns nothing; a count below 1 writes nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ec980",
+          "detail": "The bolt stride is 0x10, the guid stride is 8, and the time bases are the chain record dwords at +0x14 and +0x18."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "SpellChainEffects places segment duration and segment delay after the four floats, which are the +0x14 and +0x18 fields used here."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ecb40",
+      "size": 67,
+      "name": "SpellEffectCameraShakes_PlayThree",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns immediately when the id is below 0, above DAT_00c0d818, or the DAT_00c0d814 row is null; otherwise a zero id at +4, +8, or +0xc is skipped and each nonzero id calls 0x004818f0 and 0x00511d40.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ecb40",
+          "detail": "The row is DAT_00c0d814 indexed by the id and bounded by DAT_00c0d818, the same index SpellEffectCameraShakes_dbc_destroy frees."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "SpellEffectCameraShakes is an id plus three camera shakes, the three dwords walked at +4, +8, and +0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ecb90",
+      "size": 50,
+      "name": "LightningObject_CreateIfSet",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without calling 0x006ecbd0 when param_1 or param_7 is 0; otherwise that call runs and this returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ecb90",
+          "detail": "Both pointers must be nonzero before the only callee, 0x006ecbd0, and there is no other result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ecbd0",
+      "size": 548,
+      "name": "LightningObject_Create0x50",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Skips allocation when a pointer is 0, the chain id is outside 0..DAT_00c0d854, or the DAT_00c0d850 row is null; otherwise clamps the count to 3, allocates 0x50 records, grows both vectors, stores chain fields and the 0x00449d90 texture, fills bolts through 0x006ec980, and when +0x48 is set calls 0x006ed020 and stores the pointer while below param_9, then calls 0x00419e30.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AULightningObject@@",
+          "detail": "0x006462e0 allocates 0x50 bytes under this RTTI name, and the requested count is clamped to 3 before that loop."
+        },
+        {
+          "kind": "call",
+          "at": "0x006ecbd0",
+          "detail": "A zero pointer, a chain id outside 0..DAT_00c0d854, or a null DAT_00c0d850 row returns before allocation; the success path calls 0x00419e30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ece00",
+      "size": 16,
+      "name": "LightningObject_ZeroLink",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Zeros the two leading dwords and returns; it calls nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ece00",
+          "detail": "The body writes 0 to the first and second dwords and returns, and the LightningObject allocator calls it before the vector headers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ed020",
+      "size": 4,
+      "name": "LightningObject_AddRef",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Increments the dword at +0x4c and returns; it calls nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ed020",
+          "detail": "The only write adds 1 to +0x4c, the field the 0x50 allocator initializes to 1 before a later call from a nonzero +0x48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ed050",
+      "size": 16,
+      "name": "LightningObject_ZeroFourDwords",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Zeros four leading dwords and returns; it calls nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ed050",
+          "detail": "The body clears four dwords and returns, and the 0x50 LightningObject allocator calls it after 0x00513320 and before setting +0x4c to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ed0c0",
+      "size": 240,
+      "name": "LightningObject_GrowGuids8",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Grows an 8-byte guid vector to the added count, rounding up to the grain when requested and using 0x20 when the grain is 0 and the count is at least 0x20, via 0x00646320; a null result uses 0x006462e0, copies the old pairs, and 0x00646430 frees the old block even if the new block is null, and a fitting count returns without allocating.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ed0c0",
+          "detail": "The new block size is the count times 8, the default grain stored for a large count is 0x20, and a null 0x00646320 result falls through to 0x006462e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ed1b0",
+      "size": 240,
+      "name": "LightningObject_Bolt_Grow16",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Grows the Bolt vector by 0x10-byte elements, rounding to the grain and using 0x10 when the grain is 0 and the count is at least 0x10, via 0x00646320; a null result uses 0x006462e0, copies four dwords per element, and 0x00646430 frees the old block even when the new pointer is null, while a fitting count returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUBolt@LightningObject@@",
+          "detail": "0x00646320 and 0x006462e0 size the block as the count shifted left by 4 under this RTTI name, and the default grain becomes 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ed360",
+      "size": 171,
+      "name": "LightningObject_LinkNode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks a node whose first dword is nonzero, treating a set low bit in the second dword as the sentinel, then when the mode is not 1 inserts the node as the anchor's next and when the mode is 1 inserts it as the anchor's previous, using param_1+1 for a null node or anchor, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006ed360",
+          "detail": "A nonzero first dword is unlinked through the low bit of the second dword, and param_3 selects the next-insert path or the previous-insert path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007040e0",
+      "size": 59,
+      "name": "FrameScript_LogFormatted",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Formats the caller arguments onto the script state from 0x007040d0 through 0x006f48e0 and 0x006f38c0, then 0x006f44e0 and 0x006f4440 invoke the call through 0x006f65a0, and this returns nothing; a call depth of 200 makes 0x006f65a0 report C stack overflow, and the unknown-unit caller then returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007040e0",
+          "detail": "0x006f38c0 formats the caller arguments and 0x006f4440 reaches 0x006f65a0, which reports C stack overflow when the depth hits 200."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui.md",
+          "detail": "ScriptEvents.cpp logs Unknown unit name: %s for a token other than player, target, party, partypet, raidpet, or mouseover."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00712150",
+      "size": 78,
+      "name": "M2Model_GetSeqScale",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the float at model +0x90 plus the sequence slot times 0x118 plus 0xb0; an argument of -1 forces slot 0 and skips 0x00710310, any other argument uses 0x00710310, and a zero model +0x10 still returns that float after 0x00710520(0).",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00712150",
+          "detail": "The returned float is at model +0x90 plus the index times 0x118 plus 0xb0, and a dead model calls 0x00710520(0) before that load."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "0x00712150 returns the sequence-slot float at +0xb0, uses index 0 for 0xffffffff, and calls 0x00710520(0) when model +0x10 is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b620",
+      "size": 78,
+      "name": "Lcd_CommitLineAndArm",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns without writing DAT_00cf0708 when DAT_00cf06e4 is 0, 0x0072c850 returns 0, or 0x0072a350 reports a locale outside 0..3; otherwise it calls 0x0072b4d0 and 0x0072b480, stores the clock from 0x0042c010 plus DAT_00874064 at DAT_00cf0708, and clears DAT_00874068.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0072b620",
+          "detail": "A null LCD window, a zero from 0x0072c850, or a zero from 0x0072a350 returns before DAT_00cf0708 is set; success stores the clock plus DAT_00874064 and clears DAT_00874068."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072cf20",
+      "size": 42,
+      "name": "Lcd_CallListedV2c",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0x80004005 when 0x0072d110 returns 0; otherwise it calls virtual +0x2c on that pointer with the second argument and returns 0, ignoring the virtual result.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0072cf20",
+          "detail": "A null result from 0x0072d110 returns 0x80004005, and a hit calls virtual +0x2c then returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073fbbf",
+      "size": 40,
+      "name": "isupper",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the uppercase test for the argument: when DAT_00831710 is greater than 1 it returns 0x0040f8ae of the character and 1, and otherwise returns the ctype byte at PTR_DAT_0083171c indexed by the character times 2, masked with 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0073fbbf",
+          "detail": "The multibyte path passes flag 1 to 0x0040f8ae, and the byte path masks the same ctype table isxdigit masks with 0x80, here with bit 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b0730",
+      "size": 33,
+      "name": "Lightning_SetFlag2",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Sets bit 2 of the dword at +0x70 when the character argument is nonzero and clears that bit when the argument is zero, then returns; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007b0730",
+          "detail": "A nonzero character ors 2 into +0x70, and a zero character clears that bit with mask 0xfffffffd."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b0950",
+      "size": 106,
+      "name": "Lightning_SetEndpoints",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Writes a start vec3 at the indexed slot +0 and an end vec3 at +0xc when those pointers are set, or-ing bit 1 of +0x70 for each write, and returns; both pointers null call 0x0064e850(0x57) and return before a write, and a null end returns after the start write.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007b0950",
+          "detail": "Both vec pointers null call 0x0064e850(0x57) and return; each present vec writes three floats and ors bit 1 of +0x70."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b0bd0",
+      "size": 44,
+      "name": "Lightning_SetSlotFlag2",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns without calling 0x007b0730 when the index is 0xffffffff, the index is not below the count at +4, or the slot pointer's low bit is set; otherwise it passes the flag to 0x007b0730 and returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007b0bd0",
+          "detail": "The index and the slot pointer's low bit gate the only callee, 0x007b0730, which sets or clears bit 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c2040",
+      "size": 601,
+      "name": "Geom_CircleRectXY",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns low byte 1 when the selected XY circle-versus-rectangle test passes and low byte 0 otherwise, using radius at param_2[3]; mode 3 compares outside distance squared with the squared radius, modes 0 and 2 also require the far-corner sum, mode 1 uses the outside sum, and any other mode returns low byte 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007c2040",
+          "detail": "Radius is param_2[3], the loops cover two axes, mode 3 returns 1 when the outside squared distance is within that squared radius, and the default mode returns low byte 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "The distance accumulator starts from the float 0 at 0x007ffd74."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c4a00",
+      "size": 215,
+      "name": "Movement_InversePointByGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the destination pointer; a zero guid at +0x38 and +0x3c copies the source vec3 and skips the calls, and any other guid fills a matrix through Movement_C_MatrixAtObject, inverts it through 0x007bd820 at scale 1.0 by 0x007bd700, then calls TransformOfAPoint.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x007c4a00",
+          "detail": "A zero guid at +0x38 and +0x3c copies the vec3; otherwise Movement_C_MatrixAtObject runs and TransformOfAPoint receives the 0x007bd820 result."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-cvar.md",
+          "detail": "The scale bits 0x3f800000 passed to 0x007bd820 are the float 1.0 at 0x007ff9d8, which selects the 0x007bd700 inverse."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00779890",
+      "why": "The listing only returns DAT_00cf4da0, and rea__binary_session is not available in this worker, so no further body was recovered."
+    },
+    {
+      "addr": "0x0077e430",
+      "why": "The listing only returns DAT_00cf4dc4, and rea__binary_session is not available in this worker, so no further body was recovered."
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-029",
+  "functions": [
+    {
+      "addr": "0x005a7c20",
+      "size": 44,
+      "name": "Blp_MipDwordIfIndexAccepted",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the object pointer is null, or Blp_AcceptMipIndex rejects the index, the function returns 0; otherwise it returns the dword stored at that pointer plus index times four.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005a7c20",
+          "detail": "A nonzero *param_1 and a nonzero Blp_AcceptMipIndex(param_2) select *( *param_1 + param_2 * 4 ); every other path returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a8710",
+      "size": 16,
+      "name": "thunk_Blp_AcceptMipIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its only argument to Blp_AcceptMipIndex and returns that callee's result.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005a8710",
+          "detail": "The body is a single call to Blp_AcceptMipIndex(param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ae7e0",
+      "size": 41,
+      "name": "Send_Opcode006a_IfIndexSlotPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is below 0x32 and the two dwords at stride 0x20 offsets 8 and 0xc are not both zero, Send_Opcode006a_TwoU32 sends that pair; otherwise the function returns without sending.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005ae7e0",
+          "detail": "param_2 < 0x32 loads the 0x20-stride pair and calls Send_Opcode006a_TwoU32 only when either dword is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3030",
+      "size": 116,
+      "name": "WaitField8_CopyNameOrZero27",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Import_Sleep repeats while field +8 is -1; a nonzero field then zeros 0x1b output dwords, while zero copies 0x40 name bytes through SStr_CopyCapped and ten following dwords, and the function returns whether field +8 is zero.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b3030",
+          "detail": "The wait loop calls Import_Sleep; the zero path calls SStr_CopyCapped(param_3, this+0xd, 0x40) and copies ten dwords from this+0x54; both paths return *(this+8)==0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4cb0",
+      "size": 10,
+      "name": "thunk_Import_InitializeCriticalSection_8_Alt9_Alt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_InitializeCriticalSection_8 with no arguments and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b4cb0",
+          "detail": "The body is a single call to Import_InitializeCriticalSection_8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4cd0",
+      "size": 10,
+      "name": "thunk_Import_DeleteCriticalSection_8_Alt8_Alt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_DeleteCriticalSection_8 with no arguments and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b4cd0",
+          "detail": "The body is a single call to Import_DeleteCriticalSection_8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6ec0",
+      "size": 224,
+      "name": "WowConnection_BindPortListenNonblock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If field +4 is already nonnegative the function returns 0; otherwise WowConnection_CreateSocket stores a socket, a failed sockaddr or follow-up call clears it through NetObj_Unlink62cThenOneByteWake and BitsetC2a378_ClearAfterOrdinal3 and returns 0, and success calls NetObj_Link62cThenTcpNoDelay and TheOneByteWake_SetField10(3) and returns 1.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b6ec0",
+          "detail": "Negative field +4 is replaced by WowConnection_CreateSocket; success stores the port at +0x5c, fills a 16-byte sockaddr, and on the later success path calls NetObj_Link62cThenTcpNoDelay and TheOneByteWake_SetField10(3) before returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6fa0",
+      "size": 41,
+      "name": "WowConnection_UnlinkClearIfState3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field +0x10 is 3, NetObj_Unlink62cThenOneByteWake runs and BitsetC2a378_ClearAfterOrdinal3 clears the socket stored at field +4, which is then set to -1; other states return without those calls.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b6fa0",
+          "detail": "The compare of *(param_1+0x10) to 3 gates NetObj_Unlink62cThenOneByteWake, BitsetC2a378_ClearAfterOrdinal3 of field +4, and the store of -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9630",
+      "size": 163,
+      "name": "Grunt_ReadName16And20Status",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grunt_LinkHasBytesLeft returning zero yields 0; TheByteReader then rejects a length above 0x1f with 1, and CDataStore_ReadBytes consumes that length plus 0x10 and 0x14 bytes, returning 2 when the cursor is not still behind the end and 1 when bytes remain.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b9630",
+          "detail": "Two Grunt_LinkHasBytesLeft failures return 0, a length byte above 0x1f returns 1, and CDataStore_ReadBytes fills  the name, 16, and 20 before 2 minus the leftover-bytes flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bae00",
+      "size": 185,
+      "name": "Grunt_StoreQuad16CallSlot14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grunt_LinkHasBytesLeft failure returns 0, a nonzero flag byte returns 1, and leftover bytes after two CDataStore_ReadSpan calls of 0x10 return 1; otherwise four dwords are stored at +0x1dc, CritSec_StoreDword80(5) runs, slot +0x14 is called, and the function returns 2.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005bae00",
+          "detail": "After a zero flag byte, two 0x10 spans are read; a caught-up cursor stores *local_8 through local_8[3] at +0x1dc and calls CritSec_StoreDword80(5) plus vfunc +0x14 before returning 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005baec0",
+      "size": 162,
+      "name": "Grunt_FlagByteCallSlot2c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grunt_LinkHasBytesLeft failure returns 0 and a short read returns 1; a nonzero flag calls CritSec_StoreDword80(2) and slot +0x2c with the byte clamped at 0xf, while zero calls CritSec_StoreDword80(6) and slot +0x2c with this+0x1fc and 0x28, and both success paths return 2.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005baec0",
+          "detail": "The flag byte selects CritSec_StoreDword80(2) versus CritSec_StoreDword80(6), then vfunc +0x2c, and both arms return 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005baf70",
+      "size": 218,
+      "name": "Grunt_NameI64SpanCallSlot24",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Either Grunt_LinkHasBytesLeft failure returns 0; CDataStore_ReadBytes takes the length byte or 3 when that byte exceeds 0x102, GetInt64 and CDataStore_ReadSpan of 0x10 follow, leftover bytes return 1, and a complete read calls slot +0x24 and returns 2.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005baf70",
+          "detail": "Length above 0x102 is forced to 3 before CDataStore_ReadBytes; GetInt64 and a 0x10 CDataStore_ReadSpan then gate vfunc +0x24, which returns 2 only when the cursor is caught up."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bda10",
+      "size": 17,
+      "name": "WowConnection_SelectThenSetEventReturn0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WowConnection_SelectThenSetEvent and then returns 0, ignoring that callee's result.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005bda10",
+          "detail": "The only call is WowConnection_SelectThenSetEvent(); the function then returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3e50",
+      "size": 31,
+      "name": "Mat44_StoreOrthoFromSixFloats",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the six leading floats of its argument to Mat44_StoreOrthoOrError57, which writes the ortho matrix or the error-57 path, and this wrapper returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005c3e50",
+          "detail": "The body calls Mat44_StoreOrthoOrError57 with param_1[0] through param_1[5]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c4d70",
+      "size": 433,
+      "name": "CGxDevice_MapPointsAfterViewport",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxDevice_ForwardArgAt5c, thunk_CGxDevice_ReadViewportFloats, and CGxDevice_CopyIdentityProduct16 run first, then each input point is written into the output using the viewport floats, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005c4d70",
+          "detail": "The three device callees run before a counted loop that stores transformed components from param_2 into the param_3 records."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005cd2d0",
+      "size": 64,
+      "name": "CGxString_AllocSetupFromFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes object fields +0x18, +0x20, +0x3c, +0x40, +0x58, +0x50, +0x54, +0x5c, and +0x2c into CGxString_AllocSetupOrError57, which may replace the local copy of this, and that local is returned.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005cd2d0",
+          "detail": "local_8 starts as param_1, is passed to CGxString_AllocSetupOrError57 with those fields, and is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1b30",
+      "size": 37,
+      "name": "Sha1State_UpdateCString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts bytes until a NUL and passes that length to Sha1State_UpdateBytes, which updates the running state, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005d1b30",
+          "detail": "A NUL scan computes ~uVar2-1 and the only call is Sha1State_UpdateBytes(param_1, that length)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d3bf0",
+      "size": 8,
+      "name": "thunk_thunk_LimbVec_CompareFromIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to thunk_LimbVec_CompareFromIndex and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005d3bf0",
+          "detail": "The body is a single call to thunk_LimbVec_CompareFromIndex(param_1, param_2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603ce0",
+      "size": 288,
+      "name": "NetClient_InflateSpanDispatchOpcodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CDataStore_ReadU32_ObjectUpdate and CDataStore_ReadSpan take the remaining span, SComp_Inflate113 inflates it, and each inner length-prefixed record is handed to NetClient_DispatchOpcode through ClientServices_GetNetConnection; the function returns 1.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x00603ce0",
+          "detail": "After SComp_Inflate113, the loop uses TheByteReader and CDataStore_ReadSpan, then ClientServices_GetNetConnection and NetClient_DispatchOpcode, and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612b40",
+      "size": 56,
+      "name": "ActivePlayer_WriteSkillPairIfBit4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 4 of the dword at *(this+8)+8 is set, ActivePlayer_WriteSkillPairForV98Kind2 writes both outputs; otherwise both outputs are stored as zero and that callee is skipped.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x00612b40",
+          "detail": "The shift-4 test of *(*(param_1+8)+8) selects ActivePlayer_WriteSkillPairForV98Kind2 or stores zero into both pointers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061ce40",
+      "size": 16,
+      "name": "thunk_CMissile_LinkAt80AfterUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its only argument to CMissile_LinkAt80AfterUnlink and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x0061ce40",
+          "detail": "The body is a single call to CMissile_LinkAt80AfterUnlink(param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a88d",
+      "size": 19,
+      "name": "thunk_UnitCombatLog_C_SignalInterrupt_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls UnitCombatLog_C_SignalInterrupt with no arguments and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x0062a88d",
+          "detail": "The body is a single call to UnitCombatLog_C_SignalInterrupt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a8a0",
+      "size": 19,
+      "name": "thunk_UnitCombatLog_C_SignalInterrupt_Alt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls UnitCombatLog_C_SignalInterrupt with no arguments and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x0062a8a0",
+          "detail": "The body is a single call to UnitCombatLog_C_SignalInterrupt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a8b3",
+      "size": 19,
+      "name": "thunk_UnitCombatLog_C_SignalInterrupt_Alt3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls UnitCombatLog_C_SignalInterrupt with no arguments and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x0062a8b3",
+          "detail": "The body is a single call to UnitCombatLog_C_SignalInterrupt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062a8c6",
+      "size": 19,
+      "name": "thunk_UnitCombatLog_C_SignalInterrupt_Alt4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls UnitCombatLog_C_SignalInterrupt with no arguments and returns void.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x0062a8c6",
+          "detail": "The body is a single call to UnitCombatLog_C_SignalInterrupt."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,176 @@
+{
+  "batch": "rem-091",
+  "functions": [
+    {
+      "addr": "0x00471300",
+      "size": 38,
+      "name": "CharacterBaseSkin_RebuildSectionsThenRequireTextures",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CharacterBaseSkin_RebuildSections(1), and only when the dword at DAT_00b420f0+0x318 is nonzero also calls FUN_00710450(1,1); both paths return void and the zero field is the skip path.",
+      "evidence": [{"kind": "listing", "at": "0x00471300", "detail": "CharacterBaseSkin_RebuildSections(1) always runs; FUN_00710450(1,1) runs only if DAT_00b420f0+0x318 is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00471980",
+      "size": 84,
+      "name": "NameGen_RollUntilLen4to10_Code52_PushLua",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Repeats FUN_004711c0 until SStr_Len of the 16-byte buffer is from 4 through 10 and FUN_005abd50 returns 0x52, then Lua_PushCStringOrNil publishes that buffer and the function returns 1; any other length or code stays in the loop.",
+      "evidence": [{"kind": "listing", "at": "0x00471980", "detail": "Inner loop exits only when FUN_005abd50 returns 0x52; outer loop also requires SStr_Len in [4,10] before Lua_PushCStringOrNil and return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00471ff0",
+      "size": 10,
+      "name": "CharacterSelectionDisplay_ZeroCountsAndRegisterAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Zero_DAT_00b4213c_DAT00b42140_DAT00b42144_DAT00b42148, then FUN_00472020 to register the CharacterSelectionDisplay releaser, and returns void; it has no separate failure return if registration fails.",
+      "evidence": [{"kind": "listing", "at": "0x00471ff0", "detail": "The only two calls are the four-global zero and FUN_00472020, which passes the CharacterSelectionDisplay releaser to the onexit registrar."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472020",
+      "size": 12,
+      "name": "CharacterSelectionDisplay_RegisterAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the CharacterSelectionDisplay releaser to FUN_00409aef and returns void; that callee is what records the exit pointer, and this wrapper ignores a failed registration.",
+      "evidence": [{"kind": "listing", "at": "0x00472020", "detail": "The body is a single FUN_00409aef call with the releaser that frees DAT_00b42144 as CharacterSelectionDisplay."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472150",
+      "size": 362,
+      "name": "CharSelect_FillLightIfFlag2000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_0083856c indexes a DAT_00b42144 slot whose +0xfc has bit 0x2000, builds a light from M2SceneNode_TransformByModelMatrix, M2Light_ResetDefaults, LightRec_StoreTypeAndRelink(0), two ColorSelect_SetColorRGB_ScaleBytes results, direction z 0xbf800000 via CharacterModelBase_CopyNormalizeVec3, LightRec_SetEnabledAndLink(1), and LightState_AccumOrInsertPoint, then returns; an out-of-range index or a clear 0x2000 bit returns without those calls.",
+      "evidence": [{"kind": "listing", "at": "0x00472150", "detail": "Gate is DAT_0083856c in range and (slot+0xfc & 0x2000); stores local_8 = 0xbf800000 before CharacterModelBase_CopyNormalizeVec3 and calls LightState_AccumOrInsertPoint(local_94)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472420",
+      "size": 171,
+      "name": "CharSelect_LoadGuildTabardWhenField40Matches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If param_1 is nonzero, the low byte of param_3 is nonzero, and DAT_00b42140 is positive, scans DAT_00b42144 records of stride 0x120 for +0x40 equal to param_1 and, when GuildStats_CopyFiveFields returns nonzero, calls CharComponent_LoadGuildTabardTextures with the five copied fields; a failed gate or a zero copy returns without loading.",
+      "evidence": [{"kind": "listing", "at": "0x00472420", "detail": "Match is *(record+0x40)==param_1; FUN_0047a610 runs only when GuildStats_CopyFiveFields returns nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00473a80",
+      "size": 10,
+      "name": "Inc_DAT_00c2a3c4_eq1_void_RegisterOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Inc_DAT_00c2a3c4_eq1_void and then FUN_00473ab0, which registers the matching DAT_00c2a3c4 decrement with the onexit list, and returns void with no local error path.",
+      "evidence": [{"kind": "listing", "at": "0x00473a80", "detail": "Both callees run unconditionally: Inc_DAT_00c2a3c4_eq1_void then FUN_00473ab0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00473ab0",
+      "size": 12,
+      "name": "Onexit_After_Inc_DAT_00c2a3c4_eq1_void",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the DAT_00c2a3c4 decrement routine to FUN_00409aef and returns void; that callee stores the exit pointer, and a failed registration is ignored.",
+      "evidence": [{"kind": "listing", "at": "0x00473ab0", "detail": "Single call FUN_00409aef with the routine that decrements DAT_00c2a3c4, paired with Inc_DAT_00c2a3c4_eq1_void."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475060",
+      "size": 10,
+      "name": "IncGuard_DAT_00c2a3c4_Eq1_RegisterOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls IncGuard_DAT_00c2a3c4_Eq1 and then FUN_00475090 to register the matching DAT_00c2a3c4 decrement, then returns void; there is no local error return.",
+      "evidence": [{"kind": "listing", "at": "0x00475060", "detail": "Unconditional calls are IncGuard_DAT_00c2a3c4_Eq1 and FUN_00475090."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475090",
+      "size": 12,
+      "name": "Onexit_After_IncGuard_DAT_00c2a3c4_Eq1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the DAT_00c2a3c4 decrement routine to FUN_00409aef and returns void; FUN_00409aef is what stores the exit pointer, and failure is ignored.",
+      "evidence": [{"kind": "listing", "at": "0x00475090", "detail": "Single FUN_00409aef call with the decrement paired to IncGuard_DAT_00c2a3c4_Eq1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475130",
+      "size": 429,
+      "name": "NameGen_RollWeightedTrigramName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the caller buffer, then walks the this+0x14 trigram table with CRandom::uint32 and GuildTabardEmblem_MulHiU32 to pick a weighted row, copying it with SStr_CopyCapped when the buffer is empty or appending from row+2 with SStr_AppendCapped, and on an empty span or a full buffer shifts one byte with Crt_Memmove_Alt, stores FUN_0041089b of the first byte, and returns.",
+      "evidence": [{"kind": "listing", "at": "0x00475130", "detail": "Weight walk uses *piVar7 after CRandom::uint32 and GuildTabardEmblem_MulHiU32; the exit path is Crt_Memmove_Alt plus FUN_0041089b stored back to *param_2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004752e0",
+      "size": 309,
+      "name": "NameGen_CountSlidingKeysAndQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the trigram count, calls DictionaryRecord_FreeBlock, reserves 10000 slots and stores that capacity at +0x10, counts overlapping 4-byte keys from each source string, and CRT_qsorts the 8-byte rows with FUN_00475420; a zero source count skips the loop and still sorts.",
+      "evidence": [{"kind": "listing", "at": "0x004752e0", "detail": "DictionaryRecord_ReserveSlots(10000,1) then *(param_1+0x10)=10000; CRT_qsort uses stride 8 and FUN_00475420."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475480",
+      "size": 214,
+      "name": "NameGen_CopyMatchingRaceSexThenCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PBD_FreePointerBlock, zeros the three output fields, copies +4 pointers from DAT_00c0da78 rows of stride 0x10 whose +8 and +0xc match the two arguments, sizes that list with PBD_SetPointerCapacity, then calls FUN_004752e0; if no row matches, it returns without the capacity or count calls.",
+      "evidence": [{"kind": "listing", "at": "0x00475480", "detail": "Match is record+8==param_2 and record+0xc==param_3 on DAT_00c0da78; FUN_004752e0 runs only after a match and the pointer copy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475ac0",
+      "size": 10,
+      "name": "Inc_c2a3c4_lf2_070_RegisterOnexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Inc_c2a3c4_lf2_070 and then FUN_00475af0 to register the matching DAT_00c2a3c4 decrement, then returns void with no local error path.",
+      "evidence": [{"kind": "listing", "at": "0x00475ac0", "detail": "Unconditional calls are Inc_c2a3c4_lf2_070 and FUN_00475af0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475af0",
+      "size": 12,
+      "name": "Onexit_After_Inc_c2a3c4_lf2_070",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the DAT_00c2a3c4 decrement routine to FUN_00409aef and returns void; FUN_00409aef stores the exit pointer and a failed registration is ignored.",
+      "evidence": [{"kind": "listing", "at": "0x00475af0", "detail": "Single FUN_00409aef call with the decrement paired to Inc_c2a3c4_lf2_070."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475c40",
+      "size": 10,
+      "name": "Init_b42450_Consts_40_80_RegisterAtexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Init_b42450_Consts_40_80, which writes the b42450 constants, then FUN_00475d90 to register an empty exit routine, and returns void with no local error path.",
+      "evidence": [{"kind": "listing", "at": "0x00475c40", "detail": "Unconditional calls are Init_b42450_Consts_40_80 and FUN_00475d90."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004713e0", "why": "thunk of unnamed 0x00470900"},
+    {"addr": "0x00471800", "why": "calls unnamed 0x00470cf0 and returns 0 with no store of its own"},
+    {"addr": "0x00471810", "why": "thunk of unnamed 0x00471300"},
+    {"addr": "0x00471900", "why": "thunk of unnamed 0x00471080"},
+    {"addr": "0x00471de0", "why": "only calls unnamed 0x00471df0 and 0x00471e10; no unique store"},
+    {"addr": "0x00471e10", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x00474560", "why": "only calls unnamed 0x00474570 and 0x00474590; no unique store"},
+    {"addr": "0x00474590", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x00474820", "why": "only calls unnamed 0x0064ba90(0,0) and returns; no store"}
+  ]
+}

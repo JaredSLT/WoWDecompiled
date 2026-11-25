@@ -1,0 +1,540 @@
+{
+  "batch": "wave8-50",
+  "functions": [
+    {
+      "addr": "0x005dc400",
+      "size": 782,
+      "name": "Player_C_QuestComplete",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x191, posts message 0x8a when the quest record at +0x24 is 0, posts experience and the COPPER money string, and 0x005dc7b0 posts each reward item, then 0x00501130 sends opcode 0x276 and it returns 1; a cache miss skips the complete message and zero copper skips the money string.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_QUESTGIVER_QUEST_COMPLETE is opcode 0x191: quest id, an unused dword, experience, copper, and item id plus count."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x0191 calls 0x005dc400, which reads five dwords and a count of item id plus count."
+        },
+        {
+          "kind": "string",
+          "at": "COPPER",
+          "detail": "A positive copper count walks COPPER, SILVER, and GOLD and 0x00496720 posts message 0x97 with the formatted string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dc7b0",
+      "size": 138,
+      "name": "Player_C_QuestRewardItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the third argument is nonzero and 0x0055ba30 hits, ITEM_SUFFIX_TEMPLATE and 0x0052adb0 format the item and 0x00496720 posts message 0x96, then it returns; a zero flag or a cache miss returns without a message.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005dc7b0",
+          "detail": "A nonzero third argument looks the item up, calls ITEM_SUFFIX_TEMPLATE, and posts message 0x96, which is ERR_QUEST_REWARD_ITEM_S."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x0191 is handled by 0x005dc400, and its fifth dword is the reward-item count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dc840",
+      "size": 224,
+      "name": "Player_C_QuestFailed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads opcode 0x192 as a quest id and a reason and, on a cache hit, posts ERR_QUEST_FAILED_BAG_FULL_S for reason 4 or 0x32, ERR_QUEST_FAILED_MAX_COUNT_S for 0x11, or ERR_QUEST_FAILED_S unless 0x004df4b0 is nonzero, then 0x00501130 sends opcode 0x276 and it returns 1; a miss skips the text and still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005dc840",
+          "detail": "The quest dispatcher case 0x192 calls this, and the reason dword selects messages 0x8c, 0x8d, or 0x8b before 0x00501130."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x192 is registered to 0x5e59b0, and that dispatcher calls 0x005dc840."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "0x00501130 writes opcode 0x276, the giver guid at 0x00be0810, and byte 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dca60",
+      "size": 760,
+      "name": "Player_C_TrainerList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x1b1 as a trainer guid, type, spell rows, and greeting, and when the guid matches the open trainer 0x004d7560 fills those rows and it returns 1; a guid mismatch still returns 1 without filling the frame.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_TRAINER_LIST is opcode 0x1b1: guid, trainer type, spell count, spells, and a greeting."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005dca60",
+          "detail": "0x004d7560 runs only when the guid matches 0x00c4d788 or 0x00bc3f58, and every path returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dcd60",
+      "size": 310,
+      "name": "Player_C_BuyFailed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads opcode 0x1a5 as a vendor guid, item id, and result, clears the matching row through 0x004fae70 when result 1 is the open vendor, posts sold-out, money, hates-you, distance, count, rank, reputation, or not-found through 0x00496720, and returns 1; result 6 posts no error.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005dcd60",
+          "detail": "Result 1 or 7 posts 0x23, 2 posts 0x25, 4 posts 0x22, 5 posts 0x24, 8 posts 0x12, 0xb posts 5, and 0xc posts 6."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "The vendor dispatcher returns this function for opcode 0x1a5, beside the sell result 0x1a1 and the count update 0x1a4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dd1f0",
+      "size": 139,
+      "name": "Player_C_SellItemResult",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x1a1 as a vendor guid, item guid, and result, posts the not-found, not-interested, hates-you, not-owner, or nonempty-bag error through 0x00496720, and 0x00495420 updates a nonzero item guid, then returns 1; result 0 returns 1 with no message.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_SELL_ITEM is opcode 0x1a1: vendor guid, item guid, and a result byte, with 1 not found, 2 cannot be sold, 3 no vendor, 4 not owned, and 6 bag not empty."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005dd1f0",
+          "detail": "Result 0 returns 1 immediately, and a nonzero item guid reaches 0x00495420 after the message."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dd2a0",
+      "size": 54,
+      "name": "ObjectMgr_PlayerFieldsAt2f0",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Binds the unit descriptor through 0x005fad10, stores the player-field pointer at +0xe68 as that base plus 0x2f0, and stores the end pointer at +0xe6c from 0x0047db10, then returns; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005dd2a0",
+          "detail": "After 0x005fad10, +0xe68 becomes the descriptor base plus 0x2f0 and +0xe6c becomes the end plus the 0x0047db10 count times 4."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Field index 0xBC, which is 0x2f0 bytes, is PLAYER_DUEL_ARBITER, the first player field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de9c0",
+      "size": 132,
+      "name": "Player_C_OnGhostFlag",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When PLAYER_FLAGS bit 4 is clear, 0x006d4630 stores -1 and 0x004921c0 clears the area-spirit guid, and when the bit is set 0x006d4620 stores 4 and 0x004b5390 runs, then 0x00458680 returns; neither arm is an error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005de9c0",
+          "detail": "Bit 4 of the dword at the pointer +0xe68 plus 8 selects the -1 path or the 0x006d4620 path."
+        },
+        {
+          "kind": "wiki",
+          "at": "re2-light.md",
+          "detail": "0x005de9c0 stores 4 at 0x00ce9bb0 when that bit is set, and -1 is the clear value."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The pointer at +0xe68 is the player fields, and the dword at +8 is PLAYER_FLAGS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005debe0",
+      "size": 167,
+      "name": "ObjectMgr_CreatePlayer",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Stores the byte at unit values +0x210 into +0x1d68, builds the unit through 0x005fb880, and calls 0x005dea50 for the active player or 0x005f0b80 otherwise, then returns; a non-player guid skips the local-player path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "Create type 4 calls 0x005debe0 and is the Creating player arm, and it stores the byte at values +0x210 into +0x1d68."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005debe0",
+          "detail": "TheActivePlayerGetter selects 0x005dea50 for this guid and 0x005f0b80 for every other guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ded50",
+      "size": 37,
+      "name": "Player_C_ShowResurrectRequest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the name is nonempty and 0x00605f30 is nonzero, 0x0048f3e0 posts RESURRECT_REQUEST and it returns; an empty name or a zero check returns without the event.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ded50",
+          "detail": "A null or empty name returns, and a zero from 0x00605f30 skips 0x0048f3e0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "0x0048f3e0 posts event 0x117, which is RESURRECT_REQUEST."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ded80",
+      "size": 163,
+      "name": "Player_C_SendResurrectResponse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the guid at 0x00c4d760 is nonzero, writes opcode 0x15c, that guid, and the status byte through TheSendFanIn, clears the guid, and returns; a zero guid sends nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_RESURRECT_RESPONSE is opcode 0x15c, the guid and a uint8 status."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ded80",
+          "detail": "0x00418190 writes 0x15c, 0x00418370 writes the guid, 0x00418070 writes the status byte, and a zero guid skips the send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dee30",
+      "size": 766,
+      "name": "Player_C_ApplyVisibleItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Selects the visible slot as (offset-0x118)/0x30, updates weapon state, and for the active player fires event 0xa2 with the string player on slot 0x11, then 0x005ed700 applies the display and it returns 1; other slots skip that event.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "player",
+          "detail": "Slot 0x11 on the active player passes player to 0x00703f50 with event 0xa2."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0xa2 is UNIT_RANGED_ATTACK_POWER."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005dee30",
+          "detail": "The slot is (offset-0x118)/0x30, slots 0xf and 0x10 call 0x0060ba00, and 0x005ed700 runs on every path before the return of 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df130",
+      "size": 360,
+      "name": "Player_C_SendLootInteract",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When 0x005ec110 passes, the low bit at unit values +0x78 is set, and the flags at +0x118+0x40 masked by 0x20ff are clear, a far target returns after 0x0060fed0 and a near target sends opcode 0x15d, stores the loot guid, and calls 0x005fe2f0; a failed gate sends nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_LOOT is opcode 0x15d and its body is the corpse or chest guid."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005df130",
+          "detail": "0x00418190 writes 0x15d and 0x00418370 writes the target guid only after the distance and flag tests."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df2a0",
+      "size": 434,
+      "name": "Player_C_SendLootRadius",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When 0x005ec110 and 0x006003a0 pass and the flags at +0x118+0x40 masked by 0x20ff are clear, a target beyond the summed combat reach returns after 0x0060fed0 and a near target sends opcode 0x15d, stores the loot guid, and calls 0x005fe2f0; a failed gate sends nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_LOOT is opcode 0x15d, the guid of the corpse or chest."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005df2a0",
+          "detail": "The distance limit is the sum of both combat-reach floats plus a constant, and below 5.0 it becomes 5.0, before the opcode 0x15d write."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The float at unit values +0x1f0 is UNIT_FIELD_COMBATREACH."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df460",
+      "size": 41,
+      "name": "Player_C_SetAutoLoot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the auto-loot byte at +0x1d30 and, when that byte is set and the loot guid at +0x1d28 is nonzero, calls 0x004c1fa0, then returns; a clear byte or a zero guid skips that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005df460",
+          "detail": "The byte is stored at +0x1d30, and 0x004c1fa0 runs only when it is nonzero and the guid at +0x1d28 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df490",
+      "size": 55,
+      "name": "Unit_C_HasQuestDialog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when UNIT_NPC_FLAGS bit 1 is set and the quest-giver status at +0xcb8 is neither 0 nor 1, and returns 0 when the quest-giver bit is clear or the status is none or unavailable.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005df490",
+          "detail": "The return is 1 only when bit 1 of the dword at values +0x234 is set and +0xcb8 is not 0 or 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "Quest-giver status 0 is none and status 1 is unavailable."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_NPC_FLAGS is the dword at unit values +0x234."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df4d0",
+      "size": 118,
+      "name": "Player_C_SendGossipHello",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x17b and the guid through TheSendFanIn and returns; the buffer is freed when its id is not -1, and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_GOSSIP_HELLO is opcode 0x17b, one guid."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005df4d0",
+          "detail": "0x00418190 writes 0x17b and 0x00418370 writes the two guid dwords before TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df550",
+      "size": 118,
+      "name": "Player_C_SendQuestGiverHello",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x184 and the guid through TheSendFanIn and returns; the buffer is freed when its id is not -1, and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_HELLO is opcode 0x184, one guid."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005df550",
+          "detail": "0x00418190 writes 0x184 and 0x00418370 writes the guid before TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df5d0",
+      "size": 171,
+      "name": "Player_C_VendorOrSellCursor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When 0x00494c60 returns a cursor guid, 0x005e1d50 sends opcode 0x1a0 for that item and 0x00494b60 is called with zeros; otherwise it writes opcode 0x19e and the vendor guid through TheSendFanIn, and a zero cursor guid takes the list send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_LIST_INVENTORY is opcode 0x19e, the vendor guid, and CMSG_SELL_ITEM is opcode 0x1a0."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005df5d0",
+          "detail": "A nonzero 0x00494c60 result calls 0x005e1d50 and returns, and the zero result writes opcode 0x19e."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df680",
+      "size": 174,
+      "name": "Player_C_WriteTrainerList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the guid at 0x00c4d788, calls 0x004d7440, writes opcode 0x1b0 and that guid through TheSendFanIn, and returns; the buffer is freed when its id is not -1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_TRAINER_LIST is opcode 0x1b0, the trainer guid."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005df680",
+          "detail": "The guid is stored at 0x00c4d788 before 0x00418190 writes 0x1b0 and TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df950",
+      "size": 48,
+      "name": "Player_C_QueryAreaSpirit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When PLAYER_FLAGS bit 4 is set, 0x004921c0 clears the previous guid and then sends opcode 0x2e2 with the argument guid, and it returns; a clear ghost bit returns without a send.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005df950",
+          "detail": "Bit 4 of the dword at the pointer +0xe68 plus 8 gates both calls of 0x004921c0."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "Area-spirit query is opcode 0x2e2 and its body is a guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dffe0",
+      "size": 118,
+      "name": "Player_C_SendBankerActivate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x1b7 and the banker guid through TheSendFanIn and returns; the buffer is freed when its id is not -1, and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_BANKER_ACTIVATE is opcode 0x1b7, the banker guid."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005dffe0",
+          "detail": "0x00418190 writes 0x1b7 and 0x00418370 writes the guid before TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0060",
+      "size": 118,
+      "name": "Player_C_SendPetitionShowList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x1bb and the npc guid through TheSendFanIn and returns; the buffer is freed when its id is not -1, and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_PETITION_SHOWLIST is opcode 0x1bb, the npc guid."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005e0060",
+          "detail": "0x00418190 writes 0x1bb and 0x00418370 writes the guid before TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e00e0",
+      "size": 184,
+      "name": "Player_C_SendTabardVendor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the npc guid differs from 0x00bdcee8, a display id different from the native display id posts ERR_EMBLEMERROR_NOTABARDGEOSET and returns, and a match writes opcode 0x1f2 through TheSendFanIn; an unchanged guid returns without a send.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005e00e0",
+          "detail": "Unequal dwords at unit values +0x1f8 and +0x1f4 post message 0x130, and the equal path writes opcode 0x1f2."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x1f2 is written by 0x005e00e0 as two uint32 from the pointer argument."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Those two dwords are UNIT_FIELD_NATIVEDISPLAYID and UNIT_FIELD_DISPLAYID."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

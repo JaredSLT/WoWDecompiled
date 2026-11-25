@@ -1,0 +1,371 @@
+{
+  "batch": "rdyf-010",
+  "functions": [
+    {
+      "addr": "0x005e5510",
+      "size": 527,
+      "name": "RecordPair_DiffMaskOrSStrCmpN",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two records field by field and returns the accumulated difference bitmask, setting bit 0x1000 when SStr_CmpN reports the strings at +0x88 differ and returning early with bit 0x100000 when the last short run differs.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005e5510",
+          "detail": "Each mismatched field ORs a bit into local_8, and a nonzero SStr_CmpN at +0x88 ORs 0x1000 before the function returns that mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e8f20",
+      "size": 1300,
+      "name": "ClientServices_ClearConnIndexedSlots130",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ClientServices_ClearConnIndexedSlots 130 times and returns, so each call clears one connection-indexed slot table and there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005e8f20",
+          "detail": "The body is 130 calls to ClientServices_ClearConnIndexedSlots and then a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ecac0",
+      "size": 172,
+      "name": "ActivePlayer_StopAttackAndCancelCast",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the object guid matches TheActivePlayerGetter and Guid_ReadQwordNonZero or +0xc50 is set, may call TutorialTimer_ScheduleOrPopup on low ratios, then Unit_C_SendAttackStop and AbortCast_SendCancelCast12f, and otherwise returns without those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ecac0",
+          "detail": "The guid mismatch path returns immediately; the matching path ends in Unit_C_SendAttackStop and AbortCast_SendCancelCast12f."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eda80",
+      "size": 91,
+      "name": "ImpactSpell_WriteSkillPairAt848",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros both out pointers, maps the argument through ImpactSound_SpellIdFromTable, and calls ActivePlayer_WriteU16PairAt848 with the skill row +4 only when SkillLineAbility_FindValue returns a row whose +8 matches that spell id.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eda80",
+          "detail": "Both outputs start at 0, and ActivePlayer_WriteU16PairAt848 runs only after SkillLineAbility_FindValue and the +8 spell-id compare succeed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f3780",
+      "size": 44,
+      "name": "FSOUND_ListenerPos_WriteFromV44IfSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the dword at this+0x18 is nonzero, calls virtual +0x44 into a local and then FSOUND_ListenerPos_WriteIfFiniteChanged, and returns without that write when the slot is zero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f3780",
+          "detail": "param_1[6] gates the virtual +0x44 call and the following FSOUND_ListenerPos_WriteIfFiniteChanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4360",
+      "size": 55,
+      "name": "GameObject_CanUseOrStoreE3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns Player_C_CanUseObject when GameObject_C_AllowUnlessState1Or3 is true, and otherwise stores 0xe3 through a non-null out pointer and returns zero in the low byte.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f4360",
+          "detail": "A false GameObject_C_AllowUnlessState1Or3 stores 0xe3 and returns a zero low byte; the true path returns Player_C_CanUseObject."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8b20",
+      "size": 119,
+      "name": "ClientServices_Clear3SlotsAndDrop4Mirrors",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears three connection-indexed slot tables through ClientServices_ClearConnIndexedSlots, then drops four callbacks through CMirrorHandler_DropMatch_Second, and returns with no separate error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f8b20",
+          "detail": "Three ClientServices_ClearConnIndexedSlots calls are followed by four CMirrorHandler_DropMatch_Second calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fd360",
+      "size": 133,
+      "name": "GuidGate_Store29OrV98TypeByte",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether the masked flags pass, and when +0xdc is clear, bits 0x60 are set, and Guid_ReadQwordNonZero succeeds, stores 0x29 or the Return19To1cFromV98Type2Byte result and returns true.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005fd360",
+          "detail": "Guid_ReadQwordNonZero gates the true path that stores 0x29 or Return19To1cFromV98Type2Byte; the other path returns the masked flag test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00600860",
+      "size": 331,
+      "name": "Unit_AppendMoveOrRejectAnimGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends a move opcode and movement info and returns 1, returning 0 when AnimId_IsE9SetOr2d1 is clear and the anim or guid guard fails, with MoveOpcode_WritesExtraDword adding one extra dword and bit 0x2000 setting +0xc58 bit 0x80.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00600860",
+          "detail": "Failed anim or guid checks return 0; the success path calls MovementInfo_AppendToStore, optionally CDataStore_AppendU32_SetRawPos, and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a110",
+      "size": 332,
+      "name": "Mat44_AnglesScaleAndTranslation",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a matrix with Mat33_StoreThreeAngleProduct from the angle delta, copies 16 dwords to the out pointer, scales it with Mat44_ScaleBasisUniform, stores the virtual +0x14 translation, and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060a110",
+          "detail": "Mat33_StoreThreeAngleProduct fills the basis, Mat44_ScaleBasisUniform scales it, and the virtual +0x14 result is stored at out+0x30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c840",
+      "size": 131,
+      "name": "SkillLine_StoreMaxReqOrSpell74",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the spell index or Unit_C_LookupSkillLineAbility misses, and otherwise stores the greater of the spell row +0x74 and SkillLineAbility_FirstRaceClassMatch +0x14, or just +0x74 when that match is null, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060c840",
+          "detail": "A null lookup returns 0; a race-class row raises the stored value above spell +0x74 when its +0x14 is larger, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c8d0",
+      "size": 74,
+      "name": "Unit_SpellChainBitOrScan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks Unit_C_LookupSkillLineAbility rows while +0x20 is positive and returns 1 when Unit_TestSpellIdBitOrScan hits any next id, or 0 when the chain ends without a hit.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060c8d0",
+          "detail": "Each positive +0x20 continues the lookup, and a nonzero Unit_TestSpellIdBitOrScan returns 1; exhaustion returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ecd0",
+      "size": 38,
+      "name": "Unit_Return1OrGuidNonZeroIfFlagOff",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when bit 0x800 of the dword at +0x110+0xa0 is set, and otherwise returns the Guid_ReadQwordNonZero result, which is 0 when that guid read fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060ecd0",
+          "detail": "Bit 11 set skips Guid_ReadQwordNonZero and returns 1; a clear bit returns that callee, including its zero failure."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612990",
+      "size": 148,
+      "name": "Unit_StoreBloodRowDword8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Selects the spell index at +0xc8c or the fallback at +0x110+0x228, reads +4 or +0x14 from Unit_BloodRowPtrOrAlt1d0, stores the positive dword at row+8 when the secondary index is in range, and returns 1 or 0 on a miss.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00612990",
+          "detail": "A missing index or a null Unit_BloodRowPtrOrAlt1d0 returns 0; a positive dword at the secondary row +8 is stored and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00614a40",
+      "size": 70,
+      "name": "CGxDevice_ReleaseGlobalsAndDropMirror",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the device global is set, calls CGxDevice_VtableBcIfPtr and clears it, releases the second global through Fastcall_ReleaseAndDeleteAtZero when set, then CMirrorHandler_DropMatch_Second, and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00614a40",
+          "detail": "Nonzero globals are passed to CGxDevice_VtableBcIfPtr and Fastcall_ReleaseAndDeleteAtZero, both globals are cleared, and CMirrorHandler_DropMatch_Second always runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615ae0",
+      "size": 47,
+      "name": "Unit_AddTimeSkippedToField130",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the object through ObjectMgr_GetFieldD4OrZero, calls Unit_C_SendMoveTimeSkipped with the delta, and adds that delta to the object field +0x130 only when the send returns nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00615ae0",
+          "detail": "A nonzero Unit_C_SendMoveTimeSkipped result adds param_1 to the object dword at +0x130; a zero result leaves that field unchanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617570",
+      "size": 89,
+      "name": "CPlayerMoveEvent_FillInsertAndRelink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates a move event with CPlayerMoveEvent_AllocOrReuse, stores the flag, position, and extra dwords, inserts it with CPlayerMoveEvent_InsertByTime, relinks it with Object_RelinkNodeAt118, and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00617570",
+          "detail": "Stores land at +0x4d, +0x10, +0x1c, +0x20, and +0x48 before CPlayerMoveEvent_InsertByTime and Object_RelinkNodeAt118."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061ccd0",
+      "size": 30,
+      "name": "CMissile_FreeReasonAndReleaseChunk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CMissile_FreeMissReason and then ObjectAlloc_ReleaseFullChunkLocked and returns, so the chunk release always follows the miss-reason free and there is no error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0061ccd0",
+          "detail": "The body calls CMissile_FreeMissReason, then ObjectAlloc_ReleaseFullChunkLocked, then returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625bd0",
+      "size": 85,
+      "name": "ClientServices_Clear8SlotsThenItemCacheShutdown",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears eight connection-indexed slot tables through ClientServices_ClearConnIndexedSlots, then calls GenericItemCacheDesc_Shutdown and returns, with no separate error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00625bd0",
+          "detail": "Eight ClientServices_ClearConnIndexedSlots calls are followed by GenericItemCacheDesc_Shutdown."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00630150",
+      "size": 18,
+      "name": "thunk_NetClient_RegisterOpcodeHandler",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_RegisterOpcodeHandler with 0 and returns, so that registration is the only effect and there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00630150",
+          "detail": "The body is one call, NetClient_RegisterOpcodeHandler(0), then a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006301b0",
+      "size": 10,
+      "name": "thunk_ClientServices_ClearConnIndexedSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ClientServices_ClearConnIndexedSlots once and returns, so that clear is the only effect and there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x006301b0",
+          "detail": "The body is one call to ClientServices_ClearConnIndexedSlots and then a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00631870",
+      "size": 77,
+      "name": "Collide_ClipPolyUntilEmpty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Collide_ClipPolyByPlane once per plane and returns 0 as soon as the count at param_3+0xf0 becomes zero, or returns 1 after every plane still leaves that count nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00631870",
+          "detail": "Each Collide_ClipPolyByPlane is followed by a zero test of param_3+0xf0 that returns 0; finishing the loop returns 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005f4830",
+      "why": "The listing only shows GameObject_FindTypeDataIndex and GameObject_C_TemplateDword compared nonzero, and the type-data field id that would separate it from the sibling nonzero checks is not in the listing."
+    },
+    {
+      "addr": "0x005f6d80",
+      "why": "The listing only shows GameObject_FindTypeDataIndex and GameObject_C_TemplateDword compared nonzero, and the type-data field id that would separate it from the sibling nonzero checks is not in the listing."
+    },
+    {
+      "addr": "0x005f8630",
+      "why": "The listing only shows GameObject_FindTypeDataIndex and GameObject_C_TemplateDword compared nonzero, and the type-data field id that would separate it from the sibling nonzero checks is not in the listing."
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-005",
+  "functions": [
+    {
+      "addr": "0x00427d30",
+      "size": 77,
+      "name": "EventReg_UnlinkRelativeChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the EventReg list while the link at +8 is even and nonzero, splices each relative node out by fixing both neighbors, zeros that node's two link words, and returns when the link is odd or zero.",
+      "evidence": [{"kind": "store", "at": "0x00427d30", "detail": "clears node next and prev while header link at +8 is even and nonzero; callers TSExplicitList_EventReg_Grow, SetCount, and EventRegList_Dtor_UnlinkCount"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004292e0",
+      "size": 57,
+      "name": "ArrayGrow_Pow2Cap64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the highest power of two not above the count when the count is under 64, returns 1 when that reduction is zero, and when the count is at least 64 stores 64 at this+0xc and returns 64.",
+      "evidence": [{"kind": "store", "at": "0x004292e0", "detail": "store 0x40 at this+0xc and return 0x40, else isolate the high bit; callers M2Model_BuildRuntime and CSimpleEditBox_LayoutText"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429320",
+      "size": 31,
+      "name": "ArrayGrow_AlignUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument unchanged when it is already a multiple of the second, otherwise returns it rounded up by the remainder, with no separate failure path.",
+      "evidence": [{"kind": "store", "at": "0x00429320", "detail": "param_1 + (param_2 - param_1 % param_2) when the remainder is nonzero; callers M2Model_BuildRuntime and CSimpleEditBox_LayoutText"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004293d0",
+      "size": 3,
+      "name": "ServerLink_ReadTsc",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the rdtsc timestamp counter as a 64-bit value and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x004293d0", "detail": "returns rdtsc(); caller ServerLink_HandleServerName"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004298e0",
+      "size": 204,
+      "name": "CpuId_FillFeatureWords",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Zeros twelve result dwords, and if the ID flag can flip fills vendor and feature words from cpuid and returns 1 when the extended max leaf is above 0x80000000; otherwise it returns 0 with the buffer left zero or only partially filled.",
+      "evidence": [{"kind": "store", "at": "0x004298e0", "detail": "cpuid leaves stored into the 12-dword out buffer; low dword of the return is 1 only after extended leaf 0x80000000; callers CpuId_NoteAuthenticAMD, cpu_log, Cpu_ClassifyVendorFeatures"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429a50",
+      "size": 11,
+      "name": "ClientMain_SetCpuLogFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 into the global that gates cpu logging and returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00429a50", "detail": "DAT_00884c04 = 1; caller ClientMain"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429d20",
+      "size": 46,
+      "name": "GetSystemInfo_ProcessorCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Zeros a SYSTEM_INFO, calls GetSystemInfo, and returns dwNumberOfProcessors, substituting 1 when the reported count is zero.",
+      "evidence": [{"kind": "store", "at": "0x00429d20", "detail": "GetSystemInfo then return dwNumberOfProcessors or 1; callers include Cpu_ClassifyVendorFeatures and ClientServices_SendClientInfo"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429d60",
+      "size": 6,
+      "name": "ThePump_GetIdleFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the idle-gate global and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00429d60", "detail": "returns DAT_00832f70; caller ThePump tests it before ThePump_GetIdleValue"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00429d80",
+      "size": 6,
+      "name": "ThePump_GetIdleValue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the idle-value global and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00429d80", "detail": "returns DAT_00884c08; caller ThePump"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a670",
+      "size": 24,
+      "name": "OsFile_GetFileSizeLow",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls GetFileSize on the handle, keeping the high dword only in a discarded local, and leaves the low size as the call result; it has no explicit error branch.",
+      "evidence": [{"kind": "store", "at": "0x0042a670", "detail": "GetFileSize(handle, &local high); callers include FrameStack_ParseSavedLines and BindingFile_ParseMacro"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042cc00",
+      "size": 117,
+      "name": "ThePump_PopInputRecord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the read index equals the write index; otherwise copies five dwords from the 16-slot ring into the out pointers, advances the read index with wrap from 15 to 0, and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x0042cc00", "detail": "five stores from DAT_00884cc0+index*0x14 then DAT_00884e34 increment or wrap; caller ThePump"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042cd60",
+      "size": 13,
+      "name": "CVarReg_ScaledFloat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the product of the stored float and the scale constant as a float10 and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x0042cd60", "detail": "return DAT_00884cb4 * _DAT_00801620; caller CVar_Register_accountName_scriptMemory"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042ce30",
+      "size": 23,
+      "name": "TheWindowProcedure_StoreHwndPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the window handle and the two point dwords into the cursor globals and returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x0042ce30", "detail": "DAT_00884e00 = hwnd, DAT_00884e44 = point[0], DAT_00884e48 = point[1]; caller TheWindowProcedure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042d800",
+      "size": 605,
+      "name": "TheWindowProcedure_VkToKeyId",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes an internal key id for F-keys, digits, and the handled virtual keys and returns 1; otherwise MapVirtualKeyA with map type 2 must yield a nonzero character below 0x100 or the function returns 0.",
+      "evidence": [{"kind": "store", "at": "0x0042d800", "detail": "stores key ids such as VK 0x1b to 0x200 and falls through to MapVirtualKeyA; caller TheWindowProcedure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042df90",
+      "size": 104,
+      "name": "TheWindowProcedure_BeginNcDrag",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears the dblclk flag and stores the hit-test; for caption or a sizing border it SetFocus, saves the window rect and cursor, SetCapture, sets the capture flag, and returns, and any other hit-test clears the capture flag and returns.",
+      "evidence": [{"kind": "store", "at": "0x0042df90", "detail": "DAT_00884e68=0, DAT_00884e60=hit, SetFocus/GetWindowRect/SetCapture and DAT_00884e64=1 only for hit 2 or 10..0x11; caller TheWindowProcedure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0042e000",
+      "size": 114,
+      "name": "TheWindowProcedure_NcDblClkCmd",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets the dblclk flag, ReleaseCapture when a capture is active, then ShowWindow restore-or-maximize for caption and max, PostQuitMessage for sysmenu and close, or ShowWindow minimize for the min button, and returns on any other hit-test.",
+      "evidence": [{"kind": "store", "at": "0x0042e000", "detail": "DAT_00884e68=1, ReleaseCapture, ShowWindow or PostQuitMessage(0) on hit codes 2, 3, 8, 9, and 0x14; caller TheWindowProcedure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004337f0",
+      "size": 26,
+      "name": "OsGuiTree_DestroyImageList",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the HIMAGELIST at +0x5c is nonzero, ImageList_Destroy destroys it and the field is stored as zero; a null list returns without a call.",
+      "evidence": [{"kind": "store", "at": "0x004337f0", "detail": "ImageList_Destroy(*(param+0x5c)) then store 0; caller OsGuiTree_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00435c30",
+      "size": 32,
+      "name": "OsWindow_SelectHwnd",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the stored window for selector 0, GetActiveWindow for 1, and GetForegroundWindow for 2, and returns null for any other selector.",
+      "evidence": [{"kind": "store", "at": "0x00435c30", "detail": "DAT_00884ea0 or GetActiveWindow or GetForegroundWindow; callers include ThePump and OsIME_ReadCandidatePage"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00435c50",
+      "size": 7,
+      "name": "OsWindow_SetStoredHwnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument as the window returned for selector 0 and returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x00435c50", "detail": "DAT_00884ea0 = param_1; callers Gx_SetDisplayModeFallback and ConsoleDeviceInitialize"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00436010",
+      "size": 86,
+      "name": "TheWindowProcedure_ModifierDown",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns whether GetKeyState reports control for 0, shift for 1, or alt for 2 by testing the high nibble, and returns false for any other selector.",
+      "evidence": [{"kind": "store", "at": "0x00436010", "detail": "GetKeyState(0x11), GetKeyState(0x10), or GetKeyState(0x12) with mask 0xf000; caller TheWindowProcedure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00437c30",
+      "size": 41,
+      "name": "OsCall_LinkPlusDelta",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word with the low bit cleared when it is odd or zero, and when it is a relative link adds the delta, using this minus the back-pointer when the delta is negative.",
+      "evidence": [{"kind": "store", "at": "0x00437c30", "detail": "return (link + delta) or (link & ~1); callers OsCall_RegisterThread and OsCall_ReleaseThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00437ca0",
+      "size": 60,
+      "name": "OsCall_UnlinkSlotNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the forward link is nonzero, splices the node out using a relative neighbor or a masked pointer, writes the links across, zeros both words, and returns; a null forward link returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x00437ca0", "detail": "stores neighbor links then *param=0 and param[1]=0; caller OsCall_DestroyContext"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00437d10",
+      "size": 60,
+      "name": "OsCall_UnlinkTailNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the forward link is nonzero, splices this second OsCall node out using a relative neighbor or a masked pointer, writes the links across, zeros both words, and returns; a null forward link returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x00437d10", "detail": "stores neighbor links then *param=0 and param[1]=0; caller OsCall_DestroyContext after the slot unlink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004381e0",
+      "size": 87,
+      "name": "OsNet_TCPLISTEN_CloseCritUnlink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls Ordinal_3 when the int at +0x7c is not -1, always DeleteCriticalSection on the section at +8, then unlinks the node and zeros both link words when the forward link is nonzero.",
+      "evidence": [{"kind": "store", "at": "0x004381e0", "detail": "Ordinal_3(param[0x1f]), DeleteCriticalSection(param+8), then clear the link pair; caller OsNet_TCPLISTEN_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438b50",
+      "size": 28,
+      "name": "OsNetLog_PromoteFlags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs bit 0 into the flag word, also ORs bit 3 when bit 1 was already set, then ORs bit 4 when bit 1 or bit 2 is set, and returns.",
+      "evidence": [{"kind": "store", "at": "0x00438b50", "detail": "*param |= 1, then |= 9 if bit 1 was set, then |= 0x10 if bits 1 or 2 are set; caller OsNetLog_txt"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

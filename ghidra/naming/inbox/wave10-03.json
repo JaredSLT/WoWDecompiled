@@ -1,0 +1,449 @@
+{
+  "batch": "wave10-03",
+  "functions": [
+    {
+      "addr": "0x00495c00",
+      "size": 40,
+      "name": "DressUpModelFrame_New",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates 0x410 bytes for a dress-up model and, when that succeeds, returns the object constructed by 0x005041d0; a failed allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\DressUpModelFrame.h",
+          "detail": "The allocation is 0x410 bytes with this header at line 0xd, and only a nonzero pointer is passed to 0x005041d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00498700",
+      "size": 588,
+      "name": "ChatFrame_Shutdown",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Frees pending chat through 0x00498950, the ten window string tables, and the RaidInstanceInfo block, then calls 0x005ab670 fourteen times and returns; an empty pending list skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AURaidInstanceInfo@@",
+          "detail": "After the window loop, a nonzero RaidInstanceInfo pointer is freed with this RTTI string."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGCHAT@@",
+          "detail": "Each live pending-chat node is released with 0x00498950 and then freed with this RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00498950",
+      "size": 106,
+      "name": "ChatFrame_FreePendingStrings",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the two strings on a PENDINGCHAT node and unlinks that node, returning nothing; a null string skips 0x00646430 and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ChatFrame.cpp",
+          "detail": "Nonzero slots at +0x18 and +0x1c are freed through 0x00646430 with ChatFrame.cpp line 99, then the node is unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00498a60",
+      "size": 4098,
+      "name": "ChatFrame_LoadChatCache",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Parses chat-cache sections into the ten windows and color rows, fires UPDATE_CHAT_COLOR through 0x00703f50, and calls 0x0049a210; a handle of -1, a zero result from 0x0042a670, or a failed read installs default channel bits instead.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "VERSION",
+          "detail": "The parser matches VERSION, WINDOW, CHANNELS, COLORS, MESSAGES, and the other chat-cache section tokens while filling the ten 0x98-byte windows."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0xe2 is UPDATE_CHAT_COLOR, fired with %s%f%f%f for each built-in and loaded color row before 0x0049a210."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049a210",
+      "size": 1198,
+      "name": "ChatFrame_RejoinChannels",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Rejoins saved, zone, and custom channels with opcode 0x97 through TheSendFanIn, leaving a mismatched saved channel with opcode 0x98 first, and calls 0x0049ea90 when the recruitment flag is set; a missing zone name or an out-of-range area returns before any send.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0049a210",
+          "detail": "Each accepted channel name is written with 0x00418190 of 0x97, or 0x98 on the type-0 mismatch, and then TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049cae0",
+      "size": 285,
+      "name": "ChatFrame_QueuePendingChat",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates a 200-byte PENDINGCHAT node, links it at the head of the pending list, and copies the type, guids, two strings, the 0x80-byte name, and the tag; a null allocation leaves the field stores unguarded.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGCHAT@@",
+          "detail": "0x006462e0 allocates 200 bytes with this RTTI string, and the node is inserted at DAT_00b4fdc0 before the string copies."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049cc00",
+      "size": 182,
+      "name": "ChatFrame_QueuePendingTextEmote",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates a 0x20-byte PENDINGTEXTEMOTE node, links it at DAT_00b4fe10, and stores the guid, the text from 0x0064a620, and the two trailing values; a null allocation leaves those stores unguarded.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGTEXTEMOTE@@",
+          "detail": "The 0x20-byte node is allocated and later identifiable by this RTTI string, then linked ahead of DAT_00b4fe10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049ccc0",
+      "size": 1029,
+      "name": "ChatFrame_FlushPendingChat",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Delivers PENDINGCHAT lines whose speaker or target guid matches, choosing a laugh or punctuation emote through 0x0060bb30 and showing the line through ChatFrame_DisplayChatLine, and drops matching PENDINGUSERLIST nodes; a set 0x008435fc only marks the node, and an unresolved unit leaves it queued.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LAUGH_WORD%d",
+          "detail": "Say, yell, and party lines compare the text with successive LAUGH_WORD strings before 0x0060bb30 and ChatFrame_DisplayChatLine."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGUSERLIST@@",
+          "detail": "Matching user-list nodes on each channel record are freed with this RTTI string when the fourth argument is clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049d0d0",
+      "size": 349,
+      "name": "ChatFrame_FlushPendingTextEmote",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "For a PENDINGTEXTEMOTE whose guid matches, plays the text through 0x0049b200 and frees the node when the unit resolves and 0x008435fc is clear, or marks the node when that flag is set; a failed lookup still frees the matching node.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGTEXTEMOTE@@",
+          "detail": "A resolved unit with the hold flag clear calls 0x0049b200 and then frees the node with this RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049d230",
+      "size": 634,
+      "name": "ChatFrame_ReleaseHeldChat",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When 0x008435fc is clear, displays each deferred PENDINGCHAT line through ChatFrame_DisplayChatLine and frees the node after 0x0055f080 resolves the names; a set flag returns immediately, and an unresolved guid leaves that node queued.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGCHAT@@",
+          "detail": "Only nodes whose hold dword at +0x24 is set are shown and then freed with this RTTI string, and only while 0x008435fc is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049d560",
+      "size": 1662,
+      "name": "ChatFrame_SmsgMessageChat",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x96 by parsing the type, language, sender, message, and tag, then shows the line through ChatFrame_DisplayChatLine or queues it with 0x0049cae0, and returns 1; a sender matched by 0x005ae5a0 is dropped unless the tag is 3, and a set 0x008435fc queues instead of showing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x96 is registered to 0x0049d560."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_MESSAGECHAT is type, language, a sender block, a sized message, and tag 0 none, 1 afk, 2 dnd, or 3 gm."
+        },
+        {
+          "kind": "string",
+          "at": "LAUGH_WORD%d",
+          "detail": "Say, yell, and party text from a resolved unit selects an emote with LAUGH_WORD before the display call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049eb70",
+      "size": 767,
+      "name": "ChatFrame_JoinChannel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Rewrites a ChatChannels name for the current zone, adds it to a chat window whose index is below 10, and sends opcode 0x97 with the name and password through TheSendFanIn, returning 1; an empty zone name for a matched channel returns 0 before the send.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0049eb70",
+          "detail": "The packet stores 0x97, then the formatted name and the password, and TheSendFanIn follows unless the zone name is empty."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "JoinChannelByName reaches this function, which writes dword 0x97."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049ee70",
+      "size": 708,
+      "name": "ChatFrame_LeaveChannel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Removes the channel from all ten chat windows, clears its joined bit, and sends opcode 0x98 through TheSendFanIn unless the third flag is set, always returning 0; a zero return from 0x0049e880 skips that work, and an empty zone name returns 0 before the send.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0049ee70",
+          "detail": "When the third argument is clear, 0x00418190 stores 0x98 and TheSendFanIn sends the formatted channel name."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "LeaveChannelByName reaches this function, which writes dword 0x98."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a1a60",
+      "size": 564,
+      "name": "ChatFrame_FilterProfanity",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 when 0x00843600 is clear or the text is empty; otherwise it returns a cached censor flag, or replaces matched spans with the cycling bytes !@#$%^&* through 0x0071fc70 and returns whether any span was taken, caching the text only when the flag argument is set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "!@#$%^&*",
+          "detail": "Each matched span is overwritten from this eight-byte cycle, and the resulting flag is what the function returns."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "A zero gate at 0x00843600 or an empty text returns 0, and a hash hit returns the stored censor flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d49d0",
+      "size": 203,
+      "name": "DuelInfo_SmsgDuelRequested",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x167 by storing the first guid and, when the second guid is the active player, formats message 0x135 and calls 0x004d4830; otherwise a unit lookup fires DUEL_REQUESTED through 0x00703f50, and every path returns 1, while a nonzero 0x005ae5a0 clears the guid through 0x004d48b0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x167 reads two guids, compares the second with the active player, and returns 1 on every path."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x17c is DUEL_REQUESTED, passed to 0x00703f50 with the unit name when the second guid is not the player."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d7560",
+      "size": 1571,
+      "name": "ClassTrainerFrame_BuildServices",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Fills trainer service rows from the parallel spell arrays, storing key 1 when an effect at +0xf4 is 0x2c and otherwise key 2 in that trainer mode, groups them, sorts with 0x0073f727, and calls 0x00703e50; a zero count skips the copy, and a zero group key drops that row.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ClassTrainerFrame.cpp",
+          "detail": "Service records are 0x38 bytes and skill-line records are 0x28 bytes, both allocated with this assert path."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "When a dword at the spell row +0xf4 is 0x2c the stored key is 1, and a miss of those three dwords leaves the key at 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8db0",
+      "size": 263,
+      "name": "ContainerFrame_OnPackKeyringGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "On a changed backpack or keyring guid, refreshes the old and new items through 0x004e5c70 and the container UI through 0x004fca20, then fires BAG_UPDATE for slots 81 through 112 with bag -2 or calls 0x004f9370, and returns 1; a missed player lookup returns 1 without those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f8db0",
+          "detail": "The slot is (offset - 0x4a8) >> 3, and indices above 0x50 and below 0x71 call 0x00703f50 with event 0x148 and -2."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "Wire slots 23 through 38 are the backpack and 81 through 112 are the keyring, whose bag id is -2."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x148 is BAG_UPDATE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8ec0",
+      "size": 194,
+      "name": "ContainerFrame_OnBagSlotGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "On an equipped bag or bank-bag guid, refreshes contained items whose flag bit 2 is set through 0x004e5c70 and then calls 0x004f91a0, 0x004fca20, and 0x004f60c0, returning 1; a missed lookup returns 1 without those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f8ec0",
+          "detail": "The same (offset - 0x4a8) >> 3 index selects the bag guid, and bit 2 of the item field at +8 gates the per-slot 0x004e5c70 refresh."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "Wire slots 19 through 22 are the equipped bags and 63 through 68 are the bank bags, the ranges registered to this callback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8f90",
+      "size": 316,
+      "name": "ContainerFrame_BindBagWatchers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Registers 0x004f90d0 once per slot of each of the ten bag guids at 0x00bdd060, then registers 0x004f8db0 or 0x004f8ec0 on the backpack, bag, bank-bag, and keyring ranges, and returns nothing; a zero guid or a missed type 0xc3 lookup skips that bag.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f8f90",
+          "detail": "The player loops step by 8 from 0x560, 0x540, 0x6a0, and 0x730 while below 0x5d9, 0x559, 0x6c9, and 0x829."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Player fields start at UNIT_END 0x0BC, so those byte offsets are PACK_SLOT_1, the four bag slots, BANKBAG_SLOT_1, and KEYRING_SLOT_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f90d0",
+      "size": 207,
+      "name": "ContainerFrame_OnContainedGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "On a changed container-slot guid, refreshes the old and new items through 0x004e5c70 and the bag through 0x004fca20 and 0x004f9370, and returns 1; an unchanged guid still calls 0x004f9370, and a missed container lookup returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f90d0",
+          "detail": "The slot index is (offset - 8) >> 3 into the guid array from virtual +0x10, and a difference calls 0x004e5c70 for the old and new items."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "CONTAINER_FIELD_SLOT_1 is index 0x32, eight bytes past ITEM_END, so offset 8 is the first contained guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f9480",
+      "size": 90,
+      "name": "ContainerFrame_RefreshOwnerBag",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Refreshes the bag named by the contained guid through 0x004f9370 when the looked-up item's owner is the active player, and returns nothing; a missed type 0x15b lookup or a different owner skips that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f9480",
+          "detail": "The owner qword at the field pointer is compared with TheActivePlayerGetter, and only a match passes the guid at +8 to 0x004f9370."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00504350",
+      "size": 274,
+      "name": "DressUpModelFrame_RefreshHeldItems",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears the component at +0x3f8 and, when the argument is nonzero, copies the bound unit's two held-item records from virtual +0x98 into +0x3fc and +0x404 and rebuilds the component from +0x34c; a missed unit lookup leaves those slots unchanged.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\DressUpModelFrame.cpp",
+          "detail": "The unit guid at +0x3e0 is looked up as type 0x37, and virtual +0x98 is called with slots 0 and 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00523a70",
+      "size": 186,
+      "name": "Cursor_LoadObjectIcon",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Builds an icon path with %s%s%s for a type 0x102 object, loads it through 0x00449610, stores it at 0x00be2c60 after releasing the previous image, and applies it through 0x00523840; a missed lookup stores 0 and still calls 0x00523840.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s%s%s",
+          "detail": "The two name pieces and a separator are formatted into a 0x104-byte path and passed to 0x00449610."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

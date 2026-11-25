@@ -1,0 +1,287 @@
+{
+  "batch": "rdyh-010",
+  "functions": [
+    {
+      "addr": "0x004be490",
+      "size": 8,
+      "name": "PetFollow_Dispatch7000001Return0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls PetFollow_Dispatch7000001 and returns 0; that callee is the only work, and there is no store or error path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "PetFollow's handler is 0x004be490, which only calls 0x004bd5f0 (PetFollow_Dispatch7000001)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cc7f0",
+      "size": 534,
+      "name": "AuctionBrowse_ReadRowsOpcode25c",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x025c browse reader cancels pending queries through ItemStats_CancelCallback, fills each row with CDataStore_ReadU32 and GetInt64, counts a miss when ItemStats_GetOrQuery returns 0, calls AuctionBrowse_QsortRowsAndSignal only when that pending count is zero, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x025c, reader 0x004cc7f0, releases the previous list when 0x00b72644 is nonzero and reads the new count into 0x00b7261c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cca10",
+      "size": 25,
+      "name": "AuctionBrowse_DecPendingThenQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests the browse pending count, decrements it when it was nonzero, and calls AuctionBrowse_QsortRowsAndSignal when the count was already zero or the decrement reaches zero; otherwise it returns without that call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004cca10",
+          "detail": "The only callee is AuctionBrowse_QsortRowsAndSignal, taken when the pending dword is zero before or after the decrement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cca30",
+      "size": 557,
+      "name": "AuctionOwned_ReadRowsOpcode25d",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x025d owner-list reader drops pending queries through ItemStats_CancelCallback, fills each row with CDataStore_ReadU32 and GetInt64, increments pending when ItemStats_GetOrQuery returns 0, stores a mismatch flag when the trailing count differs, calls AuctionOwned_QsortRowsAndSignal only if pending is zero, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x004cca30 is registered with ecx 0x25d, returns eax 1, and calls 0x004cdcd0 when the pending dword is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ccc60",
+      "size": 25,
+      "name": "AuctionOwned_DecPendingThenQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests the owner-list pending count, decrements it when it was nonzero, and calls AuctionOwned_QsortRowsAndSignal when the count was already zero or the decrement reaches zero; otherwise it returns without that call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004ccc60",
+          "detail": "The only callee is AuctionOwned_QsortRowsAndSignal, taken when the pending dword is zero before or after the decrement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ccc80",
+      "size": 557,
+      "name": "AuctionBidder_ReadRowsOpcode265",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opcode 0x0265 bidder-list reader drops pending queries through ItemStats_CancelCallback, fills each row with CDataStore_ReadU32 and GetInt64, increments pending when ItemStats_GetOrQuery returns 0, stores a mismatch flag when the trailing count differs, calls AuctionBidder_QsortRowsAndSignal only if pending is zero, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x004ccc80 is registered with ecx 0x265, returns eax 1, and its tail call is 0x004cddc0 when the pending dword is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cceb0",
+      "size": 25,
+      "name": "AuctionBidder_DecPendingThenQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests the bidder-list pending count, decrements it when it was nonzero, and calls AuctionBidder_QsortRowsAndSignal when the count was already zero or the decrement reaches zero; otherwise it returns without that call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004cceb0",
+          "detail": "The only callee is AuctionBidder_QsortRowsAndSignal, taken when the pending dword is zero before or after the decrement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cd850",
+      "size": 91,
+      "name": "AuctionBrowse_MoveSortKeyFrontAndQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks eight browse sort-key pairs, moves a matching key to the front and toggles its direction when it was already first, stores that key, and calls AuctionBrowse_QsortRowsAndSignal; a miss still calls that callee and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cd850",
+          "detail": "A matching key is written to the first browse sort slot, its direction is copied or toggled, and AuctionBrowse_QsortRowsAndSignal runs on both the hit and the miss."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cdc70",
+      "size": 91,
+      "name": "AuctionOwned_MoveSortKeyFrontAndQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks eight owner-list sort-key pairs, moves a matching key to the front and toggles its direction when it was already first, stores that key, and calls AuctionOwned_QsortRowsAndSignal; a miss still calls that callee and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cdc70",
+          "detail": "A matching key is written to the first owner sort slot, its direction is copied or toggled, and AuctionOwned_QsortRowsAndSignal runs on both the hit and the miss."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cdd60",
+      "size": 91,
+      "name": "AuctionBidder_MoveSortKeyFrontAndQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks eight bidder-list sort-key pairs, moves a matching key to the front and toggles its direction when it was already first, stores that key, and calls AuctionBidder_QsortRowsAndSignal; a miss still calls that callee and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cdd60",
+          "detail": "A matching key is written to the first bidder sort slot, its direction is copied or toggled, and AuctionBidder_QsortRowsAndSignal runs on both the hit and the miss."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1e10",
+      "size": 22,
+      "name": "GuildRoster_CoerceOnAndStoreSelection",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes 1 to FrameScript_CoerceEnabled, then calls GuildRoster_StoreSelectionAndResort and returns 0, with no failure branch of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004d1e10",
+          "detail": "The body calls FrameScript_CoerceEnabled with 1 and then GuildRoster_StoreSelectionAndResort before returning 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d2360",
+      "size": 8,
+      "name": "GuildRoster_SendOpcode89IfDueReturn0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GuildRoster_SendOpcode89IfDue and returns 0; that callee is the only work, and there is no store or error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004d2360",
+          "detail": "The only callee is GuildRoster_SendOpcode89IfDue, and the return is the constant 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d3210",
+      "size": 85,
+      "name": "Player_C_ClearSkillHeaderBitAndSort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is below the skill-header count and a row id matches, clears that header bit and calls Player_C_FinishSkillListSort; an out-of-range index or a missed id returns without that call.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d3210",
+          "detail": "A matching header clears one bit of the header mask with a bitwise AND-NOT, then calls Player_C_FinishSkillListSort."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d3270",
+      "size": 83,
+      "name": "Player_C_SetSkillHeaderBitAndSort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is below the skill-header count and a row id matches, sets that header bit and calls Player_C_FinishSkillListSort; an out-of-range index or a missed id returns without that call.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d3270",
+          "detail": "A matching header sets one bit of the header mask with a bitwise OR, then calls Player_C_FinishSkillListSort."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d5710",
+      "size": 73,
+      "name": "Faction_InitStandingIfFlagClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a faction index with CDataStore_ReadU32 and, when bit 0 of the indexed flag is clear, calls Faction_AppendStandingOrReturn0, SendFactionAtWar_StoreByte, and Faction_IndexGroupsSortAndSignal; a set bit skips those callees and the function still returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004d5710",
+          "detail": "CDataStore_ReadU32 supplies the index, and the three faction callees run only when bit 0 of the indexed flag dword is clear before the constant return 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004bd570",
+      "why": "Calls PetInfo_DispatchPetAction(0,0) and returns; the listing matches 0x004bd5b0 and PetInfo_DispatchPetAction_Args00 is already used."
+    },
+    {
+      "addr": "0x004bd5b0",
+      "why": "Calls PetInfo_DispatchPetAction(0,0) and returns; the listing matches 0x004bd570 and PetInfo_DispatchPetAction_Args00 is already used."
+    },
+    {
+      "addr": "0x004c06e0",
+      "why": "Calls Trade_SetAcceptState and returns 0; the listing has no argument or store that distinguishes it from 0x004c06f0."
+    },
+    {
+      "addr": "0x004c06f0",
+      "why": "Calls Trade_SetAcceptState and returns 0; the listing has no argument or store that distinguishes it from 0x004c06e0."
+    },
+    {
+      "addr": "0x004cb3b0",
+      "why": "Calls FrameScript_SignalEvent only when the flag argument is nonzero and returns void; no event id or store separates it from the other copies."
+    },
+    {
+      "addr": "0x004cba50",
+      "why": "Calls FrameScript_SignalEvent only when the flag argument is nonzero and returns void; no event id or store separates it from the other copies."
+    },
+    {
+      "addr": "0x004ce2f0",
+      "why": "Calls FrameScript_SignalEvent only when the flag argument is nonzero and returns void; no event id or store separates it from the other copies."
+    },
+    {
+      "addr": "0x004cf290",
+      "why": "Calls FrameScript_SignalEvent only when the flag argument is nonzero and returns void; no event id or store separates it from the other copies."
+    },
+    {
+      "addr": "0x004cf2b0",
+      "why": "Calls FrameScript_SignalEvent only when the flag argument is nonzero and returns void; no event id or store separates it from the other copies."
+    },
+    {
+      "addr": "0x004cf2d0",
+      "why": "Calls FrameScript_SignalEvent only when the flag argument is nonzero and returns void; no event id or store separates it from the other copies."
+    }
+  ]
+}

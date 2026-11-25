@@ -1,0 +1,435 @@
+{
+  "batch": "wave10-20",
+  "functions": [
+    {
+      "addr": "0x006ac860",
+      "size": 413,
+      "name": "Camera_CollideLoadedObjects",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the flag word has no bits in 0xf0; otherwise walks the loaded-object list, keeps nodes whose byte at +0xd has bit 0 clear and whose six planes at +0x44 pass, transforms the eight corners at +0xd4, and when +0x118 is set ORs the hit byte from 0x006a3dc0 into the result and 0x00c63258 into the out pointer, while a null child list only resets the scratch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006ac860",
+          "detail": "TransformOfAPoint runs eight times from +0xd4, and 0x006a3dc0 is the call that can set the returned hit byte; a clear 0xf0 nibble returns 0 before the walk."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006b9430",
+      "size": 252,
+      "name": "Camera_CollideMapGroup",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Tests one map-object group by walking its BSP through 0x006bc7e0 and recording hits through 0x006b8e50, calls 0x006bb6b0 only when the flags include 0xf0000, clears the 0x80 visit marks, and returns whether the hit count at 0x00c5a474 changed; an unchanged count returns false.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006b9430",
+          "detail": "0x006b8e50 is what increments 0x00c5a474, the value compared with the saved count, and 0x006bb6b0 runs only for flag bits 0xf0000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006e62e0",
+      "size": 50,
+      "name": "Spell_C_MatchGameObjectTarget",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only when the spell-target mask at 0x00cecac0 has bits 0x4800, bit 0x20 of the dword at the pointer at +8 plus 8 is set, and GameObject_C_SpellMatchesLock accepts the guid at 0x00ceac48 with the index at 0x00ceac58; a clear mask, a clear type bit, or a failed lock match returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "The whole-word mask 0x4800 is the game-object target test, combining the game-object and locked-object bits."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006e62e0",
+          "detail": "GameObject_C_SpellMatchesLock is the only callee, and a zero from it falls through to the final return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00729140",
+      "size": 188,
+      "name": "LCD_ScreenIdForName",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Returns 0 for WoWTitleScreen, 1 for PlayerInfoScreen, 2 for BattlefieldAlertScreen, 3 for BattlefieldStatusScreen, 6 for NotInBattlefieldScreen, 4 for WaitQueueScreen, and 5 for ChatAlertScreen, and returns -1 when the name matches none of those.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "WoWTitleScreen",
+          "detail": "The seven screen names are compared in order and map to ids 0, 1, 2, 3, 6, 4, and 5, with ChatAlertScreen last."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00729140",
+          "detail": "A failed ChatAlertScreen compare returns -1; there is no other failure path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00729200",
+      "size": 26,
+      "name": "LCD_LocaleUsesCjkFont",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the locale dword at 0x00c0e080 is 1, 4, or 5, the same three values LCD init maps to Gulim, FZXiHeiI-Z08, and AR Heiti2 Medium B5, and returns 0 for every other value; it calls nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00729200",
+          "detail": "The only test is 0x00c0e080 equal to 1 or inside 4..5, and the low byte of the result is 1 or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00729220",
+      "size": 1638,
+      "name": "LCD_CreateTextElement",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Builds an LCDText entity from its name, text, LG_BIG, LG_MEDIUM, or LG_SMALL size, alignment, MaxWidth, Wrap, Origin, and Size, returning 0 after reporting an empty name, a duplicate key, a missing font size, or a missing MaxWidth, and on success inserts the node, creates static text through 0x0072c8d0, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "LCDText element %s has no or unknown font size",
+          "detail": "An empty Font size string reports this and returns 0, and an empty MaxWidth string also returns 0."
+        },
+        {
+          "kind": "assert",
+          "at": "Attempted to create an LCD entitiy %s with duplicate key %d",
+          "detail": "A key already present in the entity tree reports this at severity 3 and returns 0 before the node is inserted."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007298b0",
+      "size": 1036,
+      "name": "LCD_CreateBitmapElement",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Builds an LCD bitmap entity only for data IDB_LCD_SWORD, loads resource 0x77 through LoadBitmapA, stores origin and size, and returns 1; a missing name, a duplicate key, missing data, or any other data string reports the error and returns 0 before the bitmap is loaded.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "IDB_LCD_SWORD",
+          "detail": "Only this data name continues into LoadBitmapA of ordinal 0x77; any other data string takes the unknown-data error and returns 0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007298b0",
+          "detail": "0x0072ce70 receives the HBITMAP and 0x0072ce40 receives the origin only on the success path that returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00729cc0",
+      "size": 133,
+      "name": "LCD_CreateChildElement",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Returns the result of 0x00729220 for a child named LCDText and of 0x007298b0 for LCDBitmap, returns 0 when the child name is empty, and reports Unknown LCD Element and returns 0 for any other name.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "LCDText",
+          "detail": "LCDText selects 0x00729220 and LCDBitmap selects 0x007298b0."
+        },
+        {
+          "kind": "assert",
+          "at": "Unknown LCD Element: %s",
+          "detail": "Any other nonempty name is reported with this format and the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00729d50",
+      "size": 120,
+      "name": "LCD_LoadScreenNode",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Reports Screen declared with no name and returns 0 when the name attribute is empty, otherwise maps that name through 0x00729140 and returns 1 after every child passes 0x00729cc0, or 0 as soon as a child returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "Screen declared with no name",
+          "detail": "An empty name attribute reports this and returns 0 before the screen-id or child walk."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00729d50",
+          "detail": "0x00729cc0 decides each child, and the first zero child makes this return 0; an empty child list returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b6c0",
+      "size": 78,
+      "name": "LCD_PushOutbidAlert",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the LCD client exists, 0x0072c850 reports it connected, and 0x0072a350 accepts the locale, pushes the alert through 0x0072b4d0, selects the page through 0x0072b480, and arms the tick at 0x00cf0708; any failed check returns without those calls.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x25e posts message 0x17a with the formatted buffer and then calls this; the zero field that posts 0x17b does not."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "Opcode 0x025e is SMSG_AUCTION_BIDDER_NOTIFICATION, and the nonzero won field is the outbid text rather than ERR_AUCTION_WON_S."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b8f0",
+      "size": 89,
+      "name": "LCDEntity_AllocNode",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Allocates an LCD entity node through 0x00463a60 and, when that succeeds and the pool byte at +4 is clear, zeroes the link and extent fields and writes a dword at +0x18, then returns the node; a failed allocation returns 0 without those stores.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072b8f0",
+          "detail": "0x00463a60 is the only callee, and a zero return leaves before the six field clears; the text and bitmap creators store the entity key in the returned node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b990",
+      "size": 16,
+      "name": "CHATMESSAGE_InitLink",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Zeroes the two link dwords at the start of a new CHATMESSAGE slot and returns; it does not allocate, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072b990",
+          "detail": "The body stores 0 at the slot and at the following dword and returns, which is how each new 0x50-byte CHATMESSAGE slot is primed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072bb40",
+      "size": 346,
+      "name": "CHATMESSAGE_Resize",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Resizes the CHATMESSAGE array to the requested count, copying the overlapping prefix of 0x50-byte records after 0x00646320 or, when that returns null, 0x006462e0, then frees the old block with 0x00646430; each dropped or moved record is unlinked through 0x0072bce0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUCHATMESSAGE@@",
+          "detail": "Both the grow and the fallback allocation, and the free of the old block, pass this record type and a stride of 0x50."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0072bb40",
+          "detail": "A null return from 0x00646320 is the path that calls 0x006462e0; 0x0072bce0 unlinks the embedded nodes around each copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072bce0",
+      "size": 60,
+      "name": "CHATMESSAGE_Unlink",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Unlinks one CHATMESSAGE intrusive node when its first pointer is set, repairs the neighbor links, and clears both words; a null first pointer returns without writing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072bce0",
+          "detail": "The node is the two-pointer head of a CHATMESSAGE record, and CHATMESSAGE_Resize calls this around every moved slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072c630",
+      "size": 114,
+      "name": "LCD_ConstructClient",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Constructs the LCD client after 0x0072d810, substitutes World of Warcraft when the title is empty, stores the width and height, initializes the page-list sentinel at +0xe0, sets both page ids to -1 and the connect flag at +0xb0 to 1, and returns this.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "World of Warcraft",
+          "detail": "An empty title pointer is replaced with this string before it is stored at +8, and the caller passes 0xa0 by 0x2b."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0072c630",
+          "detail": "0x0072d810 runs first, then this sets +0xb0 to 1 and the page ids at +0xe8 and +0xec to -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ce40",
+      "size": 46,
+      "name": "CEzLcd_SetOrigin",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Looks the handle up through 0x0072d110 and calls virtual +0xc with the two coordinates, returning 0, or returns 0x80004005 when the lookup misses.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072ce40",
+          "detail": "0x0072d110 is the only lookup, and the text and bitmap creators pass the Origin pair here; a null object returns 0x80004005."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ce70",
+      "size": 59,
+      "name": "CEzLcd_SetBitmap",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Looks the handle up through 0x0072d110 and, when virtual +0x5c returns 4, stores the HBITMAP through 0x0072fed0 and returns 0; a miss or any other type returns 0x80004005.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072ce70",
+          "detail": "Type 4 is the bitmap type 0x007298b0 stores, and 0x0072fed0 is skipped unless virtual +0x5c returns 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ceb0",
+      "size": 63,
+      "name": "CEzLcd_SetWrap",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Looks the handle up through 0x0072d110 and, when virtual +0x5c returns 1, calls virtual +0x88 with the wrap byte and returns 0; a miss or any other type returns 0x80004005.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072ceb0",
+          "detail": "Type 1 is the static-text type, and the LCDText creator passes the Wrap flag that was set for a leading t or T."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072cef0",
+      "size": 46,
+      "name": "CEzLcd_SetSize",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Looks the handle up through 0x0072d110 and calls virtual +0x18 with the width and height, returning 0, or returns 0x80004005 when the lookup misses.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072cef0",
+          "detail": "The LCDText creator calls this with the Size pair only when that width is nonzero; a null lookup returns 0x80004005."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072cfd0",
+      "size": 129,
+      "name": "LCD_ConnectClient",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "When +0xb0 is set, calls 0x0072d8b0 with the title at +8, stores 1 at +0xb4 if that result is non-negative and 0 if it is negative, clears the four slot pairs and +0xb0, and calls 0x0072f760; a clear +0xb0 returns without connecting.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072cfd0",
+          "detail": "0x0072d8b0 supplies the HRESULT that selects the value stored at +0xb4, and 0x0072f760 runs only after that store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d810",
+      "size": 71,
+      "name": "LCD_ConstructBase",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "evidenced",
+      "summary": "Constructs the LCD base by calling 0x0072dd40, sets the connection ids at +0x78 and +0x7c to -1, stores 0x80 at +0x80, zeroes the six dwords at +0x8c and the dword at +0x88, and returns this.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072d810",
+          "detail": "0x0072dd40 is the only callee, and LCD_ConstructClient calls this before storing the 160 by 43 size and the title."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e1c0",
+      "size": 32,
+      "name": "CEzLcd_InsertWidget",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "evidenced",
+      "summary": "Allocates a widget node through 0x0072e500 in mode 2, stores the widget pointer at that node's +8, and returns 1; the store is not guarded when the allocation returns null.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072e1c0",
+          "detail": "0x0072e500 is the only callee, and CEzLcd_AddText, the icon, bitmap, and progress-bar creators all insert the new widget through this."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e6f0",
+      "size": 131,
+      "name": "LCDStreamingText_Construct",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "evidenced",
+      "summary": "Constructs a streaming-text widget on the base from 0x0072e020, zeroes both 256-byte buffers, copies the initial string into the text at +0x160, clears the handles at +0x260 and +0x264, and returns this.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072e6f0",
+          "detail": "0x0072e020 constructs the base and 0x0064a5a0 fills +0x160; CEzLcd_AddText uses this object for scrolling type 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ea60",
+      "size": 63,
+      "name": "LCDStreamingText_SetText",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Returns without writing when the text pointer is null; when the text differs from the buffer at +0x160 it copies at most 0x100 bytes and sets the dirty dword at +0x58 to 1, and an equal string leaves the buffer and the dirty flag unchanged.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072ea60",
+          "detail": "0x0064a480 decides whether 0x0064a5a0 runs, and only the differing path stores 1 at +0x58."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

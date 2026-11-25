@@ -1,0 +1,406 @@
+{
+  "batch": "leafr-058",
+  "functions": [
+    {
+      "addr": "0x007edbf0",
+      "size": 79,
+      "name": "XmlUtf8_NmstrtBit3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the naming bit for a 3-byte sequence by indexing DAT_008215b8 and masking DAT_00820fb8 with 1 shifted by the low 5 bits of the third byte; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007edbf0",
+          "detail": "Returns DAT_00820fb8 bit selected through the DAT_008215b8 page byte for param_2[0..2]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007edc40",
+      "size": 66,
+      "name": "XmlUtf8_NameBit2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the naming bit for a 2-byte sequence by indexing DAT_008214b8 and masking DAT_00820fb8 with 1 shifted by the low 5 bits of the second byte; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007edc40",
+          "detail": "Returns DAT_00820fb8 bit selected through DAT_008214b8 for param_2[0] and param_2[1]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007edc90",
+      "size": 79,
+      "name": "XmlUtf8_NameBit3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the naming bit for a 3-byte sequence by indexing DAT_008214b8 and masking DAT_00820fb8 with 1 shifted by the low 5 bits of the third byte; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007edc90",
+          "detail": "Returns DAT_00820fb8 bit selected through the DAT_008214b8 page byte for param_2[0..2]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007edce0",
+      "size": 35,
+      "name": "XmlUtf8_IsInvalid2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the first byte is above 0xC1 and the second is a UTF-8 continuation, and returns 1 otherwise; there is no callee and no other error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007edce0",
+          "detail": "Returns 0 only if *param_2 > 0xC1, param_2[1] has the high bit set, and (param_2[1] & 0xC0) != 0xC0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007edd10",
+      "size": 117,
+      "name": "XmlUtf8_IsInvalid3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 only when the three bytes form an allowed UTF-8 triple, including the E0, ED, and EF BF bounds, and returns 1 for every other pattern; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007edd10",
+          "detail": "Returns 0 on the valid 3-byte paths and 1 when byte2 lacks the high bit or the E0, ED, or EF BF checks fail."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007edd90",
+      "size": 103,
+      "name": "XmlUtf8_IsInvalid4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 only when bytes 2 and 3 are continuations and the lead is in the F0 or F4 window, and returns 1 otherwise; there is no callee and no other error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007edd90",
+          "detail": "Returns 0 for a 4-byte sequence whose later bytes are continuations and whose first byte is 0xF0 or 0xF4 within the 0x8F bound; else 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ede00",
+      "size": 499,
+      "name": "XmlCdataSectionTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a CDATA span and stores the end pointer, returning 40 on ]]>, 7 on CR or LF, 6 on data, 0 when the lead-byte callee at this+0x164, +0x168, or +0x16c reports a bad sequence, -2 when a multibyte sequence is short, -1 when the span ends early, and -4 when the span is empty.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007ede00",
+          "detail": "Stores *param_4 and returns 0x28 for ] ] >, 7 for newline classes, 6 for data, 0 if the this+0x164/168/16c callee is nonzero, else -1, -2, or -4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ee5b0",
+      "size": 91,
+      "name": "XmlScanCharRefDigits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks byte classes 0x18 and 0x19 and, on class 0x12, stores the pointer past that byte and returns 10; a non-digit class stores the current pointer and returns 0, and an empty or exhausted span returns -1, with no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007ee5b0",
+          "detail": "Returns 10 and stores param_2+2 when the class is 0x12 after hex or digit classes; returns 0 or -1 otherwise."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007eead0",
+      "size": 286,
+      "name": "XmlScanCommentTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Requires a leading 0x2D, then scans until 0x2D 0x2D 0x3E, stores the pointer past that sequence, and returns 13; a missing dash or a nonzero lead-byte callee at this+0x164, +0x168, or +0x16c stores the bad pointer and returns 0, a short multibyte sequence returns -2, and an unfinished span returns -1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007eead0",
+          "detail": "Returns 0xD after '-' '-' '>'; returns 0 if the first byte is not 0x2D or a this+0x164/168/16c callee is nonzero; else -1 or -2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007eefa0",
+      "size": 114,
+      "name": "XmlClassifyXmlDeclTarget",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 11, then if the three bytes are exactly x m l stores 12 and returns 1; any other casing of those three letters returns 0, and any other length or spelling returns 1, with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007eefa0",
+          "detail": "Writes 0xB, or 0xC for all-lowercase xml, and returns 0 only for a mixed-case xml spelling."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ef060",
+      "size": 472,
+      "name": "XmlScanEndTagTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a name then whitespace and, on class 0x0B, stores the pointer past it and returns 5; a zero result from the lead callee at this+0x158, +0x15c, +0x160, +0x14c, +0x150, or +0x154, or any other stopping class, stores the pointer and returns 0, a short multibyte sequence returns -2, and an unfinished span returns -1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007ef060",
+          "detail": "Returns 5 after class 0x0B; returns 0 when a name-check callee is 0 or the class is not a name or space; else -1 or -2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007eff90",
+      "size": 416,
+      "name": "XmlScanPercentTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the first class is CR, LF, space, or 0x1E, stores that pointer and returns 22; a following name ended by class 0x12 stores the pointer past it and returns 28; a zero lead callee at this+0x158, +0x15c, +0x160, +0x14c, +0x150, or +0x154 stores the pointer and returns 0, a short multibyte sequence returns -2, and an unfinished span returns -1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007eff90",
+          "detail": "Returns 0x16 for space or percent classes and 0x1C after class 0x12; returns 0, -1, or -2 on the bad, short, or unfinished paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f01a0",
+      "size": 402,
+      "name": "XmlScanPoundNameTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a name and, on CR, LF, space, greater-than, percent, right-paren, or vertical-bar, stores that pointer and returns 20; if the span ends inside the name it returns -20; a zero lead callee at this+0x158, +0x15c, +0x160, +0x14c, +0x150, or +0x154 stores the pointer and returns 0, a short multibyte sequence returns -2, and an empty span returns -1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f01a0",
+          "detail": "Returns 0x14 at a name delimiter and 0xFFFFFFEC when the name reaches the end; returns 0, -1, or -2 on the other exits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f03b0",
+      "size": 290,
+      "name": "XmlScanLiteralTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans until byte class 0x0C or 0x0D equals param_1, then stores the following pointer and returns 27 if the next class is space, CR, LF, greater-than, left-bracket, or percent, returns -27 if that quote ends the span, and returns 0 if the next class does not match or a lead callee at this+0x164, +0x168, or +0x16c is nonzero; a short multibyte sequence returns -2 and an unfinished span returns -1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f03b0",
+          "detail": "Returns 0x1B or 0xFFFFFFE5 after the matching quote class, and 0, -1, or -2 when the quote, callee, or length check fails."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0760",
+      "size": 326,
+      "name": "XmlScanIgnoreSectionTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts nested less-than exclamation left-bracket openings and, on a matching right-bracket right-bracket greater-than at depth 0, stores the pointer past it and returns 42; a nonzero lead callee at this+0x164, +0x168, or +0x16c stores the pointer and returns 0, a short multibyte sequence returns -2, and an unfinished span returns -1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f0760",
+          "detail": "Returns 0x2A when ]]> closes depth 0; returns 0, -1, or -2 on a bad callee, a truncated span, or a truncated multibyte sequence."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f08d0",
+      "size": 105,
+      "name": "XmlIsPublicId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks from the second byte through the second-to-last byte and returns 1 if every class is a public-id class, with 0x24 and 0x40 allowed and a tab rejected; otherwise it stores the failing pointer and returns 0, with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f08d0",
+          "detail": "Returns 1 at param_3-1; otherwise stores *param_4 to the bad byte and returns 0, including when class 0x15 is byte 9."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0970",
+      "size": 517,
+      "name": "XmlGetAttributes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks name and quoted-value byte classes, stores each name, value start, value end, and a normalized flag into 16-byte records while the count is below param_3, and returns the number of records completed; there is no callee and no separate failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f0970",
+          "detail": "Stores param_4[0], param_4[1], param_4[2], and the flag at param_4+3, then adds 1 to the returned count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0cb0",
+      "size": 161,
+      "name": "XmlPredefinedEntityName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x3E for gt, 0x3C for lt, 0x26 for amp, 0x27 for apos, and 0x22 for quot when the length matches, and returns 0 for every other spelling; there is no callee and no other error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f0cb0",
+          "detail": "Returns the character for the five two-to-four-byte names and 0 otherwise."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0d60",
+      "size": 164,
+      "name": "XmlSameName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two names, consuming 4, 3, or 2 bytes for classes 7, 6, and 5 and one byte for name classes, and returns 1 when the bytes match through a non-name class; the first mismatch returns 0, with no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f0d60",
+          "detail": "Returns 0 when a consumed byte differs and 1 when both sides leave the name classes together."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0e60",
+      "size": 51,
+      "name": "XmlNameMatchesAscii",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when every byte from param_2 up to param_3 equals the matching byte of the C string param_4 and both end together, and returns false on the first mismatch or a short span; there is no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f0e60",
+          "detail": "Returns param_2 == param_3 when param_4 reaches NUL, otherwise false."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0ea0",
+      "size": 83,
+      "name": "XmlNameLength",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks name byte classes, advancing 2, 3, or 4 bytes for lead classes 5, 6, and 7 and one byte for the other name classes, and returns the byte distance from param_2 when a non-name class is reached; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f0ea0",
+          "detail": "Returns the advanced cursor minus param_2 after the class loop stops."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0f30",
+      "size": 47,
+      "name": "XmlSkipS",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Advances a local cursor while the byte class is 9, 10, or 0x15 and then returns; the listing stores nothing, calls no callee, and has no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x007f0f30",
+          "detail": "Loops while the class is greater than 8 and either below 0x0B or equal to 0x15, then returns void."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0f60",
+      "size": 121,
+      "name": "XmlUpdatePosition",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds one to the column for each character, adds one to the line and resets the column on class 9 or 10, and skips a following class 10 after class 9 while advancing 2, 3, or 4 bytes for lead classes; it returns void at the end pointer, with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f0f60",
+          "detail": "Increments *param_4 on classes 9 and 10, sets param_4[1] to -1 before the shared column increment, and advances param_2 by the lead size."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1000",
+      "size": 108,
+      "name": "XmlUtf8Convert_Copy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies bytes from the input cursor to the output cursor, shortening the copy so it does not stop on a trailing continuation byte, then stores both updated cursors and returns; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f1000",
+          "detail": "Backs up while (end[-1] & 0xC0) == 0x80, copies each byte, then writes *param_2 and *param_4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1070",
+      "size": 287,
+      "name": "XmlUtf16Convert_FromUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts UTF-8 lead classes 5, 6, and 7 into one UTF-16 unit or a D800/DC00 pair and copies any other byte as one unit, stopping when the input or output limit is reached, then stores both cursors and returns; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f1070",
+          "detail": "Writes one or two ushorts per lead class, including 0xD800 and 0xDC00 for class 7, then stores *param_2 and *param_4."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

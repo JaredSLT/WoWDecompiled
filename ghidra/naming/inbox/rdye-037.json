@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-037",
+  "functions": [
+    {
+      "addr": "0x007ed120",
+      "size": 488,
+      "name": "Expat_HashTableLookup",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up a C string in an open-addressed hash table with HashCStringByMul33AddByte, confirms a hit with ReturnOneWhenCStringsMatch, and when the create size is nonzero allocates a zeroed slot, returning that entry or 0 on a pure-lookup miss or allocation failure.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007ed120",
+          "detail": "HashCStringByMul33AddByte selects the bucket and ReturnOneWhenCStringsMatch accepts an existing key before a sized create stores the key and bumps the count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ed5b0",
+      "size": 76,
+      "name": "Expat_StringPool_CopyString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies a C string including its NUL into the string pool, calling Expat_StringPool_Grow when the write cursor meets the end, then returns the previous pool start or 0 if growth fails.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007ed5b0",
+          "detail": "Expat_StringPool_Grow is the only callee; the loop stores each byte at the pool cursor and then stores the cursor back as the pool start."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ee540",
+      "size": 110,
+      "name": "XmlScanCharRefTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a character reference after the leading ampersand-hash, dispatching a leading x to XmlScanCharRefDigits and otherwise accepting digit-class bytes until a semicolon class, returning token 10, 0 on a bad byte, or -1 if the span ends first.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007ee540",
+          "detail": "A first byte of 0x78 returns XmlScanCharRefDigits; digit class 0x19 continues and semicolon class 0x12 returns 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007eec30",
+      "size": 716,
+      "name": "XmlScanPiTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a processing-instruction target and body and calls XmlClassifyXmlDeclTarget at whitespace or a question mark, returning that classification when question-mark greater-than is reached, 0 if the target is rejected, or -1 or -2 if the buffer ends mid-token.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007eec30",
+          "detail": "XmlClassifyXmlDeclTarget supplies the stored token returned after byte 0x3e follows byte type 0x0f; a zero classification returns invalid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007efe50",
+      "size": 205,
+      "name": "XmlScanDeclTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a markup declaration, calling XmlScanCommentTok on a minus, returning 33 for a left square bracket, 16 after a name and whitespace, 0 for any other byte, or -1 if the input ends early.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007efe50",
+          "detail": "Byte type 0x1b returns XmlScanCommentTok, type 0x14 returns 0x21, and types 9, 10, or 0x15 after a name return 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f0bc0",
+      "size": 160,
+      "name": "XmlCharRefNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a one-byte numeric character reference in hex after x or in decimal, rejects a value above U+10FFFF with -1, and otherwise returns XML_checkCharRefNumber of the accumulated code point.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f0bc0",
+          "detail": "The only callee is XML_checkCharRefNumber, applied after hex or decimal accumulation stops at semicolon."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f17b0",
+      "size": 528,
+      "name": "XML_little2_cdataSectionTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE CDATA section with XML_unicode_byte_type for non-ASCII units, returning 40 on bracket-bracket greater-than, 6 for data, 7 for a newline, 0 for an illegal unit, -4 when the span is empty, or -1 or -2 when a character is incomplete.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f17b0",
+          "detail": "XML_unicode_byte_type classifies units whose high byte is nonzero; a low-byte 0x5d 0x3e sequence returns 0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f2030",
+      "size": 154,
+      "name": "XML_little2_scanCharRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE character-reference body with XML_unicode_byte_type, accepting only hex and digit classes until semicolon class 18, and returns 10, 0 if another class appears, or -1 if the end is reached first.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f2030",
+          "detail": "XML_unicode_byte_type must stay in 0x18 or 0x19; class 0x12 stores the end pointer and returns 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f2590",
+      "size": 276,
+      "name": "XML_little2_scanComment",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE comment that must start with a hyphen, using XML_unicode_byte_type, and returns 13 when hyphen hyphen greater-than is found, 0 on a forbidden double hyphen or bad unit, or -1 or -2 if the span runs out.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f2590",
+          "detail": "The opener must be unit 0x2d; XML_unicode_byte_type drives the body and a later 0x2d 0x3e pair returns 0x0d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f26e0",
+      "size": 684,
+      "name": "XML_little2_scanPi",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE processing instruction with XML_unicode_byte_type and XML_little2_checkPiTarget, returning that target classification once question-mark greater-than is seen, 0 if the target check fails, or -1 or -2 on a short buffer.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f26e0",
+          "detail": "XML_little2_checkPiTarget is stored and returned after the question-mark greater-than sequence; a zero result becomes invalid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f2b10",
+      "size": 486,
+      "name": "XML_little2_scanEndTag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE end-tag name with XML_unicode_byte_type and returns 5 once a greater-than byte type follows optional whitespace, 0 if the name is invalid, or -1 or -2 if the buffer ends inside the tag.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f2b10",
+          "detail": "XML_unicode_byte_type accepts the name; byte type 0x0b stores the following pointer and returns 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f3b10",
+      "size": 412,
+      "name": "XML_little2_scanPercent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE percent token with XML_unicode_byte_type, returning 22 when whitespace or another percent ends it immediately and 28 when a name is closed by a semicolon, or 0, -1, or -2 on an invalid, partial, or truncated name.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f3b10",
+          "detail": "XML_unicode_byte_type classes 9, 10, 0x15, and 0x1e return 0x16; class 0x12 returns 0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f3d20",
+      "size": 401,
+      "name": "XML_little2_scanPoundName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE pound-name with XML_unicode_byte_type and returns 20 when whitespace or a delimiter ends the name, -20 if the name reaches the buffer end, or 0 if a non-name byte appears.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f3d20",
+          "detail": "XML_unicode_byte_type keeps name classes; delimiter classes return 0x14 and a name that exhausts the buffer returns 0xffffffec."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f3f30",
+      "size": 255,
+      "name": "XML_little2_scanLiteral",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE quoted literal whose opener is the caller-supplied quote class, using XML_unicode_byte_type, and returns 27 when the matching closer is followed by a legal delimiter, -27 if the closer is the last unit, or 0, -1, or -2 on a bad or truncated value.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f3f30",
+          "detail": "XML_unicode_byte_type classes 0x0c and 0x0d match the open quote; a following delimiter returns 0x1b and a closer at the end returns 0xffffffe5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4330",
+      "size": 315,
+      "name": "XML_little2_ignoreSectionTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16LE ignore section with XML_unicode_byte_type, counting nested less-than exclamation left-bracket against bracket-bracket greater-than, and returns 42 at level zero, or -1 or -2 if the section is unfinished.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4330",
+          "detail": "XML_unicode_byte_type selects less-than and right-square-bracket units; a zero nest at greater-than returns 0x2a."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4490",
+      "size": 174,
+      "name": "XML_little2_isPublicId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Checks a UTF-16LE public identifier with XML_unicode_byte_type, returning 1 when every unit is a permitted public-id character and 0, storing the failing pointer, when a tab or other disallowed unit appears.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4490",
+          "detail": "XML_unicode_byte_type gates each unit; reaching two bytes before the end returns 1, and a rejected unit stores the pointer and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4570",
+      "size": 604,
+      "name": "XML_little2_getAtts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a UTF-16LE start-tag attribute list with XML_unicode_byte_type, storing each name, value end, and normalization flag, and returns the attribute count when greater-than or slash ends the tag.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4570",
+          "detail": "XML_unicode_byte_type drives name, whitespace, and quote states; byte types 0x0b and 0x11 return the stored attribute count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4810",
+      "size": 176,
+      "name": "XML_little2_charRefNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a UTF-16LE numeric character reference, stepping two bytes per digit and stopping above U+10FFFF with -1, and returns XML_checkCharRefNumber of the value once semicolon is reached.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4810",
+          "detail": "After an ASCII x or a decimal run, semicolon calls XML_checkCharRefNumber; an out-of-range accumulation returns -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4a40",
+      "size": 202,
+      "name": "XML_little2_sameName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two UTF-16LE names with XML_unicode_byte_type and returns 1 only when both stop at a non-name unit together, otherwise 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4a40",
+          "detail": "XML_unicode_byte_type decides whether each side is still a name; mismatched bytes return 0 and simultaneous non-name ends return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4ba0",
+      "size": 92,
+      "name": "XML_little2_nameLength",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Measures a UTF-16LE name with XML_unicode_byte_type and returns the byte length up to the first non-name unit.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4ba0",
+          "detail": "XML_unicode_byte_type advances by 2, 3, or 4 for name and lead classes; any other class returns the pointer delta."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4c30",
+      "size": 72,
+      "name": "XML_little2_skipS",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Skips UTF-16LE whitespace whose XML_unicode_byte_type is CR, LF, or space and returns the first non-space pointer.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4c30",
+          "detail": "XML_unicode_byte_type values 9, 10, and 0x15 advance two bytes; every other class returns the current pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4c80",
+      "size": 169,
+      "name": "XML_little2_updatePosition",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Updates a line and column pair across a UTF-16LE span, using XML_unicode_byte_type so CR and LF bump the line and reset the column, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4c80",
+          "detail": "XML_unicode_byte_type classes 9 and 10 store an incremented line and a reset column; other classes only advance the column."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f4d50",
+      "size": 505,
+      "name": "XML_big2_cdataSectionTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE CDATA section with XML_unicode_byte_type, returning 40 for bracket-bracket greater-than, 6 for data, 7 for a newline, 0 for an illegal unit, -4 for an empty span, or -1 or -2 when a unit is cut off.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f4d50",
+          "detail": "A zero high byte uses the byte-type table and any other unit calls XML_unicode_byte_type; 0x5d then 0x3e returns 0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f5540",
+      "size": 156,
+      "name": "XML_big2_scanCharRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE character reference with XML_unicode_byte_type, accepting hex and digit classes until a semicolon, and returns 10, 0 on any other class, or -1 if the buffer ends first.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f5540",
+          "detail": "XML_unicode_byte_type must stay in 0x18 or 0x19; class 0x12 stores the end pointer and returns 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f5ab0",
+      "size": 275,
+      "name": "XML_big2_scanComment",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE comment that must open with a hyphen, using XML_unicode_byte_type, and returns 13 at hyphen hyphen greater-than, 0 on a bad unit or double hyphen, or -1 or -2 if the input ends early.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f5ab0",
+          "detail": "The opener is a zero high byte and low byte 0x2d; XML_unicode_byte_type scans the body and a later hyphen greater-than pair returns 0x0d."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

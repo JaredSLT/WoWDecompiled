@@ -1,0 +1,218 @@
+{
+  "batch": "rdy-021",
+  "functions": [
+    {
+      "addr": "0x004bacd0",
+      "size": 91,
+      "name": "NameCache_FormatIndexed196",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the success flag is clear it returns without a call; otherwise NameCache_GetOrQuery on the guid pair supplies a name and, if that pointer is non-null, Player_C_FormatIndexedMessage posts index 0x196, and the function returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x004bacd0", "detail": "NameCache_GetOrQuery then Player_C_FormatIndexedMessage(0x196) only if the fourth argument and the name pointer are both non-zero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bad30",
+      "size": 91,
+      "name": "NameCache_FormatIndexed197",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the success flag is clear it returns without a call; otherwise NameCache_GetOrQuery on the guid pair supplies a name and, if that pointer is non-null, Player_C_FormatIndexedMessage posts index 0x197, and the function returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x004bad30", "detail": "Same shape as the 0x196 callback but Player_C_FormatIndexedMessage is called with 0x197"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bad90",
+      "size": 38,
+      "name": "RaidPending_SignalWhenCounterZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the dword at DAT_00b713f0 is non-zero it decrements that counter and returns while the result is still non-zero; otherwise it calls FrameScript_SignalEvent twice and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x004bad90", "detail": "DAT_00b713f0 is decremented; FrameScript_SignalEvent runs only when the counter is already 0 or becomes 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bc080",
+      "size": 8,
+      "name": "thunk_READY_CHECK_START",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls READY_CHECK_START with no extra store and returns 0; that callee is the only result path and there is no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x004bc080", "detail": "One call of the already-named function READY_CHECK_START, then return 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bc120",
+      "size": 8,
+      "name": "thunk_Raid_AnnounceReadyCheckAfk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Raid_AnnounceReadyCheckAfk with no extra store and returns 0; that callee is the only result path and there is no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x004bc120", "detail": "One call of the already-named function Raid_AnnounceReadyCheckAfk, then return 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bd0b0",
+      "size": 159,
+      "name": "PetAction_GrowCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the requested count exceeds both the live count and the capacity, it rounds up by the stored stride (capped at 0x40) and PetAction_Resize grows the buffer, then newly added slots are stored as 0; it always stores the live count to the argument and returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x004bd0b0", "detail": "PetAction_Resize receives the rounded count; DAT_00b71428 is stored to the requested count and new slots at DAT_00b7142c are zeroed"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bd6e0",
+      "size": 81,
+      "name": "PetInfo_DispatchThenDismissStart",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls PetInfo_DispatchPetAction with two zero arguments, then FrameScript_SignalEventArgs posts event 0x181 (PET_DISMISS_START) with argument 10000, and returns nothing; there is no failure branch.",
+      "evidence": [
+        {"kind": "callee", "at": "0x004bd6e0", "detail": "PetInfo_DispatchPetAction(0,0) then FrameScript_SignalEventArgs(0x181, DAT_00835154, 10000)"},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x181 is PET_DISMISS_START"}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bdb70",
+      "size": 120,
+      "name": "FormatIndexedMessage_FromByteSwitch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheByteReader consumes one byte and Player_C_FormatIndexedMessage posts 0x150, 0xa0, 0xa1, or 0x151 for cases 1 through 4; any other byte skips the post, and every path returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x004bdb70", "detail": "Switch on the byte read by TheByteReader selects the message index; return is always 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bdc00",
+      "size": 21,
+      "name": "FormatIndexedMessage_1a3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_C_FormatIndexedMessage with index 0x1a3 and returns 1; that callee is the only side effect and there is no error return.",
+      "evidence": [{"kind": "callee", "at": "0x004bdc00", "detail": "Player_C_FormatIndexedMessage(0x1a3); return 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004bfbd0",
+      "size": 121,
+      "name": "TradeFrame_ClearSlotAndSignal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "A slot of 0xff stores DAT_00b71740 to 0, calls FrameScript_SignalEvent twice, and returns; any other slot clears the lock through GameUI_ClearItemLockBit, stores the slot guid and flag words to 0, and FrameScript_SignalEventArgs posts 0x144 (TRADE_PLAYER_ITEM_CHANGED) with the slot plus one.",
+      "evidence": [
+        {"kind": "store", "at": "0x004bfbd0", "detail": "0xff path zeros DAT_00b71740; other slots zero the paired dwords and signal event 0x144 with param_1+1"},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x144 is TRADE_PLAYER_ITEM_CHANGED"}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bfdc0",
+      "size": 33,
+      "name": "TradeFrame_SignalAndResetSession",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00b71748 is 0 it calls FrameScript_SignalEvent, then always calls TradeFrame_SetSession with two zeros and returns 0; a non-zero session dword only skips the signal.",
+      "evidence": [{"kind": "callee", "at": "0x004bfdc0", "detail": "FrameScript_SignalEvent is gated on DAT_00b71748==0; TradeFrame_SetSession(0,0) always runs and the return is 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c0340",
+      "size": 24,
+      "name": "ItemStatsCallback_SignalWhenFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent only when the second argument is non-zero and otherwise returns immediately; the function itself returns nothing and stores no result.",
+      "evidence": [{"kind": "callee", "at": "0x004c0340", "detail": "FrameScript_SignalEvent is the only call and runs only if param_2 != 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c07f0",
+      "size": 34,
+      "name": "Trade_AddGoldAndDropSound",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00b4e2f0 is 0 it returns 0 without a call; otherwise Player_C_AddTradeGold decides the result and a non-zero return from that callee calls INTERFACESOUND_CURSORDROPOBJECT, after which this function returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x004c07f0", "detail": "Player_C_AddTradeGold is called only if DAT_00b4e2f0 != 0, and INTERFACESOUND_CURSORDROPOBJECT runs only if that call returns non-zero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c1f00",
+      "size": 148,
+      "name": "LootFrame_ClearMatchingSlot",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks loot records until the guid and the argument byte match, or returns if none do; ItemStats_CancelCallback drops a pending query, the seven slot dwords are stored as 0, FrameScript_SignalEventArgs posts 0x10c (LOOT_SLOT_CLEARED), and a zero from LootFrame_HasLoot makes Player_C_ReleaseLoot(0) run.",
+      "evidence": [
+        {"kind": "callee", "at": "0x004c1f00", "detail": "ItemStats_CancelCallback, zero of the 0x1c slot, event 0x10c, then Player_C_ReleaseLoot(0) when LootFrame_HasLoot returns 0"},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x10c is LOOT_SLOT_CLEARED"}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c23a0",
+      "size": 154,
+      "name": "LootSlot_ItemStatsField1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the loot guid is zero, the adjusted slot is out of 0..15, or a master-loot flag rejects slot 0; ItemStats_GetOrQuery on the slot item id returns the dword at offset 0x1c, and a null record returns 0xffffffff.",
+      "evidence": [{"kind": "callee", "at": "0x004c23a0", "detail": "ItemStats_GetOrQuery result plus 0x1c is the success return; empty loot guid, slot above 0xf, or a miss returns 0 or 0xffffffff"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c2ec0",
+      "size": 30,
+      "name": "Loot_ReleaseFromCoerceEnabled",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FrameScript_CoerceEnabled(0) supplies a flag and Player_C_ReleaseLoot is called with whether that result is non-zero; this function then returns 0 with no other error path.",
+      "evidence": [{"kind": "callee", "at": "0x004c2ec0", "detail": "Player_C_ReleaseLoot receives (FrameScript_CoerceEnabled(0) != 0); return is 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c2fb0",
+      "size": 24,
+      "name": "NameCacheCallback_SignalWhenFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent only when the second argument is non-zero and otherwise returns immediately; the function itself returns nothing and stores no result.",
+      "evidence": [{"kind": "callee", "at": "0x004c2fb0", "detail": "FrameScript_SignalEvent is the only call and runs only if param_2 != 0"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004bce70",
+      "why": "Only an argument-less FrameScript_SignalEvent; the listing stores nothing and does not show which event is signaled."
+    },
+    {
+      "addr": "0x004bd4f0",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other four copies."
+    },
+    {
+      "addr": "0x004bd530",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other four copies."
+    },
+    {
+      "addr": "0x004bd570",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other four copies."
+    },
+    {
+      "addr": "0x004bd5b0",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other four copies."
+    },
+    {
+      "addr": "0x004bd5f0",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other four copies."
+    },
+    {
+      "addr": "0x004c06e0",
+      "why": "One-call wrapper of Trade_SetAcceptState whose argument is not in the listing; naming it thunk_Trade_SetAcceptState would collide with 0x004c06f0."
+    },
+    {
+      "addr": "0x004c06f0",
+      "why": "One-call wrapper of Trade_SetAcceptState whose argument is not in the listing; naming it thunk_Trade_SetAcceptState would collide with 0x004c06e0."
+    }
+  ]
+}

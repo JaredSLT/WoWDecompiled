@@ -1,0 +1,347 @@
+{
+  "batch": "rdyf-028",
+  "functions": [
+    {
+      "addr": "0x004f43c0",
+      "size": 14,
+      "name": "Petition_ReplaceShownAndDeclineBothZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Petition_ReplaceShownAndDecline with two zero arguments and returns 0; that callee is the only state change and there is no separate failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004f43c0",
+          "detail": "Sole call is Petition_ReplaceShownAndDecline(0, 0) and the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00505cb0",
+      "size": 48,
+      "name": "CharacterModelBase_Clear3e0Store3f0CreateIndexed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the dwords at +0x3e0 and +0x3e4, stores the argument at +0x3f0, and calls CharacterModelBase_CreateIndexedModel with that argument only when +0xd4 is nonzero; a zero +0xd4 skips the create and the function returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00505cb0",
+          "detail": "Stores 0 at +0x3e0 and +0x3e4, stores the argument at +0x3f0, and calls CharacterModelBase_CreateIndexedModel when +0xd4 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005075f0",
+      "size": 279,
+      "name": "Spell_ExpandDescText",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the output, walks the spell text at +0x24c or +0x228 with SStr_Chr, uses Spell_C_GetLevel when the level argument is 0, appends each span with SStr_AppendCapped, and calls Spell_ExpandDescToken; a zero expand appends the fallback and the function returns false, otherwise true.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005075f0",
+          "detail": "SStr_Chr splits the description, Spell_C_GetLevel supplies a missing level, and a zero Spell_ExpandDescToken sets the failure return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005082a0",
+      "size": 247,
+      "name": "TextCursor_CopyPluralAlternative",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Skips spaces at the text cursor, finds two delimiter spans with SStr_Chr, and when Lua_GetPluralIndex is nonzero copies the second span instead of the first, trimming trailing spaces with SStr_Len and SStr_AppendCapped; an empty cursor returns 1 without copying and every other path also returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005082a0",
+          "detail": "Lua_GetPluralIndex selects which SStr_Chr span is appended, and the function returns 1 even when the cursor is empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a7a0",
+      "size": 152,
+      "name": "Vec3_StoreZeroSideAndCross",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros three vectors, calls Vec3_BuildSideAndCrossOrError57 for the side and cross only, and stores a still-zero first vector plus those two results into the destination; it returns void and does not test the callee's error 57 itself.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050a7a0",
+          "detail": "Vec3_BuildSideAndCrossOrError57 receives only the second and third locals, and all nine floats are then stored to the destination."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a950",
+      "size": 154,
+      "name": "Vec3_StoreBasisFromHint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros three vectors, calls Vec3_BuildBasisFromHintOrError57 with all three as outputs, and stores the nine resulting floats to the caller buffer; it returns void and leaves the callee's error 57 untested.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050a950",
+          "detail": "Vec3_BuildBasisFromHintOrError57 writes the three locals that are stored as nine dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050ddc0",
+      "size": 50,
+      "name": "StoredFlag_AtoiSignedOrToggle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the string is nonempty, stores SStr_AtoiSigned of it into the flag and returns 1; a null or empty string toggles that flag between 0 and 1 and still returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0050ddc0",
+          "detail": "Nonempty text stores SStr_AtoiSigned; an empty string stores 1 only when the previous flag was 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00555290",
+      "size": 97,
+      "name": "GuildStats_StoreOrRemoveQueryBody",
+      "module": "",
+      "confidence": "certain",
+      "summary": "GuildCache_ReadQueryBody fills the query body for opcode 0x55, a nonzero name byte calls GuildStats_StoreRecord, and a zero name byte calls GuildStats_RemoveByIdSignal; both paths return 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x00555290 is opcode 0x55: a zero byte at the body plus 4 calls 0x00561390 and a nonzero byte calls 0x00561070, and both return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00555480",
+      "size": 125,
+      "name": "PetNameCache_StoreOrReleaseByName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a dword, a capped name, and a second dword for opcode 0x53; a nonempty name calls PetNameCache_StoreRecord and an empty name calls PetNameCache_ReleaseKeyedRecord, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x00555480 is opcode 0x53: a nonzero name byte calls 0x00566470 and a zero byte calls 0x00566750, returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00555500",
+      "size": 221,
+      "name": "PetitionCache_StoreOrReleaseBody",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After the stack probe, Petition_ReadBodyAndSigners fills the petition body for opcode 0x1c7; a count above 0 calls PetitionCache_StoreRecord and a count at or below 0 calls PetitionCache_ReleaseKeyedRecord, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x00555500 is opcode 0x1c7: a count signed above 0 calls 0x00567fa0 and otherwise 0x005683a0, and both return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058a780",
+      "size": 8,
+      "name": "CGxDevice_StoreDeclRecordsDirtyArg1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_CGxDevice_StoreDeclRecordsDirty with the constant 1 and returns; it has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058a780",
+          "detail": "The only call is thunk_CGxDevice_StoreDeclRecordsDirty(1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b250",
+      "size": 14,
+      "name": "thunk_GxMatrixRecord_AddTransformedOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to GxMatrixRecord_AddTransformedOffset and returns; that callee is the only work and there is no error path in this wrapper.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058b250",
+          "detail": "One call forwards both fastcall arguments to GxMatrixRecord_AddTransformedOffset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b260",
+      "size": 14,
+      "name": "thunk_GxMatrixRecord_ScaleBasisByVec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to GxMatrixRecord_ScaleBasisByVec and returns; that callee is the only work and there is no error path in this wrapper.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058b260",
+          "detail": "One call forwards both fastcall arguments to GxMatrixRecord_ScaleBasisByVec."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b270",
+      "size": 14,
+      "name": "thunk_GxMatrixRecord_CopyProduct16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to GxMatrixRecord_CopyProduct16 and returns; that callee is the only work and there is no error path in this wrapper.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058b270",
+          "detail": "One call forwards both fastcall arguments to GxMatrixRecord_CopyProduct16."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005926c0",
+      "size": 104,
+      "name": "GxMatrix_Copy16FromF90Scale20IfNoDword1fc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies sixteen dwords from this+0xf90 into the destination, then if thunk_CGxDevice_GetDword1fc returns 0 multiplies the four floats at destination +0x20 by the shared scale; a nonzero device dword leaves those floats unchanged and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005926c0",
+          "detail": "Sixteen dwords are copied from +0xf90, and a zero thunk_CGxDevice_GetDword1fc scales the floats at +0x20 through +0x2c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00593330",
+      "size": 143,
+      "name": "M2Model_ApplyFloatBlockThenSubtractVec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls M2Model_ApplyFloatBlockDirty, and when flag bit 2 is set and the three floats are not all the shared zero, subtracts them from the block at index times 0x54 plus 0x24fc and sets that block's flag bit 2; otherwise it only applies the block and returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00593330",
+          "detail": "M2Model_ApplyFloatBlockDirty runs first; bit 2 then subtracts the three floats and ORs flag bit 2 on the stored block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005937e0",
+      "size": 89,
+      "name": "EGxRenderState_StoreVec3IfChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares the three floats at the record selected by the index with the incoming vector and, if any differ, calls EGxRenderState_RecordIndexIfNew and stores the new vector; equal floats skip that call and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005937e0",
+          "detail": "A mismatch at the index times 0x18 record calls EGxRenderState_RecordIndexIfNew and then stores the three floats."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a3a30",
+      "size": 229,
+      "name": "Tga_DecodeImageType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decodes a TGA by the image-type byte: types 1 and 9 return Tga_ReadColormapImage, 24-bit type 2 returns Tga_ReadRaw, and 24-bit type 10 returns Tga_ReadRle; a live pixel pointer, a missing file, or an unhandled type calls SErr_SetCachedError and returns 1 or 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "0x005a3a30 is the 229-byte TGA decode, using the file pointer at +0 and the image-type byte in the header overlaid at +0x08."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4350",
+      "size": 98,
+      "name": "Tga_CreateFromDescriptor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when Tga_PixelPtrOrError is 0; otherwise it passes width, height, the bits byte at +0x18, and the low nibble plus bits 4 and 5 of the descriptor at +0x19 to Tga_Create and returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005a4350",
+          "detail": "A zero Tga_PixelPtrOrError returns; Tga_Create then receives width, height, +0x18, and descriptor bits from +0x19."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4bb0",
+      "size": 82,
+      "name": "Blp_FillMipPointerTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "MipChain_CountLevels sets the slot count and each slot stores a pointer just past that table plus the running Blp_ShiftedWHTimesIndexBytes size; a zero count writes nothing and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005a4bb0",
+          "detail": "Each pointer is base plus MipChain_CountLevels times 4 plus the sum of Blp_ShiftedWHTimesIndexBytes."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004fb570",
+      "why": "Thunk of FrameScript_SignalEvent with no visible argument or string, and thunk_FrameScript_SignalEvent is already used."
+    },
+    {
+      "addr": "0x00500ee0",
+      "why": "Thunk of FrameScript_SignalEvent with no visible argument or string, and thunk_FrameScript_SignalEvent is already used."
+    },
+    {
+      "addr": "0x0051bd50",
+      "why": "Listing matches the other Player_SignalCollectedUnitTokens wrappers and shows no distinguishing argument or store."
+    },
+    {
+      "addr": "0x0051bd70",
+      "why": "Listing matches the other Player_SignalCollectedUnitTokens wrappers and shows no distinguishing argument or store."
+    },
+    {
+      "addr": "0x0051bd90",
+      "why": "Listing matches the other Player_SignalCollectedUnitTokens wrappers and shows no distinguishing argument or store."
+    }
+  ]
+}

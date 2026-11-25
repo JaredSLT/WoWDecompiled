@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-056",
+  "functions": [
+    {
+      "addr": "0x00440550",
+      "size": 128,
+      "name": "OsTcp_ServiceThread_DrainHeadLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks every real relative-offset node, then unlinks the head at this+4 and stores zero into that next and prev, and returns; a null or bit0 next skips that unlink.",
+      "evidence": [{"kind": "store", "at": "0x00440550", "detail": "drain while next bit0 is clear, then zero the +4 head; caller OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440c90",
+      "size": 180,
+      "name": "OsTcp_ListenThread_InitVtable0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores vtable PTR_FUN_008022e0, self-links the sentinel, writes 0xdddddddd then rebinds the list base to 0xc, zeros the four counters and the index, stores -1 at +9, and returns; the rebind runs because the head is not already 0xc.",
+      "evidence": [{"kind": "store", "at": "0x00440c90", "detail": "vtable, 0xdddddddd, base 0xc, sentinel|1, and -1 at +9; caller OsTcp_ListenThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440e10",
+      "size": 108,
+      "name": "OsTcp_ListenThread_RebindListBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the new base differs from the head, unlinks every real node, resets the self-sentinel, stores the new base, and returns; an equal base returns with no stores.",
+      "evidence": [{"kind": "store", "at": "0x00440e10", "detail": "clear links then *this = param_2 and sentinel|1; caller OsTcp_ListenThread passes 4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00440fb0",
+      "size": 41,
+      "name": "OsTcp_ServiceThread_LinkPlusBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link field plus the passed base when that field is nonzero and its low bit is clear, using this minus the embedded offset when the base is negative, otherwise returns the field with bit 0 cleared; there is no error path.",
+      "evidence": [{"kind": "return", "at": "0x00440fb0", "detail": "returns link+base or link&~1; caller OsTcp_ServiceThread on the 0x6c list"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441020",
+      "size": 12,
+      "name": "OsTcp_ServiceThread_InitSentinelOff8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Points the link at this+4 to itself and sets the low bit on the field at this+8, then returns; OsTcp_ServiceThread pairs it with list base 8 and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00441020", "detail": "*(this+4)=this+4 and *(this+8)=(this+4)|1; caller stores base 8 beside it"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441030",
+      "size": 25,
+      "name": "OsTcp_ServiceThread_NodeAtOff8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the head plus the offset when the offset is nonzero, otherwise returns this+1, and has no failure branch; OsTcp_ServiceThread uses it to walk the base-8 list.",
+      "evidence": [{"kind": "return", "at": "0x00441030", "detail": "return *this+param_2 or this+1; sole named caller OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441050",
+      "size": 33,
+      "name": "OsTcp_ServiceThread_InitListOff8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the link, points it at itself, stores 0 into the head, sets the low bit on the next field, and returns; the service thread then uses base 8, and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00441050", "detail": "head 0, self next, next|1; caller OsTcp_ServiceThread before the off-8 sentinel"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441100",
+      "size": 60,
+      "name": "OsNet_EnqueueNetConnect_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link next is non-null, splices this node out and stores zero to next and prev, then returns; a null next returns without stores.",
+      "evidence": [{"kind": "store", "at": "0x00441100", "detail": "single unlink zeros next and prev; callers EnqueueNetConnect, TcpConnectSocket, EnqueueFile, OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004411b0",
+      "size": 12,
+      "name": "OsTcp_ServiceThread_InitSentinelOff6c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Points the link at this+4 to itself and sets the low bit on the field at this+8, then returns; OsTcp_ServiceThread pairs it with list base 0x6c and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x004411b0", "detail": "*(this+4)=this+4 and *(this+8)=(this+4)|1; caller stores base 0x6c beside it"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004411c0",
+      "size": 25,
+      "name": "OsTcp_ServiceThread_NodeAtOff6c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the head plus the offset when the offset is nonzero, otherwise returns this+1, and has no failure branch; OsTcp_ServiceThread uses it on the base-0x6c list.",
+      "evidence": [{"kind": "return", "at": "0x004411c0", "detail": "return *this+param_2 or this+1; sole named caller OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004411e0",
+      "size": 33,
+      "name": "OsTcp_ServiceThread_InitListOff6c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the link, points it at itself, stores 0 into the head, sets the low bit on the next field, and returns; the service thread then uses base 0x6c, and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x004411e0", "detail": "head 0, self next, next|1; caller OsTcp_ServiceThread before the off-0x6c sentinel"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441260",
+      "size": 25,
+      "name": "OsTcp_ConnectionPump_NodeOrPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the head plus the offset when the offset is nonzero, otherwise returns this+1, and has no failure branch; the named caller is OsTcp_ConnectionPump.",
+      "evidence": [{"kind": "return", "at": "0x00441260", "detail": "return *this+param_2 or this+1; named caller OsTcp_ConnectionPump"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441300",
+      "size": 155,
+      "name": "OsTcp_ConnectionPump_StepRing8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the queued link into the cursor and, while it is empty, leaves the critical section at base+100 plus index*0x18, advances the index by one masked with 7, enters the next section, and reads the link at index*0xc+0xc, then stores that node's next and returns; a full cycle of empty links stops the swap.",
+      "evidence": [{"kind": "store", "at": "0x00441300", "detail": "eight-slot Leave/EnterCriticalSection at +100 and link store; caller OsTcp_ConnectionPump"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004413d0",
+      "size": 148,
+      "name": "OsTcp_ConnectionPump_StepLock10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the queued link into the cursor and, while it is empty, leaves the critical section at base+0x10 plus index*0x18, forces the index to 0, enters the section at base+0x10, and reads the link at +0xc, then stores that node's next and returns; an empty bucket-0 list with a nonzero saved index repeats the swap.",
+      "evidence": [{"kind": "store", "at": "0x004413d0", "detail": "Leave/EnterCriticalSection at +0x10, index stored 0, next link stored; callers ConnectionPump, ListenThread, AddTcpListen, TcpConnectSocket, TcpConnect"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441470",
+      "size": 25,
+      "name": "OsTcp_ServiceThread_NodeOrPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the head plus the offset when the offset is nonzero, otherwise returns this+1, and has no failure branch; callers are OsNet::TcpConnectSocket and OsTcp_ServiceThread.",
+      "evidence": [{"kind": "return", "at": "0x00441470", "detail": "return *this+param_2 or this+1; callers TcpConnectSocket and OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441490",
+      "size": 33,
+      "name": "OsTcp_ServiceThread_InitDeleteList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the link, points it at itself, stores 0 into the head, sets the low bit on the next field, and returns; OsTcp_ServiceThread uses this copy before the delete-list sentinel and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00441490", "detail": "head 0, self next, next|1; caller OsTcp_ServiceThread before the local delete list"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441560",
+      "size": 181,
+      "name": "OsTcp_ServiceThread_RelinkBeforeHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node at the first offset, then links it before the node at the third offset, or as that node's successor when the middle argument is 1, and returns; a null next skips the unlink stores.",
+      "evidence": [{"kind": "store", "at": "0x00441560", "detail": "unlink then splice; caller OsTcp_ServiceThread passes (node, 2, 0)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441620",
+      "size": 148,
+      "name": "OsTcp_ServiceThread_StepLock10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the queued link into the cursor and, while it is empty, leaves the critical section at base+0x10 plus index*0x18, forces the index to 0, enters the section at base+0x10, and reads the link at +0xc, then stores that node's next and returns; an empty bucket-0 list with a nonzero saved index repeats the swap.",
+      "evidence": [{"kind": "store", "at": "0x00441620", "detail": "Leave/EnterCriticalSection at +0x10, index stored 0, next link stored; sole named caller OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004416c0",
+      "size": 12,
+      "name": "OsTcp_ServiceThread_InitSentinel618",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Points the link at this+4 to itself and sets the low bit on the field at this+8, then returns; OsTcp_ServiceThread uses this copy for the list drained beside the event at connection+0x618, and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x004416c0", "detail": "*(this+4)=this+4 and *(this+8)=(this+4)|1; caller OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004416f0",
+      "size": 71,
+      "name": "OsTcp_ServiceThread_DrainRelativeLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the next field at this+8 is a nonzero relative offset, unlinks that node and stores zero into its next and prev, then returns; a bit0 or null next ends the loop.",
+      "evidence": [{"kind": "store", "at": "0x004416f0", "detail": "loop unlinks while next bit0 is clear and does not clear a separate head; caller OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441a50",
+      "size": 12,
+      "name": "OsTcp_ServiceThread_InitSentinelLocal8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Points the link at this+4 to itself and sets the low bit on the field at this+8, then returns; OsTcp_ServiceThread calls it after storing list base 8 on the local delete list, and there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00441a50", "detail": "*(this+4)=this+4 and *(this+8)=(this+4)|1; caller stores 8 then calls this"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00449ac0",
+      "size": 7,
+      "name": "Cvar_trilinear_StoreFilter5",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at 0x00835250, the low filter-mode dword set to 5 when trilinear is on or anisotropic is above 1, and returns; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00449ac0", "detail": "DAT_00835250 = argument; callers Cvar_trilinear_Toggle and anisotropic_Set; re7-cvar.md"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00449ad0",
+      "size": 7,
+      "name": "anisotropic_StoreLevel",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at 0x00835254, the accepted anisotropic integer, and returns; the caller rejects values outside 1 through 16 before this store, and this function has no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00449ad0", "detail": "DAT_00835254 = argument; sole named caller anisotropic_Set; re7-cvar.md"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c7d0",
+      "size": 57,
+      "name": "CTexture_LogUsageReport_Pow2Cap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the highest power of two not above the count when the count is below 0x40, or 1 when that reduction reaches zero; a count of 0x40 or more stores 0x40 at this+0xc and returns 0x40.",
+      "evidence": [{"kind": "store", "at": "0x0044c7d0", "detail": "clears low bits until one bit remains, or writes 0x40 at +0xc; caller CTexture_LogUsageReport"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c810",
+      "size": 31,
+      "name": "CTexture_LogUsageReport_RoundUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument rounded up to a multiple of the second, leaving an exact multiple unchanged; a zero divisor is not handled.",
+      "evidence": [{"kind": "return", "at": "0x0044c810", "detail": "if count % step != 0, count += step - count % step; caller CTexture_LogUsageReport"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

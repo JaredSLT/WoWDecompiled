@@ -1,0 +1,179 @@
+{
+  "batch": "wave11-10",
+  "functions": [
+    {
+      "addr": "0x007b60e0",
+      "size": 231,
+      "name": "CParticle2::Reserve",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Grows CParticle2 capacity to the count plus the extra argument, rounding up by the grain at +0xc when the third argument is nonzero, and returns nothing; 0x00646320 reallocates 0x20-byte elements, and a null result uses 0x006462e0, copies eight dwords per kept element, and frees the old block with 0x00646430, storing null if that allocation fails.",
+      "evidence": [
+        {"kind": "string", "at": ".?AVCParticle2@@", "detail": "The realloc, the fresh allocation, and the free all pass .?AVCParticle2@@, and each copied element is 0x20 bytes."},
+        {"kind": "field", "at": "0x007b60e0", "detail": "Needed size is the count at +4 plus the extra argument; a nonzero third argument rounds it up by the grain at +0xc, using 8 once the need is at least 8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b61d0",
+      "size": 146,
+      "name": "CParticle2::SetCapacity",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Sets CParticle2 capacity to the requested count, leaves the count at +4 unchanged, and returns nothing; 0x00646320 reallocates 0x20-byte elements, and a null result uses 0x006462e0, copies eight dwords per kept element, and frees the old block with 0x00646430, storing null if that allocation fails.",
+      "evidence": [
+        {"kind": "string", "at": ".?AVCParticle2@@", "detail": "Both allocation calls and the free use .?AVCParticle2@@ with a byte size of the new capacity shifted left by 5."},
+        {"kind": "field", "at": "0x007b61d0", "detail": "The capacity dword is replaced before the realloc, and the count at +4 is only read to limit the eight-dword copy."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b6270",
+      "size": 57,
+      "name": "CParticle2_Model_AllocStep",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Returns the CParticle2_Model grow step: 1 when the request is 0, otherwise the highest power of two not above a request below 8, or 8 stored at +0xc when the request is at least 8; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x007b6270", "detail": "Requests of 8 or more store 8 at +0xc and return it; smaller requests keep the highest set bit, with 0 becoming 1."},
+        {"kind": "caller", "at": "0x007b6270", "detail": "0x007b1f00 calls this when the model grain at +0x50 is 0, then passes the result to 0x007b62b0 before 0x007b62d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b62b0",
+      "size": 31,
+      "name": "CParticle2_Model_RoundCapacity",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Returns the requested CParticle2_Model count rounded up to a multiple of the step, or the request unchanged when it already divides evenly; it has no callee, and a zero step is not tested.",
+      "evidence": [
+        {"kind": "field", "at": "0x007b62b0", "detail": "When count modulo step is nonzero, the result is count plus step minus that remainder."},
+        {"kind": "caller", "at": "0x007b62b0", "detail": "The only caller passes this rounded count straight into 0x007b62d0 for the CParticle2_Model array."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b62d0",
+      "size": 196,
+      "name": "CParticle2_Model::SetCapacity",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Sets CParticle2_Model capacity and returns nothing, destroying elements from the new count through the old count with 0x007b2220 when shrinking; 0x00646320 reallocates 0x40-byte elements, and a null result uses 0x006462e0, copies kept elements with 0x007b21b0, destroys the old ones, and frees the old block with 0x00646430, storing null if that allocation fails.",
+      "evidence": [
+        {"kind": "string", "at": ".?AVCParticle2_Model@@", "detail": "The realloc, the fresh allocation, and the free all pass .?AVCParticle2_Model@@ with a byte size of capacity shifted left by 6."},
+        {"kind": "callee", "at": "0x007b62d0", "detail": "A shrink calls 0x007b2220 on the surplus elements, and the fallback copy uses 0x007b21b0 before destroying and freeing the old block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b71f0",
+      "size": 400,
+      "name": "CRibbonEmitter_CopyConstruct",
+      "module": "..\\Services",
+      "confidence": "certain",
+      "summary": "Sets the CRibbonEmitter refcount at +0 to 1, clears flag bit 3 at +0x148, zeroes the same slots as the default constructor, copies the source through 0x007b6500, and returns this; this function does not allocate, so a failed copy stays inside 0x007b6500.",
+      "evidence": [
+        {"kind": "callee", "at": "0x007b71f0", "detail": "After the refcount and the zeroed head, the only callee is 0x007b6500, which copies the source fields, and the function returns this."},
+        {"kind": "caller", "at": "0x007b71f0", "detail": "0x007aeeb0 passes the source into this after allocating a 0x168 ribbon emitter, then publishes the returned pointer."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "A ribbon emitter object is 0x168 bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b82f0",
+      "size": 5,
+      "name": "CRibbonEmitter_AddRef",
+      "module": "..\\Services",
+      "confidence": "certain",
+      "summary": "Increments the CRibbonEmitter refcount at +0; 0x007aed90 stores the result in the ribbon-emitter pointer array after construction, 0x007aeeb0 calls it after 0x007b71f0, and 0x007b8300 deletes the object when a later decrement reaches 0, with no failure path here.",
+      "evidence": [
+        {"kind": "field", "at": "0x007b82f0", "detail": "The body adds 1 to the first dword, the same dword 0x007b7070 and 0x007b71f0 set to 1 and 0x007b8300 decrements."},
+        {"kind": "caller", "at": "0x007b82f0", "detail": "0x007aed90 stores this result in the .PAVCRibbonEmitter@@ array, and 0x007aeeb0 calls it before appending the copy."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8820",
+      "size": 82,
+      "name": "CParticleEmitter2_CopyPlane",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Copies a plane CParticleEmitter2 through 0x007b14a0, installs the vtable shared with the type-1 constructor, copies the four dwords at source +0x290 through +0x29c, and returns this; it allocates nothing, so a failure stays inside 0x007b14a0.",
+      "evidence": [
+        {"kind": "field", "at": "0x007b8820", "detail": "After 0x007b14a0, the vtable is the same one 0x007b8770 installs before storing emitter type 1, and four dwords are copied from source +0x290."},
+        {"kind": "caller", "at": "0x007b8820", "detail": "0x007b87b0 is the only caller and returns this result after allocating the 0x2a0 plane object."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Spawn shape 0x2a0 is the plane emitter, and emitter type 1 is a plane."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8d00",
+      "size": 94,
+      "name": "CParticleEmitter2_CopySphere",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Copies a sphere CParticleEmitter2 through 0x007b14a0, installs the vtable shared with the type-2 constructor, copies five tail dwords from source +0x290 through +0x2a0, and returns this; it allocates nothing, so a failure stays inside 0x007b14a0.",
+      "evidence": [
+        {"kind": "field", "at": "0x007b8d00", "detail": "After 0x007b14a0, the vtable is the same one 0x007b8c50 installs before storing emitter type 2, and the copy includes the dword at source +0x2a0."},
+        {"kind": "caller", "at": "0x007b8d00", "detail": "0x007b8c90 is the only caller and returns this result after allocating the 0x2a4 sphere object."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Spawn shape 0x2a4 is the sphere emitter, and emitter type 2 is a sphere."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b92d0",
+      "size": 471,
+      "name": "CParticleEmitter2_CopySpline",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Copies a spline CParticleEmitter2 through 0x007b14a0, installs the vtables at +0 and +0x2a8, copies the tail scalars, and duplicates the C3Vector array with 0x00646320 plus the pointer array with 0x007b86a0, then returns this; a null buffer skips the element copies while the count is still stored.",
+      "evidence": [
+        {"kind": "string", "at": ".?AVC3Vector@NTempest@@", "detail": "The point buffer replaced through 0x00646320 is tagged .?AVC3Vector@NTempest@@ and each element copied is 0xc bytes."},
+        {"kind": "field", "at": "0x007b92d0", "detail": "The second vtable is stored at +0x2a8, the same slot 0x007b91e0 sets before storing emitter type 3, and a self-assignment skips each array copy."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Spawn shape 0x2d0 is the spline emitter, and the spline object has its second base at +0x2a8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ba010",
+      "size": 69,
+      "name": "CParticleEmitter_InitHead",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Writes the CParticleEmitter defaults at +4 through +0x2c: 0, then 1 and 1, zeros through +0x1c, 1.0 at +0x20, the product of the floats at 0x0081d93c and 0x008029b0 at +0x24 and +0x28, and 0 at +0x2c, and returns nothing; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x007ba010", "detail": "+8 and +0xc are stored as 1, +0x20 is 1.0, and +0x24 and +0x28 are both the product of the floats at 0x0081d93c and 0x008029b0."},
+        {"kind": "caller", "at": "0x007ba010", "detail": "0x007ba430 is the only caller and uses this to fill the head after setting the refcount and zeroing +0x30 through +0x64."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ba430",
+      "size": 58,
+      "name": "CParticleEmitter_Construct",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Constructs a CParticleEmitter by setting the refcount at +0 to 1, zeroing +0x30 through +0x64, calling 0x007ba010 for the default head, and returning this; it does not allocate and has no failure path.",
+      "evidence": [
+        {"kind": "field", "at": "0x007ba430", "detail": "The first dword becomes 1 and dwords +0x30 through +0x64 become 0 before 0x007ba010 writes the head."},
+        {"kind": "caller", "at": "0x007ba430", "detail": "0x007ae2d0 calls this on a new 0x68 object and then publishes it through 0x007ba800 into the .PAVCParticleEmitter@@ array."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ba800",
+      "size": 5,
+      "name": "CParticleEmitter_AddRef",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Increments the CParticleEmitter refcount at +0; 0x007ae2d0 stores the result in the emitter pointer array after 0x007ba430 sets that dword to 1, and 0x007ba810 deletes the object through 0x007ba4e0 when a later decrement reaches 0, with no failure path here.",
+      "evidence": [
+        {"kind": "field", "at": "0x007ba800", "detail": "The body adds 1 to the first dword, the same dword 0x007ba430 sets to 1 and 0x007ba810 decrements before deleting at zero."},
+        {"kind": "caller", "at": "0x007ba800", "detail": "0x007ae2d0 is the only caller and stores this result as the new .PAVCParticleEmitter@@ pointer."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,558 @@
+{
+  "batch": "str-015",
+  "functions": [
+    {
+      "addr": "0x0046a090",
+      "size": 43,
+      "name": "CGObject_C_DeletingDestructor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00613b40, which installs the bare-object vtable and tears the object down, then frees this with operator delete when the low flag is set and this is non-null, and returns this.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "delete",
+          "detail": "The only teardown callee is 0x00613b40, whose body stores the vtable at 0x00803640 before releasing attachments."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "That vtable is the bare object, and CGObject_C is the shared base of spawned objects."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The flag path passes the delete tag to 0x00646430."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046a610",
+      "size": 209,
+      "name": "ConsoleString_PushFormatted",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the console flag and the format text are non-empty, allocates a 0x108 ConsoleString node, links it at 0x00b41d74, and formats the caller arguments into a 0x100 byte buffer through 0x0064a8b0; a null or empty format returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUConsoleString@@",
+          "detail": "0x006462e0 allocates the node with this tag."
+        },
+        {
+          "kind": "callee",
+          "at": ".?AUConsoleString@@",
+          "detail": "0x0064a8b0 writes the formatted text at the node plus 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046ab40",
+      "size": 98,
+      "name": "Glue_GxResolutionAspect",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the widescreen and gxResolution cvars through 0x0063de30, parses width and height with %d%c%d when both objects exist, and returns that width divided by height, leaving the default 4/3 when the parse is skipped.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "gxResolution",
+          "detail": "The cvar text is the value parsed into the width and height locals."
+        },
+        {
+          "kind": "string",
+          "at": "widescreen",
+          "detail": "The parse runs only when the widescreen cvar object has a non-null field at +0x28."
+        },
+        {
+          "kind": "string",
+          "at": "%d%c%d",
+          "detail": "0x0073fb5d scans the resolution text into the two integers and the separator."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046abe0",
+      "size": 175,
+      "name": "GlueParent_RefreshAspect",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 immediately when the cached extents match the incoming width and height; otherwise it stores those extents, takes the aspect from Glue_GxResolutionAspect, looks up GlueParent, and sets the glue dirty flag when the aspect delta reaches the threshold at 0x008029d0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GlueParent",
+          "detail": "0x0076c760 is called with GlueParent after the extents change, and a non-null frame is passed to 0x0076ac10 and 0x00768ed0."
+        },
+        {
+          "kind": "callee",
+          "at": "GlueParent",
+          "detail": "0x0046ab40 supplies the aspect stored at 0x00b41e24."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046ad10",
+      "size": 148,
+      "name": "ConsoleString_ShutdownFreeList",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains 0x00b41e28, frees the realm-category globals and the console enable flag, then unlinks and frees every ConsoleString still on 0x00b41d78 before calling 0x0072a200; an empty list skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUConsoleString@@",
+          "detail": "Each live node is released with this tag through 0x00646430."
+        },
+        {
+          "kind": "callee",
+          "at": ".?AUConsoleString@@",
+          "detail": "0x0046e470 runs before the console list is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046c540",
+      "size": 345,
+      "name": "CGlueMgr_NetDisconnectHandler",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 on every path: a pending disconnect either returns or shows CANCEL and starts login through 0x005ab490 and 0x005aab20, an invalid connection logs and returns, and a real disconnect calls Glue when set, shows OKAY only when the script check fails, otherwise runs 0x00703e50, then clears login state.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CGlueMgr::NetDisconnectHandler: Disconnect pending",
+          "detail": "Logged when 0x00b41d98 is set, before the pending flag is cleared."
+        },
+        {
+          "kind": "string",
+          "at": "CGlueMgr::NetDisconnectHandler: Invalid disconnect",
+          "detail": "Logged and the function returns when 0x005abd40 returns 0."
+        },
+        {
+          "kind": "string",
+          "at": "CGlueMgr::NetDisconnectHandler: NOT displaying script",
+          "detail": "Logged when the previous glue state was 2; the OKAY dialog is shown only if 0x005aa960 returns non-zero and the local flag is 0."
+        },
+        {
+          "kind": "string",
+          "at": "CANCEL",
+          "detail": "The pending-disconnect dialog button passed to 0x00703f50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046cc00",
+      "size": 62,
+      "name": "REALM_INFO_ScalarDeletingDestructor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the vtable at 0x00803820, frees the REALM_INFO array at this+0xc when that pointer is set, frees this with operator delete when the low flag is set, and returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "The record array is released with this tag and the delete[] size code."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The object itself is released only when param_2 bit 0 is set."
+        },
+        {
+          "kind": "field",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "This is the first slot of the vtable installed by RealmInfoList_Construct."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046cc60",
+      "size": 261,
+      "name": "Glue_FillEventNameTable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes the twenty-four glue event names, from SET_GLUE_SCREEN through PLAYER_ENTER_PIN, into consecutive dwords at 0x00b41e70 and returns; it does not call another function.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SET_GLUE_SCREEN",
+          "detail": "Stored at 0x00b41e70, the first slot of the table."
+        },
+        {
+          "kind": "string",
+          "at": "PLAYER_ENTER_PIN",
+          "detail": "Stored at 0x00b41ed4, the last slot written."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui.md",
+          "detail": "These pointers are the glue events the XML listens for."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046e470",
+      "size": 159,
+      "name": "RealmCategory_FreeGlobalArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For each RealmCategory in the global array, frees the inner block and the category with operator delete, then frees the pointer array and clears the count globals; a zero count skips the per-row loop.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAURealmCategory@@",
+          "detail": "The pointer array at 0x00b41f7c is released with this tag."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Each category object is released with the delete tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046ffd0",
+      "size": 89,
+      "name": "CSimpleModelFFX_IsModelFrameOrRegion",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 when 0x0064a4c0 matches the argument to Model, Frame, or Region, and returns 0 when none of those three compares succeed.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Model",
+          "detail": "First compare; a match returns 1 without testing Frame or Region."
+        },
+        {
+          "kind": "string",
+          "at": "Frame",
+          "detail": "Second compare on the CSimpleModelFFX vtable method."
+        },
+        {
+          "kind": "string",
+          "at": "Region",
+          "detail": "Third compare; a mismatch returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00470030",
+      "size": 6,
+      "name": "CSimpleModelFFX_GetObjectType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the Model string pointer and calls nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Model",
+          "detail": "The function is a 6-byte return of the Model string and sits on the CSimpleModelFFX vtable beside the type compare."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00470040",
+      "size": 52,
+      "name": "CSimpleModelFFX_Destructor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Restores the CSimpleModelFFX vtables at +0 and +0x24, runs the frame teardown 0x0076ca50, frees this with operator delete when the low flag is set, and returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The flag path passes this and the delete tag to 0x00646430."
+        },
+        {
+          "kind": "callee",
+          "at": "delete",
+          "detail": "The stored vtables are the same pair CSimpleModelFFX_Construct installs before 0x0076ca50 runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00470430",
+      "size": 513,
+      "name": "ChrRaces_CollectAllianceThenHorde",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the glue race list, then walks ChrRaces rows of 0x74 bytes twice and appends each race id whose linked faction string matches Alliance on the first pass or Horde on the second, growing the array through 0x00471ec0 and 0x004368c0; a failed name compare skips that row.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Alliance",
+          "detail": "0x0064a4c0 must return 0 on this text when the pass index is 0 before the id is stored."
+        },
+        {
+          "kind": "string",
+          "at": "Horde",
+          "detail": "The same compare uses Horde when the pass index is 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00470640",
+      "size": 108,
+      "name": "DictionaryRecord_FreeBuffers",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00476000 and clears 0x00b42078 when that pointer is set, then frees the .PBD block and the DictionaryRecord array and zeroes both groups of count and pointer fields; a null pointer skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBD",
+          "detail": "0x00646430 frees the block at 0x00b420c0 with this tag."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUDictionaryRecord@@",
+          "detail": "0x00646430 frees the block at 0x00b420cc with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00472090",
+      "size": 102,
+      "name": "CharacterSelectionDisplay_ReleaseAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00473700 once per glue character slot, frees the CharacterSelectionDisplay block when it is non-null, and clears the list pointer and both counts.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCharacterSelectionDisplay@@",
+          "detail": "The block at 0x00b42144 is released with this tag."
+        },
+        {
+          "kind": "callee",
+          "at": ".?AUCharacterSelectionDisplay@@",
+          "detail": "The loop bound is the count at 0x00b42140."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00473ce0",
+      "size": 91,
+      "name": "SurveyDownload_DeleteAndResetState",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Notifies 0x005b0b20, deletes the survey object at 0x00b421c0 after 0x005b0440 when that pointer is set, then clears the glue state and calls 0x005ab4a0, 0x005b20d0, and 0x005b3320; a null object skips the delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The survey object is released with the delete tag."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Glue_.._WowSvcs.md",
+          "detail": "SurveyDownload_PollStatus treats 0x00b421c0 as the survey download object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00474710",
+      "size": 101,
+      "name": "PatchDownload_DeleteAndReturnToLogin",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Notifies 0x005b0b20, deletes the patch object at 0x00b42260 after 0x005b0440 when it is set, clears the glue state through 0x005ab4a0, 0x005b20d0, and 0x005b3320, and opens the login dialog through 0x0046b840; a null object skips the delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "login",
+          "detail": "The trailing call is the dialog opener used when the patch transfer is abandoned."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The object at 0x00b42260 is released with the delete tag."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Glue_.._WowSvcs.md",
+          "detail": "PatchDownload_PollStatus aborts through this function when the login-object byte at +5 is clear, and 0x00b42260 is the patch download."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00474ab0",
+      "size": 151,
+      "name": "PatchDownload_ShowPatchFailedDialog",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears login state through 0x005ab4a0, 0x005b3320, and 0x0046b840, and when the reason is 2 formats the disk-full text with a count of at least 2 through 0x0064a7f0; every path then shows that text on an OKAY dialog through 0x00703f50.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "PATCH_FAILED_DISK_FULL",
+          "detail": "Reason 2 selects the formatted dialog text rather than the plain failure text."
+        },
+        {
+          "kind": "string",
+          "at": "PATCH_FAILED_MESSAGE",
+          "detail": "Any other reason passes the unformatted failure text from 0x00703bf0."
+        },
+        {
+          "kind": "string",
+          "at": "OKAY",
+          "detail": "The dialog is shown with the OKAY button."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Glue_.._WowSvcs.md",
+          "detail": "PatchDownload_PollStatus passes this function to 0x005b0550 when the transfer status is 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00476e20",
+      "size": 135,
+      "name": "ItemTextureComponents_FormatSexBlp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats Item\\TextureComponents\\%s\\%s_%s.blp from the section name, the variation text, and the placeholder, and when 0x00648a10 reports no override replaces the sex letter from the component sex before calling 0x0047ae30.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Item\\TextureComponents\\%s\\%s_%s.blp",
+          "detail": "0x0064a7f0 writes this pattern into the texture-path buffer."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "The replaced byte is the sex letter, M or F, at length minus 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00477860",
+      "size": 516,
+      "name": "CharacterBaseSkin_RebuildSections",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the base checks 0x00476eb0 or 0x00476f30 fail or the section count from 0x0047b200 exceeds 0xff; otherwise it builds the base texture through 0x00477520 and M2Model_ReplaceTexture, runs the ten section handlers, and returns 1, with 0x00477ba0 only on the full-refresh path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CharacterBaseSkin",
+          "detail": "The rebuild is the character-component driver that fills the base skin before the section blits."
+        },
+        {
+          "kind": "callee",
+          "at": "CharacterBaseSkin",
+          "detail": "A missing texture at this+0x184 is created by 0x0058a980 and 0x00449cc0 and installed with M2Model_ReplaceTexture on slot 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-sim.md",
+          "detail": "This 516-byte function is the component rebuild driver over the ten handlers and the geoset bases."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004797b0",
+      "size": 263,
+      "name": "M2_ReplaceTexturesFromTriplePath",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns immediately when any argument is null; otherwise it copies the base path, and for each of three non-empty suffixes formats %s%s%s, loads that texture through 0x00449d90, and replaces model slots 11 through 13 through M2Model_ReplaceTexture, skipping an empty suffix.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s%s%s",
+          "detail": "0x0064a7f0 builds each extra texture path from the empty prefix, the base path, and the suffix."
+        },
+        {
+          "kind": "callee",
+          "at": "%s%s%s",
+          "detail": "A non-zero load is passed to M2Model_ReplaceTexture at index plus 0xb, then released by 0x0041aed0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004799a0",
+      "size": 409,
+      "name": "ItemObjectComponents_BuildHeadModel",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the head item and ChrRaces row exist, strips the extension, writes the Head mdx path and the Head blp path, and calls 0x004798c0, then sets geoset fields from the variation row flags; a missing item, race, or row returns without writing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Item\\ObjectComponents\\Head\\",
+          "detail": "Both the mdx and blp formats are prefixed with this directory."
+        },
+        {
+          "kind": "string",
+          "at": "%s%s_%s%s.mdx",
+          "detail": "The model path uses the item stem, the race file string, and the sex letter."
+        },
+        {
+          "kind": "string",
+          "at": "%s%s.blp",
+          "detail": "The texture path uses the head texture field at the item plus 0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00479b40",
+      "size": 257,
+      "name": "ItemObjectComponents_ApplyCapeBlp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the cape item name is non-empty, formats Item\\ObjectComponents\\Cape\\ into a blp path, loads it through 0x00449d90, and replaces model texture slot 2 through M2Model_ReplaceTexture; an empty cape still ends in 0x00419e30 and skips the replace.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Item\\ObjectComponents\\Cape\\",
+          "detail": "0x0064a7f0 prefixes the cape texture name with this directory."
+        },
+        {
+          "kind": "string",
+          "at": "%s%s.blp",
+          "detail": "The formatted path is copied into the component texture buffer before the load."
+        },
+        {
+          "kind": "callee",
+          "at": "Item\\ObjectComponents\\Cape\\",
+          "detail": "A non-zero texture is passed to M2Model_ReplaceTexture with slot 2."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0046aac0",
+      "why": "Deleting destructor walks an unnamed list, calls 0x0065ace0, 0x00659ec0, and 0x00419e30, then operator delete; the only string is delete, so the class is not shown."
+    },
+    {
+      "addr": "0x0046cba0",
+      "why": "REALM_INFO deleting destructor with the same body as 0x0046cc00; no distinct string or field to disambiguate the name."
+    }
+  ]
+}

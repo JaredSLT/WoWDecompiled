@@ -1,0 +1,525 @@
+{
+  "batch": "wave8-53",
+  "functions": [
+    {
+      "addr": "0x005ec090",
+      "size": 117,
+      "name": "Player_C_LootReleaseResponse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x161 by reading a guid and a byte and returns 1, clearing the pending guid at +0x1d28 and calling 0x005fd9e0 with -1 and 0x0048f200 with 0 only when the byte is nonzero and the guid matches, while any other guid or a zero byte leaves the pending guid unchanged.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec090",
+          "detail": "The loot switch case 0x161 reads a guid and a byte, and a matching nonzero byte clears the pending guid at +0x1d28 before calling 0x005fd9e0 and 0x0048f200."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x161 is dispatched to the loot handler 0x5e6010, between loot response 0x160 and loot removed 0x162."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_LOOT_RESPONSE is 0x160 and SMSG_LOOT_REMOVED is 0x162, and CMSG_LOOT_RELEASE is the guid at 0x15f."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec110",
+      "size": 302,
+      "name": "Player_C_CanStartLoot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the target is within the squared combat reach, or 0x0060f900 is set, the pending guid at +0x1d28 is empty, 0x00605f30 returns 0, movement bit 0x2000 and unit-flag bit 0x40000 are clear, and 0x005fa5f0 is set; every other case returns 0, and the loot callers then send opcode 0x15d.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec110",
+          "detail": "A return of 1 requires the reach test or 0x0060f900, an empty pending guid, 0x00605f30 equal to 0, and 0x005fa5f0 set."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_LOOT is opcode 0x015D and carries the guid of the corpse or chest."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec500",
+      "size": 124,
+      "name": "Player_C_SendReadItem",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_READ_ITEM opcode 0xad and the bag and slot bytes through 0x00418070, sends with TheSendFanIn, and frees the buffer only when the slot is not -1; there is no early return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec500",
+          "detail": "0x00418190 writes 0xad and two 0x00418070 bytes precede TheSendFanIn, with the free skipped when the store slot stays -1."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_READ_ITEM is opcode 0x00AD and is a bag byte and a slot byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec580",
+      "size": 118,
+      "name": "Player_C_SendReadItemInBag",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Sends CMSG_READ_ITEM through 0x005ec500 with bag 0xff when the container guid is this player, or with the matching bag index from 0x13 through 0x16, and returns without sending when none of those guids match.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec580",
+          "detail": "A guid equal to this player calls 0x005ec500 with 0xff, and bag slots 0x13 through 0x16 call it with that index, or the walk returns with no send."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_READ_ITEM is opcode 0x00AD and is a bag byte and a slot byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec6e0",
+      "size": 31,
+      "name": "Player_C_MountResult",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For opcode 0x16e, posts the message id at 0x0085fea0 indexed by the result through 0x00496720 when the result is below 11 and returns; a result of 11 or more returns without a message.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec6e0",
+          "detail": "The player switch reads one uint32 for opcode 0x16e and posts 0x0085fea0 plus the result times 4 only when the result is below 0xb."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x16e is registered to the player opcode switch 0x5e38c0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec700",
+      "size": 31,
+      "name": "Player_C_DismountResult",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For opcode 0x16f, posts the message id at 0x0085fecc indexed by the result through 0x00496720 when the result is below 4 and returns; a result of 4 or more returns without a message.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec700",
+          "detail": "The player switch reads one uint32 for opcode 0x16f and posts 0x0085fecc plus the result times 4 only when the result is below 4."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x16f is registered to the player opcode switch 0x5e38c0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ece60",
+      "size": 437,
+      "name": "Player_C_ShowTaxiNodes",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads SMSG_SHOWTAXINODES opcode 0x1a9, and a zero leading dword prints each set node bit with [%02d]: %s through 0x0063cd50 and returns, while a mask with more than one set bit opens the map through 0x004db710 and one or fewer bits posts message 0xb5 and calls 0x004e1fa0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "[%02d]: %s",
+          "detail": "A zero leading dword formats each known set node bit with [%02d]: %s and returns before the map path."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_SHOWTAXINODES is 0x01A9: a uint32, the guid, the nearest node, then the node values."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ece60",
+          "detail": "More than one set bit calls 0x004db710, and one or fewer bits posts message 0xb5 and calls 0x004e1fa0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed020",
+      "size": 123,
+      "name": "Player_C_SendTaxiQueryNodes",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_TAXIQUERYAVAILABLENODES opcode 0x1ac and the guid argument, sends it through TheSendFanIn, frees the buffer only when the slot is not -1, and returns 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed020",
+          "detail": "0x00418190 writes 0x1ac and 0x00418370 writes the guid before TheSendFanIn, and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_TAXIQUERYAVAILABLENODES is 0x01AC and carries the guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed0a0",
+      "size": 140,
+      "name": "Player_C_SendActivateTaxi",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_ACTIVATETAXI opcode 0x1ad, the vendor guid, and the two node ids, sends through TheSendFanIn, and frees the buffer only when the slot is not -1; it does not return a status.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed0a0",
+          "detail": "0x00418190 writes 0x1ad, 0x00418370 writes the guid, and two 0x004181f0 calls write the node ids before TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_ACTIVATETAXI is 0x01AD: guid, source node, destination node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed130",
+      "size": 170,
+      "name": "Player_C_SendActivateTaxiExpress",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_ACTIVATETAXIEXPRESS opcode 0x312, the vendor guid, the cost, the node count, and that many node ids, sends through TheSendFanIn, and frees the buffer only when the slot is not -1; a zero count still sends.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed130",
+          "detail": "0x00418190 writes 0x312, the cost, and the count, and the following loop writes one node id per count before TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_ACTIVATETAXIEXPRESS is 0x0312: guid, a total-cost uint32, a node count, and that many node ids."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed1e0",
+      "size": 44,
+      "name": "Player_C_ActivateTaxiReply",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles SMSG_ACTIVATETAXIREPLY opcode 0x1ae, closing the taxi state through 0x004dc0f0 when the result is 0, posting the message at 0x0085fedc through 0x00496720 for results 1 through 12, and returning without either call when the result is 13 or more.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed1e0",
+          "detail": "A result below 0xd and not 0 posts 0x0085fedc indexed by the result, result 0 calls 0x004dc0f0, and 0xd or more returns."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_ACTIVATETAXIREPLY is 0x01AE, one uint32, with 0 ok through 12 not standing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed330",
+      "size": 137,
+      "name": "Player_C_BindPointInRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the bind flag at 0x00c4d4e0 is set, 0x00468580 matches the stored map, and the squared distance to the stored point is within the squared product of the floats at 0x0080ae54 and 0x0080308c; otherwise it returns 0, including when the flag is clear.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed330",
+          "detail": "The compare uses the three floats and map stored by opcode 0x155, and a clear flag at 0x00c4d4e0 returns 0 before 0x00468580."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x155 is registered to the player opcode switch 0x5e38c0, which reads the point this range test uses."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed3c0",
+      "size": 73,
+      "name": "Player_C_ReadBindPoint",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x155 as three position floats and the map and area dwords into 0x00c4c274, 0x00c4c278, 0x00c4c27c, 0x00c4d6a8, and 0x00c4c25c, sets the valid flag at 0x00c4d4e0, and returns; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed3c0",
+          "detail": "Three GetFloat calls and two uint32 reads store the point, map, and area, and the function then sets 0x00c4d4e0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x155 is registered to the player opcode switch 0x5e38c0, and that case calls this reader."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed5f0",
+      "size": 51,
+      "name": "Spell_C_StorePendingLootGuid",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Stores the argument guid at player +0x1d28 and, when 0x00612710 returns nonzero, calls 0x005fe2f0 with 0x32 to start that interaction animation; a zero return from 0x00612710 leaves the animation unstarted.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed5f0",
+          "detail": "The guid is stored at +0x1d28 and +0x1d2c, and 0x005fe2f0 is called with 0x32 only when 0x00612710 returns nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_LOOT is opcode 0x015D and carries the guid of the corpse or chest."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed630",
+      "size": 21,
+      "name": "Player_C_FindSelfResItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the inventory item 0x00622420 finds whose spell row has effect 0x5e and a zero parallel dword, and returns 0 when no such item exists; the dead-player callers use a nonzero return when the spell id at +0x1030 is 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed630",
+          "detail": "The only call is 0x006223f0 with callback 0x005ed650, and 0x00622420 returns that item or 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "0x005ed650 walks five item-spell slots and returns 1 when a zero parallel dword has an effect at spell record +0xf4 equal to 0x5e."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed8d0",
+      "size": 150,
+      "name": "Player_C_RefreshVisibleSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the item is present, the model at +0xd30 exists, and 0x005da0b0 returns a positive cache dword, each equipment slot below 0x13 whose guid matches and whose bit is set in 0x7c3fd is passed with the item entry to 0x005ed700; a missing model, a nonpositive cache dword, or no matching slot returns without that call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ed8d0",
+          "detail": "0x005da0b0 must be positive and the model at +0xd30 must exist before a masked slot match calls 0x005ed700."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_VISIBLE_ITEM records are the visible equipment slots."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed970",
+      "size": 26,
+      "name": "Player_C_FireUnitAttack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fires event 0x14c UNIT_ATTACK through 0x00703f50 with the player unit token and returns; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "player",
+          "detail": "The only call is 0x00703f50 with event 0x14c and the player unit token."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x14c is UNIT_ATTACK."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed990",
+      "size": 64,
+      "name": "Player_C_FireAttackDefenseRanged",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fires events 0x14c UNIT_ATTACK, 0x14d UNIT_DEFENSE, and 0xa2 UNIT_RANGED_ATTACK_POWER through 0x00703f50 for the player unit token and returns; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "player",
+          "detail": "Three 0x00703f50 calls pass the player token with events 0x14c, 0x14d, and 0xa2."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x14c is UNIT_ATTACK, 0x14d is UNIT_DEFENSE, and 0xa2 is UNIT_RANGED_ATTACK_POWER."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005edb60",
+      "size": 59,
+      "name": "Player_C_RefreshActivePlayer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when this guid is not the active player, and otherwise refreshes the trainer list through 0x004d7d40, walks objects through 0x005eb070, and calls 0x004b2fd0, 0x004e89c0, and 0x00605550 before returning.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005edb60",
+          "detail": "TheActivePlayerGetter must match this guid before 0x004d7d40 and 0x005eb070 run, and a mismatch returns."
+        },
+        {
+          "kind": "call",
+          "at": "0x005edb60",
+          "detail": "After the guid matches, the body calls 0x004b2fd0, 0x004d7d40, 0x005eb070, 0x004e89c0, and 0x00605550."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005edc80",
+      "size": 209,
+      "name": "Player_C_SendOpenItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When 0x005edba0 resolves the item bag and slot, stores that item guid at +0x1d28, calls 0x0041f8f0, 0x005df460, and 0x004953e0, writes CMSG_OPEN_ITEM opcode 0xac and the two bytes, and sends through TheSendFanIn, freeing the buffer only when the slot is not -1; a failed bag lookup returns without sending.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005edc80",
+          "detail": "A zero return from 0x005edba0 skips the send, and a hit writes 0xac plus the bag and slot bytes before TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_OPEN_ITEM is opcode 0x00AC, bag and slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005edd60",
+      "size": 155,
+      "name": "Player_C_UnwrapGift",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When 0x005edba0 resolves the item bag and slot, passes UnwrapGift to 0x00458030, writes CMSG_OPEN_ITEM opcode 0xac and the two bytes, and sends through TheSendFanIn, freeing the buffer only when the slot is not -1; a failed bag lookup returns without sending.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "UnwrapGift",
+          "detail": "A successful bag lookup passes UnwrapGift to 0x00458030 before the opcode 0xac send."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_OPEN_ITEM is opcode 0x00AC, bag and slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005edea0",
+      "size": 46,
+      "name": "Player_C_SelectWrapItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Copies this item guid to the pending wrap pair at 0x00c4d778 that 0x005edfc0 later sends as opcode 0x1d3, passes that guid to 0x004953e0, and then calls 0x00523d20 and 0x00523c20; it has no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005edea0",
+          "detail": "The item guid is stored at 0x00c4d778 and 0x00c4d77c, then passed to 0x004953e0 before 0x00523d20 and 0x00523c20."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x01d3 is written by 0x005edfc0 as four bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee270",
+      "size": 17,
+      "name": "Player_C_EnterFarSight",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Calls 0x005ee290 to enter farsight when bit 0 of +0x1c70 is clear, and returns without that call when the bit is already set.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ee270",
+          "detail": "Bit 0 of the byte at +0x1c70 must be clear before 0x005ee290 runs."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x027a is written by 0x005ee290 as byte 1 when +0x1c70 bit 0 is clear."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_FARSIGHT is index 0x2C8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee590",
+      "size": 15,
+      "name": "Player_C_LeaveFarSight",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Calls 0x005ee290 to leave farsight when bit 0 of +0x1c70 is set, and returns without that call when the bit is clear.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ee590",
+          "detail": "Bit 0 of the byte at +0x1c70 must be set before 0x005ee290 runs, and a clear bit returns."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x027a is written by 0x005ee290 as byte 0 when +0x1c70 bit 0 is set."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,350 @@
+{
+  "batch": "wave8-22",
+  "functions": [
+    {
+      "addr": "0x005eb3c0",
+      "size": 44,
+      "name": "Player_C_WalkObjectChainIfPlayer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the active player exists, calls 0x00468380, which walks the guid chain at DAT_00b41414 and returns 0 if its callback returns 0, and then returns; a missing player returns without the walk, and the callback argument is not shown.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005eb3c0", "detail": "The body calls 0x00468380 only after the active player resolves, and the fastcall callback is not shown."},
+        {"kind": "call", "at": "0x005eb3c0", "detail": "0x00468380 walks the guid chain at DAT_00b41414 and returns 0 when its callback returns 0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the walk."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebcf0",
+      "size": 78,
+      "name": "Player_C_ClearOpenLootSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the active player's guid at +0x1d28 matches the arguments, stores 0 in the loot-slot dword at DAT_00c4d4fc plus the index times 0x18 and returns; a missing player or a guid mismatch returns without that store.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ebcf0", "detail": "The store at DAT_00c4d4fc plus index times 0x18 runs only when player +0x1d28 and +0x1d2c match the two guid arguments."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the guid compare."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ef520",
+      "size": 52,
+      "name": "Player_C_RetryTurnInPetition",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the second argument is nonzero and the active player exists, calls 0x005ef2b0, which sends opcode 0x1c4 or shows error 0x7c, and returns; a zero argument or a missing player returns without that call.",
+      "evidence": [
+        {"kind": "call", "at": "0x005ef520", "detail": "A nonzero second argument and a resolved player are the only path into 0x005ef2b0."},
+        {"kind": "call", "at": "0x005ef520", "detail": "0x005ef2b0 writes opcode 0x1c4 for a qualifying item guid and calls 0x00496720 with 0x7c when none qualifies."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_TURN_IN_PETITION is opcode 0x01C4, the petition guid."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the retry."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ef740",
+      "size": 739,
+      "name": "Player_C_SendGMTicketCreate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the active player exists and the message is nonempty, writes opcode 0x205 with category, map, position, text, and the reserved string, appending chat lines from a 0x1e000 buffer when the category byte is 2, then TheSendFanIn sends it; an empty message calls 0x00496720 with 0x157 and does not send, and a missing player returns without either call.",
+      "evidence": [
+        {"kind": "string", "at": "Reserved for future use", "detail": "That literal is copied into the packet after the message."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "Category byte 2 allocates 0x1e000 with the Player_C.cpp path and later frees it with delete[]."},
+        {"kind": "call", "at": "0x005ef740", "detail": "An empty copied message calls 0x00496720 with 0x157; otherwise the packet starts with 0x205 and TheSendFanIn sends it."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_GMTICKET_CREATE is opcode 0x0205: a category byte, a map id, three floats, a message, and an unused string."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "NewGMTicket's object path writes dword 0x205 in 0x005ef740, and a zero first byte calls 0x00496720 with 0x157."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005efea0",
+      "size": 649,
+      "name": "Player_C_CombatLogRelation",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns a relation code from 0 through 8 after 0x00606980 and 0x004e7f70 test the resolved unit or its charmed-by or created-by guid, and returns 9 when the player or target lookup fails or the target is neither a unit nor a game object.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005efea0", "detail": "A failed player or target lookup, a non-unit that is not a game object, or a failed creator lookup returns 9; the other arms return 0 through 8."},
+        {"kind": "call", "at": "0x005efea0", "detail": "0x00606980 and 0x004e7f70 choose among the player and owner result codes."},
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "Combat-log formatting calls 0x005efea0 and treats returns 0, 1, 2, and 3 as the special string path."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The target lookup asserts through Player_C.cpp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f0700",
+      "size": 133,
+      "name": "Player_C_UnitIsGray",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the target is not a player and the player's level at view +0x70 exceeds the target's by more than the band at DAT_0080ae98 or by more than 12, and returns 0 when the target is missing, is a player, or is not below the player.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f0700", "detail": "Type bit 4, a missing target, or a level difference that is not positive returns with the low byte clear."},
+        {"kind": "call", "at": "0x005f0700", "detail": "When player level divided by 5 is below 20 the result is whether DAT_0080ae98 at that band is less than the difference; otherwise the result is whether the difference is greater than 12."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_LEVEL is absolute index 0x022, view offset 0x70."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the level subtract."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f0800",
+      "size": 125,
+      "name": "Player_C_GuildEmblemReady",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only when 0x00560e30 finds a guild record for the id at the player block +0xc and DAT_00c4d780 is clear, and returns 0 when the player is missing, the guild lookup fails, or that flag is set.",
+      "evidence": [
+        {"kind": "call", "at": "0x005f0800", "detail": "The return is 1 only when 0x00560e30 on the dword at player +0xe68 +0xc is nonzero and DAT_00c4d780 is 0."},
+        {"kind": "call", "at": "0x005f0800", "detail": "0x005e03f0 sets DAT_00c4d780 after sending opcode 0x1f1, and 0x005e70f0 clears it."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x1f1 is registered to 0x5e70f0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the guild-id read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f3130",
+      "size": 678,
+      "name": "Player_C_CanUseObject",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the squared distance to the target is within the allowed range, and otherwise returns 0 after writing 0x7e, 0x7f, 0x19f, 0x1a0, 0x1a1, 0x169, 0xe5, 0xe1, or the locked-object fallback, with 0x00605f30, 0x005f83d0, and 0x006e3480 selecting those gates.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f3130", "detail": "A missing player or 0x00605f30 writes 0x7e; later gates write 0x7f, 0x19f, 0x1a0, 0x1a1, 0x169, 0xe5, 0xe1, or the dword at this +8."},
+        {"kind": "call", "at": "0x005f3130", "detail": "0x005f83d0 and 0x006e3480 can adjust the range before the squared-distance compare, which is the only path that returns 1."},
+        {"kind": "wiki", "at": "re9-anim.md", "detail": "0x005f3130 is one of the eight code pointers in the use-check table at 0x0080b0e0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the use gates."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f5670",
+      "size": 226,
+      "name": "Player_C_UseNearStoredPoint",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the failure from 0x005f3130 when that check is false, returns 1 when a stored point from 0x005f8150 is within DAT_00c4d808 of the player, and otherwise writes 0xe1 and returns 0.",
+      "evidence": [
+        {"kind": "call", "at": "0x005f5670", "detail": "A false result from 0x005f3130 is returned unchanged."},
+        {"kind": "call", "at": "0x005f5670", "detail": "0x00621b00 and 0x005f8150 supply the stored-point count, and a miss writes 0xe1."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "Each point compare looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8660",
+      "size": 80,
+      "name": "Player_C_BeginObjectUse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When virtual +0x14 is true, sets the auto-loot byte through 0x005df460 if the player exists and then calls 0x005f86b0; a false virtual returns without either call, and a missing player still calls 0x005f86b0.",
+      "evidence": [
+        {"kind": "call", "at": "0x005f8660", "detail": "Virtual +0x14 false returns immediately; a resolved player is passed to 0x005df460, and 0x005f86b0 still runs when the player is missing."},
+        {"kind": "call", "at": "0x005f8660", "detail": "0x005df460 stores the byte at player +0x1d30."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the auto-loot store."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f86b0",
+      "size": 171,
+      "name": "Player_C_FinishUseOrMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When virtual +0x18 succeeds, calls virtual +0x1c and returns; error 0xe1 with game-object type not 0x11 returns if 0x00610300 succeeds, and every other failure calls 0x00496720 with that error.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f86b0", "detail": "Virtual +0x18 true calls virtual +0x1c; error 0xe1 and view +0x3c not equal to 0x11 try 0x00610300 before 0x00496720."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The move-closer path looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005fb880",
+      "size": 721,
+      "name": "Player_C_UnitCreate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Builds a unit by calling 0x00613af0 and the field, animation, and aura setup, calls 0x0061a130 for a dead non-player above the height test, calls 0x005ee270 only when the unit matches the local player's target guid, and returns; a missing player skips that target call.",
+      "evidence": [
+        {"kind": "call", "at": "0x005fb880", "detail": "0x00613af0 runs for every unit, 0x0061a130 runs only for a dead non-player past the height test, and 0x005ee270 runs only after the player lookup matches the target guid."},
+        {"kind": "wiki", "at": "re7-update.md", "detail": "Update type 3, Creating unit, is constructor 0x005fb880."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The target-guid compare looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff350",
+      "size": 395,
+      "name": "Player_C_ApplyAuraSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the aura spell id for a slot at or below 0x30 after the rank and form-mask tests, calls 0x0050d320 when this is the local player and an effect type is 0x4c, and plays the visual through 0x0060edf0; a slot above 0x30, a lower rank, a missing player, or a clear form bit returns first.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ff350", "detail": "Slot above 0x30, a lower rank at spell +0x1dc, a missing player, or a clear form bit against spell +0x2b0 returns before the slot store."},
+        {"kind": "call", "at": "0x005ff350", "detail": "Effect type 0x4c on the local player calls 0x004818f0 and 0x0050d320, and 0x0060edf0 plays the visual when 0x006ec1e0 returns a row."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The form-mask test looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006003e0",
+      "size": 87,
+      "name": "Player_C_ClearSelectedTarget",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When this guid equals DAT_00b4e2d8, calls 0x005ecac0 if the player exists and 0x0060ecb0 is true, then calls igCharacterSelect with 0, 0; a different guid returns with neither call, and a failed combat check still clears the selection.",
+      "evidence": [
+        {"kind": "call", "at": "0x006003e0", "detail": "The guid test against DAT_00b4e2d8 gates both 0x005ecac0 and igCharacterSelect(0, 0)."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The combat-cancel path looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603e00",
+      "size": 74,
+      "name": "Player_C_ApplyOwnStandState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1, and when the active player is a unit calls 0x006127b0 with the stand byte at view +0x210; a missing player or a non-unit returns 1 without that call.",
+      "evidence": [
+        {"kind": "call", "at": "0x00603e00", "detail": "Type bit 3 selects the call to 0x006127b0 with the byte at view +0x210, and both paths return 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 at absolute index 0x08A, view +0x210, has stand state in byte 0, and 7 is dead."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the stand byte is read."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603e50",
+      "size": 74,
+      "name": "Player_C_ApplyReadStandState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after TheByteReader takes one byte, and when the active player exists passes that byte to 0x006127b0; a missing player returns 1 without the apply.",
+      "evidence": [
+        {"kind": "call", "at": "0x00603e50", "detail": "TheByteReader fills the byte that 0x006127b0 receives, and a missing player skips that call while still returning 1."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the stand apply."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605960",
+      "size": 1003,
+      "name": "Player_C_RelationColor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Always returns 1 after writing a color: +0xc58 bit 0x10 writes DAT_00c4d8c8, health below 1 writes DAT_00c4da80, and otherwise 0x006061e0 or 0x00606980 selects the stored color, with no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00605960", "detail": "Every arm writes one color dword and returns 1, including the +0xc58 bit 0x10 arm that writes DAT_00c4d8c8."},
+        {"kind": "call", "at": "0x00605960", "detail": "0x006061e0 indexes the non-player color, and 0x00606980 with 0x00605ff0 and 0x004e7f70 select the flag-bit-3 colors."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The relation lookup asserts through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607380",
+      "size": 112,
+      "name": "Player_C_QueryUnitQuestAndTaxi",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Always calls 0x006073f0, then when the player exists and 0x006061e0 is above 1 sends opcode 0x182 for npc-flag bit 1 and opcode 0x1aa for bit 3; a missing player or a reaction at or below 1 returns after the clear with no query.",
+      "evidence": [
+        {"kind": "call", "at": "0x00607380", "detail": "0x006073f0 always runs; npc-flag bit 1 calls 0x005eb030 and bit 3 calls 0x005eb170 only when 0x006061e0 is above 1."},
+        {"kind": "call", "at": "0x00607380", "detail": "0x005eb030 sends opcode 0x182 and 0x005eb170 sends opcode 0x1aa."},
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_QUESTGIVER_STATUS_QUERY is opcode 0x0182, one guid."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_TAXINODE_STATUS_QUERY is opcode 0x01AA, one guid."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The reaction test looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607ed0",
+      "size": 1565,
+      "name": "Player_C_StepFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps facing from the elapsed float through 0x006084f0 and AxisAngleToA on turn slots 4 and 6, blinks the selected-target color when grouped, and calls 0x005fd9e0 when the turn anim changes; movement-state bits, 0x006126f0, or virtual +0xa4 return before the anim.",
+      "evidence": [
+        {"kind": "call", "at": "0x00607ed0", "detail": "0x006084f0 wraps the facing delta and AxisAngleToA feeds slots 4 and 6 through 0x00712b00."},
+        {"kind": "call", "at": "0x00607ed0", "detail": "A selected guid that passes 0x0060ecb0 and 0x00606980 sets bit 0x10 and rewrites DAT_00c4d8c8; movement bits, 0x006126f0, or virtual +0xa4 return before 0x005fd9e0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The selected-target blink looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00608ac0",
+      "size": 310,
+      "name": "Player_C_ShowChatBubble",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the text is nonempty, the ChatBubbles cvar from 0x0063de30 is enabled, and the squared distance to the player is within DAT_00806798, calls 0x004b1600 to show the bubble; empty text, a failed cvar, a missing player, or an out-of-range target returns without that call.",
+      "evidence": [
+        {"kind": "string", "at": "ChatBubbles", "detail": "The function references the ChatBubbles cvar."},
+        {"kind": "string", "at": "ChatBubblesParty", "detail": "The function also references the ChatBubblesParty cvar."},
+        {"kind": "call", "at": "0x00608ac0", "detail": "0x004b1600 runs only after 0x0063de30 returns a record whose +0x28 is nonzero and the squared distance is within DAT_00806798."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "ChatBubbles defaults to 1 and ChatBubblesParty defaults to 0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The distance test looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060bea0",
+      "size": 970,
+      "name": "Player_C_DispatchUnitClick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On a living player, loots through 0x005df2a0, skins through 0x005f05e0, or talks through 0x005f0130, and returns; a missing or dead player returns immediately, stand-state failure shows error 0x85, and a low skill shows error 0xe0.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060bea0", "detail": "Health below 1 with the dead dynamic flag clear calls 0x005df2a0 or 0x005f05e0; otherwise 0x005f0130, 0x005ecb70, 0x0060c270, or 0x004bd630 runs."},
+        {"kind": "call", "at": "0x0060bea0", "detail": "A nonzero stand state calls 0x00496720 with 0x85, and a skill below the level need calls 0x00496720 with 0xe0."},
+        {"kind": "wiki", "at": "combat.md", "detail": "CMSG_LOOT is opcode 0x015D, the corpse or chest guid, and 0x005df2a0 writes 0x15d."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The click path asserts through Unit_C.cpp as well as Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c3b0",
+      "size": 203,
+      "name": "Player_C_StartUnitPosEffect",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On a non-player, clears DAT_00c4d908 and DAT_00c4d90c and, when the player is alive and the index at +0x2cd is a live row of DAT_00c0da6c, stores the handle from 0x00458f90; a player-type object returns without the clear, and a missing player, 0x00605f30, death, or a bad index skips the start.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0060c3b0", "detail": "Type bit 4 returns immediately; other objects clear DAT_00c4d908 and DAT_00c4d90c before the row test."},
+        {"kind": "call", "at": "0x0060c3b0", "detail": "0x00458f90 is stored at object +0x2c7 only when 0x00605f30 is false, health is positive, and the index hits a nonzero row of DAT_00c0da6c."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The player lookup asserts through Player_C.h before the effect start."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c520",
+      "size": 368,
+      "name": "Player_C_RefreshPlateMask",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes the interest mask at +0xc90 from the local-player, charm, party, and target tests, calls 0x0051bbb0 when the old mask was 0, and calls 0x0051bdb0 when the new mask is 0; an unchanged mask returns without either call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0060c520", "detail": "Bits 1, 2, 0x10, 0x20, 0x100, 0x200, and 0x1000 are combined and stored at +0xc90 only when the value changes."},
+        {"kind": "call", "at": "0x0060c520", "detail": "A transition from 0 calls 0x0051bbb0, and a transition to 0 calls 0x0051bdb0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The charm and party tests look the player up through Player_C.h."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006116e0",
+      "size": 131,
+      "name": "Player_C_IsPlayerOrClass3Pet",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns true for any player, and for a non-player returns true only when the pet number is set, the guid matches the player's charm or summon, and class byte 1 at view +0x79 is 3; a missing player or any failed test returns false.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006116e0", "detail": "Type bit 4 returns true; otherwise pet number at view +0x214, the charm-or-summon guid, and byte +0x79 equal to 3 must all pass."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_0 byte 1 is class, and UNIT_FIELD_PETNUMBER is absolute index 0x08B, view +0x214."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The owner compare looks the player up through Player_C.h."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

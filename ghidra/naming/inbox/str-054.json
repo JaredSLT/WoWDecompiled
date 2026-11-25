@@ -1,0 +1,526 @@
+{
+  "batch": "str-054",
+  "functions": [
+    {
+      "addr": "0x0072e780",
+      "size": 43,
+      "name": "LCDStreamingText_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the streaming-text destructor and, when the low bit of the flag is set and this is non-null, frees this with the delete tag and returns this; a clear flag skips the free and still returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Passed to FUN_00646430 only when param_2 bit 0 is set."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The body always calls 0x0072e7b0, which DeleteObject's the handle at +0x260."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e7b0",
+      "size": 233,
+      "name": "LCDStreamingText_Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets the streaming-text vtable, frees the BASE child list, DeleteObject's the font at +0x260, destroys each linked widget, and then calls the base destructor 0x0072e080; a null font handle skips DeleteObject.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUBASE@@",
+          "detail": "Each unlinked node is freed with the BASE tag after its widget virtual destructor."
+        },
+        {
+          "kind": "call",
+          "at": ".?AUBASE@@",
+          "detail": "DeleteObject is called on the dword at +0x260, the handle LCDStreamingText_Construct clears."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ee20",
+      "size": 84,
+      "name": "LCDStreamingText_FreeBASEList",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks the BASE list at +0x3c, calls each non-null object's virtual destructor with 1, then unlinks and frees every node with the BASE tag and returns; a null or odd head leaves the list untouched.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUBASE@@",
+          "detail": "FUN_00646430 receives this tag for each node after FUN_0072e5e0 unlinks it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f1c0",
+      "size": 202,
+      "name": "LCDStreamingText_RepositionBASEChildren",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Adds the caller delta to each BASE child's position through virtual +0x3c, and when the object at +0x5c is no wider than its measured size replaces the head node via 0x0072e500 and 0x0072f0f0 and returns; a wider measurement leaves the head in place.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUBASE@@",
+          "detail": "The replaced head node is freed with the BASE tag before the new node is inserted."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f3f0",
+      "size": 43,
+      "name": "LCDText_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the static LCD text destructor at 0x0072f420 and, when the low bit of the flag is set and this is non-null, frees this with the delete tag and returns this; a clear flag skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Passed to FUN_00646430 only when param_2 bit 0 is set."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "Sits immediately after LCDText_Construct and always calls 0x0072f420 before the optional free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f450",
+      "size": 63,
+      "name": "LCDText_SelectMicrosoftSansSerif",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the font handle at +0x134 is null, asks virtual +0x70 for Microsoft Sans Serif, then calls virtual +0x74 with 1 and returns 0 when a font exists, or 0x8007000e when the handle is still null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Microsoft Sans Serif",
+          "detail": "Passed to virtual +0x70 only while the font handle is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f490",
+      "size": 153,
+      "name": "LCDText_CreateFontIndirectA",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deletes any existing font, copies the face, sets charset 1, and stores CreateFontIndirectA at +0x134; if that returns null and the face is not Gulim it calls virtual +0x70 with 2002L, then clears the retry flag and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Gulim",
+          "detail": "A failed CreateFontIndirectA retries only when the copied face does not compare equal to Gulim."
+        },
+        {
+          "kind": "string",
+          "at": "2002L",
+          "detail": "Passed to virtual +0x70 on that Gulim mismatch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f540",
+      "size": 71,
+      "name": "LCDText_FaceIsEmbeddedCjk",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 when the face equals FZXiHeiI-Z08, AR Heiti2 Medium B5, or 2002L, and returns 0 when FUN_0064a4c0 says it matches none of those three names.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "FZXiHeiI-Z08",
+          "detail": "First face compared; a match returns 1 without checking the other names."
+        },
+        {
+          "kind": "string",
+          "at": "AR Heiti2 Medium B5",
+          "detail": "Second face compared."
+        },
+        {
+          "kind": "string",
+          "at": "2002L",
+          "detail": "Third face compared; a mismatch returns 0 in the low byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072f590",
+      "size": 431,
+      "name": "LCDText_InstallEmbeddedTtf",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For an embedded CJK or Arial Narrow face, loads Fonts\\%s through 0x006485f0 and AddFontMemResourceEx and stores the result, falling back to Microsoft Sans Serif when the file or the GDI call fails; any other face copies the current LOGFONT through GetObjectA into virtual +0x6c and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Fonts\\%s",
+          "detail": "Formats the chosen ttf name before 0x006485f0 opens it."
+        },
+        {
+          "kind": "string",
+          "at": "AddFontMemResourceEx",
+          "detail": "Resolved from gdi32.dll and called with the loaded font bytes."
+        },
+        {
+          "kind": "string",
+          "at": "FZXHLJW.ttf",
+          "detail": "File selected when the face is FZXiHeiI-Z08."
+        },
+        {
+          "kind": "string",
+          "at": "Microsoft Sans Serif",
+          "detail": "Virtual +0x70 fallback when the file or AddFontMemResourceEx fails."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fce0",
+      "size": 43,
+      "name": "LCDIcon_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the icon destructor at 0x0072fd10 and, when the low bit of the flag is set and this is non-null, frees this with the delete tag and returns this; a clear flag skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Passed to FUN_00646430 only when param_2 bit 0 is set."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "Follows LCDIcon_Construct and calls the 11-byte destructor at 0x0072fd10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fe30",
+      "size": 43,
+      "name": "LCDBitmap_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the bitmap destructor at 0x0072fe60 and, when the low bit of the flag is set and this is non-null, frees this with the delete tag and returns this; a clear flag skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Passed to FUN_00646430 only when param_2 bit 0 is set."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "Follows LCDBitmap_Construct and calls 0x0072fe60 before the optional free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730030",
+      "size": 43,
+      "name": "LCDProgressBar_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the progress-bar destructor at 0x00730060 and, when the low bit of the flag is set and this is non-null, frees this with the delete tag and returns this; a clear flag skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Passed to FUN_00646430 only when param_2 bit 0 is set."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "Follows LCDProgressBar_Construct and calls 0x00730060 before the optional free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730560",
+      "size": 103,
+      "name": "LCDGfx_ReleaseFramebuffer",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the buffer at +0xc, DeleteObject's the DIB at +0x18, delete[]'s the BITMAPINFO at +0x10, DeleteDC's the DC at +0x14, and clears the width and height; each null handle is skipped and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Frees the allocation at +0xc."
+        },
+        {
+          "kind": "string",
+          "at": "delete[]",
+          "detail": "Frees the BITMAPINFO pointer at +0x10."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "DeleteObject and DeleteDC clear the GDI objects LCDGfx_CreateFramebuffer creates."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730910",
+      "size": 43,
+      "name": "LCDWidget_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the shared LCD widget destructor at 0x00730940 and, when the low bit of the flag is set and this is non-null, frees this with the delete tag and returns this; a clear flag skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Passed to FUN_00646430 only when param_2 bit 0 is set."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "Follows the 0x007308d0 base used by LCD text, icon, bitmap, and progress-bar constructors and calls 0x00730940."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730bc0",
+      "size": 141,
+      "name": "zlib_compress_122",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks zlib 1.2.2 and stream size 0x38 through 0x00732a50, finishes the block with zlib_deflate, and on status 1 stores the produced length and returns 0x00733650; any other finish status is ended the same way and a zero status becomes -5.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "1.2.2",
+          "detail": "Passed with stream size 0x38 to the init wrapper before zlib_deflate."
+        },
+        {
+          "kind": "call",
+          "at": "1.2.2",
+          "detail": "Status 1 writes one dword through the caller pointer; status 0 is turned into -5 after 0x00733650."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00730d60",
+      "size": 277,
+      "name": "zlib_inflateInit2_122",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Rejects a version that does not start with 1 or a stream size other than 0x38 with -6, rejects a null stream with -2, allocates a 0x1ba8 state, and returns 0 after clearing the inflate fields; a windowBits outside 8..15 frees the state and returns -2, and a failed allocation returns -4.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "1.2.2",
+          "detail": "Only the first byte is compared, and a mismatch returns 0xfffffffa before any allocation."
+        },
+        {
+          "kind": "call",
+          "at": "1.2.2",
+          "detail": "Installs 0x007348f0 and 0x00734910 when the stream allocators are null, matching inflateInit2_."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00732a70",
+      "size": 556,
+      "name": "zlib_deflateInit2_122",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Rejects a version that does not start with 1 or a stream size other than 0x38 with -6, and otherwise builds a deflate state for method 8 and returns the 0x00732dc0 result; a bad level, window, memLevel, or strategy returns -2, and a failed allocation stores insufficient memory, calls 0x00733650, and returns -4.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "insufficient memory",
+          "detail": "Stored on the stream message when a state buffer allocation fails."
+        },
+        {
+          "kind": "call",
+          "at": "insufficient memory",
+          "detail": "Requires method 8, windowBits 8..15, memLevel 1..9, level -1..9, and strategy 0..3 before allocating 0x16b8 bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007376e0",
+      "size": 371,
+      "name": "BZ2_bzDecompress",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Advances one bzip2 decompress step through BZ2_decompress and returns its status, or -2 for a null or mismatched stream and -1 when the state is already 1; after a combined-CRC compare, equal values return 4 and unequal values return -4.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": " {0x%x, 0x%x}",
+          "detail": "Printed through 0x0073f3fa when verbosity is above 2 around the stored and computed CRC values."
+        },
+        {
+          "kind": "call",
+          "at": " {0x%x, 0x%x}",
+          "detail": "A BZ2_decompress status of 4 returns 4 only when the two combined CRC dwords match, otherwise -4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00738f30",
+      "size": 6,
+      "name": "BZ2_bzlibVersion",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the bzip2 version string 1.0.2, 30-Dec-2001 and has no failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "1.0.2, 30-Dec-2001",
+          "detail": "The function returns this literal and nothing else."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007401ba",
+      "size": 184,
+      "name": "crt_stat_mode_exe_cmd_bat_com",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds a CRT stat mode from the DOS attribute, using a directory mode for a root, a directory attribute, or an empty name and a regular-file mode otherwise, then ORs the execute bit when the extension compares equal to .exe, .cmd, .bat, or .com and returns the owner bits copied into group and other.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".exe",
+          "detail": "Compared with the extension and sets bit 0x40 on a match."
+        },
+        {
+          "kind": "string",
+          "at": ".cmd",
+          "detail": "Compared with the extension and sets bit 0x40 on a match."
+        },
+        {
+          "kind": "string",
+          "at": ".bat",
+          "detail": "Compared with the extension and sets bit 0x40 on a match."
+        },
+        {
+          "kind": "string",
+          "at": ".com",
+          "detail": "Compared with the extension and sets bit 0x40 on a match."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007405bd",
+      "size": 174,
+      "name": "crt_asin",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the arcsine of the x87 argument as atan2(x, sqrt(1-x*x)) when the magnitude is below 1, returns plus or minus pi/2 at exactly 1, and on a domain error returns the result of __startOneArgErrorHandling under the asin name; a non-default control word is adjusted through 0x00744b15 first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "asin",
+          "detail": "Names the one-argument domain-error path taken when the magnitude is above 1 or the value is a NaN."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074177d",
+      "size": 157,
+      "name": "crt_sqrt",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the square root for a non-negative argument, returns a signed zero for a zero argument, and on a negative or invalid operand returns the result of __startOneArgErrorHandling under the sqrt name; a non-default control word is adjusted through 0x00744b15 first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "sqrt",
+          "detail": "Names the one-argument domain-error path taken for a negative or invalid operand."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074183d",
+      "size": 174,
+      "name": "crt_acos",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the arccosine as atan2(sqrt((1-x)*(1+x)), x) when the magnitude is below 1, returns 0 or pi at exactly 1, and on a domain error returns the result of __startOneArgErrorHandling under the acos name; a non-default control word is adjusted through 0x00744b15 first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "acos",
+          "detail": "Names the one-argument domain-error path taken when the magnitude is above 1 or the value is a NaN."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00748590",
+      "size": 37,
+      "name": "delayload_kernel32_CreateFileW",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves CreateFileW from kernel32.dll through 0x00415c44 into the slot at 0x00882460 and jumps to that pointer; the body has no separate failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CreateFileW",
+          "detail": "Export name passed with kernel32.dll to the delay-load resolver."
+        },
+        {
+          "kind": "string",
+          "at": "kernel32.dll",
+          "detail": "Module passed to 0x00415c44 before the indirect jump."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007485bb",
+      "size": 37,
+      "name": "delayload_kernel32_GetFileAttributesW",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves GetFileAttributesW from kernel32.dll through 0x00415c44 into the slot at 0x0088248c and jumps to that pointer; the body has no separate failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GetFileAttributesW",
+          "detail": "Export name passed with kernel32.dll to the delay-load resolver."
+        },
+        {
+          "kind": "string",
+          "at": "kernel32.dll",
+          "detail": "Module passed to 0x00415c44 before the indirect jump."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

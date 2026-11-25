@@ -1,0 +1,256 @@
+{
+  "batch": "rem-030",
+  "functions": [
+    {
+      "addr": "0x0045e9f0",
+      "size": 491,
+      "name": "SHEATHSOUNDHASH_SetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Relinks live SHEATHSOUNDHASH chains, grows through TSExplicitList_SHEATHSOUNDHASH_Grow or clears excess buckets through SHEATHSOUNDHASH_ClearBucket, stores the new count at +0x18 and count-1 at +0x24, retags each bucket through SHEATHSOUNDHASH_NodeAtOffsetOrSentinel, and returns after SHEATHSOUNDHASH_UnlinkAllThenHead with no failure return.",
+      "evidence": [{"kind": "callee", "at": "0x0045e9f0", "detail": "TSExplicitList_SHEATHSOUNDHASH_Grow runs only when +0x18 is below the argument; SHEATHSOUNDHASH_ClearBucket runs on the shrink path; +0x18 and +0x24 are stored before SHEATHSOUNDHASH_UnlinkAllThenHead."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045ee10",
+      "size": 483,
+      "name": "UISOUNDLOOKUP_RehashIfChainOver13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the bucket mask at +0x24 is at least 0x1fff or the walked chain never pushes +0x10 above 13; otherwise doubles the bucket count through TSExplicitList_UISOUNDLOOKUP_SetCount, stores mask-1 at +0x24, relinks through Type2_string_RelinkNodeBeforeOrAfter, and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x0045ee10", "detail": "+0x10 is decremented by 3 then incremented per live node; crossing 13 clears it, calls TSExplicitList_UISOUNDLOOKUP_SetCount with twice the old count, and stores the new mask at +0x24 before return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045f040",
+      "size": 491,
+      "name": "FileNameBufferIndex_STRINGENTRY_SetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Relinks live STRINGENTRY chains, grows through TSExplicitList_FileNameBufferIndex_STRINGENTRY_Grow or clears excess buckets through FileNameBufferIndex_STRINGENTRY_ClearBucket, stores the new count at +0x18 and count-1 at +0x24, retags buckets through FileNameBufferIndex_STRINGENTRY_NodeFromOffset, and returns after FileNameBufferIndex_STRINGENTRY_UnlinkAllThenHead with no failure return.",
+      "evidence": [{"kind": "callee", "at": "0x0045f040", "detail": "Grow runs only when +0x18 is below the argument; ClearBucket runs on the shrink path; +0x18 and +0x24 are stored before UnlinkAllThenHead."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00460370",
+      "size": 55,
+      "name": "FmodSound_ClearB06cc0StopThrice",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x0041fd80, stores 0 into DAT_00b06cc0, then calls FmodSound_StopFreelistIfNonzero three times and returns with no failure path of its own.",
+      "evidence": [{"kind": "store", "at": "0x00460370", "detail": "DAT_00b06cc0 is stored as 0 between 0x0041fd80 and three FmodSound_StopFreelistIfNonzero calls."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00461a20",
+      "size": 55,
+      "name": "FmodSound_StopFreelistZero32AtB07bd8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls 0x0041fd80, then for 32 slots at stride 0xe10 from DAT_00b07bd8 calls FmodSound_StopFreelistIfNonzero and stores 0 into that slot, returning when the offset reaches 0x1c200 with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x00461a20", "detail": "Each FmodSound_StopFreelistIfNonzero is followed by a zero store at DAT_00b07bd8 plus a 0xe10 stride while the offset stays below 0x1c200."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00462de0",
+      "size": 42,
+      "name": "FmodSound_NegateFadeStopClearB2326c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores -1 into DAT_008364e0, calls FmodSound_FadeOrStopLiveTimes4, stores 0 into DAT_00b2326c, calls 0x0041fd80, and returns with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x00462de0", "detail": "DAT_008364e0 is stored as 0xffffffff before FmodSound_FadeOrStopLiveTimes4, and DAT_00b2326c is stored as 0 before 0x0041fd80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00463570",
+      "size": 218,
+      "name": "CObjectHeap_TakeSlot0xc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the live block count equals the full-block count it grows through CObjectHeap::Grow0xc and inits the new 0xc record through CObjectHeap_AllocIndexSlab, otherwise it picks the block with the largest used count below capacity, then CObjectHeap_PopFreeSlot writes the slot and a zero pop returns 0; a full block increments +0x18 and success returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00463570", "detail": "CObjectHeap::Grow0xc and CObjectHeap_AllocIndexSlab run only on the full path; CObjectHeap_PopFreeSlot returning 0 returns 0, and a block whose used field equals +0x14 increments +0x18 before return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00463760",
+      "size": 87,
+      "name": "CObjectHeap_AllocIndexSlab",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates (stride+4)*count bytes through 0x006462e0 with flag 0x2000000, stores that base and the index array just past the object bytes, fills identity indices, stores 0 at field +8, and returns whether the base is nonzero.",
+      "evidence": [{"kind": "callee", "at": "0x00463760", "detail": "0x006462e0 is the only callee and its pointer is stored at +0; the following index fill and +8 zero still run, and the return is that pointer compared with 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004637c0",
+      "size": 89,
+      "name": "CObjectHeap_PopFreeSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the used count is already at the capacity argument; if the base is null it inits through CObjectHeap_AllocIndexSlab, then stores the next free index to the out pointer, increments the used count, optionally stores index*stride+base, and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x004637c0", "detail": "A used count at or above the capacity returns 0 before any store; otherwise the index at the used slot is written out and the used field is incremented before return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00463a60",
+      "size": 147,
+      "name": "CObjectHeapList_LockedAllocOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the out pointer is null or the heap index is not below DAT_00b232a8; otherwise it locks, CObjectHeap_TakeSlot0xc fills the id, a zero take leaves the lock and returns 0, and success stores the id and returns 1 after LeaveCriticalSection.",
+      "evidence": [{"kind": "callee", "at": "0x00463a60", "detail": "SErr_SetCachedError(0x57) is the failure path outside the lock; CObjectHeap_TakeSlot0xc returning 0 returns 0 after LeaveCriticalSection, and a live take stores the id before return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00463c30",
+      "size": 201,
+      "name": "CObjectHeapList_LogUsageUnderLock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters the heap lock, logs the DAT_00b232a8 heap count, and for each 0x6c record adds CObjectHeapList_SumStrideCField8 times the object stride into a byte total and the block fields into an object-byte total, logs those totals, leaves the lock, and returns with no failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00463c30", "detail": "Import_EnterCriticalSection wraps the walk; CObjectHeapList_SumStrideCField8 supplies the per-heap used count that is multiplied into the two running totals before Import_LeaveCriticalSection_3."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046ac90",
+      "size": 77,
+      "name": "CharSelect_ShutdownGlueDisplay",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 at DAT_00b41d94, clears the device through CGxDevice_ClearSevenIfFlagB414ec, releases the selection display and dictionary buffers, calls the vfunc at +4 on DAT_00b41d84 and stores null, then CharSelect_NilScriptGlobalBands and ClientServices_ClearConnIndexedSlots run and it returns with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0046ac90", "detail": "DAT_00b41d94 is stored as 1 first and DAT_00b41d84 is stored as 0 after its +4 call; CharacterSelectionDisplay_ReleaseAll and CharSelect_NilScriptGlobalBands follow before ClientServices_ClearConnIndexedSlots."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046ace0",
+      "size": 35,
+      "name": "CharSelect_NilScriptGlobalBands",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Nils script globals through FrameScript_SetGlobalNilByName_Stride8Until30, 0x007063d0, FrameScript_NilGlobalsUntil1E0, CharSelect_NilScriptFns, FrameScript_SetGlobalNilByName_Stride8UntilC0, FrameScript_NilGlobalsUntil50, and FrameScript_NilGlobalsUntil20, then returns with no store or failure path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x0046ace0", "detail": "Seven nil-global callees run in order, including CharSelect_NilScriptFns, and the function returns without a local store."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046b720",
+      "size": 136,
+      "name": "GlueLogin_StepB41da0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches on DAT_00b41da0: 0 invokes the net connection callback, 1 wakes the logon object and stores 0, 2 and 3 log status 2 then CharList_ReleaseThenSelect, 4 through 6 and 8 log status 2 and store 0, 9 stores 0 then CHAR_LIST_RETRIEVING, and 10 or 11 returns immediately unless DAT_00b421c0 is set, in which case SurveyDownload_DeleteAndResetState runs and the state is stored as 0.",
+      "evidence": [{"kind": "store", "at": "0x0046b720", "detail": "Cases 1, 4-6, 8, 9, and the survey path store 0 to DAT_00b41da0; case 9 calls CHAR_LIST_RETRIEVING and cases 10 and 11 return before that store when DAT_00b421c0 is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046c6f0",
+      "size": 27,
+      "name": "GlueXML_LogLineFlag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the format and trailing arguments to 0x0044cb90 with a fixed second argument of 1 and returns; 0x0044cb90 formats the line, and this function has no failure path of its own.",
+      "evidence": [{"kind": "wiki", "at": "re7-ui.md", "detail": "re7-ui.md says 0x0046c6f0 is called with the error string when opening Logs\\GlueXML.log returns zero; the body passes that text to 0x0044cb90 with literal 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472580",
+      "size": 102,
+      "name": "CharList_ReleaseThenSelect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Releases each of the DAT_00b42140 character components through CharComponent_Release114ThenClear110, stores 0 there, releases both M2 scene nodes, CharSelect_ClampBuildSignal8 rebuilds the selection, 0x0076cec0(0) runs only when DAT_00b42174 is nonzero, and FrameScript_SignalEvent always runs before return.",
+      "evidence": [{"kind": "store", "at": "0x00472580", "detail": "DAT_00b42140 is stored as 0 after the release loop; CharSelect_ClampBuildSignal8 follows the two M2Scene releases, and a zero DAT_00b42174 skips only 0x0076cec0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472740",
+      "size": 53,
+      "name": "CharSelect_ClampBuildSignal8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument into DAT_0083856c when it is in range of DAT_00b42140 and otherwise stores 0, CharSelect_BuildSelectedSlot rebuilds that slot, and FrameScript_SignalEventArgs(8, the %d format, index+1) runs before return with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x00472740", "detail": "DAT_0083856c is forced to 0 when it is negative or not below DAT_00b42140; CharSelect_BuildSelectedSlot then runs and FrameScript_SignalEventArgs receives 8 and that index plus 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472780",
+      "size": 100,
+      "name": "CharSelect_LinkM2FromC0d760",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without a store when 0x00712cb0 is 0, the index is outside DAT_00c0d764, or the DAT_00c0d760 row is null; otherwise CSimpleModel_EnsureM2Scene and M2Scene_CreateModel build the model, and a nonzero model is linked through M2Model_LinkAt1ccAndIncRef and released through M2Model_Release.",
+      "evidence": [{"kind": "callee", "at": "0x00472780", "detail": "A zero from 0x00712cb0 or a null DAT_00c0d760 row returns before M2Scene_CreateModel; only a nonzero create result calls M2Model_LinkAt1ccAndIncRef and M2Model_Release."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004727f0",
+      "size": 351,
+      "name": "CharSelect_ApplyGhostColors",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately unless DAT_00c0d750 is above 0x3dc and the record at +0xf74 is nonzero; it then calls CharSelect_LinkM2FromC0d760 nine times with slot ids 0x14, 0x22, 0x13, 0x15, 0x16, 0x11, 0x17, 0x18, and 0x19, and for four channels a tag of 1 stores a color through Unit_C_StoreVisualColor184 while a tag of 14 clamps the float to 0 or 1 and stores it through Unit_C_StoreModelField180.",
+      "evidence": [{"kind": "callee", "at": "0x004727f0", "detail": "The nine CharSelect_LinkM2FromC0d760 calls precede the four-channel loop; tag 1 selects Unit_C_StoreVisualColor184 and tag 14 selects Unit_C_StoreModelField180."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472950",
+      "size": 1855,
+      "name": "CharSelect_BuildSelectedSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when DAT_0083856c is outside DAT_00b42140 or Table_c0dee0_DerefWordIndex yields no race record; otherwise it stores a CharComponent_AllocInitBands result at slot +0x110, CharComponent_LoadFromRecord and the item loaders fill equipment, flag 0x2000 selects CharSelect_ApplyGhostColors, a second model may be stored at +0x114, and the scene link plus 0x00710450(1,1) run before return.",
+      "evidence": [{"kind": "callee", "at": "0x00472950", "detail": "A zero Table_c0dee0_DerefWordIndex or a zero record+8 returns before CharComponent_AllocInitBands; flag 0x2000 at slot +0xfc selects CharSelect_ApplyGhostColors, and byte +0x118 is stored as 0 before the scene link."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00473df0",
+      "size": 50,
+      "name": "Survey_SendOpcode4IfFlags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without a call when DAT_00b421f0 or DAT_00b421f4 is zero; otherwise it logs the survey-result text through 0x004420b0 and ClientServices_SendOpcode4BlobIf194 sends the blob, with no further failure path in this function.",
+      "evidence": [{"kind": "callee", "at": "0x00473df0", "detail": "Both DAT_00b421f0 and DAT_00b421f4 must be nonzero before 0x004420b0 and ClientServices_SendOpcode4BlobIf194; either zero returns immediately."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00475fb0",
+      "size": 79,
+      "name": "CharComponent_AllocInitBands",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates through CObjectHeapList_LockedAllocOrError57 and returns 0 when that fails; when the pool byte at DAT_00b42720+4 is clear and the object is nonzero, BandTable100_InitZeroBlocks runs, the extra out value is stored at object +0x14, and the object is returned.",
+      "evidence": [{"kind": "callee", "at": "0x00475fb0", "detail": "CObjectHeapList_LockedAllocOrError57 returning 0 returns 0; BandTable100_InitZeroBlocks runs only when the pool byte at +4 is 0 and the object is nonzero, then +0x14 is stored."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00476b90",
+      "size": 273,
+      "name": "CharComponent_LoadFromRecord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Releases a model at +0x38 through M2Model_Release when set, copies 0x5b dwords to +0x18, zeros the geoset and texture blocks, and returns 0 when the race id is out of range or B4231c_IndexInBounds is 0; otherwise it sets the three flag bytes, CharComponent_LoadPathReplaceTexSlot8 runs when byte +0x3c is set, the three geoset loaders run, and it returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00476b90", "detail": "B4231c_IndexInBounds returning 0 returns 0 after the copy; a nonzero result stores bytes +8, +10, and +0xc, then calls CharComponent_LoadPathReplaceTexSlot8 only when +0x3c is set, and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00476eb0",
+      "size": 128,
+      "name": "CharComponent_WalkGeoset188",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks five rows of seven pointers at +0x188 and, for each nonzero pointer, calls 0x0047b150 with the argument and returns 0 if that call returns 0; after the walk it stores 0 at byte +9 and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00476eb0", "detail": "0x0047b150 is called only for nonzero slots at +0x188 and a zero result returns 0; completing the 5 by 7 walk stores 0 at +9 and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00476f30",
+      "size": 315,
+      "name": "ItemTextureComponents_Sync228",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks ten rows of seven item-texture slots from +0x228 and +0x248, fills an empty slot from a live id through ItemTextureComponents_FormatSexBlp, calls 0x0047b150 with 0 when the argument is null and with 1 otherwise, returns 0 if that call returns 0, and returns 1 after the last row.",
+      "evidence": [{"kind": "callee", "at": "0x00476f30", "detail": "ItemTextureComponents_FormatSexBlp stores into +0x228 only when the id is set and the slot is empty; 0x0047b150 receives 0 or 1 from the nullness of the argument and a zero result returns 0."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

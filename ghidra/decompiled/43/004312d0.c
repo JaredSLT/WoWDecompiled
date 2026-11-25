@@ -1,0 +1,10 @@
+
+undefined4 * __thiscall
+OsGuiWnd_CtorClass0_V801870(undefined4 *param_1,undefined4 param_2,undefined4 param_3,undefined4 param_4)
+
+{
+  OsGui_CtorStoreParentAttach(param_2,0,param_3,param_4);
+  *param_1 = &PTR_FUN_00801870;
+  return param_1;
+}
+

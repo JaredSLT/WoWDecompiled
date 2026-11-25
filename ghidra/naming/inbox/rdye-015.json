@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-015",
+  "functions": [
+    {
+      "addr": "0x0059a7b0",
+      "size": 134,
+      "name": "CGxDeviceD3d_ShowCursorIfInClient",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Field2880_StoreDword stores param_2, then if +0x2884 and +0xf2c are set and the cursor is inside the client rect the vtbl+0x30 call uses that dword, otherwise it returns without the call.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0059a7b0",
+          "detail": "Field2880_StoreDword(param_2); GetCursorPos, ScreenToClient, GetClientRect; vtbl+0x30(obj+0x38a8, dword+0x2880) only when the point is inside the rect"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ada0",
+      "size": 52,
+      "name": "CGxDeviceD3d_ReleaseQueryChain2860",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the +0x2860 list while the low bit is clear, CGxDeviceD3d_ReleaseComPtr releases each node, and it returns when the next link at +0xc is null or odd.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059ada0",
+          "detail": "CGxDeviceD3d_ReleaseComPtr(uVar1) then uVar1 = *(uVar1+0xc); stop if (link & 1) or link == 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ade0",
+      "size": 36,
+      "name": "CGxDeviceD3d_CreateQueryThenEnsure",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxDevice::CreateQuery builds the query record and CGxDeviceD3d_CreateQueryIfAbsent then ensures *param; it returns void with no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059ade0",
+          "detail": "CGxDevice::CreateQuery(param_1, param_2) then CGxDeviceD3d_CreateQueryIfAbsent(*param_1)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ae10",
+      "size": 32,
+      "name": "CGxDeviceD3d_ReleaseThenUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxDeviceD3d_ReleaseComPtr releases *param and GxResourcePtr_UnlinkDelete unlinks the record; it returns void with no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059ae10",
+          "detail": "CGxDeviceD3d_ReleaseComPtr(*param_1); GxResourcePtr_UnlinkDelete(param_1)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ae30",
+      "size": 67,
+      "name": "CGxDeviceD3d_IssueEndUnlessArmed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when +0xf2c is 0 or the query is null; otherwise CGxDeviceD3d_CreateQueryIfAbsent runs and vtbl+0x18 Issue(2) is skipped if slot 1 is set, and the return is 1 only when that HRESULT is 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0059ae30",
+          "detail": "return 0 if +0xf2c==0; CreateQueryIfAbsent; if query and slot1==0 call vtbl+0x18(query,2); return (uint)(hr==0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059aec0",
+      "size": 99,
+      "name": "CGxDeviceD3d_QueryDataSizeOrPoll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 if +0xf2c is 0, the query is null, or the mode is not 0; CGxDeviceD3d_CreateQueryIfAbsent runs, mode 0 stores vtbl+0x14 GetDataSize and returns 1, and mode 1 stores a null GetData success flag then returns 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0059aec0",
+          "detail": "CreateQueryIfAbsent; mode 0 stores vtbl+0x14() and returns 1; mode 1 stores (vtbl+0x1c(query,0,0,0)==0) and returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059b890",
+      "size": 126,
+      "name": "CGxDevice_RestoreViewportAroundSlot6c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns if bit 0x40 at +0x269c is clear; otherwise CGxDevice_ReadViewportFloats saves six floats, CGxDevice_StoreViewportIfChanged sets a unit viewport, vtbl+0x6c draws param_2, and the saved viewport is stored back.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059b890",
+          "detail": "if (*(byte*)(param_1+0x269c)&0x40): ReadViewportFloats, StoreViewportIfChanged(0,1,0,1,0,1), vtbl+0x6c(param_2), StoreViewportIfChanged(saved)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059c100",
+      "size": 1213,
+      "name": "CGxDeviceOpenGl_ApplyClientArrays",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If color bit 0x10 differs it calls glColor4fv; for each dirty client-array bit CGxDeviceOpenGl_ApplyCachedState disables the slot or enables it after glVertexPointer, glNormalPointer, glColorPointer, or glTexCoordPointer, then it stores 0 into +0x27dc and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0059c100",
+          "detail": "glColor4fv on unpacked +0x2824 color; ApplyCachedState per bit 0..12; store 0 at +0x27dc"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059c610",
+      "size": 185,
+      "name": "CGxDeviceOpenGl_ResolveIndexPointer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when +0x27f0 is 0; otherwise CGxDeviceOpenGl_ApplyCachedState binds a buffer object when one exists, the resolved index pointer is stored at +0x3a4c, and +0x27f0 is cleared.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0059c610",
+          "detail": "early return if +0x27f0==0; ApplyCachedState(0x4d, buffer, 0) when a buffer object exists; store pointer at +0x3a4c and 0 at +0x27f0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059c730",
+      "size": 232,
+      "name": "CGxDeviceOpenGl_ApplyViewportDepthScissor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxDevice_ReturnPtr1ec and four TheTruncateItCalls calls form the rect, glViewport, glDepthRange from +0xf48 and +0xf4c, and glScissor apply it, then 0 is stored at +0xf34 and it returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0059c730",
+          "detail": "glViewport and glScissor from truncated rect; glDepthRange(+0xf48,+0xf4c); store 0 at +0xf34"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059d0a0",
+      "size": 53,
+      "name": "CGxDeviceOpenGl_SetStageCachedValue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the stage is not below +0x23c; otherwise CGxDeviceOpenGl_ApplyCachedState selects the stage and a second ApplyCachedState stores param_3 in slot stage+0x2b.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059d0a0",
+          "detail": "if stage < +0x23c: ApplyCachedState(2, stage, 0); ApplyCachedState(stage+0x2b, param_3, 0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059d0e0",
+      "size": 58,
+      "name": "CGxDeviceOpenGl_SetTexLodBias",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the stage is not below +0x23c or DAT_00c0f294 is 0; otherwise CGxDeviceOpenGl_ApplyCachedState selects the stage and glTexEnvf sets the lod bias from param_3.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0059d0e0",
+          "detail": "if stage < +0x23c and DAT_00c0f294: ApplyCachedState(2, stage, 0); glTexEnvf(0x8500, 0x8501, param_3)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059d120",
+      "size": 529,
+      "name": "CGxDeviceOpenGl_ApplyTexGenMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the stage is not below +0x23c; CGxDeviceOpenGl_ApplyCachedState writes the texgen enums for the mode, mode 2 is changed by Mat4_CopyNegateThirdColumn and a transpose, and every other mode calls GxMatrixRecord_WriteIdentityIfClear.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059d120",
+          "detail": "ApplyCachedState texgen slots; mode 2 uses GxMatrixRecord_MarkDirtyReturnSlot and Mat4_CopyNegateThirdColumn then swaps rows; else GxMatrixRecord_WriteIdentityIfClear"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059e130",
+      "size": 86,
+      "name": "CGxDeviceOpenGl_ApplyNvRgbAlphaConsts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxDeviceOpenGl_ApplyNvCombiner applies GL_RGB then GL_ALPHA, and if param_3 is nonzero the two constant-color calls write +0x90 and +0xa0, otherwise it returns after the combiner pair.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059e130",
+          "detail": "ApplyNvCombiner(param_2, 0x1907); ApplyNvCombiner(param_2, 0x1906); if param_3: DAT_00c0f3b8 constants 0x852a and 0x852b"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059e2e0",
+      "size": 43,
+      "name": "CGxDeviceOpenGl_ApplyFourNvTexStages",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For stages 0 through 3, CGxDeviceOpenGl_ApplyCachedState selects the unit and NvTexShader_ApplyStageCullAndPrev changes that stage, then it returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059e2e0",
+          "detail": "loop uVar1 < 4: ApplyCachedState(2, uVar1, 0); NvTexShader_ApplyStageCullAndPrev(uVar1)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059e480",
+      "size": 175,
+      "name": "CGxDeviceOpenGl_BindOrClearArbProgram",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null shader clears slot 0x48 or 0x49 through CGxDeviceOpenGl_ApplyCachedState and returns; otherwise GfxShader_UploadArbProgramStore2c fills a missing id and the bind plus ApplyCachedState records fragment or vertex program use.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059e480",
+          "detail": "null shader: ApplyCachedState(0x48 or 0x49, 0, 0); else UploadArbProgramStore2c if +0x20==0, bind 0x8620, ApplyCachedState(..., 1, 0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059eb30",
+      "size": 125,
+      "name": "CGxDeviceOpenGl_IndexRewriteLoadArb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ColonIndex_find_or_insert records the nodes; when the kind is 0, CGxDeviceOpenGl::RewriteArbParamC rewrites each live shader, and a count of 1 then calls GfxShader_UploadArbProgramStore2c or CGxDeviceOpenGl::LoadArbFp1, else it returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059eb30",
+          "detail": "ColonIndex_find_or_insert; kind 0 and +0x2c: RewriteArbParamC; count 1 kind 0 UploadArbProgramStore2c, kind 1 LoadArbFp1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ebb0",
+      "size": 65,
+      "name": "GfxShader_ReleaseGlByKind24",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Kind 0 calls GfxShader_ReleaseKind0ByGlMode2d0 and kind 1 calls GfxShader_ReleaseKind1IfSlot2d4Is10, then both call Ref1c_UnlinkListsAndNullOnZero; any other kind only unlinks and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059ebb0",
+          "detail": "kind 0 ReleaseKind0ByGlMode2d0; kind 1 ReleaseKind1IfSlot2d4Is10 then Unlink; else Unlink"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ece0",
+      "size": 242,
+      "name": "CGxDeviceOpenGl_UploadShaderConsts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when the API id at +0x2d4 is outside 5..8 and not 10; otherwise a combiner call, glTexEnvfv after CGxDeviceOpenGl_ApplyCachedState for mode 4, or DAT_00c0f394 writes the constants and returns.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0059ece0",
+          "detail": "api 5..8 mode 0 combiner constants, mode 4 ApplyCachedState(2, unit, 0) then glTexEnvfv(0x86de, 0x86e1); api 10 loops DAT_00c0f394"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0090",
+      "size": 167,
+      "name": "CGxDeviceOpenGl_LoadNegatedModelview",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Mat4_CopyNegateThirdColumn fills a local identity from param, CGxDeviceOpenGl_ApplyCachedState selects GL_MODELVIEW, glLoadMatrixf loads that matrix, and it returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a0090",
+          "detail": "identity locals; Mat4_CopyNegateThirdColumn(param, &local); ApplyCachedState(0x4a, 0x1700, 0); glLoadMatrixf(&local)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0180",
+      "size": 37,
+      "name": "CGxDevice_CopyFourFromPtr1ec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxDevice_ReturnPtr1ec supplies the source and its four dwords are stored into the output pointer, then the function returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005a0180",
+          "detail": "puVar1 = CGxDevice_ReturnPtr1ec(); store puVar1[0..3] into param_1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0370",
+      "size": 86,
+      "name": "GfxShader_IndexCreateD3dByKind",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ColonIndex_find_or_insert inserts the record; if the create flag is 1 and slot +0x20 is 0, kind 0 calls GfxShader_CreateKind0ViaVtbl16c and kind 1 calls GfxShader_CreateKind1ViaVtbl1a8, otherwise it returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a0370",
+          "detail": "ColonIndex_find_or_insert; if param_4==1 and +0x20==0: kind 0 CreateKind0ViaVtbl16c, kind 1 CreateKind1ViaVtbl1a8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a03d0",
+      "size": 65,
+      "name": "GfxShader_ReleaseD3dComByKind",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Kind 0 calls GfxShader_ReleaseKind0ComObject and kind 1 calls GfxShader_ReleaseKind1ComObject, then both call Ref1c_UnlinkListsAndNullOnZero; any other kind only unlinks and returns.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a03d0",
+          "detail": "kind 0 ReleaseKind0ComObject; kind 1 ReleaseKind1ComObject then Unlink; else Unlink"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0570",
+      "size": 92,
+      "name": "CGxDeviceD3d_SetPixelShaderOrNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null or inactive shader calls vtbl+0x1ac with 0 and returns; otherwise GfxShader_CreateKind1ViaVtbl1a8 fills a missing object, vtbl+0x1ac binds +0x20, and Flag30_CallSlot8TwiceThenClear marks it.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a0570",
+          "detail": "if shader and +0x2c: CreateKind1ViaVtbl1a8 if +0x20==0, vtbl+0x1ac(device, +0x20), Flag30_CallSlot8TwiceThenClear(shader, 1); else vtbl+0x1ac(device, 0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a05d0",
+      "size": 92,
+      "name": "CGxDeviceD3d_SetVertexShaderOrNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null or inactive shader calls vtbl+0x170 with 0 and returns; otherwise GfxShader_CreateKind0ViaVtbl16c fills a missing object, vtbl+0x170 binds +0x20, and Flag30_CallSlot8TwiceThenClear marks it.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a05d0",
+          "detail": "if shader and +0x2c: CreateKind0ViaVtbl16c if +0x20==0, vtbl+0x170(device, +0x20), Flag30_CallSlot8TwiceThenClear(shader, 1); else vtbl+0x170(device, 0)"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

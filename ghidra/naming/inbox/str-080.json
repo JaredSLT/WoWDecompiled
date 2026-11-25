@@ -1,0 +1,256 @@
+{
+  "batch": "str-080",
+  "functions": [
+    {
+      "addr": "0x004e0800",
+      "size": 40,
+      "name": "Quest_RejectInvalidObject",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the flag is zero, ConsoleClient_WriteLine reports Invalid object in quest and returns; otherwise FUN_00703e50 runs the indexed global-string event and returns.",
+      "evidence": [{"kind": "string", "at": "Invalid object in quest", "detail": "The zero-flag path calls ConsoleClient_WriteLine and the other path calls FUN_00703e50."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1580",
+      "size": 111,
+      "name": "QuestLog_FormatEntryOrInvalid",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the flag is zero, ConsoleClient_WriteLine reports Invalid quest log entry and returns; otherwise FUN_00562a40 looks up the quest and Player_C_FormatIndexedMessage formats message 0x8b from the record at plus 0x9c, skipping the format when the lookup is null.",
+      "evidence": [{"kind": "string", "at": "Invalid quest log entry", "detail": "The zero-flag path prints that string; a non-null FUN_00562a40 result is passed to Player_C_FormatIndexedMessage as 0x8b."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e48b0",
+      "size": 125,
+      "name": "GetPlayerBuffTimeLeft_PushByte",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If FUN_006f34d0 reports no argument it prints Usage: GetPlayerBuffTimeLeft(buffIndex) through FUN_006f4940 and returns 0; otherwise it truncates the index, and FUN_006f3810 pushes the byte at the FUN_004e4430 slot plus 9, or 1.0 when that slot is null, then returns 1.",
+      "evidence": [{"kind": "string", "at": "Usage: GetPlayerBuffTimeLeft(buffIndex)", "detail": "Missing-argument path prints that usage; the success path pushes *(byte*)(slot+9) or the constant 1.0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4930",
+      "size": 110,
+      "name": "GetPlayerBuffTimeLeft",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If FUN_006f34d0 reports no argument it prints Usage: GetPlayerBuffTimeLeft(buffIndex) through FUN_006f4940 and returns 0; otherwise it truncates the index, FUN_004e4450 returns the remaining tick delta, FUN_006f3810 pushes that delta times the scale at 0x00801608, and the function returns 1.",
+      "evidence": [{"kind": "string", "at": "Usage: GetPlayerBuffTimeLeft(buffIndex)", "detail": "The only failure path prints that usage; the success path pushes the FUN_004e4450 expire delta scaled by 0x00801608."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e6a50",
+      "size": 530,
+      "name": "ActionBar_ResolveSlotIcon",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "For a slot below 0x78, returns the attack icon from ActionBarFrame_AttackIcon, a non-empty ActionBar_EquippedItemIconPath, a %s%s%s path, the active or base spell icon from ActionBarFrame_SpellActiveIcon, or the FUN_004f0fd0 icon buffer, and returns null when the slot is out of range or no icon is found.",
+      "evidence": [{"kind": "string", "at": "%s%s%s", "detail": "The 0x80000000 slot type formats that pattern into the icon buffer; other types return ActionBarFrame_AttackIcon, ActionBar_EquippedItemIconPath, or a spell-icon path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e86f0",
+      "size": 282,
+      "name": "Loot_PublishMethodAndThreshold",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "On a method change, Player_C_FormatIndexedMessage emits 0xe6 through 0xea; a new master looter under method 2 is named through FUN_0055f080 and message 0xec; a new threshold formats ITEM_QUALITY%d_DESC and emits 0xeb; then FUN_00703e50 fires the event, and an unknown method skips the method message.",
+      "evidence": [{"kind": "string", "at": "ITEM_QUALITY%d_DESC", "detail": "A changed quality index is formatted with that global and passed to Player_C_FormatIndexedMessage as 0xeb."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8d50",
+      "size": 103,
+      "name": "DungeonDifficulty_Announce",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the difficulty byte already matches the stored value it returns without a message; otherwise it formats DUNGEON_DIFFICULTY%d, and if FUN_00703bf0 finds that global, Player_C_FormatIndexedMessage emits 0x1c9, then stores the new byte.",
+      "evidence": [{"kind": "string", "at": "DUNGEON_DIFFICULTY%d", "detail": "FUN_0064a7f0 formats that global from the difficulty plus one, and a non-null FUN_00703bf0 result is message 0x1c9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e91b0",
+      "size": 207,
+      "name": "GetLootMethod",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Pushes the loot-method token for the stored method, then if a master-looter guid is set returns 2 after FUN_006f3810 pushes 0 when TheActivePlayerGetter matches or the party index plus one from FUN_004e81a0, and otherwise FUN_006f37f0 pushes nil and it still returns 2.",
+      "evidence": [{"kind": "string", "at": "freeforall", "detail": "The function also contains roundrobin, master, group, needbeforegreed, and ERROR!, and returns the method plus the master-looter party slot."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ea6c0",
+      "size": 25,
+      "name": "POIINFO_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the global POIINFO pointer is non-null, FUN_00646430 frees it with the POIINFO RTTI and 0xfffffffe and returns; a null pointer returns without freeing.",
+      "evidence": [{"kind": "string", "at": ".?AUPOIINFO@@", "detail": "FUN_00646430 is called with that type string and 0xfffffffe on DAT_00bc8180."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ea940",
+      "size": 25,
+      "name": "POIDIRECTIONDATA_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the global POIDIRECTIONDATA pointer is non-null, FUN_00646430 frees it with that RTTI and 0xfffffffe and returns; a null pointer returns without freeing.",
+      "evidence": [{"kind": "string", "at": ".?AUPOIDIRECTIONDATA@@", "detail": "FUN_00646430 is called with that type string and 0xfffffffe on DAT_00bc81a4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ea9b0",
+      "size": 47,
+      "name": "OBJINFO_FreeFiveGlobals",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks five OBJINFO pointers backward from DAT_00bc8308 and FUN_00646430 frees each non-null one with the OBJINFO RTTI and 0xfffffffe, then returns; a null slot is skipped.",
+      "evidence": [{"kind": "string", "at": ".?AUOBJINFO@@", "detail": "A five-iteration loop frees each non-null pointer with that type string and 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ee4a0",
+      "size": 411,
+      "name": "Minimap_SetMaskTexture",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the framescript this, loads the file argument through FUN_0058a980 and FUN_00449d90 into the mask texture, and on a bad this, a missing file, or a failed load prints the SetMaskTexture usage or couldn't-load text through FUN_006f4940 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetMaskTexture(\"file\")", "detail": "A missing argument prints that usage; a failed load prints the SetMaskTexture couldn't-load string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ee640",
+      "size": 411,
+      "name": "Minimap_SetIconTexture",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the framescript this, loads the file argument through FUN_0058a980 and FUN_00449d90 into the icon texture, and on a bad this, a missing file, or a failed load prints the SetIconTexture usage or couldn't-load text through FUN_006f4940 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetIconTexture(\"file\")", "detail": "A missing argument prints that usage; a failed load prints the SetIconTexture couldn't-load string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ee7e0",
+      "size": 411,
+      "name": "Minimap_SetBlipTexture",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the framescript this, loads the file argument through FUN_0058a980 and FUN_00449d90 into the blip texture, and on a bad this, a missing file, or a failed load prints the SetBlipTexture usage or couldn't-load text through FUN_006f4940 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetBlipTexture(\"file\")", "detail": "A missing argument prints that usage; a failed load prints the SetBlipTexture couldn't-load string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ee980",
+      "size": 297,
+      "name": "Minimap_SetArrowModel",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the framescript this, passes the file argument to FUN_004ee170, and on a bad this, a missing file, or a zero load result prints the SetArrowModel usage or couldn't-load text through FUN_006f4940 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetArrowModel(\"file\")", "detail": "A missing argument prints that usage; FUN_004ee170 returning 0 prints the SetArrowModel couldn't-load string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004eeab0",
+      "size": 297,
+      "name": "Minimap_SetPlayerModel",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the framescript this, passes the file argument to FUN_004ee260, and on a bad this, a missing file, or a zero load result prints the SetPlayerModel usage or couldn't-load text through FUN_006f4940 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetPlayerModel(\"file\")", "detail": "A missing argument prints that usage; FUN_004ee260 returning 0 prints the SetPlayerModel couldn't-load string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ef170",
+      "size": 375,
+      "name": "TSExplicitList_FrameScriptObject_Variable_ShutdownOnce",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, unlinks every FrameScriptObject_Variable explicit-list node through FUN_004c3c80 and FUN_004c3c10, runs FUN_004c3750 per bucket, frees the bucket array with FUN_00646430, and clears the head; later calls return immediately because the once flag is set.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UFrameScriptObject_Variable@@$0?CCCCCCCD@@@", "detail": "FUN_00646430 frees the bucket array with that explicit-list RTTI after the nodes are unlinked."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004efa00",
+      "size": 154,
+      "name": "OBJINFO_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new count and reallocates count times 0x18 OBJINFO bytes through FUN_00646320, falling back to FUN_006462e0, copying the overlapping prefix and freeing the old block; a null old pointer skips the copy and free.",
+      "evidence": [{"kind": "string", "at": ".?AUOBJINFO@@", "detail": "Both allocators and FUN_00646430 use that RTTI, and the element stride copied is 0x18."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004efc10",
+      "size": 375,
+      "name": "TSExplicitList_MACRONODE_ShutdownOnce",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, unlinks every MACRONODE explicit-list node through FUN_004f2430 and FUN_004f1f00, runs FUN_004f1f40 per bucket, frees the bucket array with FUN_00646430, and clears the head; later calls return immediately because the once flag is set.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UMACRONODE@@$0?CCCCCCCD@@@", "detail": "FUN_00646430 frees the bucket array with that MACRONODE explicit-list RTTI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004efdd0",
+      "size": 47,
+      "name": "PAD_FreeOnce",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "The first call sets the once bit and, when the pointer is non-null, FUN_00646430 frees it with the .PAD tag and 0xfffffffe; a later call or a null pointer returns without freeing.",
+      "evidence": [{"kind": "string", "at": ".PAD", "detail": "FUN_00646430 frees DAT_00bdcc20 with that tag and 0xfffffffe under the once flag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004efe00",
+      "size": 397,
+      "name": "Macro_BindSlashCastSpell",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Scans macro lines for a SLASH_CAST global or a CastSpellByName quote, stores the FUN_004b3bc0 spell id at this plus 0x564, stores -1 when the slash matches but the spell is missing, and stores 0 when the text is exhausted.",
+      "evidence": [{"kind": "string", "at": "SLASH_CAST%d", "detail": "Each index is formatted with that global and compared to the line; a quoted CastSpellByName argument is also resolved."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0fd0",
+      "size": 55,
+      "name": "FormatInterfaceIconsPath",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the destination, and when FUN_004f0f40 returns a record, FUN_0064a7f0 writes Interface\\Icons\\ plus the name at plus 100; a null record leaves the buffer empty.",
+      "evidence": [{"kind": "string", "at": "Interface\\Icons\\", "detail": "FUN_0064a7f0 formats that prefix with the record name using the %s%s pattern."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2670",
+      "size": 176,
+      "name": "MacroNode_UnlinkAndDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks this intrusive node and its chained neighbor, and when the low flag bit is set FUN_00646430 frees this with the delete tag and returns the pointer; a clear flag skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "After the links are cleared, flag bit 0 calls FUN_00646430 with the delete tag and 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2870",
+      "size": 319,
+      "name": "TSExplicitList_MACRONODE_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If count plus the addend exceeds capacity, rounds the new capacity, reallocates stride-0xc MACRONODE list headers through FUN_00646320 or FUN_006462e0, moves the old headers, and frees the old block; a large enough capacity returns without allocating.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UMACRONODE@@$0?CCCCCCCD@@@", "detail": "The grow path allocates and frees that explicit-list type at 0xc bytes per slot."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f2a00",
+      "size": 264,
+      "name": "TSExplicitList_MACRONODE_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys MACRONODE list slots above the new count through FUN_004f29b0, reallocates the stride-0xc header array through FUN_00646320 or FUN_006462e0, moves the kept headers, and frees the old block; a null old pointer skips the move and free.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UMACRONODE@@$0?CCCCCCCD@@@", "detail": "Both allocators and the final FUN_00646430 use that MACRONODE explicit-list RTTI."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

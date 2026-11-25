@@ -1,0 +1,383 @@
+{
+  "batch": "rdye-047",
+  "functions": [
+    {
+      "addr": "0x00492b50",
+      "size": 163,
+      "name": "ScreenRoot_OnEvent400500c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On event 0x400500c8 with +0x14 equal to 4, calls INTERFACESOUND_CURSORDROPOBJECT and returns 1 when a drag global is set or CursorDrop_ObjectIsHeld is nonzero; if +0x10 is not 1 it returns 0, otherwise virtual +0x68 or +0x6c runs and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00492b50",
+          "detail": "CursorDrop_ObjectIsHeld gates INTERFACESOUND_CURSORDROPOBJECT; the other path returns 0 unless +0x10 is 1, then a virtual call returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492c00",
+      "size": 31,
+      "name": "ScreenRoot_AccumulateMouse400500cb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the event dword at +8 is not 0x400500cb; otherwise Client_GetTickPtr supplies the tick object, InputControl_AccumulateMouse adds the mouse deltas, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00492c00",
+          "detail": "The only success path calls Client_GetTickPtr then InputControl_AccumulateMouse and returns 1; a mismatched event id returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004974c0",
+      "size": 316,
+      "name": "TSExplicitList_SAVEDVARIABLE_Resize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the SAVEDVARIABLE bucket array through TSExplicitList_SAVEDVARIABLE_Realloc and initializes new 12-byte nodes, or shrinks it with TSExplicitList_SAVEDVARIABLE_UnlinkNode and SAVEDVARIABLE_LinkByteOrOffset, then stores the new count; it has no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004974c0",
+          "detail": "Realloc runs only when the requested count exceeds capacity; UnlinkNode and LinkByteOrOffset run only while shrinking, and both paths store the count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049dbe0",
+      "size": 223,
+      "name": "SMSG_TEXT_EMOTE_Handle",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the sender guid, two ids, and the sized name, returns 1 immediately when IgnoreList_MatchGuidPair matches, and otherwise NameCache_GetOrQuery either queues the line through ChatFrame_QueuePendingTextEmote or plays it with Player_C_EmotesTextLine.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "SMSG_TEXT_EMOTE is opcode 0x0105, a guid, two ids, and a sized name, and re7-opcodes.md registers 0x105 at this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049de30",
+      "size": 329,
+      "name": "ChatFrame_FanoutAreaText",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads an area index and a sized span, replaces a valid area row with the dword at +8, and for each shown chat window whose type flags include 0x10000 calls ChatFrame_QueuePendingChat when the pending flag is set, otherwise ChatFrame_DisplayChatLine, then returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0049de30",
+          "detail": "CDataStore_ReadSpan supplies the text; ChatFrame_QueuePendingChat or ChatFrame_DisplayChatLine is the only writer, chosen by the pending global, and every path returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a0040",
+      "size": 23,
+      "name": "GetGuildRecruitmentMode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the guild-recruitment mode dword through lua_pushnumber and returns 1; there is no argument check and no error path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "SetGuildRecruitmentMode stores its argument at 0x00843608, and this function pushes that same dword as its one Lua result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a1850",
+      "size": 155,
+      "name": "Send_CMSG_REQUEST_RAID_INFO",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Initializes a send buffer with PacketSend_ZeroCursorsSetCap256, appends opcode 0x2cd through CDataStore_AppendU32, sends it with TheSendFanIn, frees the buffer when its id is not -1, and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_REQUEST_RAID_INFO is opcode 0x02CD and is empty; this function appends only that opcode before TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a18f0",
+      "size": 44,
+      "name": "GetNumSavedInstances",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the saved-instance count, the same bound GetSavedInstanceInfo indexes, through lua_pushnumber and returns 1, with no argument check and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004a18f0",
+          "detail": "lua_pushnumber is the only callee and it receives the saved-instance count; the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7ed0",
+      "size": 36,
+      "name": "GetCurrentMapContinent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the current continent index plus one through lua_pushnumber and returns 1; it takes no arguments and has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004a7ed0",
+          "detail": "lua_pushnumber receives the continent index plus one and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7f00",
+      "size": 36,
+      "name": "GetCurrentMapZone",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the current map-zone index plus one through lua_pushnumber and returns 1; it takes no arguments and has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004a7f00",
+          "detail": "lua_pushnumber receives the zone index plus one and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a8710",
+      "size": 44,
+      "name": "GetNumMapLandmarks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the map-landmark count, the bound used by GetMapLandmarkInfo, through lua_pushnumber and returns 1, with no argument check and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004a8710",
+          "detail": "lua_pushnumber is the only callee and it receives the landmark count; the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a89d0",
+      "size": 44,
+      "name": "GetNumMapOverlays",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the map-overlay count, the bound used by GetMapOverlayInfo, through lua_pushnumber and returns 1, with no argument check and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004a89d0",
+          "detail": "lua_pushnumber is the only callee and it receives the overlay count; the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9f60",
+      "size": 293,
+      "name": "JoinBattlefield_Send",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If a group join would fall short of the map minimum, Player_C_FormatIndexedMessage(0x1ba) runs and the function returns; otherwise it appends 0x2ee plus the battlemaster guid, or 0x23e, then the map, instance, and group byte, and TheSendFanIn sends the packet.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "JoinBattlefield calls 0x004a9f60, which writes 0x2ee when the battlemaster guid is set and 0x23e otherwise, then calls TheSendFanIn; one path pushes 0x1ba into the message formatter."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aacc0",
+      "size": 125,
+      "name": "SMSG_GROUP_JOINED_BATTLEGROUND",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads one map id with CDataStore_ReadU32 and returns 1 after Player_C_FormatIndexedMessage: 0x1b7 when the id is -2, 0x1b8 with the localized map name for a live row, and 0x1b9 for every other id.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x02e8 is handled here: one dword, 0xfffffffe formats message 0x1b7, a live map row formats 0x1b8, and every other value formats 0x1b9, and each path returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aad40",
+      "size": 203,
+      "name": "MSG_BATTLEGROUND_PLAYER_POSITIONS_Read",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the teammate count, then that many guid and two-float records, then one carrier byte; a nonzero byte reads one more guid and two floats, and a zero byte clears those four stores, after which the function returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "MSG_BATTLEGROUND_PLAYER_POSITIONS is opcode 0x02E9 and its server body is a count of guid plus x plus y followed by a carrier record; re7-opcodes.md registers 0x2e9 at this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ab080",
+      "size": 44,
+      "name": "GetNumBattlefields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GetBattlefieldInfo_Count and pushes that count through lua_pushnumber, then returns 1; there is no argument check and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004ab080",
+          "detail": "GetBattlefieldInfo_Count supplies the number that lua_pushnumber publishes, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ab360",
+      "size": 74,
+      "name": "GetSelectedBattlefield",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the battlefield-instance table for the selected id and pushes that index plus one through lua_pushnumber, or pushes 0 when the id is absent, then returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004ab360",
+          "detail": "A matching instance id keeps its index and a miss stores -1; lua_pushnumber receives that index plus one and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ab9a0",
+      "size": 44,
+      "name": "GetNumBattlefieldScores",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the filtered battlefield-score count through lua_pushnumber and returns 1; it takes no arguments and has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004ab9a0",
+          "detail": "lua_pushnumber is the only callee and it receives the score count; the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004abc40",
+      "size": 67,
+      "name": "GetBattlefieldWinner",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes nil through Lua_lua_pushnil and returns 1 when the winner flag is clear; otherwise lua_pushnumber publishes the winner value and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004abc40",
+          "detail": "A zero winner flag calls Lua_lua_pushnil; a nonzero flag calls lua_pushnumber with the stored winner, and both paths return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004abcd0",
+      "size": 44,
+      "name": "GetNumBattlefieldStats",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the battlefield-stat count, the bound used by GetBattlefieldStatInfo, through lua_pushnumber and returns 1, with no argument check and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004abcd0",
+          "detail": "lua_pushnumber is the only callee and it receives the stat count; the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004abe60",
+      "size": 140,
+      "name": "Send_CMSG_LEAVE_BATTLEFIELD",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 without a send when the winner flag is clear; otherwise it appends opcode 0x2e1 and the selected map through CDataStore_AppendU32, TheSendFanIn sends the packet, the buffer is freed when its id is not -1, and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_LEAVE_BATTLEFIELD is opcode 0x02E1 and carries one map; this function appends 0x2e1 and one map id before TheSendFanIn, and skips that path when the winner flag is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004abf00",
+      "size": 135,
+      "name": "GetNumBattlefieldPositions",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Starts from the battlefield position count and subtracts each entry that Party_IsPlayerOrMemberGuid or RaidRoster_ContainsGuid accepts, then lua_pushnumber publishes the remainder and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004abf00",
+          "detail": "Party_IsPlayerOrMemberGuid and RaidRoster_ContainsGuid each decrement the count when they match; lua_pushnumber publishes the remainder and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ac1c0",
+      "size": 61,
+      "name": "GetNumBattlefieldFlagPositions",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes 1 through lua_pushnumber when either half of the flag-carrier guid is nonzero and pushes 0 otherwise, then returns 1; there is no argument check.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004ac1c0",
+          "detail": "lua_pushnumber receives 1 when the flag guid is nonzero and 0 when both halves are zero, and the function returns 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0049fef0",
+      "why": "One-call thunk of EnableLogFile_Logs; thunk_EnableLogFile_Logs is already used and this body has no extra store or string."
+    },
+    {
+      "addr": "0x004ac190",
+      "why": "Nullary thunk of FrameScript_SignalEvent; thunk_FrameScript_SignalEvent is already used and this body has no string, field, or assert to disambiguate it."
+    }
+  ]
+}

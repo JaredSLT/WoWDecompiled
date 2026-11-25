@@ -1,0 +1,230 @@
+{
+  "batch": "rem-026",
+  "functions": [
+    {
+      "addr": "0x00414eb5",
+      "size": 125,
+      "name": "Crt_GetenvByMbsnbicoll",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Optionally fills the multibyte environment through FUN_00414f71, then walks it and returns the pointer just past '=' when __mbsnbicoll matches the name, or 0 when the block, name, or match is missing.",
+      "evidence": [{"kind": "assert", "at": "0x00414eb5", "detail": "Requires DAT_00883940, compares with __mbsnbicoll up to strlen, and returns *entry + 1 + length only if the next byte is '='."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00414f71",
+      "size": 110,
+      "name": "Crt_InitMbEnvironFromWide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the wide environment list, converts each string with delayload_WideCharToMultiByte into a malloc buffer, and stores it through FUN_00415287, returning 0 when the list ends and 0xffffffff if conversion or malloc fails.",
+      "evidence": [{"kind": "assert", "at": "0x00414f71", "detail": "Returns 0 on a null wide entry and 0xffffffff when WideCharToMultiByte or _malloc fails before FUN_00415287."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00415287",
+      "size": 391,
+      "name": "Crt_PutenvUpdateBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds '=' with FUN_004154cd, inserts or deletes that NAME=value slot in the environment block, and when the second argument is nonzero also calls SetEnvironmentVariableA, returning 0 or 0xffffffff if the name, '=', or allocation is missing.",
+      "evidence": [{"kind": "assert", "at": "0x00415287", "detail": "Rejects a null string or a missing or leading '='; an empty value shifts the slot out, and param_2 calls SetEnvironmentVariableA."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004154cd",
+      "size": 151,
+      "name": "Crt_MbschrOrLocked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first byte equal to the search value, using _strchr when the MBCS flag is clear, otherwise scanning lead bytes under FUN_0040be60 and returning 0 if a trail byte is absent before Crt_SetLocale_LeaveLock.",
+      "evidence": [{"kind": "assert", "at": "0x004154cd", "detail": "DAT_00cf72cc selects _strchr versus a lock-0x19 scan that treats ctype bit 4 as a lead byte."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041f5a0",
+      "size": 25,
+      "name": "Evt_ShutdownSchedInputAndFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Shuts down in order through EvtSched_Shutdown, OsInput_SendNumLockThenClearMasks, FUN_00424500, ReleaseRefcountedGlobalIfZero, and EventReg_FreeTypeChunks, then returns void with no failure branch.",
+      "evidence": [{"kind": "assert", "at": "0x0041f5a0", "detail": "Five calls and a return; EvtSched_Shutdown is the first state change."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041f8f0",
+      "size": 176,
+      "name": "EvtContext_FindLockedNode8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the TLS id with SErr_TlsLoadSlotDword, walks the DAT_00cf7768 bucket for a node whose field 0xc matches, and returns EvtContext_LockedFindNode8's result, or 0 after FUN_00658b50 when the id or node is missing.",
+      "evidence": [{"kind": "assert", "at": "0x0041f8f0", "detail": "Returns 0 if SErr_TlsLoadSlotDword is 0; otherwise returns the EvtContext_LockedFindNode8 result for the matching node."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041f9b0",
+      "size": 199,
+      "name": "EvtContext_ArmField2c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses the argument or SErr_TlsLoadSlotDword as the context id, finds the node with EvtContext_NodeOrPlus4, and if field 0x2c is 0 stores 1 under Import_EnterCriticalSection, returning after FUN_00658b50 when the walk misses.",
+      "evidence": [{"kind": "assert", "at": "0x0041f9b0", "detail": "Under the critical section, stores 1 at node+0x2c only when that dword is already 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041fd90",
+      "size": 175,
+      "name": "EvtHandler_RemoveForTls",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds the TLS event node in DAT_00cf7768 and calls EvtHandler_Remove with the three arguments, returning after FUN_00658b50 when SErr_TlsLoadSlotDword is 0 or no node matches field 0xc.",
+      "evidence": [{"kind": "assert", "at": "0x0041fd90", "detail": "EvtHandler_Remove is invoked only after a node with +0xc equal to the TLS id is found."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004200a0",
+      "size": 198,
+      "name": "EvtTimer_ScheduleDelayForTls",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds the TLS event node and returns whatever EvtTimer_ScheduleDelay returns for the two arguments plus four zeros, or returns 0 when SErr_TlsLoadSlotDword is 0 or the DAT_00cf7768 walk fails.",
+      "evidence": [{"kind": "assert", "at": "0x004200a0", "detail": "On a matching node, returns EvtTimer_ScheduleDelay(param_2, param_3, 0, 0, 0, 0); otherwise returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004203e0",
+      "size": 171,
+      "name": "EvtTimer_ClearIndexedForTls",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds the TLS event node and calls FUN_00428820 with both arguments to change that context's indexed slot, returning after FUN_00658b50 when the TLS id is 0 or the bucket walk misses.",
+      "evidence": [{"kind": "assert", "at": "0x004203e0", "detail": "FUN_00428820(param_2, param_3) runs only after a DAT_00cf7768 node matches the TLS id at +0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00420540",
+      "size": 181,
+      "name": "EvtInput_LatchIfArgLe1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the mode is greater than 1, calls SErr_SetCachedError(0x57) and returns; otherwise finds the TLS node and calls EvtInput_LatchCaptureAndApplyCursor, returning after FUN_00658b50 when that node is missing.",
+      "evidence": [{"kind": "assert", "at": "0x00420540", "detail": "param_1 > 1 sets cached error 0x57; a matched node receives EvtInput_LatchCaptureAndApplyCursor(param_2)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00420e60",
+      "size": 261,
+      "name": "EvtThread_StampDispatchStore2Dtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 0 of field 0x11 is clear, Loop_StampTickAndDispatchIfClear runs, bit 1 may signal after SSync_LockedDec, field 0xb is stored as 2, Dispatch and EvtMessage_TakeListAndDispatch run, TLS is cleared, and the vtable is called with 1.",
+      "evidence": [{"kind": "assert", "at": "0x00420e60", "detail": "Stores 2 at param+0xb under the critical section, then calls the object vtable with argument 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423920",
+      "size": 117,
+      "name": "OsMsg_PumpWhileThenDispatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the window is null; otherwise ThePump drives repeated FUN_004239a0 calls and the function returns 1 if any pump succeeded or 0 if the first pump fails.",
+      "evidence": [{"kind": "assert", "at": "0x00423920", "detail": "Null param_1 sets error 0x57 and returns 0; a nonzero ThePump result sets the return to 1 and loops FUN_004239a0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004239a0",
+      "size": 366,
+      "name": "OsMsg_SwitchType0To14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when the target is null; otherwise switches on types 0 through 0xe to the matching input or Dispatch helper, and types 5 and 0xe store 1 only when InvokeQuitQueryOrReturnOne is nonzero.",
+      "evidence": [{"kind": "assert", "at": "0x004239a0", "detail": "Null target sets error 0x57; case 0 calls FUN_00423b70 and cases 5 and 0xe store 1 through the out pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423b70",
+      "size": 64,
+      "name": "EvtInput_WhileMaskDispatchTick",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While DAT_00883f40 is nonzero, reads a tick from ServerLink_TruncTickOrTsc and passes it to FUN_004240b0, then returns; a mask that is already clear skips both calls.",
+      "evidence": [{"kind": "assert", "at": "0x00423b70", "detail": "Loop condition is DAT_00883f40 != 0; each pass feeds ServerLink_TruncTickOrTsc into FUN_004240b0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423cb0",
+      "size": 35,
+      "name": "EvtInput_ClearMasksThenDispatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears key and mouse masks with ClearKeyModifierAndMouseButtonMasks, passes a local record to Dispatch, then calls FUN_00423ce0 and returns void.",
+      "evidence": [{"kind": "assert", "at": "0x00423cb0", "detail": "Order is ClearKeyModifierAndMouseButtonMasks, Dispatch of a local, then FUN_00423ce0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00423ce0",
+      "size": 31,
+      "name": "EvtInput_LatchIfMaskNotSubset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00420540 only when DAT_00883f44 is nonzero and is not equal to its bitwise and with DAT_00883f40; otherwise returns without that call.",
+      "evidence": [{"kind": "assert", "at": "0x00423ce0", "detail": "Condition is DAT_00883f44 != 0 and DAT_00883f44 != (DAT_00883f40 & DAT_00883f44) before FUN_00420540."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004240b0",
+      "size": 113,
+      "name": "EvtInput_ClearBitNormDispatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the given bits in DAT_00883f40, builds a record from DAT_00883f30, DAT_00883f34, InputModeFlagAsTwoOrZero, and OsWindow_NormPointFromClient, passes it to Dispatch, then calls FUN_00423ce0 and returns void.",
+      "evidence": [{"kind": "assert", "at": "0x004240b0", "detail": "Stores DAT_00883f40 &= ~param_2, then Dispatch of the local record and FUN_00423ce0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00425430",
+      "size": 33,
+      "name": "RefObj_EnsureVtableLine2b",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If DAT_00883f94 is null, FUN_006462e0 allocates a 0xc object, the vtable PTR_FUN_008013b0 is stored, and the refcount is incremented, while a replaced object is decremented and destroyed at zero; a failed allocation stores null.",
+      "evidence": [{"kind": "assert", "at": "0x00425430", "detail": "Allocates 0xc at source line 0x2b, stores PTR_FUN_008013b0, and writes the pointer back to DAT_00883f94."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00426870",
+      "size": 320,
+      "name": "EventReg_DispatchKeyThenRetire",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when EventReg_FindOrAllocObserverKey fails; otherwise bumps the refcount, runs EventReg_RunCallbacksUntilFlag and FUN_00427550, retires an empty high-bit key, drops the refcount, and returns true if either runner was nonzero.",
+      "evidence": [{"kind": "assert", "at": "0x00426870", "detail": "False if the key lookup is 0; return is iVar6 != 0 || iVar5 != 0 after the two callback runners."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00426c20",
+      "size": 54,
+      "name": "EventReg_LockDrainAndFreelist",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under Import_EnterCriticalSection, drains the node with FUN_00426d70, pushes it through Freelist_PushNodeDecLive with two zeros, then Import_LeaveCriticalSection_3 and returns void.",
+      "evidence": [{"kind": "assert", "at": "0x00426c20", "detail": "Lock, FUN_00426d70, Freelist_PushNodeDecLive(param_1, 0, 0), unlock."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00426d70",
+      "size": 328,
+      "name": "EventReg_FreeChainsAt24And30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the +0x24 chain with OffsetLink_ZeroCountsThenUnlink and Freelist_PushNodeDecLive, then the +0x30 chain after storing 0xffffffff at +0xc via RefObj_SwapIncDecReturn and RefObj_DecRefAndCallDtor, and unlinks leftovers with EventReg_UnlinkNode.",
+      "evidence": [{"kind": "assert", "at": "0x00426d70", "detail": "Walks param+0x24 then param+0x30, stores 0xffffffff at node+0xc, and splices remaining links to null."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0041f9a0", "why": "thunk of unnamed 0x0041f9b0"},
+    {"addr": "0x0041fd80", "why": "thunk of unnamed 0x0041fd90"},
+    {"addr": "0x00424500", "why": "thunk of unnamed 0x00760090"}
+  ]
+}

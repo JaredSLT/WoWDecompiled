@@ -1,0 +1,10 @@
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void StoreSq_DAT_00806fec_Into_DAT_00b72468(void)
+
+{
+  _DAT_00b72468 = _DAT_00806fec * _DAT_00806fec;
+  return;
+}
+

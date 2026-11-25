@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-027",
+  "functions": [
+    {
+      "addr": "0x00597790",
+      "size": 77,
+      "name": "TSExplicitList_CGxShader_UnlinkRelChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the dword at field +8 is even and nonzero, unlinks the relative node at base plus that offset by splicing the neighbor and clearing both link dwords, then returns void; a null node pointer skips the splice and leaves the offset in place.",
+      "evidence": [{"kind": "store", "at": "0x00597790", "detail": "splices *piVar3 and back-link then stores 0,0; named caller TSExplicitList_CGxShader_SetCapacity"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00597ac0",
+      "size": 16,
+      "name": "M2Model_CopyFirstDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the first dword of the source into the destination and returns void, with no failure branch, as used from M2Model_BuildRuntime.",
+      "evidence": [{"kind": "store", "at": "0x00597ac0", "detail": "*param_1 = *param_2; named caller M2Model_BuildRuntime"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00597ad0",
+      "size": 38,
+      "name": "CGxDevice_Copy3AndStore",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies three dwords from the source record and stores the extra argument in the fourth field, then returns void with no failure branch; named callers are CGxDevice::Construct and M2Model_Construct.",
+      "evidence": [{"kind": "store", "at": "0x00597ad0", "detail": "writes param_2[0..2] and param_3 into param_1[0..3]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00597cd0",
+      "size": 71,
+      "name": "CGxShaderParam_CopyConstsSetFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies two 16-dword blocks and the four dwords at +0x10 from the source shader-param record, forces field +0x14 to 1, and returns void; there is no failure branch, and the caller is CGxShaderParam_LoadFromStream.",
+      "evidence": [{"kind": "store", "at": "0x00597cd0", "detail": "0x10-dword copies, four field stores, then param_1[0x14] = 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00598670",
+      "size": 60,
+      "name": "CGxShaderParam_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is nonzero, splices the even relative link or the odd absolute link onto its neighbor and then stores 0 into both link fields; a null pointer returns immediately without writing.",
+      "evidence": [{"kind": "store", "at": "0x00598670", "detail": "writes neighbor links then *param_1 and param_1[1] = 0; callers LoadFromStream and list_destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005986b0",
+      "size": 25,
+      "name": "CGxShaderParam_PtrAtOrNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns base plus the offset when the offset is nonzero, and otherwise returns the address of the second field, writing nothing; the caller is CGxShaderParam_LoadFromStream and there is no other error path.",
+      "evidence": [{"kind": "return", "at": "0x005986b0", "detail": "nonzero param_2 returns *param_1 + param_2 else param_1 + 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005986d0",
+      "size": 77,
+      "name": "CGxShaderParam_UnlinkRelChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While field +8 is even and nonzero, unlinks the relative node at base plus that offset by splicing the neighbor and clearing both link dwords, then returns void; a null node pointer skips the splice.",
+      "evidence": [{"kind": "store", "at": "0x005986d0", "detail": "same relative splice and zero stores as the CGxShader list helper; caller CGxShaderParam_LoadFromStream"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00598720",
+      "size": 41,
+      "name": "CGxShaderParam_AbsRelLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link with the low bit cleared when it is odd or zero; when it is a nonzero even relative offset, adds the caller delta, using this minus the back-pointer if the delta is negative, and returns that sum with no store.",
+      "evidence": [{"kind": "return", "at": "0x00598720", "detail": "returns uVar1 + param_2 or uVar1 & 0xfffffffe; callers LoadFromStream and list_destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00598cc0",
+      "size": 32,
+      "name": "CGxDeviceD3d_DestroyFormatWindow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the HWND at +0x3894 is nonzero, calls DestroyWindow on it, then stores 0 there and returns void; a null HWND skips DestroyWindow and still clears the field, as used from CGxDeviceD3d::DeviceSetFormat.",
+      "evidence": [{"kind": "store", "at": "0x00598cc0", "detail": "DestroyWindow then *(param_1 + 0x3894) = 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00598eb0",
+      "size": 46,
+      "name": "CGxDeviceD3d_ReleaseAndFreeLib",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the second pointer is nonzero, calls virtual slot +8 and stores 0; if the first pointer is a nonzero module, calls FreeLibrary and stores 0; nulls skip each call and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x00598eb0", "detail": "vfunc +8 and FreeLibrary then both pointers stored 0; callers DeviceAdapterID, DeviceAdapterInfer, ILoadD3dLib"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00599d50",
+      "size": 66,
+      "name": "CGxDeviceD3d_ClipCursorToWindow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the enable argument is nonzero, stores 1 at +0x3a5c and, if the byte at +0x20b is 0, calls GetWindowRect on the HWND at +0x3894 and ClipCursor on that rect; a zero argument returns without writing, and a nonzero +0x20b skips the clip.",
+      "evidence": [{"kind": "store", "at": "0x00599d50", "detail": "stores 1 at +0x3a5c then GetWindowRect and ClipCursor; caller CGxDeviceD3d::DeviceSetFormat"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ba70",
+      "size": 40,
+      "name": "CGxDeviceOpenGl_InitStateCache",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros 0x50 dwords at +0x3894, then stores 1 into the first two of those slots and returns void, with no failure branch; the named caller is CGxDeviceOpenGl::New.",
+      "evidence": [{"kind": "store", "at": "0x0059ba70", "detail": "clears 0x50 dwords then writes 1 at +0x3894 and +0x3898"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0059baa0",
+      "size": 1422,
+      "name": "CGxDeviceOpenGl_ApplyCachedState",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Applies one cached OpenGL state for the pool callers: equal cache and a zero force flag return immediately, otherwise the index selects glDepthMask, glColorMask, glEnable or glDisable, glTexGeni, glTexEnvi, client-state calls, glPolygonOffset, glMatrixMode, glBlendFunc, or glCullFace, then the new value is stored; an unmatched index only stores.",
+      "evidence": [{"kind": "store", "at": "0x0059baa0", "detail": "early return when cached float matches and param_4 is 0; final store at +0x3894 + index*4; re-draw.md calls this the OpenGL apply"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0059e070",
+      "size": 27,
+      "name": "CGxDeviceOpenGl_ForwardPixelFormatCall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the function pointer at DAT_00c0f2e8 with the two leading arguments, the constants 0 and 1, the address of the third argument, and the fourth argument, then returns void; the pointer is not tested, and the caller is CGxDeviceOpenGl::SetupPixelFormatWGL.",
+      "evidence": [{"kind": "call", "at": "0x0059e070", "detail": "(*DAT_00c0f2e8)(param_1, param_2, 0, 1, &param_3, param_4)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4ac0",
+      "size": 43,
+      "name": "MipChain_CountLevels",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns how many times both dimensions can be halved until each is at most 1, counting the base level, and a dimension that shifts to 0 is raised back to 1; there is no failure return, and callers are MipChain_BlockSize and Blp_AllocMips.",
+      "evidence": [{"kind": "return", "at": "0x005a4ac0", "detail": "starts at 1 and increments while either dimension is greater than 1; ENGINE_Source_Services.md calls this the level count"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005a62c0",
+      "size": 44,
+      "name": "Blp_DecodeMip_ScaledSize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a format index of 5, 6, or 7 and a size below 5, forces the size to 4, then returns that size shifted by the dword table at DAT_0085c868 and multiplied by the dword table at DAT_0085c88c; other formats use the raw size and there is no separate error return.",
+      "evidence": [{"kind": "return", "at": "0x005a62c0", "detail": "shift and multiply by format tables; callers Blp_DecodeMip and Blp_DecodeMipInto"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab490",
+      "size": 6,
+      "name": "ClientServices_GetNetConnection",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the net-client connection pointer in DAT_00c28128, writes nothing, and has no failure path; glue and opcode registration use that return as the connection object.",
+      "evidence": [{"kind": "return", "at": "0x005ab490", "detail": "returns DAT_00c28128; re7-opcodes.md and re-world.md identify that dword as the connection object"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab4a0",
+      "size": 6,
+      "name": "ClientServices_GetLogonObject",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the login-services object pointer in DAT_00c28120, writes nothing, and has no failure path; glue survey and patch callers read host fields from that object.",
+      "evidence": [{"kind": "return", "at": "0x005ab4a0", "detail": "returns DAT_00c28120; re6-pin.md and WoW_Source_Glue.md use that object for login and transfer host fields"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab9a0",
+      "size": 15,
+      "name": "Client_InitRuntime_PtrIfFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer 0x00c27fb8 when DAT_00c28134 is nonzero and returns 0 when the flag is clear, writing nothing; callers are Client_InitRuntime and CharSelect_EnterWorldOrRename, and the zero flag is the empty result.",
+      "evidence": [{"kind": "return", "at": "0x005ab9a0", "detail": "(-(DAT_00c28134 != 0)) & 0xc27fb8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005abd80",
+      "size": 15,
+      "name": "ClientServices_GetAccountName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the account string at DAT_00c27d08 when its first byte is nonzero and returns 0 when that byte is clear, writing nothing; the zero result is the empty-account path used by WTF and client-info callers.",
+      "evidence": [{"kind": "return", "at": "0x005abd80", "detail": "(-(DAT_00c27d08 != 0)) & 0xc27d08; re-data.md and ClientServices_OnLoginState treat that global as the account string"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005abdc0",
+      "size": 15,
+      "name": "ClientServices_GetWtfLeafName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the string at DAT_00c27d88 when its first byte is nonzero and returns 0 otherwise, writing nothing; a zero result skips that WTF path component, and addon and saved-variable callers use the pointer.",
+      "evidence": [{"kind": "return", "at": "0x005abdc0", "detail": "(-(DAT_00c27d88 != 0)) & 0xc27d88; re-data.md is the third WTF Account component"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005b04d0",
+      "size": 29,
+      "name": "SFile_DecRefDeleteChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the next pointer at field +4, decrementing the count at field +8 on each node, and when that count reaches 0 calls the virtual function at slot 0 with argument 1, then returns void; callers are SFile release and open paths and PartialFile_OpenResume.",
+      "evidence": [{"kind": "store", "at": "0x005b04d0", "detail": "param_1[2] = count - 1 and (**param_1)(1) when the new count is 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4800",
+      "size": 60,
+      "name": "RealmConnection_UnlinkRelNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is nonzero, splices its even relative link or odd absolute link onto the neighbor and stores 0 into both link fields, then returns void; a null pointer returns without writing, and the named caller is RealmConnection_Destroy.",
+      "evidence": [{"kind": "store", "at": "0x005b4800", "detail": "neighbor splice then *param_1 and param_1[1] cleared"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7440",
+      "size": 41,
+      "name": "WowConnection_AbsRelLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link with the low bit cleared when it is odd or zero; when it is a nonzero even relative offset, adds the caller delta, using this minus the back-pointer if the delta is negative, and returns that address with no store and no failure branch.",
+      "evidence": [{"kind": "return", "at": "0x005b7440", "detail": "returns uVar1 + param_2 or uVar1 & 0xfffffffe; callers WowConnection_Close, FreeQueues, and SendHeaderCipher"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7470",
+      "size": 60,
+      "name": "WowConnection_UnlinkRelNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is nonzero, splices its even relative link or odd absolute link onto the neighbor and stores 0 into both link fields, then returns void; a null pointer returns without writing, and the named caller is WowConnection_SendHeaderCipher.",
+      "evidence": [{"kind": "store", "at": "0x005b7470", "detail": "neighbor splice then *param_1 and param_1[1] cleared"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

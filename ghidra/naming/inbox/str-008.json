@@ -1,0 +1,256 @@
+{
+  "batch": "str-008",
+  "functions": [
+    {
+      "addr": "0x004351c0",
+      "size": 43,
+      "name": "OsGui_Window_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Scalar deleting destructor of the OsGui HWND control: calls 0x00430bd0, and when flag bit 0 is set and this is non-null frees this through 0x00646430 with the delete tag, returning this; a clear flag skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "flag bit 0 frees this after 0x00430bd0, which destroys the HWND"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00435570",
+      "size": 43,
+      "name": "OsGui_SubclassWindow_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Scalar deleting destructor of the subclassed OsGui window: calls 0x004355e0, and when flag bit 0 is set and this is non-null frees this through 0x00646430 with the delete tag, returning this; a clear flag skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "same deleting pattern as the base window, but the real destructor is 0x004355e0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00436130",
+      "size": 43,
+      "name": "OsGuiPointer_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Scalar deleting destructor of the OsGuiPointer object: calls 0x00436160, and when flag bit 0 is set and this is non-null frees this through 0x00646430 with the delete tag, returning this; a clear flag skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x00436160 releases the object through the OsGuiPointer helper 0x0042fcc0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004371e0",
+      "size": 237,
+      "name": "OsCall_ReleaseThread",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under the OsCall critical section, loads the TLS thread record through 0x00436d80, closes its handle, unlinks it, and frees it through 0x00646430 with the delete tag, then decrements the thread count and calls 0x00436d70 to TlsFree when the count hits zero; a null TLS record skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "CloseHandle plus TlsGetValue and TlsFree around the shared OsCall lock"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00437410",
+      "size": 179,
+      "name": "OsCall_DestroyContext",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under the OsCall critical section, unlinks 0x400 slot pairs through 0x00437ca0 and two more lists through 0x00437d10, then frees the context through 0x00646430 with the delete tag and leaves the lock, returning nothing; a null context returns without taking the lock.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x400 slot drain matches the OsCall context allocated as 0x45a8 bytes"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438240",
+      "size": 206,
+      "name": "OsNet_TCPACCEPT_PostAcceptEx",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the accept lock, closes a socket when the owner is not listening, otherwise creates a socket and posts AcceptEx, returning after LeaveCriticalSection; socket creation failure logs Socket failed and AcceptEx failure other than 0x3e5 logs AcceptEx failed, both before leaving the lock.",
+      "evidence": [{"kind": "string", "at": "AcceptEx failed", "detail": "also logs Socket failed and treats WSA error 0x3e5 as pending"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438500",
+      "size": 231,
+      "name": "OsNet_TCPLISTEN_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys a TCPLISTEN by resetting its vtable, running 0x004381e0 on each TCPACCEPT and freeing that node through 0x00646430 with the TCPACCEPT RTTI tag, closing the listen socket through closesocket when it is not -1, and unlinking the remaining lists, returning nothing; a closed socket skips closesocket.",
+      "evidence": [{"kind": "string", "at": ".?AUTCPACCEPT@OsNet@@", "detail": "vtable is the TCPLISTEN vtable installed by its constructor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004385f0",
+      "size": 132,
+      "name": "OsNet_TCPLISTEN_Listen",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the listen flag and calls listen on the socket, then posts AcceptEx through 0x00438240 for each TCPACCEPT and returns 1; listen failure logs Listen failed, closes the socket, stores -1, and returns 0, and an unchanged flag returns 0 without calling listen.",
+      "evidence": [{"kind": "string", "at": "Listen failed", "detail": "Ordinal_13 is listen; success walks accepts into 0x00438240"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004386e0",
+      "size": 179,
+      "name": "OsNet_TCPLISTEN_Accept",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Accepts a connection with accept and, when the listener is active, reads the peer with getsockname and opens it through 0x0043a630, returning nothing; a nonzero third argument logs Internal error and returns, a null listen flag closes the new socket, and accept failure logs Accept failed.",
+      "evidence": [{"kind": "string", "at": "Accept failed", "detail": "also logs Internal error when the completion code is nonzero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004387d0",
+      "size": 22,
+      "name": "OsNet_LogInternalError_s2",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports the OsNet internal-error site %s 2 by calling 0x00438eb0 and returns; there is no other branch.",
+      "evidence": [{"kind": "string", "at": "%s 2", "detail": "paired with Internal error and passed to 0x00438eb0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004387f0",
+      "size": 22,
+      "name": "OsNet_LogInternalError_s3",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports the OsNet internal-error site %s 3 by calling 0x00438eb0 and returns; there is no other branch.",
+      "evidence": [{"kind": "string", "at": "%s 3", "detail": "paired with Internal error and passed to 0x00438eb0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438900",
+      "size": 62,
+      "name": "OsNet_DispatchCode_s4",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Dispatches code 1 to virtual +0x10 with the second argument and code 2 to virtual +0xc, returning from that call; any other code logs Internal error at site %s 4 through 0x00438eb0 and returns.",
+      "evidence": [{"kind": "string", "at": "%s 4", "detail": "the default arm is the only call to 0x00438eb0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438940",
+      "size": 22,
+      "name": "OsNet_LogInternalError_s5",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports the OsNet internal-error site %s 5 by calling 0x00438eb0 and returns; there is no other branch.",
+      "evidence": [{"kind": "string", "at": "%s 5", "detail": "paired with Internal error and passed to 0x00438eb0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438960",
+      "size": 22,
+      "name": "OsNet_LogInternalError_s6",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports the OsNet internal-error site %s 6 by calling 0x00438eb0 and returns; there is no other branch.",
+      "evidence": [{"kind": "string", "at": "%s 6", "detail": "paired with Internal error and passed to 0x00438eb0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438eb0",
+      "size": 142,
+      "name": "OsNet_LogWsaError",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the thread id, socket error, and Win32 error into t[0x%08x] se[%u] we[%u] , appends the caller message, and writes it through 0x004420b0, then if the log object is set also writes it through 0x0065ace0 and flushes with 0x0065a970, returning nothing; a null log object skips that write.",
+      "evidence": [{"kind": "string", "at": "t[0x%08x] se[%u] we[%u] ", "detail": "GetLastError, WSAGetLastError, and GetCurrentThreadId feed the prefix"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00438f80",
+      "size": 402,
+      "name": "OsNet_IocpPump",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Pumps GetQueuedCompletionStatus on the completion port until shutdown, a timed-out empty dequeue, or the elapsed wait from GetTickCount or QueryPerformanceCounter exceeds the limit, dispatching overlap type 1 and 0 through virtuals and type 2 through 0x0043a5e0; an unknown overlap type logs Unknown overlap type through 0x00438eb0.",
+      "evidence": [{"kind": "string", "at": "Unknown overlap type", "detail": "logged for overlap type other than 0, 1, or 2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00439120",
+      "size": 80,
+      "name": "OsNet_WaitOrPump_s7",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sleeps for the given milliseconds when the field at +0xc is set, otherwise pumps the completion port through 0x00438f80 when the handle at +0x610 is set, returning from that call; if neither is set it logs Internal error at site %s 7 through 0x00438eb0 and then sleeps.",
+      "evidence": [{"kind": "string", "at": "%s 7", "detail": "the missing-port arm is the only log"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00439af0",
+      "size": 573,
+      "name": "OsNet_Destroy_PAX",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Tears down the OsNet manager by draining connection and NETCONNECT lists, closing the handle at +0x618, deleting the critical section, and freeing the buffer at +0x10 through 0x00646430 with the .PAX tag, returning nothing; a null .PAX pointer skips that free and empty lists skip the per-node calls.",
+      "evidence": [{"kind": "string", "at": ".PAX", "detail": "0x004414c0 deletes each NETCONNECT while the queues are drained"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00439d40",
+      "size": 42,
+      "name": "OsNet_ReleaseAndDelete",
+      "module": "",
+      "confidence": "certain",
+      "summary": "InterlockedDecrement on the OsNet refcount, and when the result is zero calls 0x00439af0 and frees this through 0x00646430 with the delete tag, returning nothing; a nonzero result returns without destroying the object.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "the free runs only after 0x00439af0 and a zero decrement"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00439d70",
+      "size": 309,
+      "name": "OsNet_FreeNETCONN",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Signals and waits for the net thread, then under each bucket lock calls virtual +0x10 and frees every NETCONN through 0x00646430, frees each LOOPCONN INPUT the same way, and closes the two events, returning nothing; an empty list skips the free and the wait uses an infinite timeout.",
+      "evidence": [{"kind": "string", "at": ".?AVNETCONN@OsNet@@", "detail": "also frees .?AUINPUT@LOOPCONN@OsNet@@ after WaitForSingleObject"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a1b0",
+      "size": 155,
+      "name": "OsNet_ShutdownTCPLISTEN",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the IOCP shutdown flag, closes the completion port at +0x610, and under the listen lock destroys each TCPLISTEN through 0x00438500 and frees it through 0x00646430, then clears the flag and returns; a null port skips CloseHandle and an empty list skips the free.",
+      "evidence": [{"kind": "string", "at": ".?AUTCPLISTEN@OsNet@@", "detail": "0x00438500 runs before the TCPLISTEN free"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c800",
+      "size": 113,
+      "name": "OsNet_NETCONN_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Scalar deleting destructor of the NETCONN base: installs the base vtable, deletes the critical section, unlinks the node, and when flag bit 0 is set frees this through 0x00646430 with the delete tag, returning this; a clear flag skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "vtable PTR_FUN_00802344 is the NETCONN base vtable"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cc30",
+      "size": 43,
+      "name": "OsNet_LOOPCONN_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Scalar deleting destructor of LOOPCONN: calls 0x0043cc60, and when flag bit 0 is set and this is non-null frees this through 0x00646430 with the delete tag, returning this; a clear flag skips the free.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x0043cc60 installs the LOOPCONN vtable before the NETCONN base teardown"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cd70",
+      "size": 22,
+      "name": "OsNet_LogInternalError_s8",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports the OsNet internal-error site %s 8 by calling 0x00438eb0 and returns; there is no other branch.",
+      "evidence": [{"kind": "string", "at": "%s 8", "detail": "paired with Internal error and passed to 0x00438eb0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0043cd90",
+      "size": 22,
+      "name": "OsNet_LogInternalError_s9",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports the OsNet internal-error site %s 9 by calling 0x00438eb0 and returns; there is no other branch.",
+      "evidence": [{"kind": "string", "at": "%s 9", "detail": "paired with Internal error and passed to 0x00438eb0"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

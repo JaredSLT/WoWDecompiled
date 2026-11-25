@@ -1,0 +1,371 @@
+{
+  "batch": "leafc-012",
+  "functions": [
+    {
+      "addr": "0x0046cad0",
+      "size": 41,
+      "name": "ConsoleString_ResolveExplicitLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the link dword at plus 4 is nonzero and even, adds the offset, recomputing it from the previous node when the offset is negative, and returns that address; otherwise returns the link with bit 0 cleared and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0046cad0",
+          "detail": "ConsoleString_ShutdownFreeList calls this; plus 4 is added to the offset only when even and nonzero, else the return is that dword with bit 0 cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00471ec0",
+      "size": 57,
+      "name": "HashGrow_Pow2Clamp64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the requested size is at least 0x40, stores 0x40 at this plus 0xc and returns 0x40; below that it keeps the highest power-of-two bit and returns 1 when no bit remains, with no other failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x00471ec0",
+          "detail": "A size of 0x40 or more writes 0x40 at this plus 0xc and returns 0x40; smaller values are reduced by clearing the lowest set bit until one bit remains, and zero becomes 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00471f00",
+      "size": 31,
+      "name": "HashGrow_AlignUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument rounded up by the remainder to a multiple of the second when the remainder is nonzero, otherwise returns the first argument unchanged, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x00471f00",
+          "detail": "ItemText_InitPageSlots and the same hash growers as HashGrow_Pow2Clamp64 call this; a nonzero remainder adds stride minus remainder to the size."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047a070",
+      "size": 54,
+      "name": "Item_SelectAttachId",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns attach id 0x1b, 0x1f, or 0x21 minus one when the low byte is nonzero, returns 0x1c for case 4, and returns -1 for case 0 and the default without writing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-sim.md",
+          "detail": "0x0047a070 is the attach-id selector; the four results are 27, 31, and 33 minus 1 when the low byte is nonzero, and 28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047b200",
+      "size": 6,
+      "name": "CharacterBaseSkin_ReadStoredDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at DAT_00b42764 for CharacterBaseSkin_RebuildSections and writes nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047b200",
+          "detail": "The only caller is CharacterBaseSkin_RebuildSections, and the body returns DAT_00b42764 with no store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047b4f0",
+      "size": 60,
+      "name": "CACHEENTRY_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the node pointer is nonzero, writes the neighbor links so the node drops out of the CACHEENTRY list and then stores 0 into both of its link dwords; a null node returns without writing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047b4f0",
+          "detail": "TSExplicitList_CACHEENTRY_Destroy, Clear, FreeNodes, Grow, and Resize call this; a live node stores the opposite link and then zeroes both link dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047b530",
+      "size": 136,
+      "name": "CACHEENTRY_UnlinkAllNodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link at plus 8 is nonzero and even, unlinks each CACHEENTRY node by storing the neighbor pointers and clearing both link dwords, then unlinks the head the same way; a null head returns after the walk.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047b530",
+          "detail": "TSExplicitList_CACHEENTRY_Destroy, Clear, and Grow call this; each removed node gets both link dwords stored as 0 after the neighbor splice."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047b6c0",
+      "size": 41,
+      "name": "CACHEENTRY_ResolveExplicitLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the CACHEENTRY link at plus 4 is nonzero and even, adds the offset, recomputing it from the previous node when negative, and returns that address; otherwise returns the link with bit 0 cleared and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047b6c0",
+          "detail": "CACHEENTRY_Destroy calls this; plus 4 is returned plus the offset only when even and nonzero, else bit 0 is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047b6f0",
+      "size": 25,
+      "name": "CACHEENTRY_ExplicitLinkOrEmbedded",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the CACHEENTRY base plus the offset when the offset is nonzero, otherwise returns the embedded link at this plus 4, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047b6f0",
+          "detail": "TSExplicitList_CACHEENTRY_Destroy, ScalarDtor, FreeNodes, and Resize call this; a zero offset returns this plus 4 and a nonzero offset returns the dereferenced base plus that offset."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047bd30",
+      "size": 77,
+      "name": "CACHEENTRY_UnlinkWhileChained",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the CACHEENTRY link at plus 8 is nonzero and even, unlinks that node by storing the neighbor pointers and clearing both link dwords, then returns; a null or odd link skips the writes.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047bd30",
+          "detail": "TSExplicitList_CACHEENTRY_Grow and Resize call this; the loop splices each even nonzero link and stores 0 into both link dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047bf60",
+      "size": 6,
+      "name": "Guid_ReadQword",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the qword at the pointer as the two guid halves and writes nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "0x0047bf60 is called with ecx at the object plus 0xc48, and either returned half nonzero is treated as a set guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047c4b0",
+      "size": 25,
+      "name": "FieldDyn_FindIndex3_Miss20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the three dwords at DAT_00838f50 for the field id passed by field_dynamic_offset and returns the matching index, or 0x20 when none match, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047c4b0",
+          "detail": "The only named caller is field_dynamic_offset; the loop stops below 3 and the miss return is 0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047c9f0",
+      "size": 8,
+      "name": "FieldDyn_ReturnTen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 10 to field_dynamic_offset and writes nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047c9f0",
+          "detail": "The only named caller is field_dynamic_offset, and the body returns the constant 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047d010",
+      "size": 25,
+      "name": "FieldDyn_FindIndex5_Miss14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the five dwords at DAT_00838f6c for the field id passed by field_dynamic_offset and returns the matching index, or 0x14 when none match, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047d010",
+          "detail": "The only named caller is field_dynamic_offset; the loop stops below 5 and the miss return is 0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047d560",
+      "size": 67,
+      "name": "FieldDyn_FindIndex127_OrSecondary",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans 0x127 dwords at DAT_00838f90 and returns that index, or when the second argument is nonzero scans 0x283 dwords at DAT_00839430 and returns the index plus 0x127, and returns 0x446 when both miss.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047d560",
+          "detail": "field_dynamic_offset calls this; the first table ends at 0x127, the second adds 0x127, and the miss return is 0x446."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047db20",
+      "size": 27,
+      "name": "FieldDyn_FindIndexA7_MissB6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans 0xa7 dwords at DAT_00839e48 for the field id passed by field_dynamic_offset and returns the matching index, or 0xb6 when none match, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047db20",
+          "detail": "The only named caller is field_dynamic_offset; the loop stops below 0xa7 and the miss return is 0xb6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047e0a0",
+      "size": 25,
+      "name": "FieldDyn_FindIndex48_Miss4A",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans 0x48 dwords at DAT_0083a0f0 for the field id passed by field_dynamic_offset and returns the matching index, or 0x4a when none match, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047e0a0",
+          "detail": "The only named caller is field_dynamic_offset; the loop stops below 0x48 and the miss return is 0x4a."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047e5e0",
+      "size": 25,
+      "name": "FieldDyn_FindIndex20_Miss2A",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans 0x20 dwords at DAT_0083a220 for the field id passed by field_dynamic_offset and returns the matching index, or 0x2a when none match, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047e5e0",
+          "detail": "The only named caller is field_dynamic_offset; the loop stops below 0x20 and the miss return is 0x2a."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047f220",
+      "size": 141,
+      "name": "Facing_Atan2FromPoints",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the atan2 facing from one point pair to the other, or a constant quadrant angle when the x or y delta is below the small threshold, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Ui.md",
+          "detail": "Unit_C_BeginMode8Move starts mode 8 with the facing from 0x0047f220, and the body returns fpatan of the two point deltas or a constant when a delta is tiny."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047f2b0",
+      "size": 6,
+      "name": "FieldBind_ReturnThree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 3 to field_dynamic_offset and the object BindField callers and writes nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047f2b0",
+          "detail": "field_dynamic_offset and the Item, Unit, GameObject, Corpse, and DynamicObject field binders call this, and the body returns the constant 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047f2c0",
+      "size": 25,
+      "name": "FieldDyn_FindIndex3_Miss6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the three dwords at DAT_0083a2a8 for the field id passed by field_dynamic_offset and returns the matching index, or 6 when none match, and writes nothing.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0047f2c0",
+          "detail": "The only named caller is field_dynamic_offset; the loop stops below 3 and the miss return is 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004818f0",
+      "size": 12,
+      "name": "WorldFrame_GetCamera",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the camera pointer stored at the world frame plus 0x65b8 and writes nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re5-fog.md",
+          "detail": "0x004818f0 returns the pointer at the world frame object at 0x00b4b2bc plus 0x65b8, and that object is the camera registered with cameraClip."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00474780",
+      "why": "empty return"
+    },
+    {
+      "addr": "0x004766d0",
+      "why": "empty return"
+    },
+    {
+      "addr": "0x00476800",
+      "why": "empty return"
+    }
+  ]
+}

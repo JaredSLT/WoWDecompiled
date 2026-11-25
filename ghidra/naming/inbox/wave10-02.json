@@ -1,0 +1,358 @@
+{
+  "batch": "wave10-02",
+  "functions": [
+    {
+      "addr": "0x00495bd0",
+      "size": 40,
+      "name": "CharacterModelBase_New",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates 0x3f8 bytes at CharacterModelBase.h line 0xd and, when that allocation is nonzero, returns the object built by 0x00505680; a null allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\CharacterModelBase.h",
+          "detail": "The 0x3f8-byte allocation is reported at line 0xd, and only a nonzero result is passed to the constructor 0x00505680."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b0940",
+      "size": 610,
+      "name": "ChatBubbleFrame_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Builds the bubble on the frame from 0x00769090, loads ChatBubble-Background and ChatBubble-Backdrop, adds a CSimpleTexture tail and the NAMEPLATE_FONT CSimpleFontString at +0x31c, anchors them with CLayoutFrame_SetPoint, and returns this; a failed layer allocation stores null and still returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Interface\\Tooltips\\ChatBubble-Tail",
+          "detail": "The tail texture is created as .?AVCSimpleTexture@@ and the font at +0x31c is .?AVCSimpleFontString@@ using NAMEPLATE_FONT."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b0f80",
+      "size": 209,
+      "name": "ChatBubbleFrame_ReleaseActive",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Walks the active bubble list and, on a missed speaker lookup, clears +0xd0, hides through virtual +0x84, and moves the +0x314 link onto the free list, while a hit calls 0x00608c00 to retire that unit's bubble; a tagged head returns without walking.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004b0f80",
+          "detail": "The logout teardown calls this. A miss uses the same hide and free-list splice as 0x004b1590, and a hit calls 0x00608c00, which clears the unit bubble pointer at +0xe64."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b14a0",
+      "size": 231,
+      "name": "ChatBubbleFrame_UpdateAnchor",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Looks up the speaker at +0x348, projects the anchor at +0x32c through 0x00483ee0, snaps it with 0x007666a0 and 0x00766750, and when it differs from +0x324 calls CLayoutFrame_SetPoint; a missed lookup returns without moving the frame.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004b14a0",
+          "detail": "0x004b1460 calls this for every active bubble. The point call is CLayoutFrame_SetPoint with the snapped x and y stored at +0x324 and +0x328."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1870",
+      "size": 153,
+      "name": "ChatBubbleFrame_Acquire",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Reuses the free-list head when it is a real pointer, otherwise allocates 0x358 bytes at ChatBubbleFrame.cpp line 0x1bc and constructs it with ChatBubbleFrame_Construct, then inserts the +0x314 link on the active list and returns that bubble; a failed allocation leaves the object null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004b1870",
+          "detail": "The unit chat path stores this return at the unit +0xe64 and then calls ChatBubbleFrame_ShowText. The link spliced is the same +0x314 slot used by ChatBubbleFrame_InsertByDistance."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00505b50",
+      "size": 83,
+      "name": "CharacterModelBase_SetUnit",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the unit guid at +0x3e0 and clears the display pointer at +0x3f0, and when +0xd4 is already set looks the guid up and 0x005059a0 loads that unit model; a clear +0xd4 or a missed lookup returns after the store without loading.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00505b50",
+          "detail": "The SetUnit script method passes the resolved unit guid here, and a live model slot at +0xd4 is what allows 0x005059a0 to run."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00505d00",
+      "size": 99,
+      "name": "CharacterModelBase_LoadPending",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When +0xd4 is clear, a zero guid passes +0x3f0 to 0x00505a70 and a resolved guid is loaded by 0x005059a0, then 0x0076ae10 shows the frame; a set +0xd4, a missed lookup, or a successful unit load still reaches 0x0076ae10, and the unit-hit path returns after that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00505d00",
+          "detail": "The pending guid is the pair CharacterModelBase_SetUnit stores at +0x3e0, and +0x3f0 is the display pointer that setter clears."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d3b0",
+      "size": 129,
+      "name": "CameraClip_PushYawFacing",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Increments the facing count at +0xa4 and, only on the zero-to-one transition, adds the looked-up unit heading at +0xc98 or virtual +0x18 through 0x005102b0; a count that was already positive returns without that call, and a missed lookup passes 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0050d3b0",
+          "detail": "Entering the bit-0 camera mode calls this before copying yaw at +0xf0 into +0x210. 0x005102b0 adds its argument to the yaw at +0xf0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d440",
+      "size": 186,
+      "name": "CameraClip_PopYawFacing",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Decrements +0xa4 and, when it reaches zero, subtracts the unit float at +0x118 plus 0x1c, the saved yaw at +0x18c when bit 0x4000 is set, or virtual +0x18 through 0x005102b0; a nonzero count returns immediately, and a missed lookup passes the bits 0x80000000.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0050d440",
+          "detail": "Leaving the bit-0 mode and clearing bit 0x2000 both call this. Bit 0x4000 selects the yaw saved at +0x18c instead of the unit float."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050fee0",
+      "size": 561,
+      "name": "CameraClip_OnMouseLook",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Sets bit 0x40, scales the mouse deltas by cameraPitchMoveSpeed and cameraYawMoveSpeed using mouseInvertPitch and mouseInvertYaw, accumulates or smooths the pitch offset at +0x104 through 0x00512a50 and 0x00510120, adds the yaw delta through 0x005102b0, and calls 0x0050d720; the snap path clears bit 0x8000000 instead of calling 0x00512a50.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The four cvars read at +0x24 are cameraPitchMoveSpeed, cameraYawMoveSpeed, cameraPivotDXMax, and cameraPivotDYMin, and the invert flags are mouseInvertPitch and mouseInvertYaw."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005103e0",
+      "size": 442,
+      "name": "CameraClip_ClampPitchYaw",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Adds +0x104 to +0xf4, clamps that pitch, saves +0xf0 at +0x18c, sets bit 0x4000, and may zero the pitch against cameraSurfacePitch or cameraSubmergePitch when cameraDive is on, then passes the yaw to 0x005152e0 and the pitch to 0x00515330; bit 0x100 or a high unit byte skips the dive zeroing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The dive gate is cameraDive, and the two pitch thresholds are cameraSurfacePitch and cameraSubmergePitch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005106f0",
+      "size": 89,
+      "name": "CameraClip_ShakeNeedsDecay",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns false when the shake offsets at +0x110, +0x114, and +0x118 sum to about zero or when 0x005105e0 on the looked-up target is nonzero, and otherwise returns true; there is no further failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005106f0",
+          "detail": "The camera tick uses a true result to cosine-smooth those three offsets back to zero. 0x005105e0 is nonzero only while camera bobbing is allowed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00510760",
+      "size": 140,
+      "name": "CameraClip_PitchNeedsSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 1 when the target lookup hits, bit 0 of +0x90 is clear, cameraSmoothPitch is on, the unit move flags lack 0x200000, and the pitch at +0xf4 is outside the two limits; any failed test returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The enable flag is cameraSmoothPitch, and CameraClip_BeginSmooth passes cameraPitchSmoothMin and cameraPitchSmoothMax as the two limits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005107f0",
+      "size": 92,
+      "name": "CameraClip_PitchOffsetNeedsClear",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns false when the pitch offset at +0x104 is about zero or 0x00511010 is nonzero, and otherwise returns whether 0x00510690 on the looked-up target is zero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005107f0",
+          "detail": "CameraClip_BeginSmooth uses a true result to smooth +0x104 toward zero through 0x00512a50. 0x00511010 is true while camera flag bit 0x100 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00510850",
+      "size": 232,
+      "name": "CameraClip_YawNeedsSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 1 when the target exists, bit 0 of +0x90 is clear, and cameraSmoothYaw is on, if +0xa4 is below 1 and yaw +0xf0 is outside the limits or the follow count is positive and +0xf0 differs from the unit heading or 0x00611660; every other case returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The enable flag is cameraSmoothYaw, and CameraClip_BeginSmooth passes cameraYawSmoothMin and cameraYawSmoothMax as the two limits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00510960",
+      "size": 1640,
+      "name": "CameraClip_BeginSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Builds a channel mask from the movement flags at the argument +4 and camera bits 0x100 and 0x1000, and when 0x00510940 is nonzero starts distance, pitch, yaw, and pitch-offset smooths through 0x00512120, 0x00512830, 0x00512c70, and 0x00512a50, then clamps the shared time with cameraSmoothTimeMin and cameraSmoothTimeMax; a null argument, a zero mask, or a zero 0x00510940 returns first.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The style selector is cameraSmoothStyle, or cameraSmoothTrackingStyle when mask bit 0x44 is set, and the duration clamps are cameraSmoothTimeMin and cameraSmoothTimeMax."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511760",
+      "size": 443,
+      "name": "CameraClip_TickShakes",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Walks the CameraShake list at +0x260 while the target lookup hits, keeps the strongest live shake on each of three axes and applies it through 0x00511610, and frees an expired node with 0x00513a00 and 0x00646430; a tagged or empty list, or a missed lookup, returns without applying a shake.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCameraShake@@",
+          "detail": "An expired node is freed with this type string after 0x00513a00, and a still-live node can replace the strongest sample of its axis before 0x00511610."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511920",
+      "size": 337,
+      "name": "CameraClip_BobOffset",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "When the target lookup hits and 0x005105e0 is nonzero, writes a sideways and vertical offset from cameraBobbingLRAmplitude, cameraBobbingUDAmplitude, and cameraBobbingFrequency, using the heading at the target +0xc98, into the three output floats; a miss or a zero 0x005105e0 leaves the output unchanged.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The three scales are cameraBobbingLRAmplitude, cameraBobbingFrequency, and cameraBobbingUDAmplitude. 0x005105e0 also requires the cameraBobbing cvar."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511bc0",
+      "size": 130,
+      "name": "CameraClip_UpdateFrame",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 1, and when the camera is nonzero copies the cvars at 0x00be1078 and 0x00be0cc0 into +0x38 and +0x3c, runs 0x0050f060 if +0x48 is set or 0x0050e8d0 when the target guid resolves, and calls 0x00511a80 after either update; a null camera or a missed lookup skips that update and still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00511bc0",
+          "detail": "The world-frame tick calls this after resolving the camera target. +0x38 and +0x3c are the two floats CameraClip_InitBase stored from those same cvars."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511da0",
+      "size": 237,
+      "name": "CameraClip_SetAttachGuid",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "When the guid at +0x98 changes, adds the old object's facing and subtracts the new object's facing through 0x005102b0 if +0xa4 is positive, stores the new guid, and calls 0x0050f710 for the follow target; an unchanged guid returns immediately, and a zero guid on either side skips that side's facing adjustment.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00511da0",
+          "detail": "Rider detach and the movement notify call this. The yaw adjustment is skipped unless the facing count at +0xa4 is positive, and 0x0050f710 runs only when the follow guid at +0x88 resolves."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511e90",
+      "size": 174,
+      "name": "CameraClip_AttachBasis",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Looks up the attach guid at +0x98, builds a yaw basis from that object's virtual +0x18 through 0x007be730, and copies the nine floats into the caller buffer; the lookup result is used with no null test.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00511e90",
+          "detail": "The basis starts as a 3x3 identity, 0x007be730 replaces it from the facing returned by virtual +0x18, and nine floats are copied out."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512e90",
+      "size": 1111,
+      "name": "CameraClip_SetView",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns immediately when bit 8 of +0x90 is set; otherwise logs Camera view %s, stores the view at +0xac, and either smooths distance, pitch, yaw, and the +0x104 offset through 0x00512120, 0x00512830, 0x00512c70, and 0x00512a50 or snaps them, clamping a smooth time with cameraSmoothTimeMin and cameraSmoothTimeMax; an unchanged view with bit 0x40 clear forces the snap.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Camera view %s",
+          "detail": "The format is filled from the FIRST_PERSON view-name table indexed by the new view. Style 1 starts the four smooths and style 2 writes the fields directly, then may call 0x0050dbc0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

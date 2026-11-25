@@ -1,0 +1,230 @@
+{
+  "batch": "rem-180",
+  "functions": [
+    {
+      "addr": "0x00741d31",
+      "size": 149,
+      "name": "Crt_fcloseall_FromStdio3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0074239d and, when DAT_00883958 is 0, returns that count. Otherwise, under FUN_0040be60(2), it counts non-minus-one results from FUN_0073f285 for streams from index 3, frees slots above 0x13 through FUN_0040beee after storing 0, leaves the lock with Crt_SetLocale_LeaveLock, and returns the close count.",
+      "evidence": [{"kind": "callee", "at": "0x00741d31", "detail": "Starts at stream index 3, calls FUN_0073f285, and stores 0 into DAT_00cf6264 slots above 0x13."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007422e4",
+      "size": 47,
+      "name": "Crt_fflush_NullOrLocked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the FILE pointer is 0, returns FUN_007423a6(0); otherwise locks with FUN_00741d45, returns the result of FUN_00742313, and always unlocks with CRT_unlock_file, so a null argument is the only path that skips the per-stream lock.",
+      "evidence": [{"kind": "callee", "at": "0x007422e4", "detail": "param_1 == 0 calls FUN_007423a6(0); otherwise FUN_00742313 is between FUN_00741d45 and CRT_unlock_file."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00742313",
+      "size": 46,
+      "name": "Crt_fflush_lk_Commit40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 when FUN_00742341 is nonzero; if byte +0xd has 0x40, returns the negated nonzero test of FUN_00747644 on the fd at +0x10; otherwise returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00742313", "detail": "FUN_00742341 failure returns -1; flag 0x40 selects FUN_00747644."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007423a6",
+      "size": 164,
+      "name": "Crt_flushall_CountOrEof",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under FUN_0040be60(2), walks DAT_00cf6264 up to DAT_00cf7280 and calls FUN_00742313 on streams whose flags have 0x83; param 1 counts non-minus-one flushes, any other param flushes only flag-2 streams and becomes -1 if one fails, then Crt_SetLocale_LeaveLock(2) runs and that count or -1 is returned.",
+      "evidence": [{"kind": "callee", "at": "0x007423a6", "detail": "FUN_00742313 result is counted when param_1 is 1 and forces iVar4 to -1 when param_1 is 0 and the call returns -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074244a",
+      "size": 243,
+      "name": "Crt_openfile_ParseMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the fd is out of range, the ioinfo byte lacks flag 1, or FUN_00742a26 returns 0. Otherwise it stores read 1 or write 2 at +0xc, ORs DAT_00cf0828, sets or clears commit 0x40 at +0xd for c or n, stores the fd at +0x10, increments DAT_00cf07b0, unlocks with CRT_unlock_file, and returns the stream, or 0 if the mode is not a, r, or w.",
+      "evidence": [{"kind": "callee", "at": "0x0074244a", "detail": "FUN_00742a26 supplies the stream; mode letters a, r, w, +, b, c, n, and t update +0xc and +0xd before CRT_unlock_file."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074253d",
+      "size": 89,
+      "name": "Crt_setmode_LockTextBin",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the fd is below DAT_00cf7600 and its ioinfo flag bit 1 is set, locks with FUN_0074687b, returns FUN_00742596, and unlocks with CRT_unlock_fhandle; otherwise stores errno 9 through FUN_004104e6 and returns -1.",
+      "evidence": [{"kind": "callee", "at": "0x0074253d", "detail": "FUN_00742596 is the locked result; the error path stores 9 and returns 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007440dc",
+      "size": 76,
+      "name": "Crt_FpuPass_Exp7f800000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the incoming EAX unchanged when param_1 masked with 0x7f800000 equals 0x7f800000; otherwise calls FUN_007440b6 whether or not FPU status 0x3800 is set and returns EAX, with no other failure value.",
+      "evidence": [{"kind": "callee", "at": "0x007440dc", "detail": "Early return on float exponent 0x7f800000; both status paths call FUN_007440b6."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744128",
+      "size": 76,
+      "name": "Crt_FpuPass_Exp7ff00000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the incoming EAX unchanged when param_2 masked with 0x7ff00000 equals 0x7ff00000; otherwise calls FUN_007440b6 whether or not FPU status 0x3800 is set and returns EAX, with no other failure value.",
+      "evidence": [{"kind": "callee", "at": "0x00744128", "detail": "Early return on double high-word 0x7ff00000; both status paths call FUN_007440b6."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744174",
+      "size": 52,
+      "name": "Crt_FpuSw3800_Call440b6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007440b6 on both sides of the FPU status test 0x3800 and returns the incoming EAX; there is no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x00744174", "detail": "The only callee is FUN_007440b6 and the only test is status 0x3800."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007441a8",
+      "size": 52,
+      "name": "Crt_FpuSw3800_Call440b6_RetEax",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007440b6 on both sides of the FPU status test 0x3800 and returns the incoming EAX; there is no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x007441a8", "detail": "The only callee is FUN_007440b6 and the only test is status 0x3800."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007441dc",
+      "size": 76,
+      "name": "Crt_FpuPass_Exp7f8_440c9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the incoming EAX unchanged when param_1 masked with 0x7f800000 equals 0x7f800000; otherwise calls FUN_007440c9 whether or not FPU status 0x3800 is set and returns EAX, with no other failure value.",
+      "evidence": [{"kind": "callee", "at": "0x007441dc", "detail": "Early return on float exponent 0x7f800000; both status paths call FUN_007440c9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744228",
+      "size": 76,
+      "name": "Crt_FpuPass_Exp7ff_440c9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the incoming EAX unchanged when param_2 masked with 0x7ff00000 equals 0x7ff00000; otherwise calls FUN_007440c9 whether or not FPU status 0x3800 is set and returns EAX, with no other failure value.",
+      "evidence": [{"kind": "callee", "at": "0x00744228", "detail": "Early return on double high-word 0x7ff00000; both status paths call FUN_007440c9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00744274",
+      "size": 52,
+      "name": "Crt_FpuSw3800_Call440c9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007440c9 on both sides of the FPU status test 0x3800 and returns the incoming EAX; there is no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x00744274", "detail": "The only callee is FUN_007440c9 and the only test is status 0x3800."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007442a8",
+      "size": 52,
+      "name": "Crt_FpuSw3800_Call440c9_RetEax",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007440c9 on both sides of the FPU status test 0x3800 and returns the incoming EAX; there is no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x007442a8", "detail": "The only callee is FUN_007440c9 and the only test is status 0x3800."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007447c4",
+      "size": 181,
+      "name": "Crt_Fprem_ScaleSt1_DAT_00876234",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If ST1 has a nonzero biased exponent, or a nonzero mantissa, returns FUN_007445be, scaling ST1 by DAT_00876234 in the mantissa case; if ST1 is zero, returns ST0 minus the product of the quotient and ST1 without calling FUN_007445be.",
+      "evidence": [{"kind": "callee", "at": "0x007447c4", "detail": "FUN_007445be is the only callee; the zero-ST1 path returns the inline remainder."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007448a1",
+      "size": 69,
+      "name": "Crt_Exp_OnePlusF2xm1_CodeFE",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0xfe at EBP-0x90, adds 1 to F2xm1AbsFrac_CmpDAT_0087637e, replaces that with the reciprocal or with FUN_007442f1 when DAT_0088391c is 1 and status bit 1 is set, applies fscale unless DL has 0x40, negates when CH is nonzero, and returns that extended value.",
+      "evidence": [{"kind": "callee", "at": "0x007448a1", "detail": "Stores 0xfe, then F2xm1AbsFrac_CmpDAT_0087637e, and optionally FUN_007442f1, before fscale."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745c6c",
+      "size": 115,
+      "name": "Crt_chdrive_SetCurDirA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the drive is outside 1..31, stores errno 0xd and doserrno 0xf through FUN_004104e6 and FUN_004104ef and returns -1; otherwise, under FUN_0040be60(0xc), builds an X: path, returns 0 when SetCurrentDirectoryA succeeds and -1 after FUN_00410473(GetLastError) when it fails, then Crt_SetLocale_LeaveLock(0xc).",
+      "evidence": [{"kind": "callee", "at": "0x00745c6c", "detail": "SetCurrentDirectoryA on a drive letter plus colon; failure goes through GetLastError and FUN_00410473."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007467d4",
+      "size": 167,
+      "name": "Crt_open_osfhandle_FileType",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps access bits onto an ioinfo byte, then GetFileType adds char 0x40 or pipe 8; a zero type returns -1 after FUN_00410473(GetLastError), FUN_00746574 returning -1 stores errno 0x18 and doserrno 0 and returns -1, and a new slot is stored by FUN_00746697, marked in use, unlocked with CRT_unlock_fhandle, and returned.",
+      "evidence": [{"kind": "callee", "at": "0x007467d4", "detail": "GetFileType plus FUN_00746574 and FUN_00746697; the full-table path stores 0x18."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746923",
+      "size": 41,
+      "name": "Crt_getdcwd_UnderLock0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 0xc with FUN_0040be60, returns whatever FUN_0074694c returns for the three arguments, and releases the lock with Crt_SetLocale_LeaveLock; this wrapper has no local error path.",
+      "evidence": [{"kind": "callee", "at": "0x00746923", "detail": "FUN_0074694c is the only result, between FUN_0040be60(0xc) and Crt_SetLocale_LeaveLock(0xc)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746a60",
+      "size": 25,
+      "name": "Crt_LogHalfScale_Or449d1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0xff at EBP-0x90 and calls FUN_00746b08; when BL is nonzero the returned value is fscale of ST1 minus RatioST0_OrNegOnePlus_BH by -1, and otherwise it returns FUN_007449d1 negated when CL is nonzero.",
+      "evidence": [{"kind": "callee", "at": "0x00746a60", "detail": "Stores 0xff; RatioST0_OrNegOnePlus_BH feeds fscale, and the other path is FUN_007449d1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746a79",
+      "size": 71,
+      "name": "Crt_LogQuotient_OrOne_Code8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares ABS(ST0) with DAT_008763d0; if status bits 0x41 are clear and BL is set, returns (ST1 minus RatioST0_OrNegOnePlus_BH) divided by the prior ST1 after FUN_00746b08 and FUN_00746b39, otherwise stores 8 at EBP-0x90 and returns FUN_00743a3b, which is 1, negated when CL is set.",
+      "evidence": [{"kind": "callee", "at": "0x00746a79", "detail": "Stores 8 on the fallback; RatioST0_OrNegOnePlus_BH forms the quotient and FUN_00743a3b supplies 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746ab2",
+      "size": 34,
+      "name": "Crt_LogFscaleNeg1_OrDAT_00876360",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0xff at EBP-0x90 and calls FUN_00746b08; when BL is nonzero returns fscale of FUN_00746b39 by -1, and otherwise stores 3 at EBP-0x90 and returns DAT_00876360.",
+      "evidence": [{"kind": "callee", "at": "0x00746ab2", "detail": "FUN_00746b39 is fscaled by -1; the other path stores 3 and returns DAT_00876360."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0074239d", "why": "thunk of unnamed 0x007423a6"},
+    {"addr": "0x00744879", "why": "thunk of unnamed 0x0074450c"},
+    {"addr": "0x0074487f", "why": "thunk of unnamed 0x007447c4"}
+  ]
+}

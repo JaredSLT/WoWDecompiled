@@ -1,0 +1,324 @@
+{
+  "batch": "wave8-58",
+  "functions": [
+    {
+      "addr": "0x005ff0c0",
+      "size": 58,
+      "name": "Unit_C_TrackAura24or38",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the spell id up in the table at 0x00c0d788 and, when 0x005ff100 reports effect 6 with aura 0x24 or 0x38, stores that row at +0xd54; an out-of-range id, a null row, or a miss leaves +0xd54 unchanged and returns.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x005ff100 returns 1 only for effect 6 paired with aura 0x24 or 0x38, and its only direct caller stores that row at +0xd54."},
+        {"kind": "assert", "at": "0x005ff0c0", "detail": "The id is accepted only when it is between 0 and the count at 0x00c0d78c and the row pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff100",
+      "size": 41,
+      "name": "SpellRow_Effect6Aura24or38",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when any of the three effect dwords at +0xf4 is 6 and the paired aura dword at +0x16c is 0x24 or 0x38, and returns 0 after three misses, storing nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "The three effect dwords are record +0xf4 and the three aura dwords are record +0x16c, and 0x005ff100 tests effect 6 against aura 0x24 or 0x38."},
+        {"kind": "assert", "at": "0x005ff100", "detail": "The walk stops at index 3 and the miss path returns with the low byte clear."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff290",
+      "size": 88,
+      "name": "Unit_C_ClearAuraVisual",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the index is below 0x31 and the pointer at +0xb58 is nonzero, releases that visual through 0x0060d150, 0x0060d180, 0x005ff320, and 0x00614150, then stores 0; a high index or a null slot returns without a call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ff290", "detail": "The slot is this +0xb58 plus the index times 4, and it is cleared only after the four release calls."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "MAX_AURAS is 48, and this index gate is 0x31, one past that block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff320",
+      "size": 46,
+      "name": "Unit_C_ReleaseCe0Match",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the list at +0xce0, following +0x8c, and calls 0x006210e0 on each node whose dword at +0x18 equals the argument; an empty list or no match returns without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ff320", "detail": "The compare is the node dword at +0x18, and the link walked is +0x8c."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x006210e0 frees the node through 0x00646430 only when the count at +0x84 reaches 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff4e0",
+      "size": 153,
+      "name": "Unit_C_ApplyLocalUnitFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On changed bit 0x40000 calls 0x005143e0 and 0x00514640, on mask 0x1c20000 or UNIT_FLAG_IN_COMBAT 0x80000 calls 0x004b31c0, and on bit 0x100000 either calls 0x0060fb60 and returns while that bit stays set or calls 0x0049a210 when 0x00b4e310 is 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ff4e0", "detail": "The tested masks are 0x40000, 0x1c20000, 0x80000, and 0x100000, and the 0x100000 hit returns after 0x0060fb60."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FLAG_IN_COMBAT is 0x00080000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff580",
+      "size": 626,
+      "name": "Unit_C_ApplyUnitFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "XORs the argument with UNIT_FIELD_FLAGS at view +0xa0; unless 0x005fa6d0 says this is the active player, a changed 0x400 bit plays 189 or calls 0x005fd9e0, else 0x005ff4e0 runs, then 0x200000 refreshes weapons, 0x4080 and 0x1000 call 0x00606e20, 0x800 calls 0x00703e50 for the active player's charm guid, and 0x4000000 and 0x8000000 call 0x004919d0 and 0x00515e50.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FLAG_LOOTING is 0x400 and displays the loot animation, and UNIT_FIELD_FLAGS is index 0x02E."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "0x005ff580 plays 189 LootUp when the current id is 188."},
+        {"kind": "assert", "at": "0x005ff580", "detail": "0x005fa6d0 selects 0x005ff4e0, and the later masks are 0x200000, 0x4080, 0x1000, 0x800, 0x4000000, and 0x8000000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ff800",
+      "size": 81,
+      "name": "Unit_C_ApplyVisByte",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "XORs the argument with the byte at view +0x213; a changed bit 2 recomputes animation through 0x005fd9e0 and calls 0x00607050, also calling 0x004b31c0 when 0x005fa6d0 is nonzero, while a changed bit 1 only calls 0x00607050, and it returns nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "Display +0x213 bit 2 selects StealthWalk."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 byte 3 is the visibility byte."},
+        {"kind": "assert", "at": "0x005ff800", "detail": "The xor uses the byte at the view +0x213, and the tested bits are 2 and 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ffb10",
+      "size": 190,
+      "name": "Unit_C_ApplySheathSide",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queries virtual +0x98 for the given slot and for slot 2, and when the side state at +0xd3c or +0xd40 is 2 calls 0x00611e10, otherwise 0x0060b590, choosing the side by whether the passed bit is clear in +0xd58, then calls 0x00458530 and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ffb10", "detail": "A clear bit in the dword at +0xd58 selects the state at +0xd3c, and a set bit selects +0xd40; value 2 takes 0x00611e10."},
+        {"kind": "wiki", "at": "re9-anim.md", "detail": "Bit 0x100000 at +0xd58 is tested together with virtual +0x98 for the weapon state."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00600440",
+      "size": 395,
+      "name": "Unit_C_ApplyDynamicFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Compares the argument with UNIT_DYNAMIC_FLAGS at view +0x224: a newly set lootable bit calls 0x004b5390 and a cleared one calls 0x00600680, a changed dead bit plays or clears death, a changed tapped bit calls 0x00515e50, and a lootable unit with +0xcb4 set calls 0x00614120 and 0x006005d0.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_DYNFLAG_LOOTABLE is 0x1, UNIT_DYNFLAG_TAPPED is 0x4, and UNIT_DYNFLAG_DEAD is 0x20, at UNIT_DYNAMIC_FLAGS 0x08F."},
+        {"kind": "assert", "at": "0x00600440", "detail": "The xor against the dword at view +0x224 tests bits 1, 0x20, and 4, and the active-mover guid gates the death sound."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00600a10",
+      "size": 32,
+      "name": "Unit_C_SendActiveMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Loads the active player's movement through 0x00619d40 and passes the opcode to 0x00600a30, which sends when 0x00600860 accepts the active-mover guid and otherwise returns 0; this function ignores that result and does not test a null player.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x00600a10 calls 0x00619d40 and then 0x00600a30, and a new area-trigger hit passes opcode 0xee."},
+        {"kind": "assert", "at": "0x00600a10", "detail": "The only calls are 0x00619d40 with the opcode and 0x00600a30 with that result and two zeros."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006010e0",
+      "size": 538,
+      "name": "Unit_C_ApplySetSpeed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads one speed float and, for opcodes 0xcd, 0xcf, 0xd1, 0xd3, 0xd5, and 0xd8, applies run, run-back, walk, swim, swim-back, or turn speed, using 0x006176a0 for the active mover and the 0x007c7030 family otherwise, then 0x005fd9e0 when the apply is nonzero; any other opcode returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x006010e0 is the body for opcodes 0xcd, 0xcf, 0xd1, 0xd3, 0xd5, and 0xd8, and the success path returns 1."},
+        {"kind": "wiki", "at": "movement.md", "detail": "The six living speeds are run, run back, walk, swim, swim back, and turn."},
+        {"kind": "assert", "at": "0x006010e0", "detail": "The active-mover guid at 0x00c4da98 takes the 0x14 through 0x19 path, and the other path stores through 0x007c7030, 0x007c7080, 0x007c70d0, 0x007c7120, 0x007c7170, and 0x007c6ff0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00601360",
+      "size": 168,
+      "name": "Unit_C_StoreDirectSpeed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 for an opcode other than 0x2fe through 0x303; otherwise stores run, run-back, swim, walk, swim-back, or turn speed through 0x007c7030, 0x007c7080, 0x007c7120, 0x007c70d0, 0x007c7170, or 0x007c6ff0, then calls 0x0060e480 and 0x005fd9e0 and returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00601360 is the body for opcodes 0x2fe, 0x2ff, 0x300, 0x301, 0x302, and 0x303 after one float has been read."},
+        {"kind": "assert", "at": "0x00601360", "detail": "The default arm returns 0 before 0x0060e480, and each accepted arm stores the float then falls into 0x005fd9e0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00601420",
+      "size": 240,
+      "name": "Unit_C_DispatchMoveMode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 for an unknown opcode; otherwise 0x304 clears root, 0x305 and 0x306 set safe fall, 0x307 and 0x308 set hover, 0x309 and 0x30a set water walk, 0x30b and 0x30c set swim, 0x30d and 0x30e set walk mode, and 0x31a sets root, then 0x0060e480 and 0x005fd9e0 run and it returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "Root is 0x1000, walk mode is 0x100, swimming is 0x200000, water walk is 0x10000000, safe fall is 0x20000000, and hover is 0x40000000."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00601420 is the body for opcodes 0x304 through 0x30e and 0x31a."},
+        {"kind": "assert", "at": "0x00601420", "detail": "The default arm returns 0, and every accepted arm reaches 0x0060e480 and 0x005fd9e0 before returning 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00601560",
+      "size": 27,
+      "name": "Unit_C_AddSkippedTime",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Adds the dword to the looked-up receiver at +0xac through 0x0061ab90 and returns 1; there is no failure path.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "The server form of move time skipped is opcode 0x0319, a packed guid and the skipped time."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x319 calls 0x00601560 with ecx equal to the unit lookup and that dword as the only argument."},
+        {"kind": "assert", "at": "0x00601560", "detail": "0x0061ab90 adds the argument to this +0xac, and this function then returns 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00601580",
+      "size": 705,
+      "name": "Unit_C_DispatchMoveState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "After 0x0047eba0 fills the movement block, dispatches opcodes 0xb5 through 0xf7, 0x2ad, 0x2b0, and 0x2b1 to the matching applier, and when that applier returns nonzero calls 0x0060e480 and 0x005fd9e0; an opcode outside the switch returns 0, and a zero applier still returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "protocol.md", "detail": "Move state is opcodes 0x00b5 through 0x00bb and the move heartbeat is 0x00ee."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00601580 is the nonzero call for the move-state checklist, including 0xf1, 0xf7, 0x2ad, 0x2b0, and 0x2b1."},
+        {"kind": "assert", "at": "0x00601580", "detail": "The default arms return 0, and a nonzero applier result is what reaches 0x0060e480 and 0x005fd9e0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006018f0",
+      "size": 2083,
+      "name": "Unit_C_ApplyMonsterMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads the monster-move position, time, and type byte, unpacks points through 0x00602130 or absolute floats, splices the unit position with 0x006021c0, starts the spline through 0x006187a0, faces for types 2 through 4, then refreshes animation with 0x005fd9e0; a type-1 point already on the unit skips the spline and still calls 0x005fd9e0.",
+      "evidence": [
+        {"kind": "wiki", "at": "protocol.md", "detail": "SMSG_MONSTER_MOVE is opcode 0x00dd and carries the spline."},
+        {"kind": "assert", "at": "0x006018f0", "detail": "The type byte selects a stop test, three facing floats, an 8-byte guid, or one facing float, and both the built spline and the close type-1 path reach 0x005fd9e0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602130",
+      "size": 140,
+      "name": "MonsterMove_UnpackDelta",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads one packed dword and returns the source point minus three sign-extended components, 11, 11, and 10 bits, each multiplied by the float at 0x008029b0; it has no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00602130", "detail": "The low 11 bits, the next 11 bits, and the top 10 bits are sign-extended, scaled, and subtracted from the three source floats."},
+        {"kind": "call", "at": "0x00602130", "detail": "0x006018f0 calls this once per packed spline point after the destination floats."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006021c0",
+      "size": 1124,
+      "name": "MonsterMove_SplicePosition",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Splices the position into the spline point list, dropping passed segments and inserting the position when the squared distance meets the threshold at 0x0080c450, and returns 0 after setting the count to 0 when the remaining point is closer than that threshold.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006021c0", "detail": "A single point closer than the squared threshold at 0x0080c450 clears the count and returns 0; a farther point is inserted and the count grows."},
+        {"kind": "call", "at": "0x006021c0", "detail": "0x006018f0 calls this with the packet destination and the unit position before starting the spline."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602670",
+      "size": 119,
+      "name": "Movement_ReadKnockback",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Calls 0x0060e990, reads four floats, and passes them to 0x00617a30 with movement code 0x1c; the only caller is knockback opcode 0xef, and there is no reject path.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "SMSG_MOVE_KNOCK_BACK is 0x00EF and carries cosine, sine, horizontal speed, and vertical speed."},
+        {"kind": "assert", "at": "0x00602670", "detail": "Four float reads follow 0x0060e990, and 0x00617a30 receives them with code 0x1c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006026f0",
+      "size": 110,
+      "name": "Movement_ApplyKnockCode1c",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads three floats and one more float, then 0x00617a60 applies them with movement code 0x1c and calls 0x00619ca0 only when 0x00618eb0 returns nonzero; the only caller is move opcode 0xf1, and a zero apply returns 0 from that callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006026f0", "detail": "Four float reads are passed to 0x00617a60, which uses code 0x1c, the same code 0x00617a30 uses for knockback."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0xf1 is on the move-state checklist whose body calls 0x00601580, and that dispatcher calls this function."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602760",
+      "size": 26,
+      "name": "Movement_SyncHoverFlag",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Forwards the movement block to 0x0061a6b0, which syncs hover bit 0x40000000 through 0x0061a620 and returns 1 when 0x00618f20 succeeds, otherwise 0; the only caller is move opcode 0xf7.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "Hover is movement flag 0x40000000."},
+        {"kind": "assert", "at": "0x00602760", "detail": "The body is the call to 0x0061a6b0, and that callee tests flag 0x40000000 before 0x0061a620."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602780",
+      "size": 682,
+      "name": "Unit_C_ApplyMoveForce",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a counter and returns 1 after applying teleport 0xc7 through 0x00602fb0, knockback 0xef through 0x00602670, speed forces 0xe2, 0xe4, 0xe6, 0x2da, 0x2dc, and 0x2de, and the mode pairs 0xde, 0xe8, 0xf2, and 0xf4; an in-range opcode that matches none of those still returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "Teleport ack is 0xc7, knockback is 0xef, and the speed forces are 0xe2, 0xe4, 0xe6, 0x2da, 0x2dc, and 0x2de."},
+        {"kind": "assert", "at": "0x00602780", "detail": "Every arm, including the unmatched ones inside the range tests, returns 1, and the speed arms read one float before the store."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602a80",
+      "size": 30,
+      "name": "Movement_ApplyForwardBack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Forwards the block and the 0 or 1 flag to 0x00617520, which sets forward bit 0x1 or back bit 0x2 through 0x007c6ae0 and returns 1 only when that call and 0x00618f20 both succeed; opcodes 0xb5 and 0xb6 pass 1 and 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "Forward is 0x00000001 and back is 0x00000002."},
+        {"kind": "assert", "at": "0x00602a80", "detail": "The body passes the flag through to 0x00617520, and 0x007c6ae0 sets bit 0x1 when the flag is nonzero and bit 0x2 when it is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602aa0",
+      "size": 30,
+      "name": "Movement_ApplyStrafe",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Forwards the block and the 0 or 1 flag to 0x006178e0, which sets strafe-left bit 0x4 or strafe-right bit 0x8 through 0x007c6c50 and returns 1 only when that call and 0x00618f20 both succeed; opcodes 0xb8 and 0xb9 pass 1 and 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "movement.md", "detail": "Strafe left is 0x00000004 and strafe right is 0x00000008."},
+        {"kind": "assert", "at": "0x00602aa0", "detail": "The body passes the flag through to 0x006178e0, and 0x007c6c50 sets bit 0x4 when the flag is nonzero and bit 0x8 when it is 0."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

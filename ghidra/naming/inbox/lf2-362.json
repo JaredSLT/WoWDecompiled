@@ -1,0 +1,239 @@
+{
+  "batch": "lf2-362",
+  "functions": [
+    {
+      "addr": "0x0075a399",
+      "size": 495,
+      "name": "SseLookAtMat44_Sub_Xor18a08",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an 8-qword basis from PackedFloatingSUB of param_3 minus param_2 and a cross with param_4, masking short lengths with CompareGT against 008189a8, then stores param_1[0] through param_1[7] with param_1[6] xored by _DAT_00818a08 and param_1[7] xored by _DAT_008189b0, and returns void after FastExitMediaState.",
+      "evidence": [{"kind": "store", "at": "0x0075a399", "detail": "PackedFloatingSUB then stores param_1[0..7]; param_1[6] xored with _DAT_00818a08 and param_1[7] with _DAT_008189b0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075a588",
+      "size": 495,
+      "name": "SseLookAtMat44_SubR_Xor18a08",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Same 8-qword basis store as the subtract form, but the first delta is PackedFloatingSUBR of param_3 and param_2; short lengths are zeroed by CompareGT against 008189a8, param_1[6] is xored with _DAT_00818a08, param_1[7] with _DAT_008189b0, and it returns void after FastExitMediaState.",
+      "evidence": [{"kind": "store", "at": "0x0075a588", "detail": "PackedFloatingSUBR then stores param_1[0..7]; param_1[6] xored with _DAT_00818a08"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075a777",
+      "size": 4536,
+      "name": "SseMat44_FillOrDiag_DAT_00818918",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes eight qwords at param_1 from the optional inputs, using DAT_00818918 and DAT_00818928; a null param_4 stores a diagonal from DAT_00818928 and skips the later fills, and the function returns void with no separate failure value.",
+      "evidence": [{"kind": "store", "at": "0x0075a777", "detail": "null param_4 stores *param_1 and param_1[5] from DAT_00818928 and param_1[7] from PackedSwapDWords; other paths use DAT_00818918"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075b92f",
+      "size": 738,
+      "name": "SseMat44_InvertOrSkip_DAT_00818928",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forms a 4x4 adjugate, optionally stores the determinant through param_2, and if PackedFloatingCompareEQ against 0 is false scales by the reciprocal times _DAT_00818928 into param_1[0] through param_1[7]; a zero determinant skips those stores and FastExitMediaState returns void.",
+      "evidence": [{"kind": "store", "at": "0x0075b92f", "detail": "nonzero det path stores param_1[0..7] after PackedFloatingMUL by _DAT_00818928; zero det skips the stores"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075bc11",
+      "size": 1016,
+      "name": "SseMat44_ProductAliasSafe_Store8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies two 8-qword matrices with PackedFloatingMUL and PackedFloatingAccumulate into param_1[0] through param_1[7], using a separate order when param_2 equals param_1 so the source is not clobbered, then FastExitMediaState returns void.",
+      "evidence": [{"kind": "store", "at": "0x0075bc11", "detail": "both the param_2!=param_1 path and the alias path store param_1[0] through param_1[7]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c009",
+      "size": 822,
+      "name": "SseMat44_InvertOrZero_DAT_00818928",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a 4x4 inverse scaled with _DAT_00818928, optionally writes the determinant through param_2, and when the determinant compares unequal to 0 stores param_1[0] through param_1[7] and returns param_1; a zero determinant returns the compare result without writing the matrix.",
+      "evidence": [{"kind": "store", "at": "0x0075c009", "detail": "det scaled by _DAT_00818928; nonzero path stores param_1[0..7] and returns param_1, else returns the zero compare"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c35d",
+      "size": 115,
+      "name": "SseVec3_AffineMat34_Store2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies a 3-float by matrix columns 0, 2, and 4 plus translation slots 6 and 7 using PackedFloatingMUL and PackedFloatingADD, stores both packed results at *param_1 and param_1[1], and returns param_1 after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075c35d", "detail": "adds param_3[6] and param_3[7] then stores *param_1 and param_1[1] and returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c3d0",
+      "size": 105,
+      "name": "SseVec3_LinearMat34_StoreLowZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies a 3-float by matrix columns 0 through 5 with no translation add, stores the xy pair at *param_1 and only the low dword of z at param_1[1], and returns param_1 after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075c3d0", "detail": "no param_3[6] add; stores *param_1 and *(int *)(param_1+1), returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c439",
+      "size": 95,
+      "name": "SseVec3_NormalizeRsqrt_008189a8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes a 3-float with PackedFloatingReciprocalSQRAprox and two reciprocal iterations, masks the vector by CompareGT against 008189a8 so a short input becomes zero, stores xy at *param_1 and the low z dword at param_1[1], and returns void after FastExitMediaState.",
+      "evidence": [{"kind": "store", "at": "0x0075c439", "detail": "rsqrt of xyz masked by CompareGT vs 008189a8; stores *param_1 and low dword of param_1[1]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c498",
+      "size": 113,
+      "name": "SseVec3_TwoWeightBlend_StoreLowZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores param_2 plus (param_3-param_2)*param_5 plus (param_4-param_2)*param_6 for xyz via PackedFloatingSUB, MUL, and ADD into *param_1 and the low dword of param_1[1], then FastExitMediaState returns void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075c498", "detail": "two-weight blend of three vec3 values; stores *param_1 and *(int *)(param_1+1)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c509",
+      "size": 212,
+      "name": "SseVec3_CubicHermite_DAT_008189d0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds cubic weights from param_6 using DAT_008189d0, _DAT_008189d8, and _DAT_008189c0, blends four vec3 inputs, stores xy at *param_1 and the low z dword at param_1[1], and returns void after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075c509", "detail": "weights use DAT_008189d0 and _DAT_008189c0; stores *param_1 and *(int *)(param_1+1)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c5dd",
+      "size": 234,
+      "name": "SseVec3_Catmull_DAT_008189a0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds four blend weights from param_6 with DAT_00818938, _DAT_00818948, and DAT_00818958, scales the vec3 sum by DAT_008189a0, stores xy at *param_1 and the low z dword at param_1[1], and returns void after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075c5dd", "detail": "final PackedFloatingMUL by DAT_008189a0; stores *param_1 and low dword of param_1[1]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c6c7",
+      "size": 358,
+      "name": "SseSplat16Floats_To64Dwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies each of param_2[0] through param_2[0xf] into four consecutive dwords, filling param_1[0] through param_1[0x3f], and returns void with no callee and no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075c6c7", "detail": "each source dword is stored four times, ending at param_1[0x3c] through param_1[0x3f]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075cc54",
+      "size": 141,
+      "name": "SseVec3_ProjectiveDivW_StoreLowZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Applies the affine 3-float matrix product including translation slots 6 and 7, divides both packed results by the reciprocal of the high dword, stores xy at *param_1 and the low z dword at param_1[1], and returns param_1 after FastExitMediaState with no zero-divisor test.",
+      "evidence": [{"kind": "store", "at": "0x0075cc54", "detail": "FloatingReciprocalAprox of the high half then stores *param_1 and *(int *)(param_1+1) and returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075cce1",
+      "size": 457,
+      "name": "SseMat44_MulRows4_Store8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies each of four param_2 row pairs by all eight param_3 slots with PackedFloatingMUL and ADD, stores param_1[0] through param_1[7], and returns param_1 after FastExitMediaState with no alias or failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075cce1", "detail": "stores param_1[0] through param_1[7] from four row broadcasts and returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d6fb",
+      "size": 87,
+      "name": "SseVec2_AffineMat_Store2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies a 2-float by matrix columns 0 and 2 plus translation slot 6, and by columns 1 and 3 plus slot 7, stores both packed results at *param_1 and param_1[1], and returns param_1 after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075d6fb", "detail": "adds param_3[6] and param_3[7]; stores *param_1 and param_1[1]; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d752",
+      "size": 59,
+      "name": "SseVec2_LinearMat_Store1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies a 2-float by *param_3 and param_3[2] with no translation add, stores the single packed sum at *param_1, and returns param_1 after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075d752", "detail": "PackedFloatingADD of two muls stored only at *param_1; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d78d",
+      "size": 102,
+      "name": "SseVec2_ProjectiveDivW_Store1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Applies the 2-float affine product, takes the reciprocal of the high dword of the second packed result, multiplies only the first packed result, stores that at *param_1, and returns param_1 after FastExitMediaState with no zero-divisor test.",
+      "evidence": [{"kind": "store", "at": "0x0075d78d", "detail": "reciprocal of high half of the second sum; stores only *param_1 and returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d7f3",
+      "size": 152,
+      "name": "SseVec2_CubicHermite_DAT_008189c0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the same cubic weights from param_6 with DAT_008189d0, _DAT_008189d8, and _DAT_008189c0, blends four 2-float inputs, stores only *param_1, and returns void after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075d7f3", "detail": "adds _DAT_008189c0 into a weight and stores only *param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d88b",
+      "size": 73,
+      "name": "SseVec2_TwoWeightBlend_Store1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores *param_2 plus (*param_3-*param_2)*param_5 plus (*param_4-*param_2)*param_6 as one packed pair at *param_1 and returns void after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075d88b", "detail": "two PackedFloatingMUL weights added onto *param_2 and stored only at *param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d8d4",
+      "size": 67,
+      "name": "SseVec2_NormalizeRsqrt_008189a8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes one packed pair with PackedFloatingReciprocalSQRAprox and two reciprocal iterations, masks it by CompareGT against 008189a8 so a short input stores zero, writes *param_1, and returns void after FastExitMediaState.",
+      "evidence": [{"kind": "store", "at": "0x0075d8d4", "detail": "rsqrt of *param_2 masked by CompareGT vs 008189a8 and stored at *param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d917",
+      "size": 171,
+      "name": "SseVec2_Catmull_DAT_008189a0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds blend weights from param_6 with DAT_00818938, _DAT_00818948, and DAT_00818958, scales the 2-float sum by DAT_008189a0, stores only *param_1, and returns void after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075d917", "detail": "PackedFloatingMUL by DAT_008189a0 stored only at *param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d9c2",
+      "size": 132,
+      "name": "SseVec4_LinearMat44_Store2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies all four components of param_2 by param_3 slots 0 through 7 with PackedFloatingMUL and ADD and no extra translation, stores both packed results at *param_1 and param_1[1], and returns param_1 after FastExitMediaState with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0075d9c2", "detail": "uses param_2[1] high half and param_3[6] and param_3[7] as linear terms; stores *param_1 and param_1[1]; returns param_1"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0075c82d", "why": "listing is only an empty return"},
+    {"addr": "0x0075c855", "why": "listing is only an empty return"}
+  ]
+}

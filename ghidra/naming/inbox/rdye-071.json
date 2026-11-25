@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-071",
+  "functions": [
+    {
+      "addr": "0x007c1590",
+      "size": 279,
+      "name": "Points_AabbMinMaxByStride",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a six-float min/max box over param_3 strided points by seeding both corners from the first point, storing each tighter min through C3Vector_StoreXYZ and each max through Vec3_StoreMax, and returns the destination, or zeros all six floats and returns it when the count is zero.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c1590",
+          "detail": "Loop stores component mins via C3Vector_StoreXYZ and maxes via Vec3_StoreMax, then copies six floats; count 0 writes six zeros."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c16b0",
+      "size": 403,
+      "name": "IndexedMesh_AabbFromVertBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a six-float min/max box from the index list at param_2+0xc (count at +0x1c) into vertices at param_3+0xc, storing the running min and max through C3Vector_StoreXYZ, and returns that box, or zeros the first three floats, calls SegmentCount_Splat3(0), and returns the destination when the count is zero.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c16b0",
+          "detail": "Index i at param_2+0xc selects a 12-byte vertex at param_3+0xc; two C3Vector_StoreXYZ calls keep min and max; empty count calls SegmentCount_Splat3(0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c1af0",
+      "size": 321,
+      "name": "Ray6_HitSphereStoreTAndPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests a six-float ray (origin plus direction) against a sphere at param_2 with radius param_2[3], stores the nearer hit parameter through the optional param_3 and the hit point through C3Vector_StoreXYZ into param_4, and returns 1, or returns 0 when the ray starts outside and points away or the perpendicular distance exceeds the radius.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c1af0",
+          "detail": "C3Vector_StoreXYZ holds center minus origin; miss when radius squared is below the rejected terms; hit writes t and a second stored point."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c27d0",
+      "size": 530,
+      "name": "Ray6_HitTriSlackStoreTAndUV",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests a six-float ray against the two edges of a nine-float triangle using cross products stored by C3Vector_StoreXYZ, allows barycentric coordinates down to -param_5 and up to param_5+1, writes the hit scale and the two edge parameters when those pointers are set, and returns 1, or returns 0 when the determinant is near zero or a coordinate falls outside that slack.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c27d0",
+          "detail": "Three C3Vector_StoreXYZ edge and cross stores; reject on a near-zero dot; accept u and v in [-param_5, param_5+1] and return 1 else 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c2e90",
+      "size": 525,
+      "name": "Ray6_HitTriFrontStoreTAndUV",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests a six-float ray against a nine-float triangle with the same C3Vector_StoreXYZ edge crosses as the slack test but only the front side, writes the hit scale and two barycentric weights when requested, and returns 1, or returns 0 when the determinant is below the epsilon or either weight is negative or their sum exceeds the determinant.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c2e90",
+          "detail": "C3Vector_StoreXYZ builds both edges and the ray cross; require determinant >= epsilon and both weights in range before storing t and uv and returning 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c30a0",
+      "size": 577,
+      "name": "Ray6_HitIndexedTriFrontStoreTAndUV",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads a triangle from three ushort indices in param_3 as 12-byte vertices at param_2, runs the front-face C3Vector_StoreXYZ cross test against the six-float ray, writes the hit scale and two weights when requested, and returns 1, or returns 0 when the determinant is below the epsilon or a weight is out of range.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c30a0",
+          "detail": "Vertices are param_2 + index*0xc for param_3[0..2]; C3Vector_StoreXYZ edges; same front-face accept path returns 1 else 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c3390",
+      "size": 1000,
+      "name": "Ray6_HitFiniteConeStoreTAndPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Solves the quadratic of a six-float ray against the cone whose base is param_2, axis is param_2[4..6], length is param_2[7], and cosine factor is param_2[8], stores the nearest nonnegative t and the point via C3Vector_ScaleByFloat plus Vec3_StoreSum, and returns 1 only when the axis projection is positive and below that length (any positive projection if the length is zero); a negative discrimi.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c3390",
+          "detail": "Quadratic uses axis param_2[4..6] and squared param_2[8]; C3Vector_ScaleByFloat and Vec3_StoreSum place the hit; accept if 0 < axis dot < param_2[7], or any positive dot when param_2[7] is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c46d0",
+      "size": 266,
+      "name": "Segment6_StoreClampedClosestT",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Projects param_2 onto the segment stored as six floats in param_1 by forming the end-minus-start vector with C3Vector_StoreXYZ, clamps the parameter to 0 when the dot is negative and to 1 when it exceeds the squared length, otherwise divides the dot by that length, and writes the clamp through param_3 when that pointer is non-null; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c46d0",
+          "detail": "C3Vector_StoreXYZ(param_1[3]-param_1[0], ...); t is 0, 1, or dot/len^2, stored only if param_3 is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c73c0",
+      "size": 107,
+      "name": "MoveLimit_MaxAbsStepOfDeltaBand",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps param_1 minus the global delta up to zero, calls MoveLimit_StepA0TowardCap on that low value and on param_1 plus the same delta, and returns the larger absolute step multiplied by the delta; there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007c73c0",
+          "detail": "Both sides go through MoveLimit_StepA0TowardCap; result is max of the absolute values times _DAT_0080c698."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c7a30",
+      "size": 313,
+      "name": "Petition_ReadBodyAndSigners",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the petition body into the caller buffer: one uint32, one int64, two C strings, eight uint32s, one uint16, two uint32s, the signer count at +0x13bc, that many stride-0x40 signer strings via GetString, and one trailing uint32 via CDataStore_ReadU32_ObjectUpdate at +0x13c0, and returns nothing; it does not reject a count above the ten signer rooms.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "Petition decoder 0x007c7a30 reads the fixed tail, the signer count at +0x13bc, inline signer strings, and one uint32 at +0x13c0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cabd0",
+      "size": 43,
+      "name": "Cache005b_ReadString400AndU32",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills the opcode 0x005b cache record by reading one C string capped at 0x400 through GetString at the destination and one uint32 through CDataStore_ReadU32 at destination+0x400, then returns; the readers have no local failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "Opcode 0x005b fill 0x007cabd0 reads one C string capped at 0x400 then one dword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd610",
+      "size": 43,
+      "name": "Outline_Alloc30AndAdvanceEnds",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Mem_AllocZero on param_1+0x30 and, only when that returns 0, sets the byte at param_1+0x10 and calls Outline_AdvanceEndPtrs, then returns the allocator result so a nonzero code skips the flag and the pointer advance.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007cd610",
+          "detail": "iVar1 = FT_Mem_AllocZero(param_1+0x30); on 0 sets +0x10 and calls Outline_AdvanceEndPtrs; returns iVar1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ce3f0",
+      "size": 69,
+      "name": "FT_CallDonePtrsThenFreePair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If param_2+8 holds a function it calls that done pointer, then if the object at param_3+0x14 has a function at +0x3c it calls that too, then calls FT_Mem_FreeAndClear twice and returns; null pointers are skipped and the frees are not checked.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007ce3f0",
+          "detail": "Optional calls at param_2+8 and *(param_3+0x14)+0x3c, then two FT_Mem_FreeAndClear calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ceab0",
+      "size": 8,
+      "name": "thunk_RendererList_FindFormat18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "One-call thunk that passes 0 to RendererList_FindFormat18 and returns; it has no other store or failure path.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007ceab0",
+          "detail": "Body is only RendererList_FindFormat18(0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d0070",
+      "size": 69,
+      "name": "FT_ResetFiveDwordsOrErr6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If param_2 is null returns 6; if bit 0 of param_2[4] is set it calls FT_Mem_FreeAndClear three times, then copies five dwords from the static block at 0x0081e194 over param_2 and returns 0.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d0070",
+          "detail": "Null param_2 returns 6; flag bit frees three blocks via FT_Mem_FreeAndClear; five-dword copy then return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d03d0",
+      "size": 56,
+      "name": "FT_AllocZeroPairStoreSlot8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Mem_AllocZero for a block, and on a zero error stores two zero dwords in that block and the pointer at param_1[8], returning 0; any other allocator result is returned without the store.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d03d0",
+          "detail": "FT_Mem_AllocZero(&local_8); success zeros two dwords, sets param_1[8], returns 0; else returns iVar1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d0410",
+      "size": 14,
+      "name": "FT_Mem_FreeAndReturn0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Mem_FreeAndClear once and returns 0; the free result is ignored and there is no other branch.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d0410",
+          "detail": "FT_Mem_FreeAndClear(); return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d0560",
+      "size": 98,
+      "name": "FT_CallSlot7cFinalizersAndFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the six-dword record list at *(param_1+0x60)+0x20 is non-null and param_1+0x7c is non-zero, calls each record's third function pointer if set, then calls FT_Mem_FreeAndClear and returns 0; a missing list or a zero slot skips both and still returns 0.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d0560",
+          "detail": "Stride-6 records from the list at +0x60/+0x20; call [3] then FT_Mem_FreeAndClear only if +0x7c is set; return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d05d0",
+      "size": 120,
+      "name": "FT_AllocSlot7cAndCallInits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears param_1+0x7c, and if the six-dword list at *(param_1+0x60)+0x20 exists calls FT_Mem_AllocZero into that slot and then each record's second function until one returns nonzero, returning that code; a missing list returns 0 and an allocator failure returns without calling the inits.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d05d0",
+          "detail": "FT_Mem_AllocZero(param_1+0x7c); walk stride-6 records calling [2] while the code stays 0; return that code or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d0f90",
+      "size": 425,
+      "name": "FT_Zone210_AllocRowsOrMismatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Ensures the block at param_1+0x210 via FT_Mem_AllocZero, allocates the row, column, and pointer subblocks for a new param_2 and rejects with -1 when an existing count differs, records param_3 or rejects -1 on a mismatch, then allocates the per-row table at slot 6 and fills the stride pointers, returning the allocator code or 0.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d0f90",
+          "detail": "FT_Mem_AllocZero for +0x210 and offsets 0x22, 0x25, 0x36, and 6; return -1 if *block or block[1] disagrees with the arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d1940",
+      "size": 324,
+      "name": "T1_ScanBinarySpansEexec4330",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While param_2[3] is 0, scans up to the count from callback [9] for a three-byte token, reads each span with T1_ParseEncoding_ReadBinarySpan, and when the face dword at +0xa8 is nonnegative calls T1_ParseEncoding_EexecXor with 0x10ea and shifts the span by that bias before callback [0x4c]; a failed span read returns early, and any other nonzero code is stored at param_2[3].",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d1940",
+          "detail": "_strncmp of three bytes, T1_ParseEncoding_ReadBinarySpan, then T1_ParseEncoding_EexecXor(0x10ea) when +0xa8 >= 0; errors land in param_2[3]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d1fe0",
+      "size": 229,
+      "name": "FT_Zone210_FreeSubBlocks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If param_1+0x210 is set, frees that zone's subblocks with FT_Mem_FreeAndClear, clears the per-row pointers and the column slots, frees one block per second count, and frees the zone pointer itself; a null zone returns without a call.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d1fe0",
+          "detail": "Reads counts from the +0x210 block, zeroes pointer slots, and calls FT_Mem_FreeAndClear once per owned subblock."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d2d70",
+      "size": 42,
+      "name": "FT_FreeTwiceIfByte59ClearThenCall18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Mem_FreeAndClear, calls it a second time only when the byte at param_1+0x59 is 0, then calls the function pointer at param_1+0x18 and returns; neither free result is checked.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d2d70",
+          "detail": "FT_Mem_FreeAndClear; second free if *(char*)(param_1+0x59)==0; then call *(param_1+0x18)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d2ea0",
+      "size": 155,
+      "name": "FT_Zone210_StoreMulFixOrErr6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the zone at param_1+0x210 is missing or its second count is not param_2, returns 6; otherwise for each row calls Fixed16_MulFix once per column and stores the last product at zone[0x22]+row*4, then returns 0.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d2ea0",
+          "detail": "Mismatch returns 6; inner Fixed16_MulFix result is stored per row at [0x22]; success returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d31f0",
+      "size": 161,
+      "name": "FT_CallBuilderCThenCopySix",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears *param_2, calls the function at the first slot of *(param_1+0x1e0)+0xc with CopySixDwords1ac_Call5d4, and if that returns nonzero returns it; on zero it calls CopySixDwords1ac_Call5d4 once per count at param_1+0x198, stores the callee-written local into *param_2, and returns 0.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007d31f0",
+          "detail": "Virtual at (*(param_1+0x1e0)+0xc) receives CopySixDwords1ac_Call5d4; nonzero aborts; else the loop count is param_1+0x198 and *param_2 gets local_5a4."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

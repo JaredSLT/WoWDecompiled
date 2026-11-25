@@ -1,0 +1,239 @@
+{
+  "batch": "rem-047",
+  "functions": [
+    {
+      "addr": "0x00648a30",
+      "size": 44,
+      "name": "SPath_LookupWithCap104",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00647e60 with capacity 0x104, the caller pointer, that pointer's address, and flag 0, then returns void, discarding whatever FUN_00647e60 returns and with no error path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x00648a30", "detail": "The only call is FUN_00647e60(0x104, param_2, &param_2, 0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a4c0",
+      "size": 56,
+      "name": "SStr_CmpNI",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the Crt_strnicmp result of the two pointers and the count when both pointers are non-null; a null pointer calls SErr_SetCachedError with 0x57 and returns the pointer difference instead.",
+      "evidence": [{"kind": "callee", "at": "0x0064a4c0", "detail": "Crt_strnicmp receives both pointers and param_3; SErr_SetCachedError(0x57) runs only when either pointer is null."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a620",
+      "size": 75,
+      "name": "SStr_Dup",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the block from FUN_006462e0 after copying SStr_Len plus one bytes from the source; a null source calls SErr_SetCachedError with 0x57 and returns null before the copy.",
+      "evidence": [{"kind": "callee", "at": "0x0064a620", "detail": "SStr_Len sets the copy size and FUN_006462e0 allocates it; the dword-then-byte copy includes the extra byte."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a670",
+      "size": 16,
+      "name": "SStr_MarkPow10Ready",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0064a680 to fill the digit table, stores 1 in DAT_00c52ba0, and returns void, with no separate error path.",
+      "evidence": [{"kind": "store", "at": "0x0064a670", "detail": "DAT_00c52ba0 is set to 1 after FUN_0064a680 returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a680",
+      "size": 88,
+      "name": "SStr_FillPow10Rows",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes twenty rows of ten doubles at DAT_00c52560, each row scaled by one FUN_0073f940 result times the digit 0 through 9, then returns void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x0064a680", "detail": "Each store is digit times FUN_0073f940 into consecutive doubles while the row counter runs from -1 down through -20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a7f0",
+      "size": 43,
+      "name": "SStr_PrintfVaStack",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns FUN_0064a820 of the third argument and the stack slot at 0x10 when the first and third arguments are non-null; otherwise SErr_SetCachedError(0x57) runs and the function returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0064a7f0", "detail": "FUN_0064a820 is called with param_3 and &stack0x00000010 only after both param_1 and param_3 are checked."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a820",
+      "size": 140,
+      "name": "SStr_PrintfBounded",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the size is 0, FUN_00669d10 or FUN_007412c1 when the size is 0x7fffffff, and otherwise FUN_006697d0 or FUN_0073f6ad chosen by DAT_00c53f10, storing a NUL at size-1 and returning size-1 when the written count meets the size.",
+      "evidence": [{"kind": "store", "at": "0x0064a820", "detail": "A byte 0 is stored at param_1 plus param_2 minus 1 only when the formatter count is at least param_2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a8b0",
+      "size": 43,
+      "name": "SStr_PrintfExplicitVa",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns FUN_0064a820 of the third argument and the explicit fourth argument when the first and third are non-null; otherwise SErr_SetCachedError(0x57) runs and the function returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0064a8b0", "detail": "FUN_0064a820(param_3, param_4) is the success path; the 0x57 error path returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064aaa0",
+      "size": 434,
+      "name": "SStr_ParseFloat10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses an optional sign, digits, a fraction through the DAT_00c52560 table, and an exponent via SStr_AtoiSigned scaled by FUN_0073f940, returning the float10, or DAT_007ffd74 after SErr_SetCachedError(0x57) when the pointer is null.",
+      "evidence": [{"kind": "callee", "at": "0x0064aaa0", "detail": "SStr_AtoiSigned consumes the exponent text and FUN_0073f940 scales both the integer overflow path and the exponent."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064c540",
+      "size": 272,
+      "name": "SReg_LoadStringOrDwordFmt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when a key, value, buffer, or size is empty, otherwise returns 0 when SReg_QueryValueUnlessFlags fails, copies a type-1 string directly or through Utf16ToUtf8_WriteCounts when DAT_00c53f14 is set, and formats a type-4 dword with FUN_0064a7f0 before returning 1.",
+      "evidence": [{"kind": "callee", "at": "0x0064c540", "detail": "SReg_QueryValueUnlessFlags fills the value; type 4 is passed to FUN_0064a7f0 and the wide path calls Utf16ToUtf8_WriteCounts."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064c650",
+      "size": 168,
+      "name": "SReg_LoadDwordOrParseSz",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when a key, value, or out pointer is empty, returns 0 when SReg_QueryValueUnlessFlags fails, stores FUN_0040dd0e of a type-1 string or the raw type-4 dword, and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0064c650", "detail": "Type 1 stores FUN_0040dd0e(local_104, 0, 0) and type 4 stores local_104[0] into the out pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064cbe0",
+      "size": 15,
+      "name": "Storm_InitPow10NoDumpEvt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0064a670, then SErr_SetNoMinidumps, then SEvt_LoadTryEnterCriticalSection, and returns void with no error path.",
+      "evidence": [{"kind": "callee", "at": "0x0064cbe0", "detail": "The three calls are FUN_0064a670, SErr_SetNoMinidumps, and SEvt_LoadTryEnterCriticalSection in that order."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064cbf0",
+      "size": 52,
+      "name": "Storm_ShutdownSubsystems",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls RGN_ClearGlobalNodes, WNDREC_DrainC5A3BC, SEvt_ClearAll, SCmd_FreeDefs, SFile_Shutdown, SFile2_StopReadThread, SComp_FreeSharedBuffer, and FUN_0064a6e0, then passes FUN_0064cc30 to FUN_00409aef and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0064cbf0", "detail": "SFile_Shutdown, SCmd_FreeDefs, SEvt_ClearAll, and SComp_FreeSharedBuffer run before FUN_00409aef(FUN_0064cc30)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064cf80",
+      "size": 20,
+      "name": "SErr_FatalViaStack0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the stack address at 0x0c to FUN_0064cfa0 and returns void, so FUN_0064cfa0 performs the fatal path and this wrapper has no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x0064cf80", "detail": "The only call is FUN_0064cfa0(&stack0x0000000c)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064cfa0",
+      "size": 118,
+      "name": "SErr_FatalShowAndExit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters through SErr_InitOnceAndEnter, clears DAT_00c53d0c, DAT_00c53d10, and DAT_00c53d14 when DAT_00c53d14 equals GetCurrentThreadId, leaves the section, calls FUN_0064d080 with the saved value and flag 1, then calls Import_ExitProcess.",
+      "evidence": [{"kind": "store", "at": "0x0064cfa0", "detail": "The three DAT_00c53d0c, DAT_00c53d10, and DAT_00c53d14 stores happen only on a matching thread id, before FUN_0064d080 and Import_ExitProcess."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064d080",
+      "size": 81,
+      "name": "SErr_FormatShowCrashDialog",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats param_4 and param_5 into a 0x7ff buffer through FUN_0073f6ad, stores a NUL at the last byte, passes that buffer to Error_ShowCrashDialog, and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0064d080", "detail": "FUN_0073f6ad writes local_804 with cap 0x7ff and Error_ShowCrashDialog receives the buffer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064d0e0",
+      "size": 22,
+      "name": "SErr_FatalViaStack08",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the stack address at 0x08 to FUN_0064cfa0 and returns void, so FUN_0064cfa0 performs the fatal path and this wrapper has no separate error return.",
+      "evidence": [{"kind": "callee", "at": "0x0064d0e0", "detail": "The only call is FUN_0064cfa0(&stack0x00000008)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064de00",
+      "size": 36,
+      "name": "SErr_ShowCrashFromStack1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0064d080 with param_3, param_6, the stack address at 0x1c, param_4, and param_5, then returns void, leaving the dialog and any failure to FUN_0064d080.",
+      "evidence": [{"kind": "callee", "at": "0x0064de00", "detail": "The only call is FUN_0064d080(param_3, param_6, &stack0x0000001c, param_4, param_5)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f5d0",
+      "size": 142,
+      "name": "SCmd_TokenizeDispatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Splits the cursor with SStr_CopyTokenUntilDelim into a 256-byte buffer and calls FUN_0064f660 on each non-empty token until that call returns 0, then returns whether the cursor byte is NUL.",
+      "evidence": [{"kind": "callee", "at": "0x0064f5d0", "detail": "SStr_CopyTokenUntilDelim fills local_108 using DAT_00866500, and a zero FUN_0064f660 result stops the loop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f660",
+      "size": 209,
+      "name": "SCmd_DispatchOneToken",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns SCmd_LoadTextFile for an at-sign token, FUN_0064fc10 after clearing the third pointer when SStr_Chr_EqualsScan hits, FUN_0064fa40 when that pointer is set, the callback or 0 after SCmd_ReportSyntaxError when the def list is empty, and 1 after SCmd_ParseArg advances the list.",
+      "evidence": [{"kind": "callee", "at": "0x0064f660", "detail": "SCmd_LoadTextFile, FUN_0064fc10, FUN_0064fa40, SCmd_ParseArg, and SCmd_ReportSyntaxError are the mutually exclusive result paths."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f940",
+      "size": 132,
+      "name": "SCmd_StoreParsedNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores FUN_0040daf2 when flag bit 0 at offset 8 is set and otherwise FUN_0040dd0e into the record at 0x3c, sets the out length from SStr_Len or the end pointer, copies at most four bytes to the pointer at 0x2c, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x0064f940", "detail": "Offset 0x3c receives the parser result and offset 0x2c receives a copy capped by the field at 0x30."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064fa40",
+      "size": 122,
+      "name": "SCmd_ParseUntilFailMax",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the out pointer and walks the list with SCmd_ParseArg, keeping the greater pointer, then calls FUN_0064fac0, returning 0 when SCmd_ParseArg fails and 1 when the list is exhausted.",
+      "evidence": [{"kind": "callee", "at": "0x0064fa40", "detail": "A zero SCmd_ParseArg result returns 0; FUN_0064fac0 runs only after a successful parse."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0064fac0",
+      "size": 126,
+      "name": "SCmd_MatchLongestName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks def nodes whose name length is inside the previous match and SStr_Len, compares with _strncmp when flag 0x100 is set and otherwise with Crt_strnicmp, and returns the longest matching node or 0 when the list ends.",
+      "evidence": [{"kind": "callee", "at": "0x0064fac0", "detail": "Flag 0x100 selects _strncmp on the name at +0x10; otherwise Crt_strnicmp is used, and a zero compare replaces the returned node."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0064b460", "why": "thunk of unnamed 0x00741312"},
+    {"addr": "0x0064b480", "why": "thunk of unnamed 0x00741446"}
+  ]
+}

@@ -1,0 +1,7 @@
+
+undefined4 Code_6a7858c2_19(void)
+
+{
+  return 0x78;
+}
+

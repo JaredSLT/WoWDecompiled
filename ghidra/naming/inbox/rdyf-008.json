@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-008",
+  "functions": [
+    {
+      "addr": "0x0059ce30",
+      "size": 494,
+      "name": "CGxDeviceOpenGl_InitTexGenLightsClientState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes the GL cache, installs sphere texgen for each unit at +0x23c, fills four 0x254c records, loads a negated modelview from TheProduct, and stores 0 at +0x3a50; it returns void after enabling the color client array, color material, and unpack alignment, with no separate failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0059ce30",
+          "detail": "CGxDeviceOpenGl_InitStateCache, ApplyCachedState, CGxDevice_InitFourRecords254c, TheProduct, and CGxDeviceOpenGl_LoadNegatedModelview, then stores 0 at +0x3a50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059e1c0",
+      "size": 131,
+      "name": "CGxDeviceOpenGl_SetupNvGeneralCombiners",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Programs the NV combiner count, clamp, and two constant-color vectors from this object, then calls CGxDeviceOpenGl_ApplyNvRgbAlphaConsts once per general combiner and NvRegCombiner_SetFinalCombinerInputs; it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0059e1c0",
+          "detail": "Loops CGxDeviceOpenGl_ApplyNvRgbAlphaConsts from stage base 0x8550 using the count at +4, then calls NvRegCombiner_SetFinalCombinerInputs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059ee60",
+      "size": 104,
+      "name": "GfxShader_UploadFlaggedConstsByMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a const chain whose flag word lacks bit 0 and, when +0x50 or the force argument is set, uploads that node through GfxVp_UploadLocalParamsIfMode2 if device mode +0x24 is 0 or CGxDeviceOpenGl_UploadShaderConsts if it is 1, then clears +0x50; it returns void and skips other modes.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0059ee60",
+          "detail": "Clears dword +0x50 after GfxVp_UploadLocalParamsIfMode2 or CGxDeviceOpenGl_UploadShaderConsts selected by +0x24."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059f0f0",
+      "size": 79,
+      "name": "CGxDeviceOpenGl_BindGlTextureCache3a88",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the third argument matches the shared texture id, applies cached state and appends render-state 0x17, then binds the texture named at +0x48 and stores that name at +0x3a88; it returns void with no failure path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0059f0f0",
+          "detail": "Optional CGxDeviceOpenGl_ApplyCachedState and EGxRenderState_AppendIndexStoreNot(0x17), then glBindTexture and a store of +0x48 at +0x3a88."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059fe20",
+      "size": 480,
+      "name": "CGxDeviceOpenGl_LoadNegatedZProjection",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies a 4x4 matrix with the third row negated, optionally replaces it with TheProduct against a 0.2 scale when flag 0x100 is clear and the last element is not 1, selects matrix mode 0x404 or 0x405 from thunk_CGxDevice_ReturnPtr23c unless a gate field is set, loads it as projection, and stores the 16 floats at +0xf90; it returns void.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x0059fe20",
+          "detail": "TheProduct may replace the matrix; CGxDeviceOpenGl_ApplyCachedState sets the mode; glLoadMatrixf consumes it; 16 floats are stored at +0xf90."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0160",
+      "size": 30,
+      "name": "CGxDeviceOpenGl_Write16AndSet3a50",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the matrix argument to GxMatrixRecord_Write16ToDirtySlot and stores 1 at +0x3a50; it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005a0160",
+          "detail": "GxMatrixRecord_Write16ToDirtySlot then stores 1 at +0x3a50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a1450",
+      "size": 40,
+      "name": "CGxDeviceOpenGl_Write16AndVtblMatrix2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the matrix through GxMatrixRecord_Write16ToDirtySlot and then calls virtual +0xb0 on the device at +0x38a8 with selector 2 and the same matrix; it returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a1450",
+          "detail": "GxMatrixRecord_Write16ToDirtySlot(param_2) then vtbl +0xb0(device, 2, param_2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a14e0",
+      "size": 416,
+      "name": "CGxDeviceOpenGl_LoadTexMatSlot0to2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads an ARB fragment slot, builds texture-matrix selector 0, 1, or 2 via virtual +0xb0 and TheProduct (slot 1 also reads another ARB slot), then GfxObj_ApplyDeviceStateAndCacheAt3a6c stores 3 or 0x103 and the function clears bytes at +0xfd4 and +0x1bdc of the per-slot record; it returns void.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005a14e0",
+          "detail": "CGxDeviceOpenGl_LoadArbFp1_ReadSlotOrError, TheProduct, LoadArbFp1_ReadSlot, then ApplyDeviceState at index+0x2a and clears of +0xfd4 and +0x1bdc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a1dd0",
+      "size": 96,
+      "name": "CGxDeviceOpenGl_SyncMaskIf269cChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If +0x269c differs from +0x26a0, GxMask_WriteFirstComparePair decides whether virtual +0xe4 is called with selector 8 and code 2 or 3, then +0x26a0 is set equal to +0x269c; it returns void and does nothing when the fields already match.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005a1dd0",
+          "detail": "GxMask_WriteFirstComparePair on +0x269c and +0x26a0, optional vtbl +0xe4, then copies +0x269c into +0x26a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a29d0",
+      "size": 358,
+      "name": "CGxDeviceOpenGl_BindOrClearStageTex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a stage below the count at +0x23c, a null texture clears byte +0x3bfc and applies two cached states, otherwise CGxDevice_AddMipSizeIfFmtChanged runs, virtual +0x104 binds +0x48, and GfxObj_ApplyDeviceStateAndCacheAt3a6c plus GfxObj_ApplyPairStatesIfByte3bfc publish format bits; it returns void when the stage is out of range.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005a29d0",
+          "detail": "Clears or sets the stage byte at +0x3bfc around CGxDevice_AddMipSizeIfFmtChanged, vtbl +0x104, ApplyDeviceState, and ApplyPairStatesIfByte3bfc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a2b40",
+      "size": 556,
+      "name": "CGxDeviceOpenGl_BuildTexGenMatrix",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a unit below the count at +0x23c, records a texgen code through GfxObj_ApplyDeviceStateAndCacheAt3a6c, and for modes 1 or 2 transposes the active modelview, scales translation, and on mode 1 replaces it using TheDeterminant, Mat4_InverseScaledByRecip, and TheProduct before GxMatrixRecord_MarkDirtyReturnSlot, while mode 6 writes a half-texel bias and other modes call GxMatrixRecord_WriteIden.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a2b40",
+          "detail": "ApplyDeviceState selects the code; TheDeterminant, Mat4_InverseScaledByRecip, and TheProduct alter mode 1; MarkDirtyReturnSlot or WriteIdentityIfClear stores the matrix."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4250",
+      "size": 200,
+      "name": "Tga_CompactRowIfAlphaNibble8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 immediately when SErr_Field4OrCacheF720007f fails, returns 1 when the depth byte at +0x18 is already 24, and when the low nibble at +0x19 is 8 subtracts 8 from the depth and compacts each pixel with Crt_Memmove_Alt before returning 1; any other nibble calls SErr_SetCachedError with 0xf7200082 and returns 0, after a 0x8720012d error if the nibble was 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a4250",
+          "detail": "SErr_Field4OrCacheF720007f gates entry; Crt_Memmove_Alt compacts width times height pixels; SErr_SetCachedError marks 0x8720012d or 0xf7200082."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4810",
+      "size": 410,
+      "name": "Tga_WriteSectionsOrDelete",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError when the path or the buffer at +4 is missing, otherwise creates a file and writes an 18-byte header, the id length at +8, an optional colormap, the payload sized by +0x3c, and a 26-byte tail through OsFile_WriteFile, then closes and returns 1 only if every write length matches, deleting the file through OsFile_DeleteFileUtf8 on failure.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a4810",
+          "detail": "SErr_SetCachedError on a null path or null +4; OsFile_CreateFileWUtf8Path, OsFile_WriteFile, Import_CloseHandle, and OsFile_DeleteFileUtf8 on a short write."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4a80",
+      "size": 56,
+      "name": "Blp_SumIndexBytesOverCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds Blp_ShiftedWHTimesIndexBytes once per count using the same two arguments and returns that sum, or 0 when the count is 0, with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005a4a80",
+          "detail": "Loops param_1 times adding the int returned by Blp_ShiftedWHTimesIndexBytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aaa50",
+      "size": 18,
+      "name": "NetClient_LogStatusCodeFlagOff",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_Set1b14AndLogStatus with flag 0 and the caller status code, then returns void with no other store or error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005aaa50",
+          "detail": "Only NetClient_Set1b14AndLogStatus(0, param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aab80",
+      "size": 25,
+      "name": "NetClient_LogStatusFlagWhen0c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_Set1b14AndLogStatus with the flag set only when the status code equals 0xc and passes that code through, then returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005aab80",
+          "detail": "NetClient_Set1b14AndLogStatus(param_1 == 0xc, param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aac30",
+      "size": 28,
+      "name": "NetClient_LogStatusFlagWhenDot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_Set1b14AndLogStatus with the flag set only when the status byte equals '.', and passes that byte as the code, then returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005aac30",
+          "detail": "NetClient_Set1b14AndLogStatus(param_1 == '.', param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aae70",
+      "size": 56,
+      "name": "NetClient_Store1b18Status3dSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Logs status 0x3d with the flag set through NetClient_Set1b14AndLogStatus, stores the argument at +0x1b18, and if byte +0x1b1d is set calls FrameScript_SignalEvent and clears that byte; it returns void.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005aae70",
+          "detail": "NetClient_Set1b14AndLogStatus(1, 0x3d), stores param_2 at +0x1b18, and clears +0x1b1d after FrameScript_SignalEvent."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab0e0",
+      "size": 28,
+      "name": "NetClient_LogStatusFlagWhenChar9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_Set1b14AndLogStatus with the flag set only when the status byte equals '9', passing that byte as the code, and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ab0e0",
+          "detail": "NetClient_Set1b14AndLogStatus(param_1 == '9', param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab300",
+      "size": 39,
+      "name": "NetClient_LogStatus2bOr2cByArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_Set1b14AndLogStatus with flag 1 and code 0x2b when the third argument is nonzero, otherwise with flag 0 and code 0x2c, and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ab300",
+          "detail": "NetClient_Set1b14AndLogStatus(1, 0x2b) or NetClient_Set1b14AndLogStatus(0, 0x2c) from param_3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab800",
+      "size": 53,
+      "name": "ClientServices_StartRealmOrStatus26",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the realm-ready byte is clear and ClientServices_CopyMatchingRealm returns 0, it logs status 0x26 with the flag clear through NetClient_Set1b14AndLogStatus and returns; otherwise ClientServices_GetNetConnection supplies the connection and NetClient_StartConnectFromInitialized starts it, returning void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ab800",
+          "detail": "ClientServices_CopyMatchingRealm failure calls NetClient_Set1b14AndLogStatus(0, 0x26); success uses ClientServices_GetNetConnection and NetClient_StartConnectFromInitialized."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005abd70",
+      "size": 14,
+      "name": "ClientServices_CopyCappedToC27d08",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source into the fixed buffer at DAT_00c27d08 with a cap of 0x40 through SStr_CopyCapped and returns void with no extra error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005abd70",
+          "detail": "SStr_CopyCapped(&DAT_00c27d08, param_1, 0x40)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005afe50",
+      "size": 117,
+      "name": "WTF_Account_StoreOrRunSlotCallback",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For slot index times 0x2c, stores the callback and argument and returns when the slot byte is already set; otherwise WTF_Account_OpenFile runs twice, the callback is invoked, and CloseHandle_SkipInvalid runs twice, returning void.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005afe50",
+          "detail": "Writes the code pointer and argument at DAT_0085dd00 and DAT_0085dd04 when DAT_0085dcfc is set; else WTF_Account_OpenFile and CloseHandle_SkipInvalid around the call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b0550",
+      "size": 18,
+      "name": "thunk_SFile_DecRefDeleteOrMovePartial",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the handle to SFile_DecRefDeleteOrMovePartial with a zero second argument and returns void, adding no store or error path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b0550",
+          "detail": "Single call SFile_DecRefDeleteOrMovePartial(param_1, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b0b20",
+      "size": 64,
+      "name": "SFile_CsSetFail3AndDecRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes the critical section, stores 3 at slots 0x4e and 0x4f, and when the object pointer is nonzero calls CallVtbl8WithTenDwordsOrStoreFail3 then SFile_DecRefDeleteOrMovePartial(0, 0) before Import_LeaveCriticalSection_3; it returns void.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x005b0b20",
+          "detail": "Under Import_EnterCriticalSection stores 3 at param_1[0x4e] and [0x4f], then CallVtbl8WithTenDwordsOrStoreFail3 and SFile_DecRefDeleteOrMovePartial when *param_1 is nonzero."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

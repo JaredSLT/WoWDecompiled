@@ -1,0 +1,406 @@
+{
+  "batch": "str-087",
+  "functions": [
+    {
+      "addr": "0x005681c0",
+      "size": 471,
+      "name": "DBCache_Petition_ApplyRecords",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Applies a counted petition-cache update, reading each id and, when the high bit is clear, the body through FUN_007c7a30 before notifying callbacks with 1 and freeing them, or notifying with 0 and invoking the cache virtual when the bit is set, and returns immediately when TheByteReader supplies a zero count.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "TheByteReader count, high-bit eviction, FUN_007c7a30 body, .?AUDBCACHECALLBACK@@ free; petition size 0x13c8 in re7-packets.md"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005684d0",
+      "size": 236,
+      "name": "DBCache_Petition_CancelCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds the petition-cache record by id and unlinks the callback whose function and data match, freeing it with the DBCache callback RTTI, and when the record busy byte is set logs DBCache::CancelCallback ignored and returns without removing it.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "DBCache::CancelCallback ignored for id %016I64X.",
+          "detail": "hash walk via FUN_00567960, busy byte at +0x13f5, unlink through FUN_00556690 and FUN_00556df0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00568ab0",
+      "size": 637,
+      "name": "DBCache_Petition_SaveWdb",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the cache enable byte is set, builds a %s/%s path and writes a header plus each dirty petition record of size 0x13c8 through FUN_007c78f0, returning after logging OsCreateFile failure when FUN_0042a460 returns -1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "%s/%s",
+          "detail": "header build 0x16f3, record size literal 0x13c8, dirty test +0x13e4 and not +0x13f4"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00569570",
+      "size": 642,
+      "name": "DBCache_ItemText_SaveAndDestroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Saves dirty 8000-byte item-text records under a %s/%s path when the enable byte is set, logs and skips the write when FUN_0042a460 fails, then always swaps in vtable 0x008091dc and frees the buckets through FUN_00569900, FUN_00569440, and FUN_005693b0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "%s/%s",
+          "detail": "record size literal 8000 matches itemtextcache.wdb in databases.md; destroy follows the write"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00569bc0",
+      "size": 308,
+      "name": "DBCache_ItemText_StoreAndNotify",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds or allocates the item-text record, copies 2000 dwords from the caller buffer, notifies every callback with 1, frees those DBCache callbacks, and returns after clearing the busy byte.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "2000-dword copy is 8000 bytes; lookup via FUN_00569550 and FUN_0056e210"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00569d00",
+      "size": 476,
+      "name": "DBCache_ItemText_ApplyRecords",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Applies a counted item-text update, storing an 8000-byte GetString body and notifying callbacks with 1, or notifying with 0 and calling the cache virtual on a high-bit id, and returns when TheByteReader yields a zero count.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "TheCStringReader of 8000 bytes; high-bit path calls FUN_00555fe0 and the virtual"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056a010",
+      "size": 236,
+      "name": "DBCache_ItemText_CancelCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds the 8000-byte item-text record and unlinks the matching callback unless the busy byte at +0x1f6d is set, in which case it logs DBCache::CancelCallback ignored and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "DBCache::CancelCallback ignored for id %016I64X.",
+          "detail": "same cancel shape as the petition cache but hash helper FUN_00569550 and flag +0x1f6d"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056a5f0",
+      "size": 637,
+      "name": "DBCache_ItemText_SaveWdb",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes the item-text cache header and each dirty 8000-byte record through FUN_00418430 when the enable byte is set, and returns after the OsCreateFile log when FUN_0042a460 returns -1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "%s/%s",
+          "detail": "literal 8000 and version 1; dirty bytes +0x1f5c and +0x1f6c; no destructor"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056b040",
+      "size": 638,
+      "name": "DBCache_Wdb8_SaveAndDestroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Saves dirty records of the 8-byte wowcache file when enabled, logging and skipping the write if FUN_0042a460 fails, then installs vtable 0x008091ec and frees buckets through FUN_0056b3e0, FUN_0056af60, and FUN_0056aed0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "%s/%s",
+          "detail": "header record size literal 8 matches wowcache.wdb in databases.md"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056b870",
+      "size": 592,
+      "name": "DBCache_Wdb8_ApplyRecords",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Applies each counted record of the 8-byte cache, filling the body through WardenClient_ReadByteRecord, notifying callbacks with 1, and freeing them, and returns when the count is zero or TheByteReader returns zero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "paired with the size-8 save; body fill is the existing reader call only"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056bc80",
+      "size": 298,
+      "name": "DBCache_Wdb8_CancelCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the 8-byte-cache record by its four-dword key and unlinks the callback with the matching function and data, or logs DBCache::CancelCallback ignored and returns when the busy byte is set.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "DBCache::CancelCallback ignored for id %016I64X.",
+          "detail": "key compare of four dwords at record+0x14; hash walk FUN_0056b020"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056bdb0",
+      "size": 163,
+      "name": "DBCache_Wdb8_FreeIdleCallbacks",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks every 8-byte-cache record and, when the busy byte is clear, unlinks and frees the whole callback list, leaving a busy record untouched and returning after the list ends.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "flag +0x4d, callback head +0x48, free via FUN_00646430"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056c370",
+      "size": 635,
+      "name": "DBCache_Wdb8_SaveWdb",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes the 8-byte wowcache header and each dirty record when the enable byte is set, and returns after logging OsCreateFile failure when FUN_0042a460 returns -1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "%s/%s",
+          "detail": "literal record size 8 and version from FUN_006ca120; no destructor"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00588bc0",
+      "size": 47,
+      "name": "ItemSubClassRec_FreeSixteen",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees up to sixteen ItemSubClassRec pointers walking backward by 0xc from DAT_00c0eb18, skipping null slots, and returns after the sixteenth.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".PBVItemSubClassRec@@",
+          "detail": "FUN_00646430 with that RTTI and count 0x10"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b6a0",
+      "size": 146,
+      "name": "CGxFormat_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resizes the CGxFormat array to the requested count of 0x38-byte records through FUN_00646320, and on a null result allocates with FUN_006462e0, copies the overlapping prefix, and frees the old block.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUCGxFormat@@",
+          "detail": "stride 0x38, fourteen dwords copied, old block freed with the same RTTI"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058d2b0",
+      "size": 435,
+      "name": "Adfmt_SelectWglPixelFormats",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Registers the adfmt window, picks a drawable pixel format, and makes a temporary WGL context so FUN_0059b850 can choose FUN_0058d470 or the fallback FUN_0058d770, then deletes the context and returns whether the probe object dword at +4 is nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "wglGetExtensionsStringARB",
+          "detail": "class adfmt, WGL_ARB_pixel_format string, wglCreateContext and wglDeleteContext"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058d470",
+      "size": 761,
+      "name": "Wgl_CollectPixelFormatAttribs",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads wglGetPixelFormatAttribivARB and appends each accepted pixel format as a CGxFormat through FUN_0058b6a0, returning immediately when the proc address is null and skipping a format when FUN_00591220 reports it already stored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "wglGetPixelFormatAttribivARB",
+          "detail": "attrib queries and CGxFormat append via FUN_0058b6a0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058f620",
+      "size": 501,
+      "name": "Gx_ProbeFramebufferStatusEXT",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the framebuffer-ok flag, and when the extension gate is open probes two texture targets, logging glCheckFramebufferStatusEXT through FUN_004420b0 on any status other than complete and setting +0x39e0 only if both probes succeed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "glCheckFramebufferStatusEXT = 0x%4X",
+          "detail": "glGenTextures, glTexImage2D, status 0x8cd5, flag at +0x39e0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059aa20",
+      "size": 662,
+      "name": "CGxDeviceD3d_LogD3dError",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns without logging when the code is nonnegative, and otherwise logs the matching CGxDeviceD3d::GetD3dError string through FUN_00590630, using the unhandled-error string when no case matches.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "CGxDeviceD3d::GetD3dError(): unhandled error",
+          "detail": "named E_ and D3DERR_ strings, early return for nonnegative codes"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005abc10",
+      "size": 232,
+      "name": "HttpUrl_MatchBlizzardHost",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 0 unless the string begins with http:// and the host uses only slash, dot, dash, or alphanumeric bytes, and returns 1 when FUN_0064a4c0 matches a *.blizzard.com, *.blizzcon.com, or .blizzard.com suffix.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "http://",
+          "detail": "*.blizzard.com and *.blizzcon.com suffix table, FUN_0064a4c0 compare"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ad890",
+      "size": 364,
+      "name": "SortWho_ApplyColumn",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a SortWho column name into a sort id, rotates that column to the front of the who-list key table, refreshes the list through FUN_0073f727 and FUN_00703e50, and returns 0, printing the usage string when FUN_006f3510 finds no argument.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "Usgae: SortWho(\"type\")",
+          "detail": "columns name, level, class, group, race, zone, guild"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ae160",
+      "size": 336,
+      "name": "WhoList_PrintLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves zone, class, and race text, substituting the UNKNOWN lookup when an index misses, formats the line with WHO_LIST_FORMAT or WHO_LIST_GUILD_FORMAT, and displays it through ChatFrame_DisplayChatLine.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "WHO_LIST_FORMAT",
+          "detail": "empty guild string selects the other format; FUN_00703bf0 supplies UNKNOWN"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005af9c0",
+      "size": 71,
+      "name": "CacheMd5_WriteDigests",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Opens the cache.md5 file through FUN_005af6b0 and, unless that returns -1, writes each 16-byte digest with FUN_0042a5d0 and finishes through FUN_005af830.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "cache.md5",
+          "detail": "16-byte writes stepping DAT_0085dd0c by 0x2c; .txt is the sibling suffix"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005afd30",
+      "size": 61,
+      "name": "SaveTimerHandler_FlushChanged",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the account-cache timer slots and, for each nonzero timer, registers SaveTimerHandler through FUN_00401550 and runs FUN_005afd70, which rewrites cache.md5 only when the digest changed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "SaveTimerHandler",
+          "detail": "slot stride 0x2c through DAT_0085dd08; callee FUN_005afd70 calls CacheMd5 writer"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b1ced",
+      "size": 21,
+      "name": "Login_CopyStateInitialized",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies LOGIN_STATE_INITIALIZED and LOGIN_OK into two 0x20-byte stack buffers through FUN_0064a5a0 and then calls the object virtual at +0x10.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "LOGIN_STATE_INITIALIZED",
+          "detail": "second copy is LOGIN_OK; virtual +0x10 on unaff_EDI"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

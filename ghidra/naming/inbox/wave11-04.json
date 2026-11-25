@@ -1,0 +1,294 @@
+{
+  "batch": "wave11-04",
+  "functions": [
+    {
+      "addr": "0x00467d40",
+      "size": 87,
+      "name": "CGItem_RegisterTypesAndFields",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers CGItem_C and CGContainer_C through 0x00463920 while 0x00b4145c is clear and stores those indexes, then 0x0047f840 expands the update-field name tables and 0x0063f9e0 registers ObjUsage, and the function returns nothing; a null pointer makes 0x00463920 set error 0x57 and return 0, which is still stored.",
+      "evidence": [
+        {"kind": "string", "at": "CGItem_C", "detail": "The body references CGItem_C, CGContainer_C, and ObjUsage, calls 0x00463920 while 0x00b4145c is clear, then always calls 0x0047f840 and 0x0063f9e0."},
+        {"kind": "string", "at": "ObjUsage", "detail": "0x0063f9e0 inserts a string into its hash and returns 0 when that string is already present; this call is the ObjUsage registration."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047f840",
+      "size": 285,
+      "name": "UpdateField_ExpandNameTables",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0047f960 to repeat each 0x14-byte update-field name record by its size, including the call that copies PLAYER_FIELD_COMBAT_RATING_1 twenty times, then copies those dwords into the runtime tables and returns nothing; a zero size makes 0x0047f960 write nothing for that record.",
+      "evidence": [
+        {"kind": "wiki", "at": "re5-ratings.md", "detail": "The call at 0x0047f8e9, inside this body, repeats the PLAYER_FIELD_COMBAT_RATING_1 record twenty times into 0x00b44a18."},
+        {"kind": "call", "at": "0x0047f840", "detail": "Eight calls of 0x0047f960 are followed by dword copies of the expanded 5-dword records into the runtime buffers."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047f960",
+      "size": 89,
+      "name": "UpdateField_RepeatRecordBySize",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "For each source record, reads the size at plus 8 and appends that many copies of the same five dwords, advancing the destination by the running total times 0x14, and returns nothing; a zero size writes nothing for that record and there is no other failure path.",
+      "evidence": [
+        {"kind": "wiki", "at": "re5-ratings.md", "detail": "ecx is the destination, edx the first source record, and the stack count is how many records to walk; size 0x14 on PLAYER_FIELD_COMBAT_RATING_1 stores twenty copies without changing index 0x432."},
+        {"kind": "call", "at": "0x0047f960", "detail": "The body has no callees. A zero dword at source plus 8 skips the 5-dword copy and still advances to the next source record."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048f480",
+      "size": 518,
+      "name": "GameUI_InitAndArmBilling",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers twelve handlers through 0x005ab650, sets bit 2 through 0x0063e030 when 0x0063de30 finds an object, runs the UI inits, stores 1 at 0x00b4b3e4, and when login plus 0x1af4 is nonzero and below 0x10e1 with bit 1 at plus 0x1afc clear stores the clock from 0x0042c010 plus that count times 60000, then calls TheGameUI and returns nothing; a miss skips the bit.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "GetBillingTimeRemaining is login plus 0x1af4. Bit 1 at plus 0x1afc suppresses it, and a nonzero value below 0x10e1 is minutes added to the clock times 60000."},
+        {"kind": "call", "at": "0x0048f480", "detail": "Twelve 0x005ab650 calls pass stack 0, the UI inits include 0x004982c0 and 0x004a5d00, and the last call is TheGameUI."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004982c0",
+      "size": 1078,
+      "name": "ChatFrame_InitColorTable",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Indexes each nonempty LanguageWords row through 0x004a3560, copies ninety 0x43-byte colors from PARTY, writes ten CHANNEL%d names, initializes ten windows, keeps a 100-byte record whose plus 0x10 has bit 0x200, registers fourteen handlers through 0x005ab650, and returns nothing; an empty word is skipped.",
+      "evidence": [
+        {"kind": "string", "at": "PARTY", "detail": "Ninety 0x43-byte color records are copied from the PARTY table at 0x00804710 into 0x00b4e518."},
+        {"kind": "string", "at": "CHANNEL%d", "detail": "Ten names are formatted into the ChatColorInfo array at 0x00b4e504, each 0x40 bytes plus three color bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3190",
+      "size": 231,
+      "name": "ChatColorInfo_Grow",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Grows the ChatColorInfo count by the added amount, rounding to the step at plus 0xc or a power of two capped at 8, reallocates through 0x00646320, and on a null result allocates with 0x006462e0, copies each kept 0x43-byte record, and frees the old block through 0x00646430; it returns nothing when capacity already covers the sum.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUChatColorInfo@@", "detail": "0x00646320, 0x006462e0, and 0x00646430 all receive this tag, and each kept record copies 0x10 dwords plus three trailing bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3560",
+      "size": 372,
+      "name": "LanguageWords_HashInsert",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Builds a four-bucket table when the mask is -1, selects the bucket by the key, and after more than 13 steps through 0x004a4200 calls 0x004a4530 to double the buckets, then calls virtual plus 4 and returns that node, or 0 when the virtual call returns 0; a null previous occupant skips the unlink.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a3560", "detail": "The only caller, 0x004982c0, passes the language id and then stores that id, the word hash, and 0 into the returned node before appending a LanguageWords record."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4110",
+      "size": 57,
+      "name": "LanguageWords_Pow2Clamp",
+      "module": "WoW\\Source",
+      "confidence": "structural",
+      "summary": "Returns the lowest set bit of a requested count below 0x40, or 1 when that bit isolation is 0, and for 0x40 or more stores 0x40 at this plus 0xc and returns 0x40; it calls nothing, so there is no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a4110", "detail": "0x004982c0 uses the result as the growth step for a LanguageWordsRec pointer array when the step field is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4150",
+      "size": 31,
+      "name": "LanguageWords_AlignCount",
+      "module": "WoW\\Source",
+      "confidence": "structural",
+      "summary": "Returns the count when it divides evenly by the step, and otherwise returns the count rounded up to the next multiple of that step; it calls nothing, and a zero step is not rejected before the remainder.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a4150", "detail": "The only caller is 0x004982c0, which passes the LanguageWordsRec count and the step from 0x004a4110 before 0x004a4170 reallocates."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4170",
+      "size": 133,
+      "name": "LanguageWordsRec_SetCapacity",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and reallocates that many LanguageWordsRec pointers through 0x00646320, uses 0x006462e0 when that returns null, copies the lesser count of pointers, frees the old block through 0x00646430, and returns nothing; a null old block skips the copy and the free.",
+      "evidence": [
+        {"kind": "string", "at": ".PBVLanguageWordsRec@@", "detail": "The allocation size is the new capacity times 4, and each copied slot is one record pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4530",
+      "size": 491,
+      "name": "LanguageWords_GrowHashBuckets",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Detaches every WORDLIST bucket, grows the array through 0x004a4de0 or destroys dropped heads through 0x004a4750, reinitializes each head, stores the new count minus 1 as the mask, and calls 0x004a36e0, returning nothing; a null new slot skips 0x004a4720.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a4530", "detail": "0x004a3560 calls this with mask times 2 plus 2 after a chain walk exceeds 13, and the body ends by storing that count minus 1 at plus 0x24."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4720",
+      "size": 33,
+      "name": "WORDLIST_InitHead",
+      "module": "WoW\\Source",
+      "confidence": "structural",
+      "summary": "Clears the link, points the sentinel at itself, stores 0xdddddddd as the head, sets the low link bit, and returns nothing; it calls nothing and has no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a4720", "detail": "0x004a4530 calls this for each newly grown 0xc-byte WORDLIST bucket before storing the new mask."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4750",
+      "size": 176,
+      "name": "WORDLIST_Destroy",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node while the link bit is clear, clears the head, and when bit 0 of the flag is set frees this through 0x00646430 with delete and returns this; a clear bit skips that free and still returns this.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "Bit 0 of the flag selects 0x00646430 on this with delete, 0xffffffff, and 0. The only caller passes 0, so that free is skipped."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4800",
+      "size": 12,
+      "name": "WORDLIST_InitSentinel",
+      "module": "WoW\\Source",
+      "confidence": "structural",
+      "summary": "Stores the address of this plus 4 at that slot and stores the same address with bit 0 set at plus 8, then returns nothing; it calls nothing and has no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a4800", "detail": "0x004a4530 calls this three times before the bucket walk and again for every bucket whose head is not 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4810",
+      "size": 316,
+      "name": "TSExplicitList_WORDLIST_SetCount",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "If the count rises above capacity, reallocates through 0x004a54d0 and fills each new 0xc-byte head with 0xdddddddd, and if it falls, unlinks the dropped heads through 0x004a40d0, then stores the count and returns nothing; a null slot skips that head.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a4810", "detail": "0x004a3560 calls this with 4 when the hash mask is -1, and the new heads match the 0xdddddddd WORDLIST sentinel used by 0x004a4720."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4de0",
+      "size": 319,
+      "name": "TSExplicitList_WORDLIST_Grow",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Adds the requested count, rounding to the step at plus 0xc or a power of two capped at 0x15, reallocates count times 0xc through 0x00646320, and on a null result uses 0x006462e0, copies kept WORDLIST heads, and frees the old block through 0x00646430; it returns nothing when capacity already covers the sum.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UWORDLIST@@$0?CCCCCCCD@@@", "detail": "The new byte count is the rounded element count times 0xc, and each copied slot is one 0xc-byte WORDLIST head."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a4f20",
+      "size": 77,
+      "name": "WORDLIST_UnlinkChain",
+      "module": "WoW\\Source",
+      "confidence": "structural",
+      "summary": "Unlinks each node while plus 8 has bit 0 clear and is nonzero, clearing that node's two link dwords, and returns nothing; a set low bit or a null link ends the walk, and it calls nothing.",
+      "evidence": [
+        {"kind": "call", "at": "0x004a4f20", "detail": "Both callers are the WORDLIST explicit-list grow at 0x004a4de0 and the realloc at 0x004a54d0, which use it to detach nodes before the old block is freed."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a54d0",
+      "size": 264,
+      "name": "TSExplicitList_WORDLIST_Realloc",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Stores the new capacity, unlinks WORDLIST heads past it through 0x004a4f20, reallocates count times 0xc through 0x00646320, and on a null result uses 0x006462e0, copies kept heads, and frees the old block through 0x00646430, returning nothing; a null old block skips the copy.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UWORDLIST@@$0?CCCCCCCD@@@", "detail": "Unlike 0x004a4de0, this stores the requested count directly and does not add it to the old count before the 0xc-byte allocation."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a5d00",
+      "size": 1668,
+      "name": "WorldMap_LoadZmp",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Counts area rows with plus 8 equal to 0, resizes continents through 0x004a96b0 or destroys them through 0x004a9270, and when 0x006477a0 opens Interface\\WorldMap\\%s.zmp reads 0x10000 bytes at the record plus 0x14, then grows landmarks to 16 and returns nothing; a zero open skips that file.",
+      "evidence": [
+        {"kind": "string", "at": "Interface\\WorldMap\\%s.zmp", "detail": "0x0064a7f0 formats the area name into this path, 0x006477a0 opens it, and a nonzero result is read by 0x00648460 for 0x10000 bytes."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "A zero row count calls 0x004a9270 and clears the continent globals; a nonzero count calls 0x004a96b0 with ecx 0x00b6e660."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9270",
+      "size": 97,
+      "name": "WorldMapContinentInfo_Destroy",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Calls 0x004088f0 once per continent, frees a nonzero record block through 0x00646430, and when bit 0 is set also deletes this through 0x00646430 and returns this; a zero count skips the child walk and a null block skips its free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUWorldMapContinentInfo@@", "detail": "The record pointer at plus 8 is freed with this tag, 0xfffffffe, and 0. Bit 0 of the argument selects delete on this."},
+        {"kind": "string", "at": "delete", "detail": "The zero-count caller passes 0, so the delete call is skipped and the three continent globals are cleared by the caller."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a92e0",
+      "size": 38,
+      "name": "WorldMapContinentInfo_ClearBounds",
+      "module": "WoW\\Source",
+      "confidence": "structural",
+      "summary": "Stores 0 at plus 8, plus 0xc, plus 0x10, and at plus 0x10014, plus 0x10018, plus 0x1001c, and plus 0x10020, then returns nothing; it calls nothing and has no failure path.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-world.md", "detail": "After 0x004a96b0, each new 0x10024-byte continent record is passed here, which clears the child-list fields and the four bound dwords and writes nothing else."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a96b0",
+      "size": 402,
+      "name": "WorldMapContinentInfo_Realloc",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Releases continents past the new count through 0x004088f0, stores the count, reallocates count times 0x10024 through 0x00646320, and on a null result uses 0x006462e0, copies the kept records including 0x4000 map dwords, frees the old block, and returns nothing; a null old block skips the copy.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUWorldMapContinentInfo@@", "detail": "The allocation is the new count times 0x10024. Each kept record copies the two ids, the child pointer array, 0x4000 map dwords, and four bound dwords."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a9940",
+      "size": 154,
+      "name": "WorldMapLandmarkInfo_Realloc",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and reallocates count times 0x14 through 0x00646320, uses 0x006462e0 when that returns null, copies five dwords of each kept landmark, frees the old block through 0x00646430, and returns nothing; a null old block skips the copy and the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUWorldMapLandmarkInfo@@", "detail": "This sets the capacity to the argument rather than adding to it. 0x004a5d00 asks for 16 landmark slots when both the count and the capacity are still below 16."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004b0f30",
+      "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."
+    }
+  ]
+}

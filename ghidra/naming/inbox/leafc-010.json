@@ -1,0 +1,251 @@
+{
+  "batch": "leafc-010",
+  "functions": [
+    {
+      "addr": "0x0045d9f0",
+      "size": 120,
+      "name": "SHEATHSOUNDHASH_UnlinkTwoPairs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SHEATHSOUNDHASH_destroy, unlinks the intrusive pair at +0xc/+0x10 when the link word is nonzero and then the pair at +4/+8, splicing each neighbor and storing both words as 0, and returns without writing a pair whose link is already 0.",
+      "evidence": [{"kind": "store", "at": "0x0045d9f0", "detail": "Clears link pairs at +0xc/+0x10 and +4/+8 after writing the neighbor next and prev; a zero link skips that pair. Caller is SHEATHSOUNDHASH_destroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045db70",
+      "size": 136,
+      "name": "FileNameBufferIndex_STRINGENTRY_UnlinkAllThenHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from FileNameBufferIndex_ClearHash and the STRINGENTRY grow path, walks the nonzero even link at field 2 and unlinks each occupied node, then unlinks the head at field 1 and stores that head and field 2 as 0, and returns immediately when the chain link is odd or zero.",
+      "evidence": [{"kind": "store", "at": "0x0045db70", "detail": "While field 2 is a nonzero even offset, the node at base+offset has both link words stored 0; then the sentinel at field 1 is unlinked and field 2 is stored 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e150",
+      "size": 136,
+      "name": "SHEATHSOUNDHASH_UnlinkAllThenHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SHEATHSOUNDHASH_ClearHash, the list scalar dtor, and SHEATHSOUNDHASH grow, walks the nonzero even link at field 2 and unlinks each node, then unlinks the head at field 1 and stores the head and field 2 as 0, and returns when that chain link is odd or zero.",
+      "evidence": [{"kind": "store", "at": "0x0045e150", "detail": "Same drain-then-sentinel clear as the STRINGENTRY variant: occupied nodes and then the head link are spliced out and both words stored 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e270",
+      "size": 136,
+      "name": "UISOUNDLOOKUP_UnlinkAllThenHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from UISOUNDLOOKUP_ClearHash and the list scalar dtor, walks the nonzero even link at field 2 and unlinks each node, then unlinks the head at field 1 and stores the head and field 2 as 0, and returns when that chain link is odd or zero.",
+      "evidence": [{"kind": "store", "at": "0x0045e270", "detail": "Drains field-2 relative links by storing each node's two link words as 0, then clears the sentinel at field 1 and stores field 2 as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e300",
+      "size": 108,
+      "name": "Type2_string_ResetLinksForNewBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from Type2_string_insert, returns without stores when the new base already equals the stored base; otherwise unlinks every occupied node on the field-2 chain, stores the head as a self pointer, stores field 2 as that head with the low bit set, and stores the new base.",
+      "evidence": [{"kind": "store", "at": "0x0045e300", "detail": "After the drain, field 1 becomes the address of field 1, field 2 becomes that address ORed with 1, and field 0 becomes the second argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e4f0",
+      "size": 60,
+      "name": "UISOUNDLOOKUP_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from UISOUNDLOOKUP destroy, clear, hash dtor, free-buckets, and realloc paths, splices this node out of its intrusive list when the first link word is nonzero and then stores both link words as 0, and returns without writing when that word is already 0.",
+      "evidence": [{"kind": "store", "at": "0x0045e4f0", "detail": "Writes the neighbor's next and this node's prev-link back, then stores *this and this[1] as 0 only if *this was nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e530",
+      "size": 60,
+      "name": "FileNameBufferIndex_STRINGENTRY_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from STRINGENTRY destroy, FileNameBufferIndex clear and hash dtor, free-buckets, grow, and realloc, splices this node out when its first link word is nonzero and stores both link words as 0, and returns without writing when that word is already 0.",
+      "evidence": [{"kind": "store", "at": "0x0045e530", "detail": "If *param_1 is nonzero, the decoded neighbor is updated and *param_1 and param_1[1] are stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e6f0",
+      "size": 25,
+      "name": "FileNameBufferIndex_STRINGENTRY_NodeFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from TripleString_find_or_insert, SOUNDDEFINITION_BuildFromEntries, and the STRINGENTRY hash free and realloc paths, returns base plus the offset when the offset is nonzero and otherwise returns the embedded header at this+1, with no failure store.",
+      "evidence": [{"kind": "return", "at": "0x0045e6f0", "detail": "Returns *param_1 + param_2 when param_2 is nonzero, else param_1 + 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e710",
+      "size": 60,
+      "name": "SHEATHSOUNDHASH_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SHEATHSOUNDHASH clear, hash dtor, free-buckets, grow, and realloc, splices this node out when its first link word is nonzero and stores both link words as 0, and returns without writing when that word is already 0.",
+      "evidence": [{"kind": "store", "at": "0x0045e710", "detail": "If *param_1 is nonzero, the decoded neighbor is updated and *param_1 and param_1[1] are stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e750",
+      "size": 25,
+      "name": "UISOUNDLOOKUP_NodeFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from the UISOUNDLOOKUP list dtor, hash dtor, free-buckets, and realloc paths, returns base plus the offset when the offset is nonzero and otherwise returns the embedded header at this+1, with no failure store.",
+      "evidence": [{"kind": "return", "at": "0x0045e750", "detail": "Returns *param_1 + param_2 when param_2 is nonzero, else param_1 + 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e770",
+      "size": 181,
+      "name": "Type2_string_RelinkNodeBeforeOrAfter",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from Type2_string_insert, unlinks the source node when it is linked and stores its two link words as 0, then inserts it after the destination when the third argument is not 1 or before the destination when it is 1, and returns void with no separate error result.",
+      "evidence": [{"kind": "store", "at": "0x0045e770", "detail": "A linked source is spliced and zeroed; param_3 != 1 stores the source between the dest and its next, and param_3 == 1 stores it as the dest's predecessor."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e830",
+      "size": 77,
+      "name": "UISOUNDLOOKUP_UnlinkChainAt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SOUNDDEFINITION_FreeAll and UISOUNDLOOKUP realloc, walks the nonzero even link at field 2 and unlinks each occupied node by storing both of its link words as 0, and returns when that link is odd or zero without clearing the sentinel.",
+      "evidence": [{"kind": "store", "at": "0x0045e830", "detail": "Loop condition is field 2 even and nonzero; each visited node has its two link dwords stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e960",
+      "size": 41,
+      "name": "UISOUNDLOOKUP_PrevFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from UISOUNDLOOKUP::destroy, returns the back-link plus the adjusted second argument when that link word is nonzero and even, using this minus the forward node's +4 when the argument is negative, and otherwise returns the link word with its low bit cleared.",
+      "evidence": [{"kind": "return", "at": "0x0045e960", "detail": "Even nonzero param_1[1] returns that word plus param_2 (rebased if param_2 < 0); else returns param_1[1] & 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e990",
+      "size": 41,
+      "name": "FileNameBufferIndex_STRINGENTRY_PrevFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from FileNameBufferIndex::STRINGENTRY::destroy and SoundDef_ClearFileHash, returns the back-link plus the adjusted second argument when that link is nonzero and even, and otherwise returns the link word with its low bit cleared.",
+      "evidence": [{"kind": "return", "at": "0x0045e990", "detail": "Even nonzero param_1[1] returns that word plus param_2 (rebased if param_2 < 0); else returns param_1[1] & 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e9c0",
+      "size": 41,
+      "name": "SheatheSound_PrevFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SheatheSound_ClearHash, returns the back-link plus the adjusted second argument when that link is nonzero and even, and otherwise returns the link word with its low bit cleared.",
+      "evidence": [{"kind": "return", "at": "0x0045e9c0", "detail": "Even nonzero param_1[1] returns that word plus param_2 (rebased if param_2 < 0); else returns param_1[1] & 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045f5a0",
+      "size": 77,
+      "name": "SHEATHSOUNDHASH_UnlinkChainAt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from SHEATHSOUNDHASH grow and realloc, walks the nonzero even link at field 2 and unlinks each occupied node by storing both of its link words as 0, and returns when that link is odd or zero without clearing the sentinel.",
+      "evidence": [{"kind": "store", "at": "0x0045f5a0", "detail": "Loop condition is field 2 even and nonzero; each visited node has its two link dwords stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045fbc0",
+      "size": 77,
+      "name": "FileNameBufferIndex_STRINGENTRY_UnlinkChainAt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from STRINGENTRY grow and realloc, walks the nonzero even link at field 2 and unlinks each occupied node by storing both of its link words as 0, and returns when that link is odd or zero without clearing the sentinel.",
+      "evidence": [{"kind": "store", "at": "0x0045fbc0", "detail": "Loop condition is field 2 even and nonzero; each visited node has its two link dwords stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00463700",
+      "size": 25,
+      "name": "CObjectHeapList_SumStrideCField8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from CObjectHeapList_PrintHeapUsage, adds the dword at offset 8 of each 12-byte record whose count is at this+4 and whose base is at this+8, returns that sum, and returns 0 when the count is 0.",
+      "evidence": [{"kind": "return", "at": "0x00463700", "detail": "iVar1 accumulates *(base+8) stepping by 3 dwords for *(this+4) records and is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00463a00",
+      "size": 4,
+      "name": "CObjectHeapList_PtrPlus8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from CObjectHeapList_StaticDtor and SBig_Free, returns the argument plus 8 and has no store or failure path.",
+      "evidence": [{"kind": "return", "at": "0x00463a00", "detail": "Returns param_1 + 8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00464890",
+      "size": 132,
+      "name": "ObjectMgr_LookupGuidAndField34",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from RawGuidLookup and other ObjectMgr paths, walks the hash chain at the object-manager global for a node whose +0x18 and +0x30 both equal the first argument and whose +0x34 equals the second, returns that node, and returns 0 when the mask is -1 or no node matches.",
+      "evidence": [{"kind": "return", "at": "0x00464890", "detail": "Bucket uses DAT_00b41414+0x1c and mask +0x24; a hit returns the node, and a mask of 0xffffffff or an odd or zero link returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00465690",
+      "size": 33,
+      "name": "ObjectMgr_WatcherBytesForKind",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from ObjectMgr_RunFieldWatchers, returns 0x18 for kinds 1, 3, 5, 6, and 7, returns 0xc0 for kind 2, returns 0x2f0 for kind 4, and returns 0 for every other kind.",
+      "evidence": [{"kind": "return", "at": "0x00465690", "detail": "Switch on the argument returns 0x18, 0xc0, 0x2f0, or the default 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00467d00",
+      "size": 6,
+      "name": "ObjectMgr_GetSingleton",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from igCharacterSelect, GameUI_ClearTarget, PartyFrame_GetPartyPetGuid, GameTooltip_Destroy, and GlowColorPack, returns the object-manager global DAT_00b41414 and has no store or failure path.",
+      "evidence": [{"kind": "return", "at": "0x00467d00", "detail": "Returns DAT_00b41414."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00468380",
+      "size": 91,
+      "name": "ObjectMgr_WalkChainAcUntilVisitor0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from player find, cycle, minimap, and unit-charm paths, walks the object-manager chain at +0xac using the base at +0xa4 and calls the visitor with each node's +0x30 and +0x34, returns 0 when the visitor returns 0, and returns 1 when the chain is empty or every visitor result is nonzero.",
+      "evidence": [{"kind": "return", "at": "0x00468380", "detail": "An odd or zero head at DAT_00b41414+0xac returns 1; a visitor result of 0 returns 0; otherwise the next link at base+offset+4 is followed."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00468570",
+      "size": 12,
+      "name": "ObjectMgr_GetDwordAtC8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Called from Player_C_InitLocalPlayer, Player_C_UnitCreate, unit anim and teleport, Object_C_ActivateAlreadyActive, and Submit, returns the dword at the object-manager global plus 200 and has no store or failure path.",
+      "evidence": [{"kind": "return", "at": "0x00468570", "detail": "Returns *(DAT_00b41414 + 200)."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00463910",
+      "why": "listing is only an empty return"
+    }
+  ]
+}

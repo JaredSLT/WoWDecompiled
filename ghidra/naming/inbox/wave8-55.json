@@ -1,0 +1,445 @@
+{
+  "batch": "wave8-55",
+  "functions": [
+    {
+      "addr": "0x005f22c0",
+      "size": 33,
+      "name": "PROFICIENCYSPELL_InitListHead",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores offset 0, points the link at +4 at itself, sets bit 0 of the previous field at +8, and returns nothing; the proficiency rehash uses this temporary head, and there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f22c0",
+          "detail": "Offset plus 0 is 0, plus 4 points at itself, and plus 8 is that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f22f0",
+      "size": 181,
+      "name": "PROFICIENCYSPELL_SpliceLink",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks the selected PROFICIENCYSPELL link when its next pointer is nonzero, splices it onto the destination, and returns nothing; a previous field with bit 0 clear is an offset and a set bit is an absolute pointer, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f22f0",
+          "detail": "A zero offset selects the link at plus 4, and the third argument chooses the previous side when it equals 1."
+        },
+        {
+          "kind": "call",
+          "at": "0x005f22f0",
+          "detail": "The proficiency insert and the rehash both pass the node with arguments 2 and 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f23b0",
+      "size": 77,
+      "name": "PROFICIENCYSPELL_UnlinkChain",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node while the previous field at +8 is nonzero and even, clears each node's next and previous fields, and returns nothing; an empty or sentinel-terminated chain makes no further call.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f23b0",
+          "detail": "The walk stops when plus 8 has bit 0 set or is 0, and each removed node stores 0 in both link fields."
+        },
+        {
+          "kind": "call",
+          "at": "0x005f23b0",
+          "detail": "TSExplicitList_PROFICIENCYSPELL_Realloc0xc calls this for every element past the new capacity."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f24c0",
+      "size": 31,
+      "name": "GUILDUPDATETIMESTAMP_RoundUp",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the first argument rounded up to a multiple of the second, adding the remainder gap when the modulo is nonzero, and returns the original value when it already divides evenly; the guild-timestamp grow is the only caller and there is no callee.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f24c0",
+          "detail": "A nonzero remainder is replaced by the step minus that remainder, and an even multiple is returned unchanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f24e0",
+      "size": 144,
+      "name": "GUILDUPDATETIMESTAMP_Realloc8",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, reallocating that count times 8 bytes through 0x00646320 with the GUILDUPDATETIMESTAMP tag; a zero result falls back to 0x006462e0, copies the kept 8-byte records, and frees the old buffer through 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUGUILDUPDATETIMESTAMP@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the GUILDUPDATETIMESTAMP tag, and both sizes are the requested count times 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2570",
+      "size": 146,
+      "name": "ITEMSWAP_Realloc0x20",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, reallocating that count times 0x20 bytes through 0x00646320 with the ITEMSWAP tag; a zero result falls back to 0x006462e0, copies eight dwords per kept record, and frees the old buffer through 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUITEMSWAP@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the ITEMSWAP tag, and the size is the requested count shifted left by 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2690",
+      "size": 491,
+      "name": "TRADESKILLLINE_HashResize",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Resets sentinels through 0x005f2930, unlinks TRADSKILLLINE nodes while the mask at +0x24 is not -1, grows or shrinks the bucket count at +0x18 through 0x005f2bd0 and 0x005f2880, sets any bucket whose first dword is not 4 back to 4, stores size-1 as the mask, and calls 0x005f1aa0; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005f2690",
+          "detail": "The count at +0x18 becomes the argument, the mask at +0x24 becomes that size minus 1, and buckets whose first dword is not 4 are reset after 0x005f2bd0 and 0x005f2880."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2880",
+      "size": 176,
+      "name": "TRADESKILLLINE_DestroyBucket",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node and the head link, frees this through 0x00646430 with the delete tag when the flag's low bit is set, and returns this pointer; a clear flag skips that free, and the hash shrink calls it with flag 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit of the flag frees this through 0x00646430 with the delete tag and size 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2940",
+      "size": 316,
+      "name": "TSExplicitList_TRADESKILLLINE_SetCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte TRADSKILLLINE count and returns nothing, rounding capacity up and reallocating through 0x005f2d10 when the count rises, or unlinking each dropped head through 0x005f1f90 and 0x005f2630 when it falls; new heads store 0xdddddddd, and a failed realloc is not a separate return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f2940",
+          "detail": "The count at plus 4 becomes the argument, and each new 0xc-byte head stores 0xdddddddd before its sentinel link."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2a80",
+      "size": 12,
+      "name": "PROFICIENCYSPELL_InitLinkSentinel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Points the link at +4 at itself and stores that address with bit 0 set at +8, leaves the offset word unchanged, and returns nothing; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f2a80",
+          "detail": "Plus 4 stores its own address and plus 8 stores that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2a90",
+      "size": 316,
+      "name": "TSExplicitList_PROFICIENCYSPELL_SetCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte PROFICIENCYSPELL count and returns nothing, rounding capacity up and reallocating through 0x005f2e20 when the count rises, or unlinking each dropped head through 0x005f1fd0 and 0x005f2660 when it falls; new heads store 0xdddddddd, and a failed realloc is not a separate return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f2a90",
+          "detail": "The count at plus 4 becomes the argument, and each new 0xc-byte head stores 0xdddddddd before its sentinel link."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2bd0",
+      "size": 319,
+      "name": "TSExplicitList_TRADESKILLLINE_Grow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Grows the TRADSKILLLINE bucket array by the added count and returns nothing, rounding up to the step at +0xc when the third argument is nonzero and reallocating the new capacity times 0xc through 0x00646320; a zero result falls back to 0x006462e0 and the old block is freed, and a fit returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UTRADESKILLLINE@@$0?CCCCCCCD@@@",
+          "detail": "Both 0x00646320 and the 0x006462e0 fallback allocate the new capacity times 0xc with this RTTI, and 0x00646430 frees the old block on the fallback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2d10",
+      "size": 264,
+      "name": "TSExplicitList_TRADESKILLLINE_Realloc0xc",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, unlinking elements past it through 0x005f2060 and 0x005f1f90, then reallocating that count times 0xc through 0x00646320 with the TRADSKILLLINE explicit-list tag; a zero result falls back to 0x006462e0, copies the kept heads, and frees the old buffer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UTRADESKILLLINE@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<TRADESKILLLINE> tag with line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2e20",
+      "size": 264,
+      "name": "TSExplicitList_PROFICIENCYSPELL_Realloc0xc",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, unlinking elements past it through 0x005f23b0 and 0x005f1fd0, then reallocating that count times 0xc through 0x00646320 with the PROFICIENCYSPELL explicit-list tag; a zero result falls back to 0x006462e0, copies the kept heads, and frees the old buffer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UPROFICIENCYSPELL@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<PROFICIENCYSPELL> tag with line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2f50",
+      "size": 37,
+      "name": "GameObject_StrategyBase_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the owner at +4, vtable 0x0080b100, state 0xdb at +8, and the float at 0x0080b084 at +0xc, and returns nothing; every typed game-object strategy constructor calls it, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f2f50",
+          "detail": "The only stores are the owner, vtable 0x0080b100, the constant 0xdb, and the float at 0x0080b084."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4290",
+      "size": 42,
+      "name": "GameObject_Type0_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, clears +0x18, stores 0xdc at +8, installs vtable 0x0080b2a0, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 0, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f4290",
+          "detail": "After 0x005f2f50, plus 0x18 is 0, plus 8 is 0xdc, and the vtable is 0x0080b2a0."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 0 calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f43d0",
+      "size": 42,
+      "name": "GameObject_Type1_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, clears +0x18, stores 0xdd at +8, installs vtable 0x0080b330, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 1, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f43d0",
+          "detail": "After 0x005f2f50, plus 0x18 is 0, plus 8 is 0xdd, and the vtable is 0x0080b330."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 1 calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4430",
+      "size": 35,
+      "name": "GameObject_Type3_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, clears +0x18, installs vtable 0x0080b3c0, leaves state 0xdb, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 3, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f4430",
+          "detail": "After 0x005f2f50, plus 0x18 is 0 and the vtable is 0x0080b3c0, with plus 8 left at 0xdb."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 3 calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4490",
+      "size": 35,
+      "name": "GameObject_Type6_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, clears +0x18, installs vtable 0x0080b450, leaves state 0xdb, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 6, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f4490",
+          "detail": "After 0x005f2f50, plus 0x18 is 0 and the vtable is 0x0080b450, with plus 8 left at 0xdb."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 6 calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f44f0",
+      "size": 36,
+      "name": "GameObject_Type12_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, clears +0x18 and the float at +0xc, installs vtable 0x0080b4e0, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 0xc, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f44f0",
+          "detail": "After 0x005f2f50, plus 0x18 and plus 0xc are 0 and the vtable is 0x0080b4e0."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 0xc calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f45a0",
+      "size": 44,
+      "name": "GameObject_Type2_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, clears +0x18, installs vtable 0x0080b570, replaces +0xc with the float at 0x0080b07c, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 2, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f45a0",
+          "detail": "After 0x005f2f50, plus 0x18 is 0, plus 0xc is the float at 0x0080b07c, and the vtable is 0x0080b570."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 2 calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4770",
+      "size": 37,
+      "name": "GameObject_Type4_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, installs vtable 0x0080b600, replaces +0xc with the float at 0x0080b088, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 4, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f4770",
+          "detail": "After 0x005f2f50, plus 0xc is the float at 0x0080b088 and the vtable is 0x0080b600."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 4 calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f47d0",
+      "size": 28,
+      "name": "GameObject_Type5_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, installs vtable 0x0080b688, and returns this; 0x005f6f30 calls it only for GAMEOBJECT_TYPE_ID 5, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f47d0",
+          "detail": "The only store after 0x005f2f50 is vtable 0x0080b688."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_TYPE_ID is index 0x015, and 0x005f6f30 case 5 calls this constructor for that field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4860",
+      "size": 35,
+      "name": "GameObject_Type14_Construct",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005f2f50 with the owner, stores 0 at +0x10, installs vtable 0x0080b710, and returns this; type 0xe of 0x005f6f30 keeps that vtable, while 0x005f5ab0 and 0x005f4ab0 call this and then replace it for transport and moTransport, and this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005f4860",
+          "detail": "After 0x005f2f50, plus 0x10 is 0 and the vtable is 0x0080b710."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Kind 11 transport is built by 0x005f5ab0 and kind 15 moTransport by 0x005f4ab0; both call this first, and case 0xe keeps this vtable."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

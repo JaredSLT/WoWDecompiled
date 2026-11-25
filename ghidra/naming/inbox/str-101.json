@@ -1,0 +1,256 @@
+{
+  "batch": "str-101",
+  "functions": [
+    {
+      "addr": "0x006f7b40",
+      "size": 94,
+      "name": "luaT_init",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Interns the fifteen tag-method names starting at __index into the global name table and sets the fixed bit on each string so they are never collected; it returns void and has no error path.",
+      "evidence": [{"kind": "string", "at": "__index", "detail": "walks fifteen event-name pointers from offset 0x80 and stores each interned string with the fixed mark at byte +5"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc9b0",
+      "size": 139,
+      "name": "luaY_parser",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens the main function, parses one chunk, and returns its prototype after close_func; if the token is not end-of-stream the syntax-error callee is invoked with <eof> expected.",
+      "evidence": [{"kind": "string", "at": "<eof> expected", "detail": "after chunk, a token other than 0x11f takes the syntax-error path, then lparser_close_func runs and the prototype is returned"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcc90",
+      "size": 88,
+      "name": "lparser_chunk",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses statements until a block follower, consuming optional semicolons and resetting the free register to the active locals; it returns void, and a nest count above 200 reports too many syntax levels.",
+      "evidence": [{"kind": "string", "at": "too many syntax levels", "detail": "increments the nest field at +0x44, errors above 200, and loops statement plus an optional semicolon until the block follower"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fce90",
+      "size": 95,
+      "name": "lparser_check_match",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Accepts the closer when the next token matches and otherwise reports the error; the same line calls the expected-token helper, and a different line formats the close-at-line message then calls the syntax-error callee.",
+      "evidence": [{"kind": "string", "at": "`%s' expected (to close `%s' at line %d)", "detail": "testnext failure on another line formats that message with both token names and the open line"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcef0",
+      "size": 36,
+      "name": "lparser_error_expected",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the expected-token message from the token name and passes it to the syntax-error callee; it does not return a value.",
+      "evidence": [{"kind": "string", "at": "`%s' expected", "detail": "the formatted token text is the only argument of the syntax-error callee"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcfd0",
+      "size": 364,
+      "name": "lparser_whilestat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a while condition and body, copies the condition code to replay at the loop back-edge, and patches the exit; more than 100 condition instructions reports while condition too complex, and a missing end fails in check_match.",
+      "evidence": [{"kind": "string", "at": "`while' condition too complex", "detail": "the copied instruction span is rejected above 100, then the body is parsed and check_match is called with TK_WHILE"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd170",
+      "size": 208,
+      "name": "lparser_subexpr",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a unary or simple expression and folds binary operators whose priority is above the limit, returning the first untreated operator; a nest count above 200 reports too many syntax levels.",
+      "evidence": [{"kind": "string", "at": "too many syntax levels", "detail": "enterlevel rejects a nest above 200, unary priority 8 recurses, and the infix loop stops when priority is not above the limit"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd590",
+      "size": 162,
+      "name": "lparser_recfield",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses one constructor record field, either a name or an index expression, then stores the key and value; the hash-item count is checked against the constructor limit and the error callee reports that overflow.",
+      "evidence": [{"kind": "string", "at": "items in a constructor", "detail": "a name token increments the hash count under checklimit 0x7ffffffd before the key and value are coded"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd660",
+      "size": 38,
+      "name": "lparser_checkname",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the current name string when the token is a name and advances the lexer; any other token is reported through the syntax-error callee as <name> expected.",
+      "evidence": [{"kind": "string", "at": "<name> expected", "detail": "token 0x116 yields the seminfo string at +0x18, and every other token calls the syntax-error callee"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd790",
+      "size": 48,
+      "name": "lparser_listfield",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses one list expression in a constructor and increments the array and to-store counts; the array count is limited to 0x3ffff and the checklimit callee reports items in a constructor.",
+      "evidence": [{"kind": "string", "at": "items in a constructor", "detail": "after the expression, checklimit uses 0x3ffff and both the array count and the pending store count increase by one"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd7c0",
+      "size": 144,
+      "name": "lparser_body",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens a nested function, optionally adds the self parameter, parses the parameter list and chunk, and pushes the closure; a missing end fails in check_match against function, and close_func runs before the push.",
+      "evidence": [{"kind": "string", "at": "self", "detail": "needself adds the self local before parlist, then chunk and check_match with TK_FUNCTION run before close_func and pushclosure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd8e0",
+      "size": 69,
+      "name": "lparser_new_localvar",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Registers one active local name at nactvar plus the given offset after checking the local limit of 200; over the limit the checklimit callee reports local variables and the slot is not written.",
+      "evidence": [{"kind": "string", "at": "local variables", "detail": "checklimit of 200 gates the store into the active-local array at FuncState+0x2b8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd980",
+      "size": 174,
+      "name": "lparser_pushclosure",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the enclosing prototype list, stores the nested prototype, emits the closure instruction, and emits one instruction per upvalue; growth past the constant-table limit is reported by luaM_growaux.",
+      "evidence": [{"kind": "string", "at": "constant table overflow", "detail": "luaM_growaux is called with that message when sizep is not above np, then OP_CLOSURE and one code per upvalue are emitted"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fda30",
+      "size": 118,
+      "name": "lparser_parlist",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a comma-separated parameter list of names or a vararg dots token and finishes through the parameter-adjust callee; any other token is reported as <name> or `...' expected.",
+      "evidence": [{"kind": "string", "at": "<name> or `...' expected", "detail": "name tokens register locals, token 0x118 sets the vararg flag, and the default calls the syntax-error callee"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fdab0",
+      "size": 80,
+      "name": "lparser_parlist_finish",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes numparams and the vararg flag, checks the parameter limit of 100, and reserves registers for the parameters; over the limit the checklimit callee reports parameters.",
+      "evidence": [{"kind": "string", "at": "parameters", "detail": "checklimit of 100 runs after the active locals are adjusted and before the register reservation"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fdcf0",
+      "size": 254,
+      "name": "lparser_funcargs",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses call arguments as an empty or expression list, a constructor, or a string, then emits the call and leaves one result; a parenthesis on a new line reports ambiguous syntax, and any other token reports function arguments expected.",
+      "evidence": [{"kind": "string", "at": "function arguments expected", "detail": "the default token calls the syntax-error callee, and a line change on '(' reports ambiguous syntax before the call is coded"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fde40",
+      "size": 91,
+      "name": "lparser_prefixexp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a parenthesized expression or a single name as a prefix expression; a parenthesis is matched back to its line, and any other token is reported as unexpected symbol.",
+      "evidence": [{"kind": "string", "at": "unexpected symbol", "detail": "token '(' parses an expression and check_match, token 0x116 calls the name helper, and the default is the syntax-error callee"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fdf80",
+      "size": 208,
+      "name": "lparser_indexupvalue",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the index of an existing upvalue with the same kind and info, or appends a new one and returns its index; a count above 32 is reported as upvalues by the checklimit callee.",
+      "evidence": [{"kind": "string", "at": "upvalues", "detail": "the search returns a matching index, otherwise checklimit of 32 gates the grow and the nupvalues increment"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fe300",
+      "size": 128,
+      "name": "lparser_forstat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a for statement, choosing numeric form on '=' and list form on comma or in, then matches end to for and leaves the block; any other token is reported as `=' or `in' expected.",
+      "evidence": [{"kind": "string", "at": "`=' or `in' expected", "detail": "'=' calls fornum, ',' or token 0x10b calls forlist, and the default calls the syntax-error callee before check_match of TK_FOR"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fe380",
+      "size": 208,
+      "name": "lparser_fornum",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a numeric for with init, limit, and an optional step that defaults to 1, then emits the prep instruction and the for body; a missing comma or expression fails in the expression and check callees.",
+      "evidence": [{"kind": "string", "at": "(for limit)", "detail": "registers the control locals including (for step), uses 1.0 when the step comma is absent, and calls the for-body callee with three locals"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fe540",
+      "size": 217,
+      "name": "lparser_forlist",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a generic for, registering the generator and state plus the name list, then adjusts the iterator expressions and emits the for body; a missing name fails in checkname.",
+      "evidence": [{"kind": "string", "at": "(for generator)", "detail": "the first hidden locals are the generator and (for state), then the name list and the for-body callee run"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fe970",
+      "size": 246,
+      "name": "lparser_assignment",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a comma-separated assignment list or the equals expression list and stores each left-hand value; a left-hand kind outside local through indexed reports syntax error, and the recursive call handles further names.",
+      "evidence": [{"kind": "string", "at": "syntax error", "detail": "kinds below 5 or above 8 call the syntax-error callee before the comma recursion or the equals explist"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006feb80",
+      "size": 114,
+      "name": "lparser_breakstat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Skips break, walks blocks to the nearest breakable one, and patches a jump into that break list; if none exists the syntax-error callee reports no loop to break.",
+      "evidence": [{"kind": "string", "at": "no loop to break", "detail": "the block walk ends in the syntax-error callee when no breakable block is found, otherwise the jump is patched"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fec00",
+      "size": 68,
+      "name": "luaU_undump",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Loads a binary chunk named binary string by calling the header-and-function loader and returns that prototype; a bad header is reported inside the loader rather than here.",
+      "evidence": [{"kind": "string", "at": "binary string", "detail": "the function references that chunk name and its only callee runs the header check then LoadFunction"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fec70",
+      "size": 165,
+      "name": "Lua_lundump_LoadFunction",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Creates a prototype and fills its source, line, and parameter bytes, then loads lines, locals, upvalues, constants, and code; if the trailing check fails it reports bad code in the chunk name through the error callee.",
+      "evidence": [{"kind": "string", "at": "bad code in %s", "detail": "after LoadCode and the other loaders, a zero result from the check calls the error callee with the chunk name"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

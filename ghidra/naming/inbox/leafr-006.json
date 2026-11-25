@@ -1,0 +1,371 @@
+{
+  "batch": "leafr-006",
+  "functions": [
+    {
+      "addr": "0x00432660",
+      "size": 28,
+      "name": "Tbm_SetPosRedraw",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TBM_SETPOS (0x405) to the HWND at this+0x14 with redraw wParam 1 and the position in lParam, then returns; SendMessageA's result is ignored and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00432660",
+          "detail": "SendMessageA(hwnd at +0x14, 0x405, 1, param_2) is the only call; TBM_SETPOS is WM_USER+5 and wParam is the redraw flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00432680",
+      "size": 20,
+      "name": "Tbm_SendGetPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TBM_GETPOS (0x400) with zero wParam and lParam to the HWND at this+0x14 and returns without reading a result; there is no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00432680",
+          "detail": "The only call is SendMessageA(hwnd at +0x14, 0x400, 0, 0); 0x400 is TBM_GETPOS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004329d0",
+      "size": 52,
+      "name": "Tvm_SetItemTextA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a TVITEM with mask 1 (TVIF_TEXT), hItem from the second argument, and pszText from the third, sends TVM_SETITEMA (0x110d) to the HWND at this+0x14, and returns; the send result is ignored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004329d0",
+          "detail": "Stores 1 at the TVITEM mask, the item handle at +4, and the text pointer at +0x10, then SendMessageA with 0x110d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433070",
+      "size": 22,
+      "name": "CallField70IfSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the code pointer at this+0x70 with no arguments and returns; a null pointer skips the call and is the only guard.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00433070",
+          "detail": "The indirect call uses the pointer at this+0x70 and is skipped when that pointer is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433700",
+      "size": 20,
+      "name": "Tvm_SendGetEditControl",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TVM_GETEDITCONTROL (0x110f) with zero wParam and lParam to the HWND at this+0x14 and returns without using the LRESULT; there is no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00433700",
+          "detail": "The only call is SendMessageA(hwnd at +0x14, 0x110f, 0, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433920",
+      "size": 24,
+      "name": "CallField60OrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the code pointer at this+0x60 is null, and otherwise returns whatever that pointer call returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00433920",
+          "detail": "A null pointer at this+0x60 returns 0; otherwise the return value is the indirect call result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433b30",
+      "size": 48,
+      "name": "Tvm_DropHiliteWhileDragHidden",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hides the drag image, sends TVM_SELECTITEM (0x110b) with TVGN_DROPHILITE (8) and the item lParam to the HWND at this+0x14, then shows the drag image again and returns; neither send is checked.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00433b30",
+          "detail": "ImageList_DragShowNolock(0), SendMessageA(..., 0x110b, 8, item), then ImageList_DragShowNolock(1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00433b60",
+      "size": 50,
+      "name": "Tvm_SetInsertMarkWhileDragHidden",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hides the drag image, sends TVM_SETINSERTMARK (0x111a) with the after-flag wParam and item lParam to the HWND at this+0x14, shows the drag image, and returns; neither call is checked.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00433b60",
+          "detail": "ImageList_DragShowNolock(0), SendMessageA(..., 0x111a, param_3, param_2), then ImageList_DragShowNolock(1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004341d0",
+      "size": 23,
+      "name": "Rect_SwapCornerAxes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a four-dword rectangle with the axes swapped, storing source top, left, bottom, right into the destination, and returns; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004341d0",
+          "detail": "dest[0]=src[1], dest[1]=src[0], dest[2]=src[3], dest[3]=src[2]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004344d0",
+      "size": 28,
+      "name": "Udm_SetPos32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends UDM_SETPOS32 (0x471) to the HWND at this+0x14 with wParam 0 and the 32-bit position in lParam, then returns; the send result is ignored.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004344d0",
+          "detail": "SendMessageA(hwnd at +0x14, 0x471, 0, param_2); 0x471 is WM_USER+113."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004344f0",
+      "size": 20,
+      "name": "Udm_SendGetPos32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends UDM_GETPOS32 (0x472) with zero wParam and lParam to the HWND at this+0x14 and returns without reading a position or error flag.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004344f0",
+          "detail": "The only call is SendMessageA(hwnd at +0x14, 0x472, 0, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00434570",
+      "size": 35,
+      "name": "Bm_SetCheckFromBool",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends BM_SETCHECK (0xf1) to the HWND at this+0x14 with wParam 1 when the argument is nonzero and 0 otherwise, and returns; the LRESULT is ignored.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00434570",
+          "detail": "SendMessageA(hwnd at +0x14, 0xf1, (uint)(param_2 != 0), 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004345a0",
+      "size": 26,
+      "name": "Bm_ReturnIsChecked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends BM_GETCHECK (0xf0) to the HWND at this+0x14 and returns true only when the LRESULT is 1; any other result, including unchecked, returns false.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004345a0",
+          "detail": "The return is SendMessageA(hwnd at +0x14, 0xf0, 0, 0) == 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00434640",
+      "size": 20,
+      "name": "Tcm_SendGetItemCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends TCM_GETITEMCOUNT (0x1304) with zero wParam and lParam to the HWND at this+0x14 and returns without using the count; there is no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00434640",
+          "detail": "The only call is SendMessageA(hwnd at +0x14, 0x1304, 0, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004348b0",
+      "size": 20,
+      "name": "Lvm_SendGetItemCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends LVM_GETITEMCOUNT (0x1004) with zero wParam and lParam to the HWND at this+0x14 and returns without using the count; there is no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004348b0",
+          "detail": "The only call is SendMessageA(hwnd at +0x14, 0x1004, 0, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00434910",
+      "size": 61,
+      "name": "Lvm_ReadItemLParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends LVM_GETITEMA (0x1005) for the given item index with mask 4 (LVIF_PARAM) and iSubItem 0, stores the returned lParam through the out pointer, and returns; a failed send still writes the unfilled local.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00434910",
+          "detail": "mask is 4, iItem is param_3, iSubItem is 0, and after SendMessageA 0x1005 the dword at LVITEM+0x20 is stored to *param_2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435300",
+      "size": 74,
+      "name": "Sbm_SetPosThenScrollInfo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends SBM_SETPOS (0xe0) to the HWND at this+0x14 with the position and redraw 1, then SetScrollInfo on that HWND for SB_CTL with SIF_POS and the same position, and returns; neither call is checked.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00435300",
+          "detail": "SendMessageA(..., 0xe0, param_2, 1) then SetScrollInfo(hwnd, 2, SCROLLINFO with fMask 4 and nPos param_2, 1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435350",
+      "size": 20,
+      "name": "Sbm_SendGetPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sends SBM_GETPOS (0xe1) with zero wParam and lParam to the HWND at this+0x14 and returns without reading the position; there is no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00435350",
+          "detail": "The only call is SendMessageA(hwnd at +0x14, 0xe1, 0, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004353b0",
+      "size": 63,
+      "name": "SbCode_ToInternalScrollOp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps Win32 scroll codes 0 through 7 to 3, 2, 5, 4, 0, 1, 7, and 6 and returns that code; any other input returns -1, and the function calls nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004353b0",
+          "detail": "The switch returns 3, 2, 5, 4, 0, 1, 7, 6 for cases 0 through 7 and -1 otherwise."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435410",
+      "size": 159,
+      "name": "ScrollInfo_ApplyOpAndSetPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads scroll range, page, position, and track position with GetScrollInfo mask 0x17, applies an internal op (track, line step, page step, max, or min), clamps to the minimum and to max-page+1, calls SetScrollPos only when the position changes, and returns the old position minus the new one; a failed GetScrollInfo is not tested.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00435410",
+          "detail": "GetScrollInfo uses fMask 0x17; cases 0 and 1 take nTrackPos, 2 and 3 add or subtract the step, 4 and 5 add or subtract nPage, 6 and 7 take nMax or nMin; SetScrollPos runs only on a change, and the return is the saved nPos minus the new position."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00435a20",
+      "size": 42,
+      "name": "Cursor_StoreScreenPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GetCursorPos and, when it succeeds, stores the screen x and y through the two LONG pointers; a zero return leaves both outputs unchanged and returns.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00435a20",
+          "detail": "GetCursorPos fills a POINT, and only a nonzero BOOL writes x to *param_1 and y to *param_2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00436620",
+      "size": 5,
+      "name": "ReturnConstantZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 and writes nothing; there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00436620",
+          "detail": "The function returns the constant 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00433060",
+      "why": "listing is only an empty return"
+    },
+    {
+      "addr": "0x00434ba0",
+      "why": "listing is only an empty return"
+    },
+    {
+      "addr": "0x00436610",
+      "why": "listing is only an empty return"
+    }
+  ]
+}

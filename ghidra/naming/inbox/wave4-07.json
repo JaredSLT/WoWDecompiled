@@ -1,0 +1,439 @@
+{
+  "batch": "wave4-07",
+  "functions": [
+    {
+      "addr": "0x00771c50",
+      "size": 302,
+      "name": "CSimpleRender_SwapDecimalComma",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Copies the text into the static buffer and returns that buffer, swapping ',' and '.' only inside a digit run that has exactly one '.' after any ',' and a digit after the dot, and writes a NUL when the source ends or the buffer is full; it has no callee and no separate failure return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00771c50",
+          "detail": "A comma becomes '.' and a dot becomes ',' only when the run has one dot, any comma is before that dot, and the next character is a digit."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00771d80 in CSimpleRender calls 0x00771c50 only when the decimal-separator flag at 0x00cf4d24 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077d320",
+      "size": 177,
+      "name": "CSimpleEditBox_SetVisibleSpan",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "When bit 1 of the flags at +0x318 is clear, measures with 0x00772c30 and 0x00772bc0, turns those widths into a span through 0x0077bb30, and stores the start at +0x348 and the length at +0x34c plus that span at +0x380, replacing a negative start with 0; the multiline bit returns without stores.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0077d320",
+          "detail": "0x0077bb30 converts the measured widths into the character start and length that are written at +0x348 and +0x34c."
+        },
+        {
+          "kind": "field",
+          "at": "re7-xml.md",
+          "detail": "EditBox multiLine is bit 1 of the flag dword at +0x318, and this body returns immediately when that bit is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0077e6c0",
+      "size": 484,
+      "name": "Backdrop_LoadXmlNode",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Assigns bgFile and edgeFile through 0x0041e3a0, parses tile with 0x006f1b30 into +0x40, and stores 0 at +0x3c when edgeFile is empty or 0xff when it is not; TileSize and EdgeSize store only when 0x006f1d60 succeeds, BackgroundInsets when 0x006f20a0 succeeds, and Color and BorderColor go to 0x0077f410 and 0x0077f440, while any other child is logged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "bgFile",
+          "detail": "bgFile, edgeFile, and tile are read as attributes, and TileSize, EdgeSize, BackgroundInsets, Color, and BorderColor are the accepted children."
+        },
+        {
+          "kind": "string",
+          "at": "Unknown child node in %s element: %s",
+          "detail": "A child that matches none of those names is passed to the logger virtual at slot +0xc with this format."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00785010",
+      "size": 55,
+      "name": "CheckButton_Construct",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Builds the button through 0x007786a0, zeros the checked flag at +0x4dc and the texture pointers at +0x4e0 and +0x4e4, installs the CheckButton vtables, and returns the object; it does not test the base constructor and has no failure return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00785010",
+          "detail": "After the button constructor, the three new dwords at +0x4dc, +0x4e0, and +0x4e4 are cleared and both vtables are replaced."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "CheckButton is the 0x4e8 allocation whose checked flag is +0x4dc and whose two textures are +0x4e0 and +0x4e4, all defaulting to 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007865f0",
+      "size": 130,
+      "name": "CSimpleMessageFrame_NewFontProxy",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Constructs the refcounted holder, allocates a CSimpleFontString through CDataAllocator_Alloc and 0x00770d30, stores it at +0xc, and sets flag bit 0x4000 at the font string +0x120, calling 0x007724a0 when that flag changes and +0xf8 is set; a null allocation is stored and then still used for those flag writes.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCSimpleFontString@@",
+          "detail": "CDataAllocator_Alloc is called with .?AVCSimpleFontString@@, and a nonzero result is passed to 0x00770d30 before being stored at +0xc."
+        },
+        {
+          "kind": "field",
+          "at": "0x007865f0",
+          "detail": "Bit 0x4000 is cleared at the font string +0x124 and set at +0x120, and 0x007724a0 runs only when the flag value changed and +0xf8 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007867d0",
+      "size": 31,
+      "name": "MessageData_AlignCount",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Returns the message count rounded up to the next multiple of the grain, or the same count when it already divides evenly, so the MessageData array grows by whole grains; it has no callee and does not guard a zero grain.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007867d0",
+          "detail": "The only change is adding the remainder distance when count modulo grain is nonzero, and the aligned or original count is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007867f0",
+      "size": 144,
+      "name": "MessageData_Realloc",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and reallocates the MessageData pointer at +0x08 to count times 8 through 0x00646320, and when that returns null allocates with 0x006462e0, copies the overlapping 8-byte records, and frees the old block through 0x00646430; a null fresh block is still stored.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUMessageData@@",
+          "detail": "Both the grow and the fresh allocation pass .?AUMessageData@@ and a byte count of the new capacity times 8."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007867f0",
+          "detail": "The copy runs only on the null-grow path and keeps the smaller of the old count at +0x04 and the new capacity, then 0x00646430 frees the old block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00786a40",
+      "size": 109,
+      "name": "ScrollFrame_Construct",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Builds the base frame through 0x00769090, zeros the ScrollFrame fields from +0x314 through +0x340 including the scroll-child pointer at +0x318, installs the ScrollFrame vtables, and returns the object; it has no failure branch of its own.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00786a40",
+          "detail": "Every dword from index 0xc5 through 0xd0 is cleared after the base constructor, and both vtables are then replaced."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "ScrollFrame is the 0x344-byte type whose only extra child is ScrollChild, stored at +0x318."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00789190",
+      "size": 12,
+      "name": "CSimpleMessageScrollFrame_ListSentinel",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Initializes an intrusive list header by pointing the link at +0x04 at itself and storing that address with the low bit set at +0x08, which marks the list empty; it returns void, has no callee, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00789190",
+          "detail": "The two stores are the forward link and the back link ORed with 1, the same empty-sentinel pattern used by the hyperlink list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007891a0",
+      "size": 57,
+      "name": "CSimpleMessageScrollFrame_LineGrain",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Returns the highest power of two not above a line count below 10, or 1 when that count is 0, and for a count of 10 or more stores 10 at +0x0c and returns 10; it has no callee, and the zero count is the only special return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007891a0",
+          "detail": "Repeatedly clearing the lowest set bit leaves one power of two, and the 10-or-more arm is the only store, at +0x0c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007891e0",
+      "size": 31,
+      "name": "MessageScrollLine_AlignCount",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Returns the scroll-line count rounded up to a multiple of the grain, or the same count when it already divides evenly, before the line array is reallocated; it has no callee and does not guard a zero grain.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007891e0",
+          "detail": "The body adds the distance to the next multiple only when the remainder is nonzero and otherwise returns the original count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00789400",
+      "size": 115,
+      "name": "Slider_Construct",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Builds the base frame through 0x00769090, clears the low nibble at +0x314, zeros the value and thumb fields, stores the default vertical orientation 1 at +0x32c, enables the mouse through 0x0076af00 with 2 and 0xffffffff, installs the Slider vtables, and returns the object.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00789400",
+          "detail": "Index 0xcb, which is +0x32c, is set to 1 after the surrounding value fields are cleared, and 0x0076af00 is called with 2 and 0xffffffff."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "Slider is the 0x338-byte type whose orientation default is 1, VERTICAL, at +0x32c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078b220",
+      "size": 163,
+      "name": "ColorSelect_Construct",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Builds the base frame through 0x00769090, zeros the bytes at +0x314 and +0x315 and the texture slots from +0x318, stores 1.0 at +0x330, enables the mouse through 0x0076af00 with 2 and 0xffffffff, installs the ColorSelect vtables, and returns the object.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0078b220",
+          "detail": "The dword at +0x330 is set to 0x3f800000 after the texture pointers are cleared, and 0x0076af00 receives 2 and 0xffffffff."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "ColorSelect is the 0x340-byte type whose four texture children start at +0x318."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078c0d0",
+      "size": 179,
+      "name": "CSimpleMovieFrame_Construct",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Builds the base frame through 0x00769090, zeros the MovieFrame fields including the caption pointer at +0x3d4, installs the MovieFrame vtables, and returns the object; it does not allocate the caption and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0078c0d0",
+          "detail": "Index 0xf5, the caption pointer at +0x3d4, is cleared with the surrounding MovieFrame fields before the vtables are installed."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "MovieFrame is the 0x3e0-byte type, and this constructor is the initializer used for that allocation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a3240",
+      "size": 73,
+      "name": "CSimpleHyperlinkButton_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Builds the button through 0x007786a0, zeros the string pointers at +0x4dc and +0x4e0 and the list node at +0x4e4, installs the hyperlink-button vtables, stores 0x500 at +0x330 through 0x00779730, and returns the object.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007a3240",
+          "detail": "0x007786a0 constructs the button and 0x00779730 then writes 0x500 at +0x330, after the link dwords at +0x4e4 and +0x4e8 are cleared."
+        },
+        {
+          "kind": "caller",
+          "at": "ui.md",
+          "detail": "The matching destructor walks this vtable's list nodes and frees them as CSimpleHyperlinkButton, the widget named on the UI page."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a3540",
+      "size": 112,
+      "name": "CSimpleHyperlinkedFrame_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Builds the base frame through 0x00769090, stores the hyperlink-button link offset 0x4e4 at +0x314, initializes the empty list sentinel at +0x318, zeros the fields through +0x334, installs the hyperlinked-frame vtables, and returns the object.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007a3540",
+          "detail": "The link at +0x318 points at itself and the back link is that address ORed with 1, while +0x314 holds 0x4e4."
+        },
+        {
+          "kind": "caller",
+          "at": "ui.md",
+          "detail": "Both CSimpleHTML and the message scroll frame construct this base, whose destructor frees the CSimpleHyperlinkButton list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e6690",
+      "size": 21,
+      "name": "XML_ParserCreate",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Returns the parser created by 0x007e66d0 for the encoding argument with a null memory suite and a null namespace separator; a null return from that call is the only failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e6690",
+          "detail": "The body makes one call, passing the encoding and two zeros, and returns that parser pointer to the XMLTree caller."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e6f70",
+      "size": 30,
+      "name": "XML_SetUserData",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Stores the user-data pointer at +0x00, and also at +0x04 when that handler argument already equals the old user data; it returns void and has no callee or failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007e6f70",
+          "detail": "The equal-pointer arm writes both dwords, and the other arm writes only the user-data dword at offset 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e7010",
+      "size": 20,
+      "name": "XML_SetElementHandler",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Stores the start-element handler at +0x34 and the end-element handler at +0x38 and returns void; it does not call either handler and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007e7010",
+          "detail": "The two arguments are written to +0x34 and +0x38 and the function returns without another call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e7050",
+      "size": 14,
+      "name": "XML_SetCharacterDataHandler",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Stores the character-data handler at +0x3c and returns void; it does not call the handler and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007e7050",
+          "detail": "The single argument is written to +0x3c, immediately after the two element-handler slots."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e72c0",
+      "size": 172,
+      "name": "XML_Parse",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "For a nonzero length, reserves a buffer with 0x007e7410, copies the bytes, and returns the status from 0x007e7370, returning 0 when that buffer is null; a zero length returns 1 unless the final flag is set, in which case a nonzero processor result switches the processor to 0x007eb3b0 and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e72c0",
+          "detail": "0x007e7410 supplies the destination and 0x007e7370 consumes the copied length and the final flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e7370",
+      "size": 152,
+      "name": "XML_ParseBuffer",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Advances the buffer end at +0x1c and the byte count at +0x24 by the length, calls the processor at +0x118, and returns 1 when that result is 0, also calling the virtual at +0x34 of the object at +0x90 when the final flag is clear; a nonzero result is stored at +0x11c, the processor becomes 0x007eb3b0, and the return is 0.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007e7370",
+          "detail": "The processor return is saved at +0x11c, and only a nonzero return replaces the processor at +0x118 with 0x007eb3b0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e7410",
+      "size": 315,
+      "name": "XML_GetBuffer",
+      "module": "ENGINE\\SOURCE\\FrameXML",
+      "confidence": "certain",
+      "summary": "Returns the write cursor at +0x1c when the buffer already holds the requested length, otherwise slides at most 0x400 bytes of prefix with 0x004100f0 or doubles the allocation and returns the new cursor; a failed allocation stores 1 at +0x11c and returns null.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007e7410",
+          "detail": "0x004100f0 moves the kept prefix when the existing block is large enough, and the grow path doubles from 0x400 until the request fits."
+        },
+        {
+          "kind": "field",
+          "at": "0x007e7410",
+          "detail": "A null allocation from the function at +0x0c stores error code 1 at +0x11c and returns a null pointer."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

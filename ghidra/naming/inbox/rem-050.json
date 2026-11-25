@@ -1,0 +1,248 @@
+{
+  "batch": "rem-050",
+  "functions": [
+    {
+      "addr": "0x00668750",
+      "size": 502,
+      "name": "ZlibFile_ReadPlainOrInflate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a plain span through FUN_00740c97 after FUN_00740dae, or inflates into the caller buffer through zlib_inflate until the count is met or status 1, then zlib_inflateEnd clears bits 2 and 4; a seek, short read with bit 0x20, or bad inflate sets bit 1, ends inflate when bit 4 is set, and returns false, otherwise it stores the produced count and returns true.",
+      "evidence": [{"kind": "callee", "at": "0x00668750", "detail": "zlib_inflate updates the remaining count; zlib_inflateEnd runs on status 1 and on the error path when bit 4 is set"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668ba0",
+      "size": 69,
+      "name": "Alloc8_StoreArgAndLookup85f398",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up param_2 in DAT_0085f398 through FUN_0073f333 and, when that returns nonzero, allocates 8 bytes through FUN_006462e0, stores param_1 and the lookup, and returns the object; a failed lookup or allocation returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00668ba0", "detail": "stores param_1 at +0 and FUN_0073f333 result at +4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006697d0",
+      "size": 688,
+      "name": "Fmt_WriteConvSpecsToBuffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans percent specs with Fmt_ScanDigitsThenConvKind, drops a digit run through Fmt_EraseDigitRunBeforeDollar, collapses kind 2 through Str_CollapseMatchTo3Bytes, and writes each conversion through FUN_00740107 until the format ends or the buffer limit is hit, then stores a NUL and returns the written length; there is no separate failure code.",
+      "evidence": [{"kind": "callee", "at": "0x006697d0", "detail": "FUN_00740107 advances the output pointer for kinds 0 through 4; literal bytes are stored directly"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066cb80",
+      "size": 47,
+      "name": "StreamCursor_Alloc18Ctor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When param_2 is nonzero, allocates 0x18 bytes through FUN_006462e0 and returns the StreamCursor_Ctor result; a null param_2 or a failed allocation returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0066cb80", "detail": "sole transforming callee is StreamCursor_Ctor after FUN_006462e0(0x18)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066d2d0",
+      "size": 111,
+      "name": "IOAlignUnit_Alloc40Construct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Requires a nonzero stream whose vfunc +0x10 fills two locals, allocates 0x40 bytes through FUN_006462e0, and returns IOAlignUnit::Construct with the five header fields plus those locals; a null stream, a failed vfunc, or a failed allocation returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0066d2d0", "detail": "IOAlignUnit::Construct is the result; vfunc +0x10 must be nonzero first"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066d4f0",
+      "size": 583,
+      "name": "IOAlignUnit_ReadCachedRange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies an aligned span into the caller buffer from slots filled by FUN_0066dbd0 with flag 0, dropping overlapping slots through Slot16_ZeroFlagThenReadViaInner8 and reading whole blocks through vfunc +4, then stores the requested count at param_6 and returns 1; a range outside the base or end, or a failed slot or vfunc read, returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0066d4f0", "detail": "FUN_0066dbd0 supplies the partial-block bytes; vfunc +4 supplies whole blocks; *param_6 stores param_5"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066d740",
+      "size": 528,
+      "name": "IOAlignUnit_WriteCachedRange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Extends the end fields at +0x20 and +0x24, writes the span into slots from FUN_0066dbd0 with flag 1 after FUN_0066dd60 drops overlapping slots, and writes whole blocks through vfunc +8, returning 1; a start before the base or a failed slot or vfunc write returns 0.",
+      "evidence": [{"kind": "store", "at": "0x0066d740", "detail": "stores the grown end at +0x20/+0x24; FUN_0066dbd0 flag 1 and vfunc +8 take the bytes"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066dab0",
+      "size": 268,
+      "name": "IOAlignUnit_TruncateZeroTailSetSize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the new end is inside the current end, zeroes the tail of the matching slot or drops later slots through FUN_0066dd60, then stores the new end at +0x20 and +0x24 and passes it to vfunc +0x14; an end already at or past the current end skips the slot walk and still stores and calls that vfunc, and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x0066dab0", "detail": "stores param_2 and param_3 at +0x20 and +0x24 after FUN_0066dd60 or an in-slot zero fill"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066dbd0",
+      "size": 154,
+      "name": "IOAlignUnit_GetSlotBufOrFill",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the +0xc buffer of the slot whose offset matches the qword, or evicts the last slot through Slot16_ZeroFlagThenReadViaInner8, fills it through vfunc +4, rotates it to the front with Slot16Array_RotateIndexToFront, ORs the flag byte, calls FUN_0066dc70, and returns that buffer; a failed fill still returns the slot pointer.",
+      "evidence": [{"kind": "callee", "at": "0x0066dbd0", "detail": "vfunc +4 fills a miss; return is slot +0xc after Slot16Array_RotateIndexToFront and the flag OR"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066dd60",
+      "size": 60,
+      "name": "IOAlignUnit_ClearSlotRotateEnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0xffffffff in both offset dwords of the indexed 0x10 slot and stores 0 in its flag byte, then Slot16Array_RotateIndexToEnd moves that index and FUN_0066dc70 runs; it returns void and has no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0066dd60", "detail": "slot offset pair set to -1 and byte +8 cleared before Slot16Array_RotateIndexToEnd"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066dfa0",
+      "size": 64,
+      "name": "IOARC4Unit_Alloc118Construct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When param_2 is nonzero, allocates 0x118 bytes through FUN_006462e0 and returns IOARC4Unit::Construct with the three header fields and param_2; a null param_2 or a failed allocation returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0066dfa0", "detail": "IOARC4Unit::Construct is the only result after FUN_006462e0(0x118)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066e230",
+      "size": 49,
+      "name": "RefNode80fdfc_AllocCtorIfArg0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When param_2 is 0, allocates 0xc bytes through FUN_006462e0 and returns FUN_0066e270 on the first header field; a nonzero param_2 or a failed allocation returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0066e230", "detail": "FUN_0066e270 runs only after FUN_006462e0(0xc) and only if param_2 is 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066e270",
+      "size": 49,
+      "name": "RefNode80fdfc_CtorIncChild",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the child at +4, stores 1 at +8, and sets the vptr to PTR_FUN_0080fdfc, then if the child link at +4 is set calls FUN_0066e2b0 and increments the child count at +8, and returns this; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0066e270", "detail": "vptr PTR_FUN_0080fdfc, child at +4, count 1 at +8, then child +8 incremented"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066e2b0",
+      "size": 20,
+      "name": "RefNode80fdfc_IncCountChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link at +4 is nonzero, recurses through FUN_0066e2b0 on that child, then increments the count at +8 and returns void; a null link only increments this count.",
+      "evidence": [{"kind": "store", "at": "0x0066e2b0", "detail": "stores this+8 plus one after the recursive call on +4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066eb40",
+      "size": 44,
+      "name": "SBigPair_LoadTwoSpans",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the first span into the SBig at +0 and the second span into the SBig at +4, both through FUN_006658f0, and returns void; there is no local failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0066eb40", "detail": "two FUN_006658f0 calls on *param_1 and param_1[1]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066eb70",
+      "size": 138,
+      "name": "SBigPair_CombineSpanWriteTailZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Creates two zero SBig values, loads the input span into the first through FUN_006658f0, combines it with the stored pair through FUN_00666380, writes the produced length through FUN_00666900, zeroes any unread tail, frees both values through SBig_Free, and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0066eb70", "detail": "FUN_00666900 writes the span; the tail past that length is stored as zero before SBig_Free"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066fc40",
+      "size": 21,
+      "name": "CMapLight_DrainThenClearC7b748",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drains the light chain through CMapLight_DrainC7b2dcToFreelist, calls FUN_00697ac0, stores 0 at DAT_00c7b748, and returns void; there is no error branch.",
+      "evidence": [{"kind": "store", "at": "0x0066fc40", "detail": "DAT_00c7b748 set to 0 after CMapLight_DrainC7b2dcToFreelist and FUN_00697ac0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0066fc80",
+      "size": 54,
+      "name": "CMapLight_CopyAabbGlobalsThen94920",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Vec3_WritePaddedAabbsAndClamp1024, copies DAT_00c63274 through DAT_00c63280 into DAT_00c7b2e4 through DAT_00c7b2f0, calls FUN_00694920, and returns void; there is no error branch.",
+      "evidence": [{"kind": "store", "at": "0x0066fc80", "detail": "four globals DAT_00c7b2e4..DAT_00c7b2f0 copied from DAT_00c63274..DAT_00c63280"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006703a0",
+      "size": 203,
+      "name": "WMOArea_ResolveCellOrIndex4c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00c9e384 is 0, stores the +0x16c cell for flag 4, the FUN_007ccde0 object +0x28 for flag 0x10, or the WMOArea_CellField16c result, and returns 1, or returns 0 for a null object; otherwise it stores the +0x4c field of the DAT_0086a2cc row and returns 1, or returns 0 when that field is 0 or the index is out of range.",
+      "evidence": [{"kind": "callee", "at": "0x006703a0", "detail": "WMOArea_CellField16c or FUN_007ccde0 supplies *param_2; DAT_00c9e384 path uses +0x4c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006705a0",
+      "size": 36,
+      "name": "WMOObj_Call9d980IfFlag90",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the object is nonzero and bit 1 is set at +0x90, returns the FUN_0069d980 result; otherwise it returns with the low byte cleared and does not call that function.",
+      "evidence": [{"kind": "callee", "at": "0x006705a0", "detail": "FUN_0069d980 is the only callee and only when +0x90 bit 1 is set"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00670950",
+      "size": 71,
+      "name": "Collide_Walk138OrCall7103d0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 8 at +8 is set, returns the low byte of Collide_RequireAllRecordsIf1d4 when Walk138UntilClearBit8OrSentinel is nonzero, else 0; if bit 0x40 is set, returns 1 when +0x88 is 0, otherwise the FUN_007103d0 result; any other flags return 0.",
+      "evidence": [{"kind": "callee", "at": "0x00670950", "detail": "bit 8 uses Walk138UntilClearBit8OrSentinel then Collide_RequireAllRecordsIf1d4; bit 0x40 uses FUN_007103d0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006709a0",
+      "size": 71,
+      "name": "MapObj_Dispatch98110ByFlag8Or40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00698110 when param_3 is nonzero, then if bit 8 at +8 is set calls FUN_00698f50 and returns, else if bit 0x40 is set calls FUN_00698e20, and otherwise returns without that second call; none of the three callees is checked.",
+      "evidence": [{"kind": "callee", "at": "0x006709a0", "detail": "FUN_00698110 on nonzero param_3; bit 8 selects FUN_00698f50 and bit 0x40 selects FUN_00698e20"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00670a70",
+      "size": 627,
+      "name": "Collide_PointInsideSixPlanesOr15c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 8 at +8 is set, returns PointInsidePlanes15cIf1d4; if bit 0x40 is set and +0x88 is nonzero, FUN_007103d0 must be nonzero or the function returns 0, then six planes from Movement_StoreUnitZVec4 and MonsterMove_Vec3Dot are tested and it returns 1 only when the point is inside all six, otherwise 0; other flags return 1.",
+      "evidence": [{"kind": "callee", "at": "0x00670a70", "detail": "bit 8 returns PointInsidePlanes15cIf1d4; bit 0x40 builds six dots through MonsterMove_Vec3Dot after FUN_007103d0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00670d50",
+      "size": 79,
+      "name": "CMapLight_UnlinkChainThenReleaseByFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the even nonzero links at +0x20 and unlinks each through CMapLight_UnlinkDecShortAndFree, decrements the short at +0xe, then calls FUN_006a6870 when bit 8 at +8 is set or Object_ReleaseLightsModelThenFade168 when bit 0x40 is set, and returns void; neither bit returns after the decrement.",
+      "evidence": [{"kind": "callee", "at": "0x00670d50", "detail": "CMapLight_UnlinkDecShortAndFree on the chain; bit 8 calls FUN_006a6870 and bit 0x40 calls Object_ReleaseLightsModelThenFade168"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00669d10", "why": "thunk of unnamed 0x006697d0"}
+  ]
+}

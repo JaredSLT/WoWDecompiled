@@ -1,0 +1,256 @@
+{
+  "batch": "rem-045",
+  "functions": [
+    {
+      "addr": "0x00626850",
+      "size": 64,
+      "name": "UnitCombatLog_C_PostUnlessType5e",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the chat type is not 0x5e, FUN_0064a8b0 fills an 0x800 buffer and UnitCombatLog_C_FormatOrError57 posts it; type 0x5e skips both calls and the function returns void.",
+      "evidence": [{"kind": "wiki", "at": "re7-spell.md", "detail": "re7-spell.md says 0x00626850 makes neither call when the first stack dword is 0x5e, and otherwise calls 0x0064a8b0 with an 0x800 local then 0x0049b1b0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0062f880",
+      "size": 180,
+      "name": "CreatureSound_PlayEventUnlessActive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when param_3 is 0 and Check_MulHiLeTable6424c is 0, or when ServerLink_PassUnlessReason5Soon or CreatureSoundData_EventSoundId is 0; else Unit_C_AnimFromFlagBit20 runs unless the guid is the active player for events 2, 3, or 9, and FUN_00458890 plays the raised point.",
+      "evidence": [{"kind": "callee", "at": "0x0062f880", "detail": "Early returns are Check_MulHiLeTable6424c, ServerLink_PassUnlessReason5Soon, and CreatureSoundData_EventSoundId; FUN_00458890 is the sound call after the Z store."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00630bd0",
+      "size": 50,
+      "name": "WorldFrame_IfCameraGuidFc80AndWalk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "WorldFrame_GetCamera must match both arguments at camera +0x88 and +0x8c; only then FUN_0066fc80 runs and thunk_ObjectMgr_WalkChainAcUntilVisitor0 walks the chain, and a mismatch returns without either call.",
+      "evidence": [{"kind": "callee", "at": "0x00630bd0", "detail": "Both calls sit behind the camera +0x88 and +0x8c compare from WorldFrame_GetCamera."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00631e70",
+      "size": 1038,
+      "name": "Movement_TraceOffsetAabbOrReturn1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Offsets the live position by the direction, optionally through Movement_C_MatrixAtObject, and returns 1 when both AabbSixFloat_ContainsHalfOpen tests pass; otherwise Movement_IntersectAabb6 and FUN_006721b0 with Unit_C_BuildMoveMask write the hit, and a failed trace returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00631e70", "detail": "Contained boxes return 1 before the trace; FUN_006721b0 success returns 1 after rewriting planes, and a miss returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00632a30",
+      "size": 356,
+      "name": "Movement_DownProbeFourClips",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills unit-Z rows through Movement_StoreUnitZVec4, builds the prism with Movement_FillBoxCornersAndIndices around a stored down vector, and when the position argument is null a zero from Movement_TraceOffsetAabbOrReturn1 stores 0 in the time and returns 0; otherwise Collide_RecordNearerOfFourClips writes the time, a value below the epsilon is stored as 0, and the function returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00632a30", "detail": "The only failure return is a zero from the trace at 0x00631e70; Collide_RecordNearerOfFourClips then writes the time that is clamped before return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00632ba0",
+      "size": 985,
+      "name": "Movement_EarliestContactKdop",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Treats the nine-plane open-bottom solid as the earliest contact: a tiny direction stores time 0 and returns 1, Movement_DownProbeFourClips or Movement_TraceOffsetAabbOrReturn1 returning 0 returns 0, and Collide_ClosestFacingClipT keeps the nearer clip time which is stored and returned as 1.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "re-sim.md calls 0x00632ba0 the earliest-contact finder over the nine-plane open-bottom k-DOP."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00633200",
+      "size": 26,
+      "name": "Movement_C_173b0IfFieldC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when the dword at this+0xc is 0; otherwise returns whether FUN_006173b0(0,0) is nonzero, so that callee is the only result change and a zero field is the failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00633200", "detail": "Field +0xc zero returns false before the single call FUN_006173b0(0,0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00633840",
+      "size": 2017,
+      "name": "Movement_SweptBoxQuery",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds the swept box at 0x00c4e5a0 from the step, with Vec3_IsFiniteChain and Movement_IntersectAabb6 shaping it and a set 0x40000000 bit lowering min Z, then FUN_006721b0 with Unit_C_BuildMoveMask returns 1 on a hit and 0 when the trace misses.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "re-sim.md calls 0x00633840 the swept query that writes the box at 0x00c4e5a0 and fires the trace 0x006721b0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00634040",
+      "size": 700,
+      "name": "Movement_ResolveWalkFallTransport",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the span is 0; otherwise each step calls Movement_SweptBoxQuery then Transport, Fall, or Walk, Movement_ApplyFlagChanges records the delta, and the consumed time is returned after Collide_WriteMeanOfSixExtentPlanes.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "re-sim.md calls 0x00634040 collision resolve and names Walk, Fall, and Transport as the three arms."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00634ae0",
+      "size": 691,
+      "name": "Collide_EdgeOrFacetSlideDir",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For count 2, Collide_RadiusCornersNearFivePlanes or Collide_IntersectThreePlanes plus Collide_StoreMinEdgeResidualDir writes a slide direction, and a near-zero FUN_004549f0 length stores the negated edge instead; other counts copy the facet normal or the negated input, and the destination pointer is always returned.",
+      "evidence": [{"kind": "callee", "at": "0x00634ae0", "detail": "param_4 selects the cross-product path versus a copy of the DAT_00c4e534 facet or a negated store, and every path returns param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00635090",
+      "size": 270,
+      "name": "Collide_ProjectSlopeSlideXY",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A zero from FacetHitC4e534_Plus8_AcceptSlope negates the normal, otherwise Collide_EdgeOrFacetSlideDir supplies it; ReturnVec2SumOfSquares normalizes the XY part and the scaled (param_4-param_3) projection is stored in the first two floats, with a tiny denominator left unscaled, and the function returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00635090", "detail": "FacetHitC4e534_Plus8_AcceptSlope chooses negation versus Collide_EdgeOrFacetSlideDir, and ReturnVec2SumOfSquares scales the two stores."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00635f80",
+      "size": 371,
+      "name": "Movement_LandProbeAfterFall",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Snapshots fourteen fields, then FallIntegration advances while bit 0x2000 is set and FallIntegration_StoreFourteen restores them; returns 1 when the horizontal distance from the third argument is at least field +0xb0 and the facing dot is above the constant, otherwise 0.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "re-sim.md names 0x00635f80 the land probe used by the step-up resolver, with FallIntegration between the fourteen-field snapshot and restore."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00636100",
+      "size": 1296,
+      "name": "Movement_StepUpResolver",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the back, up, forward, land, and down probes: Movement_EarliestContactKdop returning 0 returns 0 without writing the saved position, a tiny up-step or a zero Movement_LandProbeAfterFall returns 1, and a steep or successful land probe returns 2 after restoring the saved position.",
+      "evidence": [{"kind": "wiki", "at": "re-sim.md", "detail": "re-sim.md names 0x00636100 the step-up resolver and lists the back, up, forward, land-probe 0x00635f80, and down-snap passes returning 0, 1, or 2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006390c0",
+      "size": 53,
+      "name": "ConsoleClient_SetEc50ThenRebuild",
+      "module": "",
+      "confidence": "structural",
+      "summary": "An empty argument stores 0 in DAT_00c4ec50 and a nonempty argument stores the FUN_0064aaa0 parse there; ConsoleClient_RebuildEvenLineChain then runs and the function returns 1 on both paths.",
+      "evidence": [{"kind": "store", "at": "0x006390c0", "detail": "DAT_00c4ec50 is 0 or the FUN_0064aaa0 result, then ConsoleClient_RebuildEvenLineChain, and both paths return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639250",
+      "size": 170,
+      "name": "ConsoleClient_ParseIdAndCopyEc960",
+      "module": "",
+      "confidence": "structural",
+      "summary": "An empty argument stores 0 in DAT_00c4eabc and returns 1; otherwise SStr_AtoiUnsigned of the first token and a nonempty remainder make FUN_0064a7f0 copy that remainder into DAT_00c4e960 and store the id, while a zero id or empty remainder returns 1 without that store.",
+      "evidence": [{"kind": "store", "at": "0x00639250", "detail": "DAT_00c4eabc is cleared on an empty string, or set from SStr_AtoiUnsigned only when FUN_0064a7f0 also writes DAT_00c4e960."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639660",
+      "size": 150,
+      "name": "ConsoleClient_SetFontScaleClamp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_0064aaa0 times the global at 0x00801360 is clamped into DAT_0086455c, a live DAT_00c4ec34 is released, scaleY and HTEXTFONT_find_or_insert replace that font, the line height is rescaled, ConsoleClient_RebuildEvenLineChain runs, and the function returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00639660", "detail": "DAT_0086455c is the clamped parse, DAT_00c4ec34 becomes HTEXTFONT_find_or_insert of scaleY, then the rebuild returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639a60",
+      "size": 276,
+      "name": "ConsoleClient_ReplayCvarBlockE678",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the saved block by calling ConsoleClient_SetCvarFloatF on the floats at 0x00c4e678, 0x00c4e67c, and 0x00c4e69c through 0x00c4e6a8, and ConsoleClient_SetCvarIntD and ConsoleClient_SetCvarOneOrZero on the remaining slots, then returns void with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00639a60", "detail": "The body is only the three setters, and the two float calls that pass a global use 0x00c4e678 and 0x00c4e69c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639b80",
+      "size": 63,
+      "name": "ConsoleClient_SetCvarFloatF",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_0064a7f0 formats the float through the pattern at 0x00835160 into a 0x20 buffer and ConsoleVar_Set applies that text with flags (1,0,0,1); the function returns void and has no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00639b80", "detail": "FUN_0064a7f0 uses DAT_00835160 and the widened float, then ConsoleVar_Set(local,1,0,0,1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639bc0",
+      "size": 53,
+      "name": "ConsoleClient_SetCvarIntD",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_0064a7f0 formats the second argument through the pattern at 0x00835154 into a 0x20 buffer and ConsoleVar_Set applies that text with flags (1,0,0,1); the function returns void and has no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00639bc0", "detail": "FUN_0064a7f0 uses DAT_00835154 and param_2, then ConsoleVar_Set(local,1,0,0,1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00639c00",
+      "size": 62,
+      "name": "ConsoleClient_SetCvarOneOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A zero second argument selects the text at 0x0082e570 and any other value selects the text at 0x0082e748; FUN_0064a7f0 copies that choice and ConsoleVar_Set applies it with flags (1,0,0,1), returning void with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00639c00", "detail": "param_2 == 0 picks DAT_0082e570, else DAT_0082e748, then ConsoleVar_Set(local,1,0,0,1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063be90",
+      "size": 79,
+      "name": "ConsoleClient_OnCharInsert",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "WM_CHAR handler: returns 1 when the console flag DAT_00c4eac8 is 0, returns 0 without inserting when EvtContext_FindLockedNode8 is nonzero and DAT_00c4ec20 is set, and otherwise ConsoleClient_InsertText plus ConsoleClient_ClearKeyGlobals run and it returns 0.",
+      "evidence": [{"kind": "wiki", "at": "re7-bus.md", "detail": "re7-bus.md registers 0x0063be90 on category 1 WM_CHAR; the listing returns 1 if DAT_00c4eac8 is 0 and otherwise calls ConsoleClient_InsertText."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063c0b0",
+      "size": 368,
+      "name": "ConsoleClient_OnMouseDownSelect",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Mouse-down returns 1 when locked, the console is off, or the click is above the line; the last row sets DAT_00c4ec38 to 1 and returns 0, a zero TruncIndex_NodeC4E9 clears DAT_00c4eb00 and returns 0, and a hit copies the line and ConsoleClient_MeasureSelectionSpans updates the selection before returning 0.",
+      "evidence": [{"kind": "wiki", "at": "re7-bus.md", "detail": "re7-bus.md registers 0x0063c0b0 on category 0xb mouse button down."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063c290",
+      "size": 299,
+      "name": "ConsoleClient_MeasureSelectionSpans",
+      "module": "",
+      "confidence": "structural",
+      "summary": "GetField20OrError57 and SStr_Len of DAT_00c4eb00 feed two FUN_005c2190 calls that store the clamped selection ends in DAT_00c4ec48 and DAT_00c4ec4c, the first index is decremented when nonzero, DAT_00864564 below the epsilon is stored as 0, and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x0063c290", "detail": "FUN_005c2190 writes DAT_00c4ec48 from the min end and DAT_00c4ec4c from the max end after the 0 and 1 clamps."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063c3c0",
+      "size": 50,
+      "name": "ConsoleClient_OnMouseUpClearDrag",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Mouse-up handler returns 1 immediately; when EvtContext_FindLockedNode8 is 0 and DAT_00c4eac8 is set it stores 2 in DAT_00c4ec3c and 0 in DAT_00c4ec38, and a lock or a closed console skips those stores.",
+      "evidence": [{"kind": "wiki", "at": "re7-bus.md", "detail": "re7-bus.md registers 0x0063c3c0 on category 0xe mouse button up; the listing stores DAT_00c4ec3c = 2 and DAT_00c4ec38 = 0 only when unlocked and DAT_00c4eac8 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0063c400",
+      "size": 128,
+      "name": "ConsoleClient_OnMouseMoveDrag",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Mouse-move handler returns 1 when locked or the console is off; drag mode 1 stores a clamped scroll in DAT_00c4ec10, a move above the line returns 1 before the selection store, and DAT_00c4ec3c equal to 1 calls ConsoleClient_MeasureSelectionSpans after storing field +0x14 into DAT_00c4ec44.",
+      "evidence": [{"kind": "wiki", "at": "re7-bus.md", "detail": "re7-bus.md registers 0x0063c400 on category 0xc mouse move."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

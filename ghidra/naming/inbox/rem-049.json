@@ -1,0 +1,239 @@
+{
+  "batch": "rem-049",
+  "functions": [
+    {
+      "addr": "0x00664370",
+      "size": 106,
+      "name": "LimbVec_TrimCountToIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the count at plus 4 is below the index at plus 0x10 and the capacity is also below that index, rounds the capacity with a 0x40 quantum and resizes through FUN_00429340, then stores the index into the count and returns void; otherwise it skips the resize and still stores the count.",
+      "evidence": [{"kind": "store", "at": "0x00664370", "detail": "param_1[1] = param_1[4] after optional FUN_00429340 shrink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006643e0",
+      "size": 369,
+      "name": "LimbVec_ShiftLeftBits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes each source limb shifted left by the bit count, with the word part taken from a shift of 5, through FUN_006670d0, then sets the count to the index plus that width and drops trailing zero limbs by resizing through FUN_00429340, returning void; a zero width skips the shift loop.",
+      "evidence": [{"kind": "store", "at": "0x006643e0", "detail": "stores (limb << (param_3 & 0x1f)) plus the carry from the previous limb, then param_1[1] = index + width"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664560",
+      "size": 349,
+      "name": "LimbVec_ShiftRightBits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes each source limb shifted right by the bit count into the destination, extending the buffer through FUN_004291f0 when the write index meets the count, then if the new count exceeds both the old count and the capacity resizes through FUN_00429340 and stores that count, returning void; a span that ends before the word shift stores the index alone.",
+      "evidence": [{"kind": "store", "at": "0x00664560", "detail": "stores limb >> (param_3 & 0x1f) plus the next limb's high bits, then param_1[1] = index + written"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664f00",
+      "size": 77,
+      "name": "LimbVec_MulUsingScratch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the scratch counter at plus 0x140, multiplies through FUN_00664f50 into that slot, passes the slot to FUN_00663a10, then decrements the counter and returns void, with no separate failure path.",
+      "evidence": [{"kind": "store", "at": "0x00664f00", "detail": "*(param_3 + 0x140) = iVar1 + 1 before FUN_00664f50 and FUN_00663a10, then decremented"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664f50",
+      "size": 515,
+      "name": "LimbVec_MulLimbs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies two limb spans into the destination, or into a scratch slot when the destination aliases an input, accumulating each dword product through FUN_006670d0 and extending with FUN_004291f0, then if a scratch was used copies it back through FUN_006673e0 and decrements the scratch count, returning void.",
+      "evidence": [{"kind": "store", "at": "0x00664f50", "detail": "stores low 32 bits of limbA * limbB + acc + carry and the high half as the next carry"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665160",
+      "size": 511,
+      "name": "LimbVec_Pow2BitWindow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After FUN_00428fb0 drops leading zero exponent limbs, an empty span calls FUN_006654c0 and returns; otherwise it builds three powers through FUN_00664f00, sets one with FUN_006654c0, and for each two exponent bits squares twice through FUN_006655a0 and FUN_00663a10 and multiplies a power when those bits are nonzero, then copies the scratch with FUN_00667290 and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00665160", "detail": "shifts the exponent limb by 2 under mask 0xc0000000 and calls FUN_006655a0 twice per window"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006654c0",
+      "size": 215,
+      "name": "LimbVec_SetOneAtIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows so the count is at least the index plus one through ArrayGrow_AlignUp and FUN_00429340, grows again through ArrayGrow_Pow2Cap64 when the index is still at or above that count, stores 1 at the indexed dword, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x006654c0", "detail": "*(param_1[2] + param_1[4] * 4) = 1 after the count is raised to index + 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006655a0",
+      "size": 530,
+      "name": "LimbVec_SquareLimbs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Squares one limb span into the destination or a scratch slot, placing each product through FUN_006670d0 and folding the low half with U64_AddMulHiFlag, extending with FUN_004291f0, and if a scratch was used copies it back through FUN_006673e0 and decrements the scratch count, returning void; an empty span skips the product loop.",
+      "evidence": [{"kind": "store", "at": "0x006655a0", "detail": "stores FUN_006657c0 of limb * limb + previous and the high half at the next index"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665910",
+      "size": 329,
+      "name": "LimbVec_LoadLittleEndianBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Trims the count to the index through ArrayGrow_Pow2Cap64, ArrayGrow_AlignUp, and FUN_00429340, then ORs each source byte into the limb at byte index divided by 4, shifted by the byte lane, extending through FUN_004291f0 when that limb meets the count, and returns void; a zero length leaves the trimmed value.",
+      "evidence": [{"kind": "store", "at": "0x00665910", "detail": "limb[index + byte/4] = (byte << ((byte & 3) * 8)) + previous lane"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00666380",
+      "size": 30,
+      "name": "LimbVec_PowAtField14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00665160 with the limb object at param_1 plus 0x14 and returns void; that callee is the only one that changes the result, and there is no separate failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00666380", "detail": "FUN_00665160(param_3, param_4, param_1 + 0x14)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006667f0",
+      "size": 12,
+      "name": "LimbVec_ClearCountThenExport",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 at plus 4 and then calls FUN_00666800, which writes the exported bytes, and returns void with no separate failure path.",
+      "evidence": [{"kind": "store", "at": "0x006667f0", "detail": "*(param_1 + 4) = 0 before FUN_00666800"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00666800",
+      "size": 247,
+      "name": "LimbVec_WriteBytesFromLimbs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks source limbs from the index and, for each occupied byte, grows the byte buffer through FUN_005268b0 with a 0x100 quantum when the count plus one exceeds capacity, stores that byte, and increments the count, returning void; a trailing zero that is the last byte is not stored.",
+      "evidence": [{"kind": "store", "at": "0x00666800", "detail": "*(param_1[2] + count) = (char)(limb >> ((byte & 3) * 8)); param_1[1] = count + 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00666900",
+      "size": 76,
+      "name": "LimbVec_CopyOutExportedBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_006667f0, copies the minimum of the requested length and the count at plus 0x15c from the bytes at plus 0x160 into the caller buffer, and if the optional count pointer is non-null stores that copied length, returning void with no separate failure path.",
+      "evidence": [{"kind": "store", "at": "0x00666900", "detail": "copies min(param_3, *(param_1 + 0x15c)) bytes from *(param_1 + 0x160) and *param_4 = that count"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006670d0",
+      "size": 290,
+      "name": "LimbVec_GrowCountToIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the index is at or past the count, raises capacity with a 0x40 quantum through FUN_00646320 and, if that returns null, allocates with FUN_006462e0, copies the old dwords, and frees the old buffer with SMem3_FreeLockedAlways1, then optionally zero-fills and stores count equal to the index plus one, returning void; an index already in range returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x006670d0", "detail": "param_1[1] = param_2 + 1 after realloc of param_1[2] to a rounded dword capacity"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667290",
+      "size": 98,
+      "name": "LimbVec_ReplaceDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the new count into the capacity, reallocates the dword buffer through FUN_00646320 when the old buffer or the new count is nonzero, copies that many dwords from the source, stores the count, and returns void; a zero count with a null buffer skips the realloc.",
+      "evidence": [{"kind": "store", "at": "0x00667290", "detail": "*param_1 = param_2; copies param_3 into param_1[2]; param_1[1] = param_2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667300",
+      "size": 216,
+      "name": "ByteSpan_GrowExtraCap256",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the capacity is below the count plus the extra length, rounds that size to a 0x100 quantum when the flag is set, reallocates through FUN_00646320, and on a null result allocates with FUN_006462e0, copies the old bytes, and frees them with SMem3_FreeLockedAlways1, returning void; a capacity that already fits returns without allocating.",
+      "evidence": [{"kind": "store", "at": "0x00667300", "detail": "*param_1 = rounded (param_1[1] + param_2) and param_1[2] = FUN_00646320 or FUN_006462e0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006673e0",
+      "size": 49,
+      "name": "LimbVec_SetCapReallocDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the new capacity and, when the buffer or that capacity is nonzero, replaces the dword buffer through FUN_00646320 sized to capacity times 4, returning void without changing the count; both zero skips the realloc.",
+      "evidence": [{"kind": "store", "at": "0x006673e0", "detail": "*param_1 = param_2; param_1[2] = FUN_00646320(old, param_2 << 2)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667440",
+      "size": 58,
+      "name": "SFile_OutputDebugStringA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Probes the stack with Crt_chkstk_Probe, formats the argument into a 0x1000 buffer through FUN_0073f6ad, passes that buffer to OutputDebugStringA, and returns void, with no separate failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00667440", "detail": "FUN_0073f6ad writes local_1004 with size 0x1000, then OutputDebugStringA(local_1004)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667aa0",
+      "size": 294,
+      "name": "ZipFileArchive_CloseAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes the FILE at plus 8 through FUN_0073f285 and clears it, walks the DAT_00c5a340 list unlinking nodes whose owner at plus 0x18 is this and releasing them through the function at DAT_00c5a334, then unlinks this object and returns void; a null FILE skips the close and an odd or zero head skips the walk.",
+      "evidence": [{"kind": "store", "at": "0x00667aa0", "detail": "param_1[2] = 0 after FUN_0073f285; link words at the node and at this are cleared"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667bd0",
+      "size": 63,
+      "name": "ZipFileArchive_OpenPath",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Opens the path through FUN_0073f333 and stores the handle at plus 8, returning 0 when that handle is null; otherwise SStr_CopyCapped copies the path to plus 0xc with a 0x100 cap and the function returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00667bd0", "detail": "*(param_1 + 8) = FUN_0073f333(param_2); return 0 if null else 1 after SStr_CopyCapped to plus 0xc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667c10",
+      "size": 388,
+      "name": "ZipFileArchive_ReadEocd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Seeks to the end with FUN_00740dae, reads the size with FUN_00740e67, scans four marker bytes with FUN_007416f4, seeks back four bytes, and reads 0x16 bytes with FUN_00740c97, then calls FUN_00667710 and FUN_00667720 and returns whether the shorts at plus 4 and plus 6 match and the shorts at plus 8 and plus 10 match; a failed seek, a size of all-bits-set, a missed marker, or a short read returns false.",
+      "evidence": [{"kind": "store", "at": "0x00667c10", "detail": "returns false unless *(short*)(param_2+4)==*(short*)(param_2+6) and *(short*)(param_2+8)==*(short*)(param_2+10) after a 0x16-byte read"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00667da0",
+      "size": 82,
+      "name": "ZipFileArchive_IndexCentral",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Seeks to the offset at plus 0x10 through FUN_00740dae and returns 0 if that seek fails, then calls SZip_IndexCentralFile once per entry count at plus 10 and returns 0 if any call returns 0, otherwise returns 1; a zero count skips the loop and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00667da0", "detail": "FUN_00740dae to *(param_2+0x10); loop SZip_IndexCentralFile while uVar2 < *(ushort*)(param_2+10)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00668470",
+      "size": 157,
+      "name": "ZipFileDir_FindJenkinsHash",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes the key with SStr_JenkinsHashNorm and walks the DAT_00c5a350 bucket selected by DAT_00c5a358, comparing an equal hash with FUN_0064a4c0, and returns 1 after optionally storing the node, or returns 0 when the table sentinel is all-bits-set or no node matches.",
+      "evidence": [{"kind": "callee", "at": "0x00668470", "detail": "FUN_0064b3f0 then FUN_0064a4c0; *param_2 = node and return 1, else return 0"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x006658f0", "why": "thunk of unnamed 0x00665910"},
+    {"addr": "0x00668460", "why": "thunk of unnamed 0x00668470"}
+  ]
+}

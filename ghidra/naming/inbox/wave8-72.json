@@ -1,0 +1,305 @@
+{
+  "batch": "wave8-72",
+  "functions": [
+    {
+      "addr": "0x00670910",
+      "size": 49,
+      "name": "MapDef_AnimFinished",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the low byte of 0x006a2550 when bit 3 of the flags at +8 is set, returns 1 when bit 6 is set and the model at +0x88 is null, and otherwise returns 0x00710450 for that model or 0 when neither bit is set.",
+      "evidence": [
+        {"kind": "call", "at": "0x00670910", "detail": "Bit 3 walks the group through 0x006a2550, and bit 6 returns 1 for a null model or the finished result of 0x00710450."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006709f0",
+      "size": 63,
+      "name": "MapDef_QueueAnim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Forwards the animation id through 0x006a24b0 when bit 3 of +8 is set, and when bit 6 is set and a model is stored at +0x88 queues that id through CommandOpcode at speed 1; otherwise it returns without either call.",
+      "evidence": [
+        {"kind": "call", "at": "0x006709f0", "detail": "The model path calls CommandOpcode with the id, a second -1, speed 1, and two 1 arguments, and a null model skips it."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00671010",
+      "size": 870,
+      "name": "WEntity_InitMissile",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the WENTITY from 0x006a0930 after setting flags 0x8000 and 0x100, copying the matrix translation to +0x24 and +0x5c, storing the first-row length at +0x30, packing a random color through 0x004a2c10, and registering 0x00672a20 on a model at +0x88; a null slot is not tested.",
+      "evidence": [
+        {"kind": "call", "at": "0x00671010", "detail": "Flag 0x100 distinguishes this initializer, and 0x007134b0 stores 0x00672a20 only when the model pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00671380",
+      "size": 868,
+      "name": "WEntity_InitEffect",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the WENTITY from 0x006a0930 after setting flags 0x8000 and 0x200, calling 0x00671740, copying the matrix translation and first-row length, packing a random color through 0x004a2c10, and registering 0x00672a20 when +0x88 is set; it does not test a null slot.",
+      "evidence": [
+        {"kind": "call", "at": "0x00671380", "detail": "Flag 0x200 replaces the missile flag 0x100, and 0x00671740 runs before the model callback is registered."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00671740",
+      "size": 140,
+      "name": "WEntity_MergeFlags90",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Merges selected bits of the value into the flags at +0x90, with the mask choosing bits 2, 10, 9, and 13, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x00671740", "detail": "Mask bit 0 writes bit 2, bit 1 writes the inverted bit 10, bit 2 writes bit 9, and bit 3 writes bit 13."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006723f0",
+      "size": 121,
+      "name": "Liquid_SampleTwelve",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros twelve output dwords and seeds twelve distances with 0x7f7fffff, returns 1 before the terrain query when bit 0 of +0x90 is set and the counter from 0x0069dd70 stays above 1, and otherwise fills the slots through 0x0068af10 and returns 1.",
+      "evidence": [
+        {"kind": "call", "at": "0x006723f0", "detail": "Both the early WMO path and the 0x0068af10 path return 1, and the distance seed is the float 0x7f7fffff."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Liquid textures are a table of twelve pointers, matching the twelve slots cleared here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e460",
+      "size": 164,
+      "name": "AreaTable_FormatZoneName",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source",
+      "confidence": "certain",
+      "summary": "Clears the buffer and returns 0 when the AreaTable id is out of range or the row is missing; otherwise it copies the localized name through 0x0064a5a0, or formats that name with the parent at +8 as \"%s, %s\" through 0x0064a7f0 when the fourth argument is set, and returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "%s, %s", "detail": "A valid parent id at row +8 selects this format; otherwise 0x0064a5a0 copies only the current name."},
+        {"kind": "wiki", "at": "characters.md", "detail": "AreaTable stores the parent area before AreaName_lang, and the zone text is that area name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e510",
+      "size": 344,
+      "name": "Area_RefreshZoneText",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without changing zone text when the unit is null, 0x006703a0 finds no area, or the AreaTable row is missing; a clear bit 0 from 0x006704a0 refreshes through 0x0067e7f0 and a set bit through 0x0067e670, and a true result calls GameUI_SetAreaText and 0x00494970.",
+      "evidence": [
+        {"kind": "call", "at": "0x0067e510", "detail": "GameUI_SetAreaText runs only after the indoor or outdoor refresh returns nonzero, and a null unit returns immediately."},
+        {"kind": "wiki", "at": "characters.md", "detail": "The on-screen zone text is the AreaTable name for the current area id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e670",
+      "size": 376,
+      "name": "WMOArea_ApplyZoneAudio",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when an indoor zone is already showing and the id matches the cache; otherwise it stores WMO area names from 0x006704e0 and 0x006704f0, applies SoundProvider, zone-intro music, and SoundAmbience, and returns 1.",
+      "evidence": [
+        {"kind": "call", "at": "0x0067e670", "detail": "A matching cached id returns 0 before 0x0045a700, 0x00461260, and 0x00460c50; any other id applies those three and returns 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e7f0",
+      "size": 325,
+      "name": "AreaTable_ApplyZoneAudio",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the outdoor cache already holds the three area ids; otherwise it stores them, applies SoundProvider, zone-intro music, and SoundAmbience, sends the area through 0x0067e940, and returns 1.",
+      "evidence": [
+        {"kind": "call", "at": "0x0067e7f0", "detail": "The equal-id path returns 0 before the audio stores, and every other path calls 0x0067e940 and returns 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e940",
+      "size": 115,
+      "name": "Area_SendZoneUpdate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns without sending when the area id is null; otherwise it writes opcode 500 and that id through 0x00418190, sends the store with TheSendFanIn, and frees it through CDataStore_FreeBuffer when the slot is not -1.",
+      "evidence": [
+        {"kind": "call", "at": "0x0067e940", "detail": "0x00418190 writes 500 and then the area id, TheSendFanIn sends that store, and a null id returns first."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_ZONEUPDATE is 0x01F4, the area id sent when the client reaches a new area."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068af10",
+      "size": 445,
+      "name": "Liquid_QueryAdtTiles",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Maps the point onto the 64-by-64 ADT grid and, for each occupied neighbor that 0x007c2040 accepts with code 3, calls 0x0068b0d0; it returns nothing and skips a tile when that test fails.",
+      "evidence": [
+        {"kind": "call", "at": "0x0068af10", "detail": "The tile index is masked to 0x3f and the accepted cell is passed to 0x0068b0d0."},
+        {"kind": "wiki", "at": "presentation.md", "detail": "The outdoor map is the 64-by-64 ADT grid this walk indexes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068b0d0",
+      "size": 606,
+      "name": "Liquid_NearestByNibble",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the 16-by-16 chunks and 8-by-8 cells around the point, ignores liquid nibble 0xf, and keeps the closest squared distance and offset for every other nibble; it returns nothing, and 0x0073fdf5 only widens the cell window.",
+      "evidence": [
+        {"kind": "call", "at": "0x0068b0d0", "detail": "A cell byte masked with 0xf is skipped when it equals 0xf, and a smaller squared distance replaces that nibble's offset."},
+        {"kind": "wiki", "at": "re2-terrain.md", "detail": "The rendered liquid class is the cell nibble, and 0xf means no liquid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00699e70",
+      "size": 903,
+      "name": "FootstepSpray_BuildMesh",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without a slot when the terrain index misses TerrainType, the row is null, flag bit 0 at +0x14 is clear, or the trace 0x006721b0 with 0x200122 misses; otherwise it takes a ring slot, orients a matrix through 0x0069a2a0, and resizes the CGxVertexPT0T1 buffer to three vertices per record.",
+      "evidence": [
+        {"kind": "call", "at": "0x00699e70", "detail": "The trace failure returns before a ring slot is taken, and 0x0069a8e0 grows the vertex buffer to three times the record count."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "TerrainType ends with a flags field, which this tests at row +0x14 before building the spray."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069a200",
+      "size": 154,
+      "name": "FootstepSpray_MakeAabb",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes six AABB floats around the point, expanding X and Y by the horizontal length of the second vector times a scale and Z by a constant, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069a200", "detail": "The six floats are min and max, and the horizontal pad is the XY length of the second vector."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069a2a0",
+      "size": 306,
+      "name": "FootstepSpray_OrientMatrix",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the 4-by-4 matrix after an optional X mirror through 0x007bdca0, an aspect scale of the two extents, and a Z rotation of the negated angle through 0x007bdd60; equal extents skip the aspect scale.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069a2a0", "detail": "A nonzero second argument scales by -1, 1, 1, and 0x007bdd60 always receives the negated angle."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069a830",
+      "size": 34,
+      "name": "CGxVertexPT0T1_Clear",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Zeros one 28-byte CGxVertexPT0T1, three position floats and two texture pairs, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069a830", "detail": "The stores are three floats followed by two pairs, which is 28 bytes."},
+        {"kind": "wiki", "at": "graphics.md", "detail": "CGxVertexPT0T1 is 28 bytes: position, texcoord 0, and texcoord 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069a860",
+      "size": 38,
+      "name": "CGxVertexPT0T1_Delete",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the pointer, and when bit 0 of the flag is set and the pointer is nonzero frees it through 0x00646430 with the tag delete; a clear flag does not free.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "0x00646430 receives this tag only when the flag bit is set and the pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069a8e0",
+      "size": 347,
+      "name": "CGxVertexPT0T1_Reserve",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Grows a CGxVertexPT0T1 vector of 0x1c-byte elements, rounding capacity when requested, through 0x00646320, and on a null result allocates with 0x006462e0, copies the kept vertices, and frees the old block with 0x00646430; it returns nothing.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUCGxVertexPT0T1@@", "detail": "Both the realloc and the fallback allocation pass this type name and a stride of 0x1c."},
+        {"kind": "wiki", "at": "graphics.md", "detail": "CGxVertexPT0T1 is 28 bytes, the same 0x1c stride reserved here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069aa40",
+      "size": 41,
+      "name": "FootstepSpray_PrevLink",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the previous intrusive link plus a negative offset, or the link with its low bit cleared when that bit is set or the pointer is null; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069aa40", "detail": "A negative offset is rewritten from the object and the header at +4, and a tagged or null link returns the cleared pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069d830",
+      "size": 182,
+      "name": "WMOArea_ResolveName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when 0x0069d4f0 finds no WMO group; otherwise it stores the WMOAreaTable name from 0x007ccde0, or the AreaTable name for the area id at +0x28 or from 0x0069b120 when that name is empty, and returns 1.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069d830", "detail": "0x0069d4f0 is the only path that returns 0, and an empty WMO name falls back through the area id at field 10."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "WMOAreaTable ends with an area id and a localized area name, which this prefers before AreaTable."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069d8f0",
+      "size": 133,
+      "name": "WMOArea_CacheName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when 0x0069d4f0 finds no WMO group; otherwise it caches the WMOAreaTable name from 0x007ccd30 at +0x8c, writes that pointer and a nonzero value at +0x7c, and returns 1.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069d8f0", "detail": "A failed 0x0069d4f0 returns 0, and 0x007ccd30 runs only when the cache at +0x8c is still null."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069dd70",
+      "size": 165,
+      "name": "WmoGroup_QueryLiquid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When bit 0 of +0x90 is set, walks children whose flags at +8 have bit 4 and passes each point transformed by the matrix at +0xd4 to 0x0068ac70; a clear bit returns without that walk.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069dd70", "detail": "TransformOfAPoint reads the matrix at +0xd4, and 0x0068ac70 receives the child id at +0x7c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0069de20",
+      "size": 917,
+      "name": "Wmo_ProbeLiquidCamera",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active WMO is missing, its child at +0x118 is missing, or the dword at that child +400 is 1; otherwise it blends the closest 0x30-byte volumes through 0x0069efd0 and returns 1.",
+      "evidence": [
+        {"kind": "call", "at": "0x0069de20", "detail": "The missing-WMO test returns 0, and each popped volume is blended by 0x0069e1c0 and 0x0069efd0 before the function returns 1."},
+        {"kind": "wiki", "at": "re-draw.md", "detail": "The value 0xf means the camera liquid code is the no-liquid sentinel."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

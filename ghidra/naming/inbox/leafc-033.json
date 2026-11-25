@@ -1,0 +1,239 @@
+{
+  "batch": "leafc-033",
+  "functions": [
+    {
+      "addr": "0x0060f900",
+      "size": 62,
+      "name": "Unit_LocalInteractWorldReady",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the unit guid matches the local-player globals, the dword at object+0x110+0x40 is positive, and global DAT_00c4d9a4 and its +0x28 are both nonzero; otherwise returns 0 with no callee.",
+      "evidence": [{"kind": "store", "at": "0x0060f900", "detail": "Compares guid at +8 to DAT_00c4da98/DAT_00c4da9c, requires *(+0x110)+0x40 > 0 and DAT_00c4d9a4+0x28 != 0; callers are interact, loot, click, and face/move."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006103a0",
+      "size": 42,
+      "name": "Unit_IsLocalPlayerNotStateC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the unit guid matches DAT_00c4da98/DAT_00c4da9c and DAT_00c4d888 is not 0xc; any failed compare returns 0 and there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x006103a0", "detail": "Guid at +8 versus local-player globals plus DAT_00c4d888 != 0xc; movement, camera, and combat callers use the bool."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00611590",
+      "size": 75,
+      "name": "Unit_LocalMatchesStateMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 immediately when DAT_00c4d888 is 0xc; otherwise returns 1 only if the unit guid is the local player and (1<<DAT_00c4d888) intersects the mask argument, else 0.",
+      "evidence": [{"kind": "store", "at": "0x00611590", "detail": "State 0xc forces a zero low byte; success requires local guid and a bit of DAT_00c4d888 inside param_2. Callers are channel, combat opcode, and spell failure."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613610",
+      "size": 60,
+      "name": "CPlayer_UnlinkMoveEventHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is nonzero, writes the neighbor links back (resolving a low-bit-tagged link) and stores 0 into both link fields; a null head returns without stores.",
+      "evidence": [{"kind": "store", "at": "0x00613610", "detail": "Unlinks *this and this[1], then zeroes both. Sole named caller is CPlayer_DeleteAndClearMoveEvents on the player move list."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613810",
+      "size": 60,
+      "name": "CPlayerMoveEvent_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks a CPlayerMoveEvent node by stitching its neighbors, treating a low-bit or zero link as an absolute pointer, then stores 0 in both link slots; a null node returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x00613810", "detail": "Same unlink stores as the player head helper. Named callers are CPlayerMoveEvent_DrainList and CPlayer_DeleteAndClearMoveEvents."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00613850",
+      "size": 41,
+      "name": "CPlayerMoveEvent_ResolveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the node link with the low bit cleared when that link is odd or zero; otherwise adds the caller delta, or this minus the owner back-pointer when the delta is negative, and returns that address.",
+      "evidence": [{"kind": "store", "at": "0x00613850", "detail": "Reads this[1]; odd or zero returns uVar1 & ~1, else returns link plus adjusted param_2. DrainList passes 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614e90",
+      "size": 10,
+      "name": "Object_TestE4Mask4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object dword at +0xe4 masked with 4, so 0 when that bit is clear, and performs no other store or call.",
+      "evidence": [{"kind": "store", "at": "0x00614e90", "detail": "return *(uint *)(param_1 + 0xe4) & 4. Callers include ObjectMgr_ReadCreateBlock and Unit_C_OnModelMountAttachment."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614ea0",
+      "size": 10,
+      "name": "Object_TestE4Mask1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the object dword at +0xe4 masked with 1, so 0 when the low bit is clear, and performs no other store or call.",
+      "evidence": [{"kind": "store", "at": "0x00614ea0", "detail": "return *(uint *)(param_1 + 0xe4) & 1. Callers include buff, debuff, quest, inventory, and world-frame object checks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614f10",
+      "size": 42,
+      "name": "Object_BumpStageCountE8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the counter at object+0xe8 when the argument is nonzero; otherwise decrements it only when it is already nonzero, and returns without a callee.",
+      "evidence": [{"kind": "store", "at": "0x00614f10", "detail": "Stores iVar1+1 or iVar1-1 at +0xe8. Named caller is Object_StageWhenIdleFlag10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614f40",
+      "size": 10,
+      "name": "Object_TestIdleFlag10",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the object dword at +0xe4 masked with 0x10, so 0 when the idle flag is clear, and performs no other store or call.",
+      "evidence": [{"kind": "store", "at": "0x00614f40", "detail": "return *(uint *)(param_1 + 0xe4) & 0x10. Named caller Object_StageWhenIdleFlag10 plus model bind and game-object use/anim."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00614f50",
+      "size": 42,
+      "name": "Object_SetIdleFlag10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs 0x10 into the dword at object+0xe4 when the argument is nonzero, otherwise ANDs it with 0xffffffef, then returns; there is no failure callee.",
+      "evidence": [{"kind": "store", "at": "0x00614f50", "detail": "Writes +0xe4 with bit 0x10 set or cleared. Named caller is ObjectMgr_ForgetObject."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006158e0",
+      "size": 14,
+      "name": "Movement_PendingEventPtr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the dword at +8 and returns 0 when it is zero or has the low bit set; otherwise returns that pointer unchanged, with no callee.",
+      "evidence": [{"kind": "store", "at": "0x006158e0", "detail": "Clears the value when (uVar1 & 1) or uVar1==0. Movement_C_SimulateMoverSpan then reads +8 of the result as a time."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006158f0",
+      "size": 23,
+      "name": "Movement_HasPendingEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the dword at +8, forces it to 0 when it is zero or low-bit tagged, and returns whether the remaining value is nonzero; there is no callee.",
+      "evidence": [{"kind": "store", "at": "0x006158f0", "detail": "Returns CONCAT31 of (uVar1 != 0) after the same tag clear as Movement_PendingEventPtr. Callers are mover simulate, queue, and stop opcodes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061c6d0",
+      "size": 41,
+      "name": "PendingLootRoll_ResolveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the loot-roll link with the low bit cleared when that link is odd or zero; otherwise returns the link plus the delta, using this minus the owner back-pointer when the delta is negative.",
+      "evidence": [{"kind": "store", "at": "0x0061c6d0", "detail": "Same tagged-link math as the move-event resolver. Named callers are PendingLootRoll_FreeAll and LootRoll_ShowChoiceChatAndFree."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061d1f0",
+      "size": 57,
+      "name": "CMissile_UnlinkAt80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the missile from the list at +0x80/+0x84 by writing each neighbor, then stores 0 into both fields and returns; null neighbors are skipped.",
+      "evidence": [{"kind": "store", "at": "0x0061d1f0", "detail": "Splices +0x80 and +0x84 then zeroes them. Named caller is CMissile_FreeMissReason."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061f490",
+      "size": 129,
+      "name": "CEffect_ClearToDefaults",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes the 0x90-byte effect record except dword +0x24 which is stored as -1 and dword +0x84 which is stored as 1, then returns; it does not touch +0x3c and has no error callee.",
+      "evidence": [{"kind": "store", "at": "0x0061f490", "detail": "param_1[9] = -1 and param_1[0x21] = 1; other listed slots are 0. Callers allocate 0x90 before footstep, death, mount, and visual playback."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006203a0",
+      "size": 57,
+      "name": "CEffect_UnlinkAt88",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the effect from the list at +0x88/+0x8c by updating each neighbor, stores 0 into both fields, and returns; a null neighbor is left untouched.",
+      "evidence": [{"kind": "store", "at": "0x006203a0", "detail": "Splices +0x88/+0x8c then zeroes them. Named caller CEffect_InsertInList unlinks before relinking."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00621160",
+      "size": 36,
+      "name": "Vec3_StoreSum",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the component-wise sum of two float triples into the destination and returns; there is no failure path or callee.",
+      "evidence": [{"kind": "store", "at": "0x00621160", "detail": "param_1[0..2] = param_2[i] + param_3[i]. Callers are CEffect_UpdateTick and M2Scene_RaycastBounds."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00621b00",
+      "size": 52,
+      "name": "GameObject_FindTypeDataIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the type is below 0x1f and the key is below 0x57, scans that type's id table at DAT_0080d7a0 and returns the matching index; otherwise, or when no id matches, returns -1.",
+      "evidence": [{"kind": "store", "at": "0x00621b00", "detail": "Compares *piVar2 to param_2 across the count at type*0x14 and returns iVar1 or -1. Callers are GameObject template-data and meeting-stone helpers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00625450",
+      "size": 3,
+      "name": "Player_LookupTargetPlus318_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 immediately, which Player_C_LookupTargetPlus318 uses when the typed object lookup fails; there is no other path.",
+      "evidence": [{"kind": "store", "at": "0x00625450", "detail": "The body is return 0. Sole named caller is Player_C_LookupTargetPlus318."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00626be0",
+      "size": 129,
+      "name": "UnitCombatLog_HarmMsgId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps a school-like code and subtype to a combat-log message id in 0x2e..0x3c for spell damage, absorb, resist, and similar logs, and returns 0x5e when the pair is not one of those cases.",
+      "evidence": [{"kind": "store", "at": "0x00626be0", "detail": "Switch returns 0x2e, 0x30, 0x32, 0x34, 0x36, 0x38, 0x3a, 0x3c, or default 0x5e. Callers reject 0x5e before formatting harm lines."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00627820",
+      "size": 129,
+      "name": "UnitCombatLog_GainMsgId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps the same school and subtype pair to the adjacent message ids 0x2f..0x3d used by power-gain and enchant logs, and returns 0x5e for an unmatched pair so the caller skips the line.",
+      "evidence": [{"kind": "store", "at": "0x00627820", "detail": "Parallel switch of UnitCombatLog_HarmMsgId returning each id plus one, default 0x5e. LogPowerGain uses it when its flag argument is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0062ad70",
+      "size": 28,
+      "name": "UnitCombatLog_TripleF4Is24",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 in the low byte when any of the three dwords at object+0xf4 equals 0x24; if none match, returns the scan count with the low byte cleared.",
+      "evidence": [{"kind": "store", "at": "0x0062ad70", "detail": "Walks param_1+0xf4 three times looking for 0x24. Named caller is UnitCombatLog_C_LogSpellCastStart."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0061e9c0", "why": "empty return"},
+    {"addr": "0x0061eef0", "why": "empty return"}
+  ]
+}

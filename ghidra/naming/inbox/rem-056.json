@@ -1,0 +1,248 @@
+{
+  "batch": "rem-056",
+  "functions": [
+    {
+      "addr": "0x006b3890",
+      "size": 636,
+      "name": "MapObj_ExpireLoadedByCountdown",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Picks two function pointers from DAT_00c7b2a4, then walks the map-object list, calls WorldFrame_ScaleFlag10RgbByDay, and when countdown fields fall below DAT_007ffd74 calls FUN_006ba410, MapObjGroup_ReleaseLoaded, or MapObj_Unlink1b8ReleaseAndFree after unlinking; it returns void and skips a node whose countdown is still live.",
+      "evidence": [{"kind": "store", "at": "0x006b3890", "detail": "subtracts DAT_00c62510 from +8, +0x15c, and +0x1cc and releases only after the compare with DAT_007ffd74"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b7070",
+      "size": 525,
+      "name": "WorldFrame_QueryGroundHeight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the radius is below the epsilon or the ADT cell is missing; otherwise Terrain_CellPlaneHeightOrMask0 and Terrain_BilerpLayerHeightBlend seed a height, FUN_006b7790 and M2Scene_RaycastBounds may replace it, and it returns 1 with the higher height stored through the out pointer.",
+      "evidence": [{"kind": "store", "at": "0x006b7070", "detail": "increments DAT_00c89f20, writes *param_2 from the terrain height or the ray fraction, and returns 0 when local_c stays at 1 with no terrain hit"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b7790",
+      "size": 892,
+      "name": "MapObj_RayClosestTMask2f0122",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the global list or the list at +0xf0, keeps a hit only after MapObj_InsideAabbIf1d4, and lets FUN_006a37b0 with mask 0x2f0122 plus MapObj_RelinkIfPointInFlag80 shrink *param_4; it returns void and leaves *param_4 unchanged when every test misses.",
+      "evidence": [{"kind": "store", "at": "0x006b7790", "detail": "writes *param_4 from the FUN_006a37b0 fraction and clamps it to 0 when the adjusted value is below DAT_007ffd74"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b8e50",
+      "size": 866,
+      "name": "WmoBatch_PushCe66fcIndices",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00c7b2a4 bit 0x200000 is set, Plane_ZeroUpThenFromThreePoints and FUN_006a98e0 run per collected triangle; it then copies the DAT_00ce66fc index span into the DAT_00c62550 batch, or sets DAT_00c63258 bit 1 and returns without a slot when the batch count would pass 0x1f or the buffers overflow.",
+      "evidence": [{"kind": "store", "at": "0x006b8e50", "detail": "ORs param_5 into DAT_00c63258, increments DAT_00c5a474, and stores index min and max at DAT_00c62568"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b91c0",
+      "size": 238,
+      "name": "Wmo_AabbQueryPushBatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a query with flag param_6|0x80, calls FUN_006bc1c0 then WmoBatch_PushCe66fcIndices, and if param_5 has 0xf0000 also calls FUN_006bb170; it clears visit bit 0x80 on the touched flags and returns whether DAT_00c5a474 changed, leaving the counters at 0.",
+      "evidence": [{"kind": "store", "at": "0x006b91c0", "detail": "stores param_6|0x80, ANDs each visited flag with 0x7f, then zeros DAT_00ce26e0 and DAT_00ce66fc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b92b0",
+      "size": 384,
+      "name": "Wmo_RayQueryPushBatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales the ray with CameraClip_ScaleVec3 after FUN_004549f0, walks it with FUN_006bc370, emits through WmoBatch_PushCe66fcIndices, and if param_6 has 0xf0000 also calls FUN_006baa70; it clears visit bit 0x80 and returns whether DAT_00c5a474 changed.",
+      "evidence": [{"kind": "store", "at": "0x006b92b0", "detail": "stores param_7|0x80 and the scaled ray length, then ANDs visited flags with 0x7f before zeroing the counters"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b9530",
+      "size": 172,
+      "name": "Wmo_AabbQueryCountOnly",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls only FUN_006bc1c0 with flag param_4|0x80 and returns whether DAT_00ce66fc became nonzero; the miss path still clears visit bit 0x80 and zeros DAT_00ce26e0 and DAT_00ce66fc without pushing a batch.",
+      "evidence": [{"kind": "store", "at": "0x006b9530", "detail": "stores param_4|0x80, ANDs visited bytes with 0x7f, and returns DAT_00ce66fc != 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b95e0",
+      "size": 349,
+      "name": "Wmo_RayQueryCountOnly",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a unit ray from StoreOutVec3DeltasFromFloats_3_0_4_1_5_2 and FUN_004549f0, calls FUN_006bc370, and returns whether DAT_00ce66fc became nonzero; it does not emit a batch, and the cleanup ANDs visited flags with 0x7f then zeros both counters.",
+      "evidence": [{"kind": "store", "at": "0x006b95e0", "detail": "stores param_5|0x80 and the reciprocal length on the delta, then returns DAT_00ce66fc != 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b9a50",
+      "size": 755,
+      "name": "WmoTri_BlendVertexColorBary",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses Vec3_LargestAbsAxis to drop one axis, blends the three vertex colors at +0xf4 into the out bytes, stores the triangle flag bit from +0xc4, and always returns 1; a negative barycentric weight is folded onto the other two before the blend.",
+      "evidence": [{"kind": "store", "at": "0x006b9a50", "detail": "writes RGB from the +0xf4 bytes, sets byte 3 to 0xff, and stores flag bit 0 into *param_5"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b9f10",
+      "size": 590,
+      "name": "Liquid_BilerpHeightIfTypeNotF",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If +0x38 is not 0xf it stores that type, a huge height, and a zero normal and returns 1; with flag 0x1000, TheTruncateItCalls picks a cell and a bilinear sample from +0x118 is stored only when the point is under the surface, otherwise it returns 0.",
+      "evidence": [{"kind": "store", "at": "0x006b9f10", "detail": "writes *param_3, *param_4, and a zero normal, returning 0 when the nibble is 0xf or z is above the sample"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ba410",
+      "size": 396,
+      "name": "VBBList_MergeTwoIntoParentArea",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the record is null; otherwise it unlinks two child lists onto this+8 through VBBList_FreeBlocks_PrevLink, Dims_StoreAreaThenWHProduct stores the summed area, the record fields 2 and 6 are cleared, and FUN_006ba740 runs.",
+      "evidence": [{"kind": "store", "at": "0x006ba410", "detail": "relinks both child heads at this+8, clears param_2[2] and param_2[6], then calls Dims_StoreAreaThenWHProduct"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006baa70",
+      "size": 1699,
+      "name": "Liquid_RayTrisKeepCloser",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless flag 0x1000 is set and IRect_StoreOverlap yields a grid span; RayTri_BarycentricWithinSlack then keeps a closer hit in *param_4 and appends that triangle to the DAT_00c62550 batch, and the function returns whether any such hit was stored.",
+      "evidence": [{"kind": "store", "at": "0x006baa70", "detail": "writes *param_4 from the scaled RayTri_BarycentricWithinSlack fraction and increments DAT_00c5a474 once per hit span"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006bb170",
+      "size": 1333,
+      "name": "Liquid_AabbQueueGridTris",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false unless flag 0x1000 is set and the overlap from IRect_StoreOverlap stays inside the liquid grid; matching nibbles are copied into the DAT_00c62550 index batch, and it returns whether any triangle was queued.",
+      "evidence": [{"kind": "store", "at": "0x006bb170", "detail": "increments DAT_00c5a474 and DAT_00c7b378 while copying triangle indices, or sets DAT_00c63258 bit 1 on overflow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006bbcb0",
+      "size": 96,
+      "name": "Liquid_ClearBatchCountersThenAabb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros DAT_00c63258, DAT_00c5a474, DAT_00c63260, DAT_00c7b378, and DAT_00c63190, calls FUN_006bb170 then FUN_00671cc0 with fields +0x158 and +0x15c, and returns whether DAT_00c5a474 is nonzero.",
+      "evidence": [{"kind": "store", "at": "0x006bbcb0", "detail": "stores 0 into the five batch counters before FUN_006bb170 and returns DAT_00c5a474 != 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006bc1c0",
+      "size": 430,
+      "name": "BspNode_WalkAabbQueueTris",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Splits the caller AABB on the node axis and recurses into the overlapping child, or on a leaf calls BspTriHash_CollectAabbOverlapTris and, when that returns 0, TriIndex_QueueUnlessAabbOutside for each index; a miss or an empty leaf returns without a queue.",
+      "evidence": [{"kind": "store", "at": "0x006bc1c0", "detail": "replaces one AABB face with the plane at puVar5+6 before each recursive call, and queues only when the leaf overlap test returns 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006bc370",
+      "size": 903,
+      "name": "BspNode_WalkRayKeepCloser",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately on a null node; otherwise it splits the ray with Player_ClickUnit_SubVec3 and Vec3_StoreSum and recurses, or on a leaf calls BspTriHash_RayClosestInAabb and, when that returns 0, TheTriangleKernel_KeepCloserScaled for each index.",
+      "evidence": [{"kind": "store", "at": "0x006bc370", "detail": "writes the split point from Vec3_StoreSum into the child ray and keeps the closer triangle only after TheTriangleKernel_KeepCloserScaled"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c09b0",
+      "size": 190,
+      "name": "MapNode_AllocZeroStoreBytesF4F5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_006a0ad0 allocates the node, the function zeros the span fields through +0xf0, stores the two caller bytes at +0xf4 and +0xf5, and returns void with no alternate path.",
+      "evidence": [{"kind": "store", "at": "0x006c09b0", "detail": "writes 0 across +0x24 through +0xf0, then stores param_1 at +0xf4 and param_2 at +0xf5"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c0ae0",
+      "size": 198,
+      "name": "CMapLight_RelinkIdleOrRebuild",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If +0x20 is unlinked and +0x84 is 0, FUN_006a0450 plus MaskedLinkOrBias inserts the node into DAT_00ce81d8; if DAT_00c9e380 and +0x84 are set it instead CMapLight_UnlinkDecShortAndFree each child then calls RebuildCenterMinMaxFrom_88_AndRadius_ec, FUN_006c0cf0, and FUN_006c0f50, and otherwise returns.",
+      "evidence": [{"kind": "store", "at": "0x006c0ae0", "detail": "stores 0 at the new node +8 and relinks DAT_00ce81d8, or unlinks every +0x20 child before the rebuild calls"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c0cf0",
+      "size": 605,
+      "name": "CMapLight_LinkMapObjSlotsInAabb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the AABB with Vec3_StoreSum and C3Vector_ScaleByFloat, and for each map object that passes Vec3_AllStrictlyLess, Vec3_AllLeq, TestAabbOverlap1a0If1d4, and MapObj_SlotAabbOverlapIf164 links a node and calls OrFlag1OnNodeAndTwoChildLists; a failed overlap test skips that slot and it returns void.",
+      "evidence": [{"kind": "store", "at": "0x006c0cf0", "detail": "links the FUN_006a0450 node into the slot +0xc4 only after both AABB tests succeed, then calls OrFlag1OnNodeAndTwoChildLists"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c0f50",
+      "size": 397,
+      "name": "CMapLight_LinkAdtCellsInAabb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts the AABB at +0x44 and +0x50 into ADT cell indices, and for each live DAT_00c96318 cell links a FUN_006a0450 node at chunk +0x104 and calls CMapChunk_SetFlagOnChains; an empty cell is skipped and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x006c0f50", "detail": "stores the chunk pointer at node +8 and writes the node into chunk +0x104 before CMapChunk_SetFlagOnChains"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c1c80",
+      "size": 257,
+      "name": "CMap_CtorZeroCellTable100",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SentinelListCap14_Ctor, stores 0x60 at +0x3a and 0xc at +0x9b, self-links +0x9c, sets vtable PTR_FUN_00810fdc, zeros the 0x100 cell slots at +0x9e and the 0x60-wide table, calls FUN_0068a750, and returns this.",
+      "evidence": [{"kind": "store", "at": "0x006c1c80", "detail": "writes vtable PTR_FUN_00810fdc, count 0x60, sentinel 0xc, and 0x100 zero dwords starting at +0x9e"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c1e70",
+      "size": 252,
+      "name": "CMap_BindFileOrQueueAsync",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CMap_SafeOpen supplies the path, the file handle is stored at +0x67c and MapMem_Alloc at +0x678; if DAT_0086a2d0 is set, MapCell_BindPackedPtrsRegister runs and SFile_CloseAndFreeFile clears +0xe0, otherwise CAsyncObject_Acquire plus WorkList8568c_RelinkHeadOrTailSetEvent queues callback FUN_006c21f0.",
+      "evidence": [{"kind": "store", "at": "0x006c1e70", "detail": "stores the file at +0x67c and the allocation at +0x678, and on the async path writes the object into DAT_00c89f54"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c1f70",
+      "size": 160,
+      "name": "CMap_FreeLightsOutsideRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the light list at +0x274 and, when a light cell is outside DAT_00c63274 through DAT_00c63280, clears the slot at +0x278 and calls CMapLight_UnlinkDecShortAndFree then FUN_006a6a00; an inside light calls FUN_006afad0 only when the second argument is nonzero.",
+      "evidence": [{"kind": "store", "at": "0x006c1f70", "detail": "writes 0 at +0x278 plus the light index times 4 before CMapLight_UnlinkDecShortAndFree"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c2880",
+      "size": 308,
+      "name": "CMap_LinkGridCellRecord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets bit 1 on the cell record at +0x680, links a FUN_006a0450 node into +0x270, stores the grid x and y plus the times-eight world cell on the FUN_006a06e0 record, and calls FUN_006af5f0 with whether that bit was already set; it returns void.",
+      "evidence": [{"kind": "store", "at": "0x006c2880", "detail": "ORs 1 into the +0x680 record and writes grid coordinates at +0x7c/+0x80 and world cells at +0x8c/+0x84"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x006b28c0", "why": "four calls of unnamed 0x006b2550 with no stores"}
+  ]
+}

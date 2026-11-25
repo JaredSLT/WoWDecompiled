@@ -1,0 +1,320 @@
+{
+  "batch": "str-068",
+  "functions": [
+    {
+      "addr": "0x004019a0",
+      "size": 127,
+      "name": "Handle_TRANSFER_ABORT",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads one transfer-abort code with TheByteReader and, for codes 1, 2, 3, and 5, calls FUN_00703bf0 then ChatFrame_DisplayChatLine; every path then reports World transfer aborted through FUN_0063cd50, calls Teardown, and returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "World transfer aborted...", "detail": "FUN_0063cd50 is called with World transfer aborted... on the path after the reason switch, including the default case."},
+        {"kind": "string", "at": "TRANSFER_ABORT_MAX_PLAYERS", "detail": "The function's strings are TRANSFER_ABORT_MAX_PLAYERS, TRANSFER_ABORT_NOT_FOUND, and TRANSFER_ABORT_TOO_MANY_INSTANCES for the chat line selected by the reason byte."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402ee0",
+      "size": 62,
+      "name": "Console_SetErrorDisplayEnabled",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses the console argument with FUN_0064ac60, calls FUN_00409170 when it is nonzero and FUN_004091a0 when it is zero, writes the enabled or disabled line through ConsoleClient_WriteLine, calls FUN_0044cc00, and returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "Error display enabled", "detail": "The two result strings are Error display enabled and Error display disabled, chosen from the FUN_0064ac60 value before ConsoleClient_WriteLine."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402f20",
+      "size": 62,
+      "name": "Console_SetErrorDisplayShown",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses the console argument with FUN_0064ac60, calls FUN_004091c0 when it is nonzero and FUN_004091e0 when it is zero, writes the shown or hidden line through ConsoleClient_WriteLine, calls FUN_0044cc00, and returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "Error display shown", "detail": "The two result strings are Error display shown and Error display hidden, chosen from the FUN_0064ac60 value before ConsoleClient_WriteLine."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402f60",
+      "size": 63,
+      "name": "Console_SetLogRangeStart",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with FUN_0064ac60 and, when it is 0 through 3, stores it with FUN_0044cc20, announces the range through FUN_00402fa0, and returns 1; otherwise FUN_0063cd00 prints the valid-range message and the function returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "%i is not valid, valid values are 0 - %i", "detail": "FUN_0063cd00 receives that format with the parsed value and the limit 3 when the value is outside 0..3."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00402fa0",
+      "size": 243,
+      "name": "Console_DescribeLogLevelRange",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the two log bounds with FUN_0044cc60 and FUN_0044cc70 and, when they are 0 and 3, writes Displaying all system messages through ConsoleClient_WriteLine; otherwise it appends the level words with FUN_0064a760 and writes that line, returning nothing.",
+      "evidence": [
+        {"kind": "string", "at": "Displaying all system messages", "detail": "That line is written when the low bound is 0 and the high bound is 3; other bounds append informational messages, warnings, errors, or fatal errors."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004030b0",
+      "size": 63,
+      "name": "Console_SetLogRangeEnd",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses an integer with FUN_0064ac60 and, when it is 0 through 3, stores it with FUN_0044cc40, announces the range through FUN_00402fa0, and returns 1; otherwise FUN_0063cd00 prints the valid-range message and the function returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "%i is not valid, valid values are 0 - %i", "detail": "FUN_0063cd00 receives that format with the parsed value and the limit 3 when the value is outside 0..3, after which the function returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00403110",
+      "size": 229,
+      "name": "Console_DescribeLogFilterMask",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the filter mask with FUN_0044cc90 and, when it is all-bits, writes Now filtering: all messages through ConsoleClient_WriteLine and returns; otherwise it appends the set category words with FUN_0064a760 and prints Now filtering: %s through FUN_0063cd50.",
+      "evidence": [
+        {"kind": "string", "at": "Now filtering: %s", "detail": "FUN_0063cd50 formats Now filtering: %s from the buffer filled with general, world, animation, models, objects, and movement bits."},
+        {"kind": "string", "at": "Now filtering: all messages", "detail": "The all-messages line is the ConsoleClient_WriteLine path taken when FUN_0044cc90 returns 0xffffffff."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00403200",
+      "size": 624,
+      "name": "Console_ApplyLogFilterWords",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Tokenizes filter words with FUN_0064ae50, accepts general, world, animation, models, objects, movement, all, and except, and on an empty token calls FUN_0044cc80 and returns 1; an unknown word makes FUN_0063cd50 print Unknown filter %s, writes the Filters help lines, and returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "Unknown filter %s", "detail": "A token that fails the word compares is passed to FUN_0063cd50 with Unknown filter %s, then the three Filters help lines are written and 0 is returned."},
+        {"kind": "string", "at": "Filters: general world ui animation models objects all", "detail": "That help line, plus the except invert instructions, is written on the unknown-filter path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00403570",
+      "size": 49,
+      "name": "Console_SetProfanityFilter",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses the console argument with FUN_0064ac60, writes the enabled or disabled line through ConsoleClient_WriteLine, stores that value in DAT_00843600, and returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "Profanity filter enabled", "detail": "The result strings are Profanity filter enabled and Profanity filter disabled, reported through ConsoleClient_WriteLine before DAT_00843600 is stored."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004035b0",
+      "size": 49,
+      "name": "Console_SetSpamFilter",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses the console argument with FUN_0064ac60, writes the enabled or disabled line through ConsoleClient_WriteLine, stores that value in DAT_00843604, and returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "Spam filter enabled", "detail": "The result strings are Spam filter enabled and Spam filter disabled, reported through ConsoleClient_WriteLine before DAT_00843604 is stored."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00405220",
+      "size": 41,
+      "name": "Console_SetPlayerVisible",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When DAT_00b4b2bc is nonzero, calls FUN_005ec8c0 and writes player visible or player hidden through ConsoleClient_WriteLine; either way it returns 1, skipping the write when the global is zero.",
+      "evidence": [
+        {"kind": "string", "at": "player visible", "detail": "The ConsoleClient_WriteLine strings are player visible and player hidden, used only when DAT_00b4b2bc is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004063e0",
+      "size": 25,
+      "name": "DYNAMICELEMENTVERT_FreeBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If DAT_008828e8 is nonzero, frees that DYNAMICELEMENTVERT block through FUN_00646430 with flag 0xfffffffe and returns; a null pointer returns without calling the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUDYNAMICELEMENTVERT@@", "detail": "FUN_00646430 is called with .?AUDYNAMICELEMENTVERT@@ and DAT_008828e8 when that pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00406450",
+      "size": 160,
+      "name": "CLoadingScreenShipInfo_TaxiPath_Shutdown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the loading-screen taxi path by calling FUN_00408440, zeroing the count fields, freeing a LOADINGSCREENTAXIPATHINFO block and each PATHINFO element through FUN_004084b0 and FUN_004088f0, then freeing the PATHINFO array with FUN_00646430.",
+      "evidence": [
+        {"kind": "string", "at": ".?AULOADINGSCREENTAXIPATHINFO@?$CLoadingScreenShipInfo@VTaxiPathNodeRec@@@@", "detail": "FUN_00646430 frees DAT_00882b68 with that LOADINGSCREENTAXIPATHINFO RTTI string before the PATHINFO array is walked."},
+        {"kind": "string", "at": ".?AUPATHINFO@?$CLoadingScreenShipInfo@VTaxiPathNodeRec@@@@", "detail": "The PATHINFO array at DAT_00882b58 is freed with that RTTI string after each 0x10-byte element is cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00408440",
+      "size": 97,
+      "name": "CLoadingScreenShipInfo_PATHINFO_Clear",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the PATHINFO vector at param_1, clears each 0x10-byte element through FUN_004088f0, and if the element pointer is nonzero frees it with FUN_00646430 using the PATHINFO RTTI string, then returns.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUPATHINFO@?$CLoadingScreenShipInfo@VTaxiPathNodeRec@@@@", "detail": "FUN_00646430 is called with that PATHINFO RTTI string and the pointer at param_1+8 when it is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040b5ad",
+      "size": 194,
+      "name": "Crt_WriteExponentE000",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes an optional minus, inserts the decimal point, copies the template e+000 with FUN_0040d510, uppercases the exponent marker when requested, adds the exponent digits, and returns the original buffer pointer.",
+      "evidence": [
+        {"kind": "string", "at": "e+000", "detail": "FUN_0040d510 copies e+000 onto the digit buffer, and later digits overwrite the three exponent zeros."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004109d6",
+      "size": 582,
+      "name": "Crt_SetLocaleCategory",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets or queries a CRT locale category 0 through 5, sleeping while DAT_00cf7290 is set, parsing LC_ names with strncmp, and applying them through FUN_00410c1c or FUN_00410d37; a category outside that range, or a bad LC_ list, returns 0 after FUN_0040bec1 releases the lock.",
+      "evidence": [
+        {"kind": "string", "at": "LC_COLLATE", "detail": "Category names beginning with LC_ are matched against the LC_COLLATE and LC_CTYPE table before FUN_00410c1c stores a locale."},
+        {"kind": "string", "at": "LC_CTYPE", "detail": "LC_CTYPE is the other category name compared while splitting a semicolon-separated locale string."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00410d37",
+      "size": 185,
+      "name": "Crt_BuildLocaleAllString",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x351-byte buffer with malloc, joins the LC_COLLATE and LC_CTYPE category strings through FUN_00410f0b, and returns that buffer when categories differ; when strcmp shows they are all equal it frees the buffer with FUN_0040beee and returns PTR_DAT_00831bf4.",
+      "evidence": [
+        {"kind": "string", "at": "LC_COLLATE", "detail": "FUN_00410f0b starts the composite string from the LC_COLLATE table entry."},
+        {"kind": "string", "at": "LC_CTYPE", "detail": "LC_CTYPE is among the category names walked while strcmp decides whether one shared string can be returned."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004116fd",
+      "size": 659,
+      "name": "Crt_FormatLongDoubleDigits",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Converts a long-double mantissa and exponent into ASCII digits, copying 1#INF, 1#IND, 1#QNAN, or 1#SNAN and returning 0 for a non-finite value; a finite value is scaled with FUN_00413111, FUN_00412ef1, and ___add_12, rounded, and returned as 1, including the zero result.",
+      "evidence": [
+        {"kind": "string", "at": "1#SNAN", "detail": "A 0x7fff exponent that is not INF, IND, or QNAN copies 1#SNAN through FUN_0040d510 and returns 0."},
+        {"kind": "string", "at": "1#INF", "detail": "The positive or unsigned infinity pattern copies 1#INF; 1#IND and 1#QNAN are the other non-finite copies on this path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00412db1",
+      "size": 230,
+      "name": "Crt_LookupLocaleInfoA",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binary-searches the built-in locale table for the requested id and, for a known LCTYPE with room in the buffer, copies the cached string with strncpy and returns 1; otherwise it returns whatever GetLocaleInfoA returns.",
+      "evidence": [
+        {"kind": "string", "at": "Spanish", "detail": "The searched table includes Spanish, Mexico, code page 1252, and locale ids 040a and 080a before the GetLocaleInfoA fallback."},
+        {"kind": "string", "at": "1252", "detail": "1252 is one of the cached locale-info strings selected by LCTYPE and copied with strncpy on a table hit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041318d",
+      "size": 143,
+      "name": "Crt_JoinWeekdayNames",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Measures seven weekday name pairs starting at Sunday and Monday, allocates the colon-separated list with malloc, copies both forms of each day through FUN_0040d510, and returns the buffer, or null when malloc fails.",
+      "evidence": [
+        {"kind": "string", "at": "Sunday", "detail": "The seven-iteration copy starts from the Sunday and Monday entries in the locale time table."},
+        {"kind": "string", "at": "Monday", "detail": "Monday is the second weekday name included in the colon-separated allocation."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041321c",
+      "size": 149,
+      "name": "Crt_JoinMonthNames",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Measures twelve month name pairs starting at January and February, allocates the colon-separated list with malloc, copies both forms of each month through FUN_0040d510, and returns the buffer, or null when malloc fails.",
+      "evidence": [
+        {"kind": "string", "at": "January", "detail": "The twelve-iteration copy starts from the January and February entries in the locale time table."},
+        {"kind": "string", "at": "February", "detail": "February is the second month name included in the colon-separated allocation."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004132b1",
+      "size": 562,
+      "name": "Crt_CloneTimeLocaleStrings",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a copy of the locale time block with malloc, copies 0xac bytes with FUN_0040d680, then rewrites weekday, month, and picture pointers including M/d/yy, dddd, MMMM dd, yyyy, and H:mm:ss onto the new strings, returning null when malloc fails.",
+      "evidence": [
+        {"kind": "string", "at": "M/d/yy", "detail": "After the weekday and month copies, M/d/yy is one of the five picture strings placed at the end of the cloned block."},
+        {"kind": "string", "at": "H:mm:ss", "detail": "H:mm:ss is the last picture string copied through FUN_0040d510 into the allocated time-locale block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004156e8",
+      "size": 37,
+      "name": "DelayLoad_IsValidCodePage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Asks FUN_00415c44 to bind IsValidCodePage from kernel32.dll into PTR_FUN_008824a4 and then tail-calls that pointer, returning the bound API result.",
+      "evidence": [
+        {"kind": "string", "at": "IsValidCodePage", "detail": "FUN_00415c44 is called with kernel32.dll and IsValidCodePage, and the resolved pointer is tail-called."},
+        {"kind": "string", "at": "kernel32.dll", "detail": "kernel32.dll is the module name passed with IsValidCodePage to the binder."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00415713",
+      "size": 37,
+      "name": "DelayLoad_GetLocaleInfoW",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Asks FUN_00415c44 to bind GetLocaleInfoW from kernel32.dll into PTR_FUN_00882494 and then tail-calls that pointer, returning the bound API result.",
+      "evidence": [
+        {"kind": "string", "at": "GetLocaleInfoW", "detail": "FUN_00415c44 is called with kernel32.dll and GetLocaleInfoW, and the resolved pointer is tail-called."},
+        {"kind": "string", "at": "kernel32.dll", "detail": "kernel32.dll is the module name passed with GetLocaleInfoW to the binder."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041602a",
+      "size": 41,
+      "name": "kernel32_GetCPInfo_Fallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads kernel32.dll with GetModuleHandleA, resolves GetCPInfo through _GetProcAddressInternal_8, and tail-calls it when present; a missing export calls SetLastError with 0x7f and returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "GetCPInfo", "detail": "GetCPInfo is the procedure name passed to _GetProcAddressInternal_8 after GetModuleHandleA of kernel32.dll."},
+        {"kind": "string", "at": "kernel32.dll", "detail": "GetModuleHandleA is called with kernel32.dll before the GetCPInfo lookup, and a null result returns 0."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

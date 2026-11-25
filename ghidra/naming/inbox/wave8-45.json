@@ -1,0 +1,524 @@
+{
+  "batch": "wave8-45",
+  "functions": [
+    {
+      "addr": "0x004f3900",
+      "size": 133,
+      "name": "TalentTabInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many TalentTabInfo pointers through FUN_00646320, copying old pointers and freeing the old block with FUN_00646430 only when the realloc returns 0 and FUN_006462e0 supplies the block; a successful realloc returns without copying, and a zero copy count skips the loop.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".PAUTalentTabInfo@@",
+          "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."
+        },
+        {
+          "kind": "assert",
+          "at": "0x004f3900",
+          "detail": "The copy loop writes one pointer per slot, then FUN_00646430 frees the previous block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f3e20",
+      "size": 139,
+      "name": "PetitionSignerInfo_ResetTo10",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Zeros the open petition guid, id, signer count, and pending-name fields, calls FUN_004f4e60 with 10 rounded up to the stored alignment when both capacity fields are below 10, then stores 10 and returns; either capacity already at least 10 skips that realloc.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f3e20",
+          "detail": "The six petition globals are cleared, 10 is aligned with the same bit test as the signer grow, and FUN_004f4e60 receives that rounded count."
+        },
+        {
+          "kind": "callee",
+          "at": "0x004f3e20",
+          "detail": "FUN_004f4e60 reallocates PetitionSignerInfo records of 0x10 bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f40b0",
+      "size": 271,
+      "name": "PetitionInfo_ApplySigners",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Masks the count to a byte, drops pending signer queries through FUN_004f3ef0, grows the 0x10-byte signer array when needed, stores each guid and parallel uint, and counts FUN_0055f080 misses; it calls FUN_00703e50 only when the miss count is 0 and the cache pointer is set, and a zero count stores nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f40b0",
+          "detail": "Each slot writes two guid dwords and one uint at stride 0x10, and a zero FUN_0055f080 return increments the pending count."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_PETITION_SHOW_SIGNATURES is opcode 0x01BF: a count byte, then each signer as a guid and a uint32, matching the masked count and the guid plus uint stored here."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f41c0",
+      "size": 344,
+      "name": "PetitionInfo_AppendSigner",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns immediately when the petition guid does not match the stored pair or the signer guid is already present; otherwise it grows the signer array through FUN_004f4e60 when full, appends the guid, passes a FUN_0055f080 hit to FUN_00496720 with 0x143 or increments the pending count on a miss, and calls FUN_00703e50 when that count is 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f41c0",
+          "detail": "A matching petition and a new signer are stored as two dwords at count times 0x10, and only a zero pending count reaches FUN_00703e50."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_PETITION_SIGN_RESULTS is opcode 0x01C1 and carries the petition guid and the owner guid, the two pairs this compares before appending the new signer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4a30",
+      "size": 24,
+      "name": "PetitionInfo_NilGlobals64",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the petition script slots by calling FUN_00704160 once per 8 bytes until 0x40 and returns; that result is ignored, Player_C_ClearLeaveWorldHandlers is the only caller, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f4a30",
+          "detail": "The counter starts at 0, adds 8, and stops once it is no longer below 0x40, calling FUN_00704160 each pass."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "GetPetitionNameInfo is the petition script name, and the usage binding for it sits in the eight slots this walk clears."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004f4a30",
+          "detail": "The only caller is 0x00490ce0, Player_C_ClearLeaveWorldHandlers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4e40",
+      "size": 31,
+      "name": "PetitionSignerInfo_RoundCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the count rounded up to a multiple of the alignment, or the original count when it already divides evenly; it has no callee, and a zero alignment is not handled.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f4e40",
+          "detail": "A nonzero remainder is replaced with count plus alignment minus that remainder, and an even division returns the count."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004f4e40",
+          "detail": "The only caller is the signer fill, which passes this rounded count to the PetitionSignerInfo realloc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4e60",
+      "size": 150,
+      "name": "PetitionSignerInfo_Realloc16",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and reallocates that many 0x10-byte PetitionSignerInfo records through FUN_00646320, copying the overlapping records and freeing the old block with FUN_00646430 only when the realloc returns 0 and FUN_006462e0 supplies the block; a successful realloc returns without the copy.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUPetitionSignerInfo@@",
+          "detail": "Both allocators take this RTTI and a byte count of the new capacity shifted left by 4, aligned to 0x10."
+        },
+        {
+          "kind": "assert",
+          "at": "0x004f4e60",
+          "detail": "Each copied record is four dwords, and the stride added is 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4f60",
+      "size": 28,
+      "name": "PetitionInfo_ClearShowRow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Zeros the five petition show-list dwords at 0x00bdce44 through 0x00bdce54 and returns; it does not clear the registrar guid and has no callee or failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f4f60",
+          "detail": "The five stores are 0x00bdce44, 0x00bdce48, 0x00bdce4c, 0x00bdce50, and 0x00bdce54."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x004f4fb0 copies the five-dword show-list row onto 0x00bdce44, which is the block this clears."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f4fb0",
+      "size": 94,
+      "name": "PetitionInfo_ShowRegistrar",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Calls FUN_004930d0, stores the npc guid at 0x00bdceb0, copies five dwords onto 0x00bdce44, and signals GUILD_REGISTRAR_SHOW through FUN_00703e50, then returns; the copy overwrites the zeros written just before it, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "SMSG_PETITION_SHOWLIST calls 0x004f4fb0, which stores the guid halves at 0x00bdceb0 and 0x00bdceb4, copies five dwords onto 0x00bdce44, and calls 0x00703e50 with ecx 0x17a."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x17a is GUILD_REGISTRAR_SHOW."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5390",
+      "size": 24,
+      "name": "GuildCharter_NilGlobals40",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the guild-charter script slots by calling FUN_00704160 once per 8 bytes until 0x28 and returns; that result is ignored, Player_C_ClearLeaveWorldHandlers is the only caller, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f5390",
+          "detail": "The counter starts at 0, adds 8, and stops once it is no longer below 0x28, calling FUN_00704160 each pass."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "BuyGuildCharter is the script name, and its binding sits in the five slots this walk clears."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004f5390",
+          "detail": "The only caller is 0x00490ce0, Player_C_ClearLeaveWorldHandlers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5820",
+      "size": 13,
+      "name": "Opcode01F2_ClearGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros the guid at 0x00bdcee8 and 0x00bdceec, which 0x004f5840 stores from opcode 0x1f2, and returns without signaling an event; it has no callee or failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f5820",
+          "detail": "The only stores are 0 into 0x00bdcee8 and 0x00bdceec."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x01f2 reads one guid and 0x004f5840 stores it at 0x00bdcee8 before signaling an event."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5970",
+      "size": 24,
+      "name": "Opcode01F2_NilGlobals16",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the two opcode 0x1f2 script slots by calling FUN_00704160 once per 8 bytes until 0x10 and returns; that result is ignored, Player_C_ClearLeaveWorldHandlers is the only caller, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f5970",
+          "detail": "The counter starts at 0, adds 8 and stops below 0x10, and the slot just above this walk calls 0x004f58a0, which zeros the guid at 0x00bdcee8."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x01f2 stores that guid at 0x00bdcee8 through 0x004f5840."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004f5970",
+          "detail": "The only caller is 0x00490ce0, Player_C_ClearLeaveWorldHandlers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5ee0",
+      "size": 28,
+      "name": "CraftInfo_ClearState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros the craft mode at 0x00bdcfb8, the following dword, the recipe count at 0x00bdcfc0, and the two dwords after it, and returns; it does not free the CraftInfo pointers and has no callee or failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f5ee0",
+          "detail": "The five stores clear 0x00bdcfb8, 0x00bdcfbc, 0x00bdcfc0, 0x00bdcfc4, and 0x00bdcfc8."
+        },
+        {
+          "kind": "assert",
+          "at": "0x004f5ee0",
+          "detail": "The body returns after those five stores and does not call the CraftInfo pointer free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f7da0",
+      "size": 27,
+      "name": "CraftInfo_NilGlobals152",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the craft script slots by calling FUN_00704160 once per 8 bytes until 0x98 and returns; that result is ignored, Player_C_ClearLeaveWorldHandlers is the only caller, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f7da0",
+          "detail": "The counter starts at 0, adds 8, and stops once it is no longer below 0x98, calling FUN_00704160 each pass."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "CraftInfo.cpp lists GetCraftInfo through DoCraft, and this walk is the clear after that DoCraft binding."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004f7da0",
+          "detail": "The only caller is 0x00490ce0, Player_C_ClearLeaveWorldHandlers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f7e90",
+      "size": 226,
+      "name": "CraftInfo_GrowPtrs",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When the count plus the addend exceeds capacity, optionally rounds the new capacity to the chunk, using a power of two capped at 0x40 when the chunk is 0, and reallocates that many CraftInfo pointers through FUN_00646320, copying them only if that returns 0 and FUN_006462e0 supplies the block; a large enough capacity returns without allocating.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".PAUCraftInfo@@",
+          "detail": "The realloc and the FUN_006462e0 fallback both take this RTTI and a byte count of the new capacity times 4."
+        },
+        {
+          "kind": "assert",
+          "at": "0x004f7e90",
+          "detail": "A zero chunk above or equal to 0x40 is stored as 0x40, and a capacity that already covers the addend returns before either allocator."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f82a0",
+      "size": 133,
+      "name": "CraftInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many CraftInfo pointers through FUN_00646320, copying old pointers and freeing the old block with FUN_00646430 only when the realloc returns 0 and FUN_006462e0 supplies the block; a successful realloc returns without copying, and a zero copy count skips the loop.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".PAUCraftInfo@@",
+          "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."
+        },
+        {
+          "kind": "assert",
+          "at": "0x004f82a0",
+          "detail": "The copy loop writes one pointer per slot, then FUN_00646430 frees the previous block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8330",
+      "size": 31,
+      "name": "CraftSkillLineInfo_RoundCount",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the count rounded up to a multiple of the alignment, or the original count when it already divides evenly; it has no callee, and a zero alignment is not handled.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f8330",
+          "detail": "A nonzero remainder is replaced with count plus alignment minus that remainder, and an even division returns the count."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004f8330",
+          "detail": "The only caller passes this rounded count straight into the CraftSkillLineInfo pointer realloc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8350",
+      "size": 133,
+      "name": "CraftSkillLineInfo_ReallocPtrs",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets this array's capacity to the requested count and reallocates that many CraftSkillLineInfo pointers through FUN_00646320, copying old pointers and freeing the old block with FUN_00646430 only when the realloc returns 0 and FUN_006462e0 supplies the block; a successful realloc returns without copying, and a zero copy count skips the loop.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".PAUCraftSkillLineInfo@@",
+          "detail": "FUN_00646320 and the FUN_006462e0 fallback both take this RTTI and a byte count of the new count times 4, aligned to 0x10."
+        },
+        {
+          "kind": "assert",
+          "at": "0x004f8350",
+          "detail": "The copy loop writes one pointer per slot, then FUN_00646430 frees the previous block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8690",
+      "size": 31,
+      "name": "BankBagSlotPrices_GetCost",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the BankBagSlotPrices cost at the indexed record plus 4 when the index is from 0 through the max id and the id-index pointer is nonzero, and returns 0 when the index is negative, above that max, or the slot is empty; it has no callee.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f8690",
+          "detail": "The index is compared with 0x00c0dfe8 and the record is the pointer at 0x00c0dfe4 plus the index times 4, then the dword at plus 4 is returned."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "BankBagSlotPrices is id then cost."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8830",
+      "size": 24,
+      "name": "BankFrame_NilGlobals40",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the bank script slots by calling FUN_00704160 once per 8 bytes until 0x28 and returns; that result is ignored, Player_C_ClearLeaveWorldHandlers is the only caller, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f8830",
+          "detail": "The counter starts at 0, adds 8, and stops once it is no longer below 0x28, calling FUN_00704160 each pass."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "BankButtonIDToInvSlotID is the bank script name in the five slots this walk clears."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004f8830",
+          "detail": "The only caller is 0x00490ce0, Player_C_ClearLeaveWorldHandlers."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8cc0",
+      "size": 235,
+      "name": "Player_C_WatchBagFields",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps active-player field byte offsets 0x540, 0x560, 0x6a0, and 0x730 by 8 while below 0x559, 0x5d9, 0x6c9, and 0x829, registering FUN_004f8ec0 or FUN_004f8db0 through FUN_00467e70 for the bag, backpack, bank-bag, and keyring guids, then clears ten guids at 0x00bdd060 and calls FUN_004f91a0; it returns nothing and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f8cc0",
+          "detail": "The four loops use those bounds with callbacks FUN_004f8ec0, FUN_004f8db0, FUN_004f8ec0, and FUN_004f8db0, then zero 0x00bdd060 and call FUN_004f91a0."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Player fields start at UNIT_END 0x0BC. PACK_SLOT_1 0x214, BANKBAG_SLOT_1 0x264, and KEYRING_SLOT_1 0x288 are bytes 0x560, 0x6a0, and 0x730, the later loop starts, and INV_SLOT_HEAD 0x1E6 is byte 0x4a8, 19 guids before 0x540."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f9410",
+      "size": 110,
+      "name": "Player_C_OpenContainer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Signals BAG_OPEN through FUN_00703f50 with format %d and 0 when the guid is the active player, or with the 1-based index when it matches one of the ten bag guids at 0x00bdd060, and returns without an event when it matches neither.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004f9410",
+          "detail": "TheActivePlayerGetter selects argument 0, and a match in the ten pairs at 0x00bdd060 passes the index plus 1 to FUN_00703f50 with 0x147."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x147 is BAG_OPEN."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fa7c0",
+      "size": 24,
+      "name": "ContainerFrame_NilGlobals88",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the container script slots by calling FUN_00704160 once per 8 bytes until 0x58 and returns; that result is ignored, Player_C_ClearLeaveWorldHandlers is the only caller, and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004fa7c0",
+          "detail": "The counter starts at 0, adds 8, and stops once it is no longer below 0x58, calling FUN_00704160 each pass."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-script-api.md",
+          "detail": "ContainerFrame.cpp lists eleven script names from ContainerIDToInventoryID through GetBagName, and 0x58 is eleven slots of 8 bytes."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004fa7c0",
+          "detail": "The only caller is 0x00490ce0, Player_C_ClearLeaveWorldHandlers."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004f8460",
+      "why": "Registers one active-player field watch through TheActivePlayerGetter and FUN_00467e70 with visible width 1 and callback FUN_004f8490, which only calls FUN_00703e50 and returns 1. The field offset and the event id are not in the listing."
+    }
+  ]
+}

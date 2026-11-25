@@ -1,0 +1,414 @@
+{
+  "batch": "wave9-04",
+  "functions": [
+    {
+      "addr": "0x0067a5b0",
+      "size": 440,
+      "name": "Mists_Construct",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Returns the Mists object after storing the extent and float arguments, installing the vtable at 0x0081002c, resizing the 300-byte Mist array through 0x0067d880 when the requested count exceeds capacity, filling each new slot with count 0x40 and a zero triple from 0x004078e0, and saving the 0x00449d90 result at +0x40; a smaller count only calls 0x0067d5f0, and a null slot pointer skips that fill.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067a5b0",
+          "detail": "The body stores the vtable, grows through 0x0067d880, default-fills new 300-byte slots, and writes the 0x00449d90 result at +0x40 before returning this."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-light.md",
+          "detail": "0x0067a5b0 stores the dword at 0x0081002c and is called from the rain, snow, and sand constructors on the subobject at effect +0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067a980",
+      "size": 13,
+      "name": "Mists_SetSpawnRate",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at this+0x20 and returns; that float is the mist spawn rate later accumulated by the frame delta, and the store has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067a980",
+          "detail": "The only write is the argument at this+0x20, which the mist update multiplies by the frame delta before adding it to the accumulator at +0x2c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067b700",
+      "size": 60,
+      "name": "Mists_CountLive",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns how many 300-byte Mist slots have a nonzero start at +0x120 below the clock at DAT_00c62970 and an end at +0x124 at or after that clock, and returns 0 when the count at +0x48 is 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067b700",
+          "detail": "The loop strides 0x4b dwords from the array at +0x4c and counts slots whose +0x120 window contains DAT_00c62970."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067bc70",
+      "size": 276,
+      "name": "Weather_WriteDensity",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Lerps intensity through 0x00674ba0 into +8, forwards the floored value to whichever of the rain, snow, and sand slots at +0x28, +0x2c, and +0x30 are set, lerps +0x10 toward +0xc into +0x14, stores that at day/night density +0x40 through 0x006d48b0, calls 0x006d2210, clears the byte at +0x24, and returns; a null slot skips that effect.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067bc70",
+          "detail": "Both samples go through 0x00674ba0, the second result is stored at day/night +0x40, and 0x006d2210 runs before the byte at +0x24 is cleared."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "0x0067bc70 is the density writer, and density is the float at day/night +0x40."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c6e0",
+      "size": 58,
+      "name": "Weather_HasLiveEffects",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns whether the summed live counts are greater than 0, adding 0x006773d0, 0x006790f0, and 0x0067a560 only when the rain, snow, and sand slots at +0x28, +0x2c, and +0x30 are set, and returning false when every slot is null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067c6e0",
+          "detail": "Each occupied effect slot adds one counter, and the bool is true only when that sum is greater than 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "The weather manager effect slots are +0x28, +0x2c, +0x30, and +0x34."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d570",
+      "size": 91,
+      "name": "PosDelta_Unlink",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks this PosDelta node by repairing both neighbors, clears its two link dwords, and returns the node; when the flag's low bit is set it also frees the node through 0x00646430 with the tag delete, and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The optional free passes the tag delete to 0x00646430 only when the flag's low bit is set."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "0x0067c150 is the camera-delta pre-pass."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d5d0",
+      "size": 19,
+      "name": "PosDelta_Clear",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Zeros the five dwords at this+0 through this+0x10, the intrusive link and the three position floats of a new PosDelta, and returns without writing the time delta at +0x14 or taking a failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067d5d0",
+          "detail": "Five consecutive dwords are set to 0 and the function returns."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "0x0067c150 is the camera-delta pre-pass."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d720",
+      "size": 17,
+      "name": "PosDeltaList_OrSentinel",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns the argument when it is nonzero and otherwise returns this+4, the circular sentinel of the PosDelta list, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067d720",
+          "detail": "A zero argument is replaced with this+4 and any other argument is returned unchanged."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "0x0067c150 is the camera-delta pre-pass."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d740",
+      "size": 171,
+      "name": "PosDeltaList_Insert",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks the node when it is already linked, inserts it on the PosDelta list, and returns; a mode other than 1 inserts after the head, mode 1 uses the previous link, a null head argument uses this+4, and a null next link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067d740",
+          "detail": "Mode 1 links through the previous pointer, every other mode inserts after the head, and a null head becomes this+4."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-view.md",
+          "detail": "0x0067c150 is the camera-delta pre-pass."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d840",
+      "size": 57,
+      "name": "Mists_GrowthStep",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Returns 8 and stores 8 at this+0xc when the requested Mist count is at least 8, otherwise returns the highest power of two not above that count, or 1 when the count is 0, and the caller rounds the new capacity up to a multiple of this return with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067d840",
+          "detail": "Counts of 8 or more store and return 8; smaller counts collapse to one set bit, and 0 returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067d880",
+      "size": 325,
+      "name": "Mists_ResizeArray",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and replaces the Mist pointer with count times 300 bytes tagged .?AUMist@Mists@@ from 0x00646320, and returns; when that call returns 0 it allocates through 0x006462e0, copies the smaller count, and frees the old block, and a null new pointer skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUMist@Mists@@",
+          "detail": "Both the resize and the fallback allocation, and the free of the old block, pass .?AUMist@Mists@@ and a size of count times 300."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067dac0",
+      "size": 33,
+      "name": "RainDrop_InitActiveList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Clears the head dword, rings this+4 to itself, stores that address with the low bit set at this+8, and returns, leaving the rain-drop active list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067dac0",
+          "detail": "The head is zeroed and the sentinel at this+4 is stored with its low bit set at this+8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067dc20",
+      "size": 33,
+      "name": "RainPatter_InitActiveList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Clears the head dword, rings this+4 to itself, stores that address with the low bit set at this+8, and returns, leaving the rain-patter active list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067dc20",
+          "detail": "The head is zeroed and the sentinel at this+4 is stored with its low bit set at this+8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067dd00",
+      "size": 33,
+      "name": "SnowFlake_InitActiveList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Clears the head dword, rings this+4 to itself, stores that address with the low bit set at this+8, and returns, leaving the snow-flake active list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067dd00",
+          "detail": "The head is zeroed and the sentinel at this+4 is stored with its low bit set at this+8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067dde0",
+      "size": 33,
+      "name": "SandGrain_InitActiveList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Clears the head dword, rings this+4 to itself, stores that address with the low bit set at this+8, and returns, leaving the sand-grain active list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067dde0",
+          "detail": "The head is zeroed and the sentinel at this+4 is stored with its low bit set at this+8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e160",
+      "size": 12,
+      "name": "RainDrop_InitFreeList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Rings this+4 to itself and stores that address with the low bit set at this+8, does not write this+0, and returns, leaving the rain-drop free list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067e160",
+          "detail": "Only this+4 and this+8 are written, and this+8 receives the sentinel with its low bit set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e170",
+      "size": 12,
+      "name": "RainPatter_InitFreeList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Rings this+4 to itself and stores that address with the low bit set at this+8, does not write this+0, and returns, leaving the rain-patter free list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067e170",
+          "detail": "Only this+4 and this+8 are written, and this+8 receives the sentinel with its low bit set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e180",
+      "size": 12,
+      "name": "SnowFlake_InitFreeList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Rings this+4 to itself and stores that address with the low bit set at this+8, does not write this+0, and returns, leaving the snow-flake free list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067e180",
+          "detail": "Only this+4 and this+8 are written, and this+8 receives the sentinel with its low bit set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e190",
+      "size": 12,
+      "name": "SandGrain_InitFreeList",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Rings this+4 to itself and stores that address with the low bit set at this+8, does not write this+0, and returns, leaving the sand-grain free list empty; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0067e190",
+          "detail": "Only this+4 and this+8 are written, and this+8 receives the sentinel with its low bit set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e2b0",
+      "size": 134,
+      "name": "SnowFlakePacket_Construct",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Returns the snow-flake packet after zeroing 0x1800 32-byte slots, storing capacity 0x1800, and saving the 0x30000 WeatherPacket_vtx buffer from 0x0058a160 at +0x30028 plus the 0x1800-index buffer from 0x00589f80 at +0x3002c; neither allocation is checked, so a failed buffer is stored as returned.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WeatherPacket_vtx",
+          "detail": "0x0058a160 is called with size 0x30000 and the tag WeatherPacket_vtx, and 0x00589f80 is called with 0x1800."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068c9b0",
+      "size": 28,
+      "name": "CChunkLiquid_ResetGlobals",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Zeros the chunk-liquid vertex-buffer global, the index-buffer global, and the pool count, sets the rebuild flag to 1, and returns; it does not free the previous buffers and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0068c9b0",
+          "detail": "DAT_00c81178, DAT_00c89d74, and the pool count are cleared and DAT_00c89d90 is set to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00692dd0",
+      "size": 5,
+      "name": "thunk_AaBsp_Free",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "certain",
+      "summary": "Calls AaBsp_Free and returns; it adds no argument, no result, and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00692dd0",
+          "detail": "The body calls 0x00693080 and returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00692de0",
+      "size": 16,
+      "name": "AaBsp_FreeAndReset",
+      "module": "WoW\\Source\\WorldClient",
+      "confidence": "evidenced",
+      "summary": "Calls AaBsp_Free and then clears the BSP pointers and sets the owned flag at +0x48 to 1, and returns; a null buffer inside AaBsp_Free skips that free, and this wrapper adds no check of its own.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00692de0",
+          "detail": "The body calls 0x00693080 and then 0x00693040, which zeros the BSP fields and stores 1 at +0x48."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0067d5f0",
+      "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."
+    }
+  ]
+}

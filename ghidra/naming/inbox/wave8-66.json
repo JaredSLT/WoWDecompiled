@@ -1,0 +1,307 @@
+{
+  "batch": "wave8-66",
+  "functions": [
+    {
+      "addr": "0x00619910",
+      "size": 75,
+      "name": "Movement_ApplySetFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies opcode 0xda through FUN_00619280 using the facing float at info +0x30 or +0x20, and unlinks the move queue with FUN_00619e80 when flags at +0x40 masked by 0x20ff are clear and FUN_006158f0 is false; returns 1 when the apply succeeds and 0 when FUN_00619280 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619910", "detail": "Opcode 0xda reaches this through FUN_00602ef0; FUN_00619280 queues event type 0x10 with the float at info +0x30, or +0x20 when info +0x8 and +0xc are nonzero, and that event writes movement +0x1c."},
+        {"kind": "wiki", "at": "re7-move.md", "detail": "Facing at movement +0x1c is atan2 of the sampled Y and X."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619960",
+      "size": 81,
+      "name": "Movement_ApplySetPitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies pitch opcode 0xdb through FUN_00618f20 as event type 0x11 with the float at info +0x34, then unlinks the queue with FUN_00619e80 when flags masked by 0x20ff are clear and FUN_006158f0 is false; returns 1 on apply and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619960", "detail": "Opcode 0xdb reaches this through FUN_00602f10, and the fourth argument of FUN_00618f20 is the dword at the move record +0x34."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Pitch opcodes are 0x00bf, 0x00c0, 0x00c1, and 0x00db, and the float at the move record +0x34 is swim pitch."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006199c0",
+      "size": 62,
+      "name": "Movement_ApplyRoot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies opcode 0xec as event type 0x23 through FUN_00618f20, then FUN_00619a00 stops locomotion and sets root flag 0x1000 and FUN_00619e80 unlinks the queue; returns 1 when the apply succeeds and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006199c0", "detail": "FUN_00601580 case 0xec calls this, and the success path calls FUN_00619a00, whose FUN_007c7340 ors 0x1000 into flags at +0x40."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Root is movement flag 0x00001000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619a10",
+      "size": 36,
+      "name": "Movement_RootWithSpline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Sets root through FUN_00619a00, marks the spline descriptor at +0xa4 with FUN_00616d30 when that pointer is nonzero, and unlinks the move queue with FUN_00619e80; it returns nothing, and a null +0xa4 skips the spline mark.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619a10", "detail": "Opcode 0x31a in FUN_00601420 calls this; FUN_00619a00 sets flag 0x1000, and a nonzero +0xa4 is passed to FUN_00616d30 before FUN_00619e80(1)."},
+        {"kind": "wiki", "at": "simulation.md", "detail": "The descriptor at +0xa4 is not a plain movement-info record, and its +0x18 is a flag dword."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619a40",
+      "size": 29,
+      "name": "Movement_ClearRoot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears root flag 0x1000 and grounds through FUN_007c7370, then relinks the move queue with FUN_00619ca0 when flags masked by 0x20ff are set; it returns nothing, and a clear 0x20ff mask skips the relink.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619a40", "detail": "Opcode 0x304 calls this directly, and FUN_007c7370(1) clears bit 0x1000 of flags at +0x40 before the 0x20ff test."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Root is movement flag 0x00001000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619a60",
+      "size": 53,
+      "name": "Movement_ApplyUnroot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies opcode 0xed as event type 0x24 through FUN_00618f20 and on success clears root with FUN_00619a40; returns 1 when FUN_00618f20 applies the record and 0 when that call fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619a60", "detail": "FUN_00601580 case 0xed calls this with event type 0x24, and the only success callee is FUN_00619a40, which clears flag 0x1000."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Root is movement flag 0x00001000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619c50",
+      "size": 79,
+      "name": "Movement_ApplyFixedZ",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies opcode 0x2ad as event type 0x1b or 0x1a from fixed-z flag 0x800 through FUN_00618f20, then snapshots orientation with FUN_007c5cd0 and continues in FUN_00619aa0; returns 1 on apply and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619c50", "detail": "FUN_00601580 case 0x2ad calls this; the type is (info flags & 0x800 | 0xd000) >> 11, and success calls FUN_007c5cd0(0) then FUN_00619aa0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Fixed z is movement flag 0x00000800."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619d40",
+      "size": 12,
+      "name": "Movement_GetTime300",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the movement timestamp dword at offset 300 of the object from thunk_FUN_004685e0, which the not-active-mover send uses as its time; this function has no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619d40", "detail": "The only callee is thunk_FUN_004685e0, and the return is the dword at that object plus 300; FUN_00600a10 passes it to the opcode 0x2d1 send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619d50",
+      "size": 137,
+      "name": "Movement_OnActiveMoverChange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "On an active-mover change, a spline whose +0x18 bit 4 is set is completed through FUN_00619de0, FUN_006185f0 flushes queued moves, flag 0x80000000 is cleared, and a finished or missing spline either stops locomotion with FUN_0061aa70 or grounds with FUN_00617b00 and arms FUN_00615b80; it returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619d50", "detail": "FUN_006006e0 calls this with 0 for the old mover and 1 for the new one; argument 0 takes FUN_0061aa70, and argument 1 takes FUN_00617b00 plus FUN_00615b80 when flags & 0x200f are set."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Before the spline-done send, 4 is ored into the dword at spline +0x18, and the following float is the progress quotient."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619f00",
+      "size": 175,
+      "name": "Movement_OpcodeForFlagDelta",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0xb5, 0xb6, or 0xb7 for a forward or back change, 0xb8, 0xb9, or 0xba for strafe, 0xbb when jumping bit 0x2000 is set with a nonzero float at +0xa0 and the third argument is 0, and 0xca or 0xcb when swim bit 0x200000 changes, otherwise 0xb7, and it calls no failing callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619f00", "detail": "The xor of flags at +0x40 with the first argument selects those returns, and Movement_ApplyFlagChanges at 0x0061a820 sends the result."},
+        {"kind": "wiki", "at": "protocol.md", "detail": "Start forward through jump are opcodes 0x00b5 through 0x00bb."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Start swim is 0x00ca, stop swim is 0x00cb, swimming is flag 0x00200000, and jumping is flag 0x00002000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a190",
+      "size": 86,
+      "name": "Movement_ApplyStartSwim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies start-swim opcode 0xca as event type 0x12 through FUN_00618f20, then FUN_0061a230 sets swim flag 0x200000, and unlinks the queue with FUN_00619e80 when flags masked by 0x20ff are clear and FUN_006158f0 is false; returns 1 on apply and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a190", "detail": "Opcode 0xca reaches this through FUN_00602be0; success calls FUN_0061a230, whose FUN_007c6e50 ors 0x200000 into flags at +0x40."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Start swim is opcode 0x00ca, and swimming is movement flag 0x00200000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a1f0",
+      "size": 60,
+      "name": "Movement_ApplyStopSwim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies stop-swim opcode 0xcb as event type 0x13 through FUN_00618f20, then FUN_007c6e80 clears the swim and pitch bits and FUN_00619ca0 relinks the queue; returns 1 when the apply succeeds and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a1f0", "detail": "Opcode 0xcb reaches this through FUN_00602c00; success calls FUN_007c6e80, which clears bits 0x2000c0 of flags at +0x40, then FUN_00619ca0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Stop swim is opcode 0x00cb and uses a different handler from the pitch opcodes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a290",
+      "size": 75,
+      "name": "Movement_ApplyStartPitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies pitch-up opcode 0xbf as event type 0xb or pitch-down opcode 0xc0 as type 0xc through FUN_00618f20, then FUN_007c6df0 sets pitch bit 0x40 or 0x80 while swimming and FUN_00619ca0 relinks; returns 1 on apply and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a290", "detail": "FUN_00602b80 passes 1 for opcode 0xbf and 0 for opcode 0xc0; the type is 0xc minus that nonzero test, and FUN_007c6df0 writes bit 0x40 or 0x80 only when swim bit 0x200000 is set."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Pitch up is flag 0x00000040, pitch down is 0x00000080, and opcodes 0x00bf and 0x00c0 are the pitch opcodes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a320",
+      "size": 85,
+      "name": "Movement_ApplyStopPitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies stop-pitch opcode 0xc1 as event type 0xd through FUN_00618f20, returns the FUN_007c6e30 result after it clears pitch bits 0xc0, and unlinks with FUN_00619e80 when flags masked by 0x20ff are clear and FUN_006158f0 is false; returns 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a320", "detail": "Opcode 0xc1 reaches this through FUN_00602bc0; FUN_007c6e30 returns 0 when bits 0xc0 are clear and otherwise clears them and returns 1."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Opcode 0x00c1 is a pitch opcode, and pitch up and pitch down are flags 0x40 and 0x80."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a380",
+      "size": 67,
+      "name": "Movement_QueueWaterWalk",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues water-walk event type 0x21 or land-walk type 0x22 through FUN_00617570 with a zero vector and the second argument as the event time; it returns nothing, and FUN_00617570 links that event with no failure branch in this function.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a380", "detail": "The queued type is 0x22 minus a nonzero third argument; server opcode 0xde passes 1 and 0xdf passes 0, and those types set or clear flag 0x10000000 through FUN_007c7280."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Water walk is movement flag 0x10000000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a430",
+      "size": 88,
+      "name": "Movement_ApplyWaterWalk",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies opcode 0x2b1 as water-walk event type 0x21 or land-walk type 0x22 from flag 0x10000000 through FUN_00618f20, and when the live flags lack that bit and FUN_007c61c0 succeeds relinks with FUN_00619ca0; returns 1 on apply and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a430", "detail": "FUN_00601580 case 0x2b1 calls this; the type is 0x22 minus the test of info flags bit 0x10000000, and a clear live bit takes FUN_007c61c0 then FUN_00619ca0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Water walk is movement flag 0x10000000 and adds no extra field to the movement block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a490",
+      "size": 67,
+      "name": "Movement_QueueSafeFall",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues safe-fall event type 0x1d or normal-fall type 0x1e through FUN_00617570 with a zero vector and the second argument as the event time; it returns nothing, and FUN_00617570 links that event with no failure branch in this function.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a490", "detail": "The queued type is 0x1e minus a nonzero third argument; server opcode 0xf2 passes 1 and 0xf3 passes 0, and those types set or clear flag 0x20000000 through FUN_007c72e0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Safe fall is movement flag 0x20000000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a4e0",
+      "size": 27,
+      "name": "Movement_SetSafeFall",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Sets or clears safe-fall flag 0x20000000 through FUN_007c72e0, then FUN_007c72b0 rewrites the fall float at +0xa0 when jumping bit 0x2000 is set; it returns nothing, and a clear jump bit leaves that float unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a4e0", "detail": "Opcode 0x305 passes 1 and opcode 0x306 passes 0; FUN_007c72e0 ors or clears 0x20000000, and FUN_007c72b0 stores a new +0xa0 only while bit 0x2000 is set."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Safe fall is movement flag 0x20000000, and jumping is 0x00002000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a550",
+      "size": 39,
+      "name": "Movement_ApplySafeFall",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies opcode 0x2b0 as safe-fall event type 0x1d or normal-fall type 0x1e from flag 0x20000000 through FUN_00618f20 and returns nothing; a failed apply is only the zero return inside FUN_00618f20, which this function ignores.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a550", "detail": "FUN_00601580 case 0x2b0 calls this, and the type is 0x1e minus the test of info flags bit 0x20000000."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Safe fall is movement flag 0x20000000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a5d0",
+      "size": 67,
+      "name": "Movement_QueueHover",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues hover-on event type 0x1f or hover-off type 0x20 through FUN_00617570 with a zero vector and the second argument as the event time; it returns nothing, and FUN_00617570 links that event with no failure branch in this function.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a5d0", "detail": "The queued type is 0x20 minus a nonzero third argument; server opcode 0xf4 passes 1 and 0xf5 passes 0, and those types set or clear flag 0x40000000."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Hover is movement flag 0x40000000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a620",
+      "size": 49,
+      "name": "Movement_CommitHover",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Grounds through FUN_007c61c0 when the argument is zero and otherwise calls FUN_007c6230, then relinks with FUN_00619ca0 and sets or clears hover flag 0x40000000 through FUN_007c7310; it returns nothing and has no separate error return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a620", "detail": "Opcodes 0x307 and 0x308 pass 1 and 0; FUN_007c7310 ors 0x40000000 or clears it with 0xbfffffff."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Hover is movement flag 0x40000000, and a set bit in 0x007c6230 returns 0 before 0x007c61f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a6b0",
+      "size": 77,
+      "name": "Movement_ApplyHover",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Applies opcode 0xf7 as hover-on event type 0x1f or hover-off type 0x20 from flag 0x40000000 through FUN_00618f20, then passes that same live bit to FUN_0061a620; returns 1 when the apply succeeds and 0 when FUN_00618f20 fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a6b0", "detail": "Opcode 0xf7 reaches this through FUN_00602760; the type is 0x20 minus the test of info flags bit 0x40000000, and success calls FUN_0061a620 with flags & 0x40000000."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Hover is movement flag 0x40000000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a700",
+      "size": 67,
+      "name": "Movement_QueueRoot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues root event type 0x23 or unroot event type 0x24 through FUN_00617570 with a zero vector and the second argument as the event time; it returns nothing, and FUN_00617570 links that event with no failure branch in this function.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0061a700", "detail": "The queued type is 0x24 minus a nonzero third argument; server opcode 0xe8 passes 1 and 0xea passes 0, and type 0x23 sets root flag 0x1000 while type 0x24 clears it."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Root is movement flag 0x00001000."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0061a3d0", "why": "thunk of unnamed 0x007c7280"}
+  ]
+}

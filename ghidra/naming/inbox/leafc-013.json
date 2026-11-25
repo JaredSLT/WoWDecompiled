@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-013",
+  "functions": [
+    {
+      "addr": "0x004841c0",
+      "size": 36,
+      "name": "Movement_AddVec3InPlace",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the three floats of the second vector into the first in place and returns without a failure path; Movement_C_SweepTransportPassenger uses the updated destination.",
+      "evidence": [{"kind": "store", "at": "0x004841c0", "detail": "stores param2 xyz added into param1[0..2]; caller Movement_C_SweepTransportPassenger"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004841f0",
+      "size": 36,
+      "name": "Player_ClickUnit_SubVec3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes param2 minus param3 into the three floats of param1 and returns; there is no error path, and Player_ClickUnitOrPlayer consumes the difference.",
+      "evidence": [{"kind": "store", "at": "0x004841f0", "detail": "stores xyz of param2-param3 into param1; caller Player_ClickUnitOrPlayer"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00484690",
+      "size": 41,
+      "name": "CModelRecord_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word plus the offset when the low bit is clear and the word is nonzero, using this minus the back-pointer when the offset is negative, otherwise the word masked with 0xfffffffe; WorldFrame_BindCModelRecord and CModelRecordOwner_Destroy use that pointer.",
+      "evidence": [{"kind": "return", "at": "0x00484690", "detail": "returns link+offset or link&~1; callers WorldFrame_BindCModelRecord and CModelRecordOwner_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004846c0",
+      "size": 60,
+      "name": "CModelRecord_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is nonzero, splices it out of the intrusive list and stores zero into both link words; a null node returns immediately, and CModelRecordOwner_Destroy relies on the cleared links.",
+      "evidence": [{"kind": "store", "at": "0x004846c0", "detail": "rewires neighbors then stores 0,0 into the node; callers BindCModelRecord and CModelRecordOwner_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00484700",
+      "size": 12,
+      "name": "TSLink_InitSelfSentinelPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the address at this+4 into that slot and stores the same address with the low bit set at this+8, forming a self-linked sentinel, then returns; WorldFrame_Construct and the other constructors have no error path here.",
+      "evidence": [{"kind": "store", "at": "0x00484700", "detail": "*(this+4)=this+4 and *(this+8)=(this+4)|1; caller WorldFrame_Construct"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0048efa0",
+      "size": 25,
+      "name": "PacketBuilder_FlushIfFieldSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the dword at this+0xc is not -1, calls the object's first virtual with this+4, this+8, and this+0xc and returns; when the field is -1 it returns without calling, as used by Player_C_ClickInvSlot and Login_SendCdKeyInfo.",
+      "evidence": [{"kind": "call", "at": "0x0048efa0", "detail": "vfunc0(this+4,this+8,this+0xc) only when this[3] != -1; callers include Player_C_ClickInvSlot"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004920d0",
+      "size": 24,
+      "name": "Corpse_C_StoreCreatePair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the two arguments into the consecutive globals DAT_00b4e328 and DAT_00b4e32c and returns; Corpse_C_Create has no error path in this store.",
+      "evidence": [{"kind": "store", "at": "0x004920d0", "detail": "DAT_00b4e328=param1, DAT_00b4e32c=param2; caller Corpse_C_Create"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00494c60",
+      "size": 26,
+      "name": "CursorItem_ReturnGuidIfArmed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pair DAT_00b4e248 and DAT_00b4e24c when DAT_00b4d900 equals 1, and returns zero otherwise; CursorCanGoInSlot and Player_C_UseAction take that held-item result.",
+      "evidence": [{"kind": "return", "at": "0x00494c60", "detail": "returns CONCAT44(DAT_00b4e24c,DAT_00b4e248) if DAT_00b4d900==1 else 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00494c80",
+      "size": 49,
+      "name": "CursorItem_CopyThreeHeldFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies DAT_00b4e248 and DAT_00b4e24c into the first out pair, DAT_00b4b3c8 and DAT_00b4b3cc into the second, and DAT_00b4b400 into the third, then returns; EquipCursorItem and PaperDoll_PickupSlot have no error path.",
+      "evidence": [{"kind": "store", "at": "0x00494c80", "detail": "writes three global pairs into param1, param2, and param3; caller EquipCursorItem"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00495170",
+      "size": 6,
+      "name": "CursorItem_ReturnHeldDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the global DAT_00b4b41c with no store and no error path; Player_C_UseAction and Player_C_AutoEquipCursorItem read that held field.",
+      "evidence": [{"kind": "return", "at": "0x00495170", "detail": "returns DAT_00b4b41c; callers Player_C_UseAction and Player_C_AutoEquipCursorItem"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00495d10",
+      "size": 64,
+      "name": "SlotTable_StoreIfLiveIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the two indexes differ and the first is in range with a table row whose byte at +8 is 1, stores the value and that index into DAT_00b4e370 and DAT_00b4e374, and always stores the third argument into DAT_00b4e378; equal indexes or a dead row skip the first pair, as called from ItsConstructor.",
+      "evidence": [{"kind": "store", "at": "0x00495d10", "detail": "stores param1 and param2 only if table[param2]+8==1, else only DAT_00b4e378=param3 when indexes differ"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00496be0",
+      "size": 136,
+      "name": "TSExplicitList_SAVEDVARIABLE_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live SAVEDVARIABLE links whose low bit is clear, unlinks each occupied node, then unlinks the head link and stores zeros; an already-odd or zero link skips the walk, and TSExplicitList_SAVEDVARIABLE_Clear depends on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x00496be0", "detail": "unlinks chain then zeros head link words; callers AtexitDestroy and TSExplicitList_SAVEDVARIABLE_Clear"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00496e60",
+      "size": 60,
+      "name": "TSExplicitList_SAVEDVARIABLE_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the SAVEDVARIABLE node pointer is nonzero, rewires its neighbors and stores zero into both link words; a null node returns without a change, and TSExplicitList_SAVEDVARIABLE_FreeBuckets uses the cleared node.",
+      "evidence": [{"kind": "store", "at": "0x00496e60", "detail": "splices one node and stores 0,0; callers include SAVEDVARIABLE::destroy and FreeBuckets"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00496ea0",
+      "size": 25,
+      "name": "TSExplicitList_SAVEDVARIABLE_OffsetOrHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer at the object plus the given offset when the offset is nonzero, and returns the object plus one dword otherwise; TSExplicitList_SAVEDVARIABLE_Realloc uses that address and there is no error path.",
+      "evidence": [{"kind": "return", "at": "0x00496ea0", "detail": "returns *this+param2 or this+1; callers SAVEDVARIABLE Dtor, FreeBuckets, Realloc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00497210",
+      "size": 41,
+      "name": "SAVEDVARIABLE_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the SAVEDVARIABLE link word plus the offset when the low bit is clear and nonzero, fixing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; SAVEDVARIABLE::destroy uses that result.",
+      "evidence": [{"kind": "return", "at": "0x00497210", "detail": "returns link+offset or link&~1; sole named caller SAVEDVARIABLE::destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b500",
+      "size": 81,
+      "name": "WdbWrite_EnsureWindowOrVfunc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the requested span already lies inside the window at fields +8 and +0xc; otherwise calls virtual +0xc and returns 0 if that call returns 0, else 1, which CreatureCache_WriteWdb and the other WriteWdb callers treat as the failure path.",
+      "evidence": [{"kind": "return", "at": "0x0049b500", "detail": "returns 0 only when vfunc+0xc returns 0 for an out-of-window span; callers *WriteWdb"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0049be50",
+      "size": 51,
+      "name": "SendChatMessage_RecordIfIdle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the 0xa0-byte record at index times stride minus 0x9c when the index is in 1..DAT_00b4fe00, the record id matches, and the dword at the record end is zero; any failed check returns 0 for SendChatMessage.",
+      "evidence": [{"kind": "return", "at": "0x0049be50", "detail": "returns record+4 when id matches and tail dword is 0 else 0; caller SendChatMessage"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a2c10",
+      "size": 35,
+      "name": "ColorTable_PackFourBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores one dword packed from four byte arguments, with the first argument in the high byte and the fourth in the low byte, and returns; ChatFrame_InitColorTable and Player_C_RelationColor have no error path.",
+      "evidence": [{"kind": "store", "at": "0x004a2c10", "detail": "stores CONCAT byte order param2,param3,param4,param5; caller ChatFrame_InitColorTable"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a36e0",
+      "size": 136,
+      "name": "TSExplicitList_WORDLIST_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live WORDLIST links, unlinks each occupied node, then unlinks the head and stores zeros; an odd or zero link skips the walk, and TSExplicitList_WORDLIST_Clear depends on the emptied chain.",
+      "evidence": [{"kind": "store", "at": "0x004a36e0", "detail": "unlinks live WORDLIST nodes then zeros the head; callers WORDLIST Destroy and Clear"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3800",
+      "size": 60,
+      "name": "PROFANITYCHECK_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the PROFANITYCHECK node pointer is nonzero, splices it from the intrusive list and stores zero into both link words; a null node returns unchanged, and PROFANITYCHECK::Free uses the cleared node.",
+      "evidence": [{"kind": "store", "at": "0x004a3800", "detail": "rewires neighbors and stores 0,0; callers PROFANITYCHECK::Free and FreeBuckets"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3940",
+      "size": 136,
+      "name": "TSExplicitList_PROFANITYCHECK_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live PROFANITYCHECK links, unlinks each occupied node, then unlinks the head and stores zeros; an odd or zero link skips the walk, and TSExplicitList_PROFANITYCHECK_Clear depends on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x004a3940", "detail": "unlinks live PROFANITYCHECK nodes then zeros the head; callers Destroy and Clear"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3a60",
+      "size": 60,
+      "name": "SPAMCHECK_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the SPAMCHECK node pointer is nonzero, splices it from the intrusive list and stores zero into both link words; a null node returns unchanged, and SPAMCHECK::Free uses the cleared node.",
+      "evidence": [{"kind": "store", "at": "0x004a3a60", "detail": "rewires neighbors and stores 0,0; callers SPAMCHECK::Free and FreeBuckets"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3ba0",
+      "size": 136,
+      "name": "TSExplicitList_SPAMCHECK_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks live SPAMCHECK links, unlinks each occupied node, then unlinks the head and stores zeros; an odd or zero link skips the walk, and TSExplicitList_SPAMCHECK_Clear depends on the emptied list.",
+      "evidence": [{"kind": "store", "at": "0x004a3ba0", "detail": "unlinks live SPAMCHECK nodes then zeros the head; callers Destroy, Clear, and Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3d40",
+      "size": 41,
+      "name": "PENDINGUSERLIST_LinkByteOrOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pending-user link word plus the offset when the low bit is clear and nonzero, fixing a negative offset from the back-pointer, otherwise the word masked with 0xfffffffe; PENDINGUSERLIST::FreeChain and ChatChannel_ClearPendingUsers use that pointer.",
+      "evidence": [{"kind": "return", "at": "0x004a3d40", "detail": "returns link+offset or link&~1; callers ChatChannel_FlushPendingUsers and PENDINGUSERLIST::FreeChain"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a40d0",
+      "size": 60,
+      "name": "TSExplicitList_WORDLIST_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the WORDLIST node pointer is nonzero, splices it from the intrusive list and stores zero into both link words; a null node returns unchanged, and WORDLIST_DtorLanguageWordsRec uses the cleared node.",
+      "evidence": [{"kind": "store", "at": "0x004a40d0", "detail": "rewires neighbors and stores 0,0; callers WORDLIST_DtorLanguageWordsRec and FreeBuckets"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

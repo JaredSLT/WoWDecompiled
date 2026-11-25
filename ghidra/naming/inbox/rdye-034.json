@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-034",
+  "functions": [
+    {
+      "addr": "0x007c52c0",
+      "size": 147,
+      "name": "Movement_StoreArcStepXY",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a circular XY step of field 0x84 divided by the rate, using MoveFlag_Signed9cFrom10or20 when the rate pointer is null and otherwise that pointer, times sine and cosine of rate times time and fields 0x68, 0x6c, and 0x70, stores Z as field 0x84 times field 0x74 times time, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007c52c0",
+          "detail": "MoveFlag_Signed9cFrom10or20 supplies the rate only if param_3 is null; stores three floats at param_4 from fields 0x84, 0x68, 0x6c, 0x70, and 0x74."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5a20",
+      "size": 508,
+      "name": "MoveBasis_OrientByFlags40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when flag 0x2000 is set and the second argument is zero; otherwise MoveBasis_StoreYawPitchSinCos fills the basis and flag bits 1, 2, 4, and 8 swap or negate fields 0x5c and 0x68, with C3Vector_StoreXYZ only when both low and strafe bits are set, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007c5a20",
+          "detail": "Calls MoveBasis_StoreYawPitchSinCos then rewrites basis fields from bits of field 0x40; C3Vector_StoreXYZ runs only on the combined-bit path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5c20",
+      "size": 34,
+      "name": "Movement_StoreSelectedSpeed84",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If movement flag 0x2000 is clear or the second argument is nonzero, stores the float from Movement_SelectTravelSpeed at offset 0x84 and returns; if the flag is set and the argument is zero it returns without writing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007c5c20",
+          "detail": "Sole callee Movement_SelectTravelSpeed; its float is stored at extraout_ECX+0x84 unless flag 0x2000 is set and param_2 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5d70",
+      "size": 41,
+      "name": "MoveLimit_StepCapByTime78",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the unsigned field at offset 0x78 scaled by the global at 0x00801360 into MoveLimit_StepA0TowardCap, which updates the cap, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007c5d70",
+          "detail": "Only call is MoveLimit_StepA0TowardCap of (uint)(this+0x78) times DAT_00801360."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5de0",
+      "size": 88,
+      "name": "WalkSlide_ReturnIfFallExceeds78",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless flag 0x2000 is set and field 0xa0 is not the sentinel at 0x007ffd74; then returns 1 only when WalkSlide_ScaledFallSpeed exceeds field 0x78 scaled by the global at 0x00801360, and 0 otherwise.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007c5de0",
+          "detail": "Compares WalkSlide_ScaledFallSpeed with (uint)(this+0x78)*DAT_00801360 under flag 0x2000 and returns 1 or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c5f00",
+      "size": 43,
+      "name": "MoveLimit_EaseCapByScaledTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the argument reinterpreted as a float times the global at 0x00801360 to MoveLimit_EaseA0TowardCap, which eases the cap, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007c5f00",
+          "detail": "Only call is MoveLimit_EaseA0TowardCap of (float)param_1 * DAT_00801360."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6520",
+      "size": 248,
+      "name": "TaxiArc_LengthOfTransformedPts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Vec3_TransformMat4Copy copies the matrix, the angle argument is wrapped by the span at 0x00cf5d00 and stored at object 0xa4 field 0x14, each of the point count at that object plus 0x38 is filled by TransformOfAPoint, TaxiArcLength consumes the points, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007c6520",
+          "detail": "Stores wrapped param_3 at *(this+0xa4)+0x14, transforms count points, then calls TaxiArcLength."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd030",
+      "size": 173,
+      "name": "FT_MulDivRoundSat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the first factor is 0 and the first factor when the other two arguments match; otherwise returns a signed rounded product over the divisor, using Int64_MulSigned, Int64_AddCarry, and Int64_DivSignedSat when values are large, or 0x7fffffff with the product sign when the divisor is not positive.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cd030",
+          "detail": "Signed (a*b+c/2)/c with early returns and saturation; wide path calls Int64_MulSigned, Int64_AddCarry, and Int64_DivSignedSat."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd160",
+      "size": 118,
+      "name": "FT_DivFixShift16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the signed value of the first argument shifted left 16 divided by the second, using a 32-bit divide when the high half is zero and Int64_AddCarry plus Int64_DivSignedSat otherwise, or signed 0x7fffffff when the divisor is zero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cd160",
+          "detail": "Shifts the absolute dividend by 16, divides by the absolute divisor, restores the xor sign, and saturates if the divisor is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd4a0",
+      "size": 81,
+      "name": "FT_Mem_ReallocOrFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the FT_Mem_AllocZero result when the pointer slot is null, frees through FT_Mem_FreeAndClear and returns 0 when the new size is below 1, and otherwise calls the realloc method at offset 0xc, storing the new block and returning 0 or returning 0x40 if that method returns null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cd4a0",
+          "detail": "Null slot allocates; size<1 frees; else vtable+0xc replaces *param_3 or returns 0x40."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd540",
+      "size": 41,
+      "name": "FT_Mem_AllocSetOwner",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Asks FT_Mem_AllocZero for a block and, only when that call returns 0, stores the owner pointer in the block and the block pointer in the output argument; a nonzero alloc result leaves the output unchanged and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cd540",
+          "detail": "On FT_Mem_AllocZero success, *local_8 = param_1 and *param_2 = local_8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd590",
+      "size": 76,
+      "name": "Outline_ReleaseBuffers",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Releases five owned buffers through FT_Mem_FreeAndClear, zeros fields at offsets 4, 8, and 0xc, then Outline_ZeroCountsAndCopy clears the counts, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cd590",
+          "detail": "Five FT_Mem_FreeAndClear calls, three zero stores, then Outline_ZeroCountsAndCopy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cd7b0",
+      "size": 23,
+      "name": "Outline_ResetContours",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the contour counters at offsets 0x34 and 0x36 and the field at 0x48, then Outline_AdvanceEndPtrs and RecArray_EndFromCount32 move the end pointers, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cd7b0",
+          "detail": "Stores 0 at +0x36, +0x34, and +0x48 before Outline_AdvanceEndPtrs and RecArray_EndFromCount32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cdce0",
+      "size": 117,
+      "name": "Slot_FreeBit0AndZeroFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 0 of field 0xc is set, FT_Mem_FreeAndClear releases that buffer and the bit is cleared; the function then zeros the spans at 0x18, 0x4c, and the metric fields through 0x90, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cdce0",
+          "detail": "Conditional FT_Mem_FreeAndClear on (field 0xc & 1), then zero-fills slot fields from 0x18 through 0x90."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ce130",
+      "size": 55,
+      "name": "Module_CallDone18AndClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the done method at vtable offset 0x18 when it is non-null, frees the object through FT_Mem_FreeAndClear only when the second argument is zero, stores null in the object pointer, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007ce130",
+          "detail": "Optional call through *obj+0x18, FT_Mem_FreeAndClear if param_2 is 0, then *param_1 = 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ce170",
+      "size": 191,
+      "name": "Size_AllocTwoAndCall30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates two blocks with FT_Mem_AllocZero, stores the second at offset 0x80 and the parent and arguments on the first, and returns 0 with the object written to the output when the method at offset 0x30 succeeds; on any failure it calls offset 0x34, frees both blocks, stores null, and returns the error.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007ce170",
+          "detail": "Two FT_Mem_AllocZero calls, init via vtable+0x30, failure path vtable+0x34 and two FT_Mem_FreeAndClear with *param_6 = 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ce440",
+      "size": 212,
+      "name": "Slot_AllocTwoAppendList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x23, 0x24, or 0x22 when the face, the output, or face field 0x60 is missing; otherwise allocates two blocks with FT_Mem_AllocZero, optionally calls the method at offset 0x38, and on success stores the object, links it with DList_AppendAtTail, and returns 0, or frees both blocks and returns the error.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007ce440",
+          "detail": "Error returns 0x23, 0x24, 0x22; success path stores *param_2 and calls DList_AppendAtTail, else two FT_Mem_FreeAndClear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ce700",
+      "size": 95,
+      "name": "Fixed16_AlignFourExtents",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores four Fixed16_MulFix results plus 0x20, masked to a 64-byte boundary, at offsets 0xc, 0x10, 0x14, and 0x18 of the second argument, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007ce700",
+          "detail": "Four Fixed16_MulFix calls written as (result+0x20)&0xffffffc0 at param_2+0xc through +0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ce830",
+      "size": 153,
+      "name": "Size_RequestMetricsOrAlign",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x23 when the object is null and 6 when the output is null; otherwise zeros two output words, calls the request method at size field 0x14 offset 0x58, and if that returns 0 and the mode is not 2 replaces both words with Fixed16_MulFix results, aligning them unless the mode is 1, then returns the method status.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007ce830",
+          "detail": "Early errors 0x23 and 6; method at *(size+0x14)+0x58 then optional Fixed16_MulFix and 64-byte align."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cea80",
+      "size": 39,
+      "name": "Renderer_FindIfFormatDiffers",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the cached renderer at the nested field 0x58 and, when it is null or its format at offset 0x18 differs from this field 0x48, calls RendererList_FindFormat18 with 0, which performs the lookup, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cea80",
+          "detail": "Calls RendererList_FindFormat18(0) only if cached renderer is null or renderer+0x18 != this+0x48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ceac0",
+      "size": 161,
+      "name": "Renderer_PromoteOutlineNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x21 when the library is null and 6 when the node is null or List_FindByField8 misses it; otherwise DList_MoveLinkedNodeToHead promotes the node, stores it at offset 0x58 when its format is 0x6f75746c, and returns the first nonzero result of the method at offset 0x34 or 0 after the count loop.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007ceac0",
+          "detail": "List_FindByField8 then DList_MoveLinkedNodeToHead; format 0x6f75746c stored at +0x58; loop calls vtable+0x34."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ceeb0",
+      "size": 20,
+      "name": "Renderer_CacheFormat18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the renderer returned by RendererList_FindFormat18 with argument 0 at offset 0x58 and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007ceeb0",
+          "detail": "Sole store is *(param_1+0x58) = RendererList_FindFormat18(0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cef50",
+      "size": 18,
+      "name": "sfnt_ReturnModuleSlot14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer at offset 0x14 of the module class found by sfnt_FindModuleByName, or 0 when that lookup returns null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cef50",
+          "detail": "piVar1 = sfnt_FindModuleByName(); return *(**piVar1+0x14) or 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cf0e0",
+      "size": 120,
+      "name": "Stream_AllocRecordAnd8k",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 6 when the library pointer is null; otherwise FT_Mem_AllocZero creates the record, stores the library and 0x8000 at field 0x19, allocates the buffer at field 0x18, and returns 0 with the record stored in the output, or frees the record and returns the alloc error if the second allocation fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cf0e0",
+          "detail": "Null returns 6; first FT_Mem_AllocZero, field 0x19 = 0x8000, second alloc at +0x60, free on failure."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cf260",
+      "size": 12,
+      "name": "thunk_FT_Stream_Seek",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Stream_Seek and returns nothing of its own; the seek result is whatever that callee writes, and this wrapper has no separate error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x007cf260",
+          "detail": "One-call thunk of the already named FT_Stream_Seek."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

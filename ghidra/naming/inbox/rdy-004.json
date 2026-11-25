@@ -1,0 +1,185 @@
+{
+  "batch": "rdy-004",
+  "functions": [
+    {
+      "addr": "0x004cd640",
+      "size": 62,
+      "name": "GameUI_ClearItemLockAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the locked-item guid is nonzero, GameUI_ClearItemLockBit clears that guid, five lock dwords are zeroed, and FrameScript_SignalEvent runs; a zero guid returns without those calls.",
+      "evidence": [{"kind": "assert", "at": "0x004cd640", "detail": "Nonzero DAT_00b72608/DAT_00b7260c calls GameUI_ClearItemLockBit, stores zero through DAT_00b72618, then FrameScript_SignalEvent; otherwise returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004d7440",
+      "size": 172,
+      "name": "ClassTrainer_SetInteractGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A new zero trainer guid signals an event, GameUI_EndInteractGuid clears the session, and the guid fields are zeroed; a nonzero guid calls TutorialTimer_FinishOrSend and, unless it is the active player from TheActivePlayerGetter, GameUI_SetInteractGuid, then stores the guid and service argument, and an unchanged guid returns with no calls.",
+      "evidence": [{"kind": "assert", "at": "0x004d7440", "detail": "Compares the argument guid with DAT_00b73a00/DAT_00b73a04; the zero path signals, ends interact, and clears DAT_00b73a00 through DAT_00b73a14, and the set path calls TheActivePlayerGetter, TutorialTimer_FinishOrSend, and GameUI_SetInteractGuid before storing DAT_00b73a08."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004db700",
+      "size": 10,
+      "name": "TaxiMap_FreeLinesAndEndInteract",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TaxiMap_FreeTaxiLineAndRoutes and then TaxiMap_EndInteractFreePaths and returns; there is no branch that skips either call.",
+      "evidence": [{"kind": "assert", "at": "0x004db700", "detail": "The body is TaxiMap_FreeTaxiLineAndRoutes followed by TaxiMap_EndInteractFreePaths and a return."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004dee60",
+      "size": 136,
+      "name": "QuestLog_IndexForQuestId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a quest-log index below the count, uses the cached id or QuestCache_GetOrQuery and returns the matching slot in the id table, or 0xffffffff when the index is out of range, the query returns null, or no slot matches.",
+      "evidence": [{"kind": "assert", "at": "0x004dee60", "detail": "Reads DAT_00bb71c0 when param_1 < DAT_00bb7478; a zero DAT_00bb71c8 calls QuestCache_GetOrQuery and a null result returns 0xffffffff, otherwise scans DAT_00bb7040 up to DAT_00bb747c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1fa0",
+      "size": 97,
+      "name": "Gossip_SetInteractGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A changed zero gossip guid calls GameUI_EndInteractGuid, clears the stored guid, and FrameScript_SignalEvent returns; a changed nonzero guid is stored after GameUI_SetInteractGuid, and an equal guid returns without those calls.",
+      "evidence": [{"kind": "assert", "at": "0x004e1fa0", "detail": "Compares the argument with DAT_00bc3f58/DAT_00bc3f5c; zero calls GameUI_EndInteractGuid and FrameScript_SignalEvent, and nonzero calls GameUI_SetInteractGuid with DAT_00bbb648 then stores the guid."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3240",
+      "size": 50,
+      "name": "thunk_ItemTextFrame_SetGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ItemTextFrame_SetGuid with two zero arguments and returns; there is no other callee and no failure branch.",
+      "evidence": [{"kind": "assert", "at": "0x004e3240", "detail": "The body is a single call to ItemTextFrame_SetGuid(0, 0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5c00",
+      "size": 92,
+      "name": "ActionBarFrame_RefreshUsableCache",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks 120 action slots, stores each ActionBarFrame_ActionUsable result and the argument, and calls FrameScript_SignalEvent only when a slot changes; an unchanged bar returns without the signal.",
+      "evidence": [{"kind": "assert", "at": "0x004e5c00", "detail": "The loop runs while uVar3 < 0x78, compares ActionBarFrame_ActionUsable with DAT_00bc6b60 and the argument with DAT_00bc67a0, and signals only if bVar1 was set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7f70",
+      "size": 71,
+      "name": "Party_IsPlayerOrMemberGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the guid matches TheActivePlayerGetter or one of the four stored party guids, and returns 0 for a zero guid or when none of those compares match.",
+      "evidence": [{"kind": "assert", "at": "0x004e7f70", "detail": "A nonzero guid returns 1 on equality with TheActivePlayerGetter or a pair in the 0x20-byte scan at DAT_00bc6f48; otherwise returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ee0d0",
+      "size": 36,
+      "name": "MinimapFrame_DestroyMembers",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs the minimap teardown vtables, clears the minimap singleton when this is that instance, then CSimpleFrame_DestroyMembers destroys the children and returns; there is no failure branch.",
+      "evidence": [{"kind": "assert", "at": "0x004ee0d0", "detail": "Stores PTR_FUN_00807a80 and PTR_FUN_00807a50, zeroes DAT_00bdcbb8 when it equals this, then calls CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004efb00",
+      "size": 8,
+      "name": "thunk_MinimapFrame_DeletingDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls MinimapFrame_DeletingDtor and returns; there is no other callee and no failure branch.",
+      "evidence": [{"kind": "assert", "at": "0x004efb00", "detail": "The body is a single call to MinimapFrame_DeletingDtor."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f5010",
+      "size": 48,
+      "name": "Petition_EndInteractGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the petition guid is nonzero, GameUI_EndInteractGuid runs, both guid halves are cleared, and FrameScript_SignalEvent runs; a zero guid returns without those calls.",
+      "evidence": [{"kind": "assert", "at": "0x004f5010", "detail": "Nonzero DAT_00bdceb0/DAT_00bdceb4 calls GameUI_EndInteractGuid, stores zero in both halves, then FrameScript_SignalEvent."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f6000",
+      "size": 69,
+      "name": "CraftInfo_SelectMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument equals the current craft mode, the mode is cleared and FrameScript_SignalEvent returns; otherwise the mode and a sentinel are stored, CraftInfo_RebuildAlloc16 rebuilds the rows, and FrameScript_SignalEvent runs.",
+      "evidence": [{"kind": "assert", "at": "0x004f6000", "detail": "param_1 == DAT_00bdcfb8 zeroes that dword and signals; the other path zeroes DAT_00bdcfbc, stores 0xffffffff at DAT_0084d0f0, stores param_1, calls CraftInfo_RebuildAlloc16, then signals."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004f84d0",
+      "size": 87,
+      "name": "BankFrame_SetInteractGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A zero bank guid signals, GameUI_EndInteractGuid clears the session, and the stored guid is zeroed; a nonzero guid is stored after GameUI_SetInteractGuid and FrameScript_SignalEvent runs on that path too.",
+      "evidence": [{"kind": "assert", "at": "0x004f84d0", "detail": "A zero argument signals and calls GameUI_EndInteractGuid before clearing DAT_00bdd038/DAT_00bdd03c; otherwise GameUI_SetInteractGuid(DAT_00bdcff4) runs, the guid is stored, and FrameScript_SignalEvent runs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004fc890",
+      "size": 71,
+      "name": "TradeSkill_CancelItemQueries",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the pending flag is set, ItemStats_CancelCallback is called for each listed entry and the flag is cleared; a clear flag returns without calling ItemStats_CancelCallback.",
+      "evidence": [{"kind": "assert", "at": "0x004fc890", "detail": "DAT_00bde048 gates a loop to DAT_00bde04c that calls ItemStats_CancelCallback on each DAT_00bddfc0 entry with FUN_004fc8e0, then stores zero in DAT_00bde048."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004fd790",
+      "size": 30,
+      "name": "TradeSkill_ClearRepeatCast",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the repeat-cast id is nonzero it is cleared and FrameScript_SignalEvent runs; a zero id returns without the signal.",
+      "evidence": [{"kind": "assert", "at": "0x004fd790", "detail": "DAT_00bde05c nonzero is stored as zero and then FrameScript_SignalEvent is called; otherwise the function returns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00500bc0",
+      "size": 12,
+      "name": "thunk_QuestFrame_CloseGiver",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls QuestFrame_CloseGiver and returns; there is no other callee and no failure branch.",
+      "evidence": [{"kind": "assert", "at": "0x00500bc0", "detail": "The body is a single call to QuestFrame_CloseGiver."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00504140",
+      "size": 8,
+      "name": "thunk_TabardModel_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TabardModel_ScalarDeletingDtor and returns; there is no other callee and no failure branch.",
+      "evidence": [{"kind": "assert", "at": "0x00504140", "detail": "The body is a single call to TabardModel_ScalarDeletingDtor."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004e58c0", "why": "listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown"},
+    {"addr": "0x004e58d0", "why": "listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown"},
+    {"addr": "0x004e5bf0", "why": "listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown"},
+    {"addr": "0x004e5c60", "why": "listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown"},
+    {"addr": "0x004ef2f0", "why": "only Stride8_string_insert of an unnamed hash root; no string or store identifies the table"},
+    {"addr": "0x004f93d0", "why": "listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown"},
+    {"addr": "0x00503ba0", "why": "only Stride8_string_insert of an unnamed hash root; no string or store identifies the table"},
+    {"addr": "0x005050a0", "why": "only Stride8_string_insert of an unnamed hash root; no string or store identifies the table"}
+  ]
+}

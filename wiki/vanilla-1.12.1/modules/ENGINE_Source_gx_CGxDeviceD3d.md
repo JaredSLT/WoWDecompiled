@@ -1,0 +1,21 @@
+# ENGINE_Source_gx_CGxDeviceD3d
+
+Generated from `ghidra/symbols.json`. Do not edit.
+
+| Address | Name | Size | Summary |
+|---|---|---:|---|
+| `0x0058ba70` | `CGxDeviceD3d::New` | 36 | Returns the object from CGxDeviceD3d::Construct after SMem3_AllocThenZeroIfFlag8 allocates 0x3c04 bytes at CGxDeviceD3d.cpp line 0x8d, and returns 0 when that allocation fails. |
+| `0x005912f0` | `GxMatrixRecord_InitIdentity` | 107 | Writes four identity 4x4 matrices of 0x3f800000 into the 0x118-byte record, sets the trailing flag to 1, and returns nothing; CGxDevice::Construct applies it to eleven records and then eight more, with no failure path. |
+| `0x005916e0` | `CGxDevice::Construct` | 1456 | Returns the device after installing the base vtable, writing the identity matrix records, clearing four texture slots, constructing two shaders, and calling CGxDevice::InitRenderState for the default render state; the caller supplies the memory, so there is no allocation failure path. |
+| `0x00591cc0` | `GxTexSlot_Clear` | 61 | Stores zero in the first 0x13 dwords and returns nothing; CGxDevice::Construct calls it four times on the embedded texture slots and this function does not clear the last two dwords or take a failure path. |
+| `0x00591f20` | `CGxDevice::CreateStreamBufs` | 61 | Reads pools 0 and 1 with CGxDevice::GetStreamPool and stores two zero-sized buffers from CGxDevice::CreateBuf at device+0x26cc and device+0x26d0, so a failed buffer allocation is stored as 0. |
+| `0x00593bf0` | `CGxDevice::InitRenderState` | 621 | Reserves 0x46 records through CGxAppRenderState::Reserve and CGxStateBom::Reserve when the counts differ, clears both arrays, writes the default state including color 0xffff0080 at the slot from CGxDevice_InitRenderState_SlotStride18, and does not test a null reserve before that clear. |
+| `0x00594710` | `CGxDevice::GetStreamPool` | 17 | Returns the pool pointer at device+0x26c4 plus the index times 4, which CGxDevice::CreateStreamPools fills for Stream_vtx and Stream_idx, and it has no callee and no failure path. |
+| `0x00594730` | `CGxDevice::CreateStreamPools` | 64 | Stores the pool CGxDevice::CreatePool returns for Stream_vtx at device+0x26c4 and the pool it returns for Stream_idx at device+0x26c8, including a null pointer when that allocation fails. |
+| `0x00596170` | `CGxShader_Construct` | 180 | Installs the vtable at 0x00809e98, resets the explicit list to element stride 0x10, stores -1 in the last dword, and returns nothing; CGxDevice::Construct constructs two of these and there is no failure path. |
+| `0x00596b90` | `CGxAppRenderState::Reserve` | 154 | Sets the array capacity to the requested count and tries SMem3_ReallocCopyZeroTail, and when that returns 0 allocates with SMem3_AllocThenZeroIfFlag8, copies the smaller count of 0x18-byte records, and frees the old block even if the new allocation is 0. |
+| `0x00596c30` | `CGxStateBom::Reserve` | 150 | Sets the CGxStateBom array capacity to the requested count and tries SMem3_ReallocCopyZeroTail, and when that returns 0 allocates with SMem3_AllocThenZeroIfFlag8, copies 0x10-byte records, and frees the old block even if the new allocation is 0. |
+| `0x00597340` | `GxTexList_InitSentinel` | 12 | Points the link sentinel at +4 at itself and stores that address with the low bit set at +8, then returns nothing; CGxDevice::Construct then stores link offset 0x4c in this texture-list header, and there is no failure path. |
+| `0x00597350` | `GxQueryList_InitSentinel` | 12 | Points the link sentinel at +4 at itself and stores that address with the low bit set at +8, then returns nothing; CGxDevice::Construct then stores link offset 8 in this query-list header, and there is no failure path. |
+| `0x00598ce0` | `CGxDeviceD3d::Construct` | 241 | Returns the device after CGxDevice::Construct, installing the D3D vtable, clearing the declaration and shader fields, and calling CGxDevice::CreateStreamPools and CGxDevice::CreateStreamBufs; the caller allocated the memory, so there is no failure return. |
+| `0x0059a5fc` | `CGxDeviceD3d::IBufLockBadPointer` | 148 | Logs that the IBufLock pointer is invalid, sets eax to 0x80004005 so the saved-pointer return and the driver-internal AGP assert are both skipped, then returns the pointer from PtrVec_SetCountAlignGrow_Flag10 after GxBuf_MarkValidOrClear. |

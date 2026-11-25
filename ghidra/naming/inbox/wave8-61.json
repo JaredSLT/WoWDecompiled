@@ -1,0 +1,432 @@
+{
+  "batch": "wave8-61",
+  "functions": [
+    {
+      "addr": "0x0060b270",
+      "size": 426,
+      "name": "Unit_C_ApplyNativeDisplayCollision",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 after 0x006174b0 stores the scaled CreatureModelData extents from UNIT_FIELD_NATIVEDISPLAYID, or from the cached rows when +0xc58 has bit 0x100, and also returns 1 for a missing row or for NOCOLLISIONBOX or ZEROSCALEUNIT; argument 0 with 0x005fa6d0 set and a nonzero 0x00617460 returns 0 and skips the write.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NOCOLLISIONBOX|%s",
+          "detail": "A near-zero CreatureModelData extent at +0x38 or +0x3c logs this text with the name at +8 and returns 1."
+        },
+        {
+          "kind": "string",
+          "at": "ZEROSCALEUNIT|%d|%s",
+          "detail": "A near-zero scale, after clamping virtual +0x1c up to the display scale at +0x10, logs this text and returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-move.md",
+          "detail": "0x006174b0 stores half of CreatureModelData +0x38 times the scale at movement +0xb0 and +0x3c times that scale at +0xb4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060b420",
+      "size": 322,
+      "name": "Unit_C_ApplyNpcFlagDelta",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Xors the argument with UNIT_NPC_FLAGS at view +0x234 and, when a cleared bit belongs to the open target guid, calls 0x004e1fa0, 0x00501130, 0x004dc0f0, 0x004d7440, or 0x004f84d0, while any change of bit 1 or bit 3 also calls 0x00607380; it returns nothing, and an unchanged or still-set bit skips that target call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_NPC_FLAGS is index 0x093, and the unit view byte offset of that field is 0x234."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060b420",
+          "detail": "Bit 1 and bit 3 call 0x00607380 on any change, and the guid compares gate 0x004e1fa0, 0x00501130, 0x004dc0f0, 0x004d7440, and 0x004f84d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ba00",
+      "size": 43,
+      "name": "Unit_C_ClearHandModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "If the pointer at +0xd34 plus the slot index times 4 is nonzero, calls 0x006c6970 and then stores 0 in that slot; a null slot returns without the call, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060ba00",
+          "detail": "The only store is 0 at +0xd34 plus the index times 4, and it runs only after 0x006c6970 when that pointer was nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ba30",
+      "size": 256,
+      "name": "Unit_C_RefreshAmmoModel",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Replaces the model at +0xd28 when +0xd2c differs from the new id or the handle is 0, releasing the old one through 0x007103a0 and loading selector 0x18 or 0x19 through 0x00479f40; a zero id only clears the slot, and a bow-like record or a clear +0xd58 bit 0x4000 skips 0x00712f70.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_AMMO_ID is index 0x4C7."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060ba30",
+          "detail": "0x00479f40 receives 0x19 when item byte 3 is 0x19 and 0x18 otherwise, and 0x00712f70 runs only for selector 0x18 with +0xd58 bit 0x4000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060bbc0",
+      "size": 227,
+      "name": "Unit_C_QueueEmotePairs",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets +0xc24 to -1, copies up to four delay and id pairs that 0x0060bcb0 accepts into +0xc20, adds the 0x0042c010 tick to the first delay, and clears +0xd58 bit 0x8000 when an Emotes row has a nonzero +8; a null count returns after the sentinel, and a short list stores 0 in the next slot.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x018b calls 0x0060bbc0, which stores 0xffffffff at this plus 0xc24 before testing the count."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060bbc0",
+          "detail": "Accepted pairs are stored eight bytes apart from +0xc20, and the tick from 0x0042c010 is added to the first delay."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060bcb0",
+      "size": 43,
+      "name": "Emotes_Field10IsZero",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the Emotes id is in range and the row indexed at 0x00c0dddc has 0 at +0x10, and returns 0 for id 0, an out-of-range id, a null row, or a nonzero field; it calls nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060bcb0",
+          "detail": "The only true return is the comparison of the indexed row's dword at +0x10 with 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc.md",
+          "detail": "Emotes.dbc is 7 fields and 28-byte rows, so the dword at +0x10 is the fifth field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060bce0",
+      "size": 323,
+      "name": "Unit_C_PlayDueEmote",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When a queued slot at +0xc24 is due, passes that Emotes row's +8 to 0x005fe2f0 and either schedules the next slot from the 0x00711a20 length plus 500 ms or sets +0xc24 to -1 and sets +0xd58 bit 0x8000; a future tick returns without playing, and a sentinel of -1 returns immediately.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060bce0",
+          "detail": "0x005fe2f0 receives the Emotes dword at +8, and the next delay adds the 0x00711a20 length, the tick, and 500."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c920",
+      "size": 29,
+      "name": "Unit_C_SkillLineFromSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the dword at +4 of the 0x0060c7c0 result, which on the creature-cache path is the SkillLineAbility skill-line field, and returns 0 when that lookup is null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060c920",
+          "detail": "The only success return is the dword at the 0x0060c7c0 pointer plus 4, and a null lookup returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "SkillLineAbility columns begin id, skill line, spell, so the matched row's +4 is the skill line."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c940",
+      "size": 102,
+      "name": "Unit_C_BeginQueuedMissiles",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "While +0xac is set, calls 0x0060f530 once, requires 0x007103d0 for a live node, sets scale 1 through 0x00710cb0, and calls CMissile_BeginFlight with the position; a null list or a failed model check returns without starting that flight.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060c940",
+          "detail": "0x00710cb0 receives 0x3f800000 and CMissile_BeginFlight receives the position before +0xac is reloaded."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c9b0",
+      "size": 229,
+      "name": "Unit_C_LaunchMissilesFromAttach",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Passes the first hit among attachment fourccs 0x4c534324, 0x52534324, and 0x54534324 from 0x007131b0, or else virtual +0x14, into 0x0060c940 and returns; a missing model or a failed 0x007103d0 skips the attachments and still calls 0x0060c940 with that virtual position.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060c9b0",
+          "detail": "0x007130e0 is tried with 0x4c534324, then 0x52534324, then 0x54534324, and each hit calls 0x0060c940 with the 0x007131b0 result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060caa0",
+      "size": 65,
+      "name": "Unit_C_StartVisualColorFade",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the 0x0042c010 tick at +0xcf4, the pointed-to color at +0xcf8, the next two arguments at +0xcfc and +0xd00, and that color xored with 0xffffff at +0xd04, then returns; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "Proc 13 calls 0x0060caa0, which stores the tick at +0xcf4, the color at +0xcf8, and the color xored with 0xffffff at +0xd04."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060caf0",
+      "size": 94,
+      "name": "Unit_C_ArmKitAnimDelay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the index is below 11, stores the byte, index, tick, summed delay, and tag at +0xd08 through +0xd18 and calls 0x00614f80 with that byte and the first delay; an index of 11 or more returns without storing or calling.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "Proc 15 calls 0x0060caf0 with immediate 0x1f4."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060caf0",
+          "detail": "The stores at +0xd08 through +0xd18 and the call to 0x00614f80 are both inside the unsigned compare with 11."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060cb50",
+      "size": 158,
+      "name": "Unit_C_ApplyVisualColor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Takes the color from 0x0060cbf0, or from the object at +0xce0 when that step returns 0, and when the alpha-packed value differs from +0xd04 scales the RGB bytes by the float at 0x008026c8 and passes them to 0x00710cf0; an unchanged color returns without that call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "The same RGB bytes are scaled by the dword at 0x008026c8, bits 0x3b808081, before 0x00710cf0."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060cb50",
+          "detail": "0x00710cf0 runs only when the packed color differs from the dword at +0xd04, which is then updated."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060cbf0",
+      "size": 306,
+      "name": "Unit_C_StepVisualColorFade",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 while now is inside the fade started at +0xcf4, writing the start color or the TheTruncateItCalls blend into the destination, and returns 0 after clearing +0xcf4 once now is past the end; a zero start tick returns 0 without writing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060cbf0",
+          "detail": "Before the end time TheTruncateItCalls scales the color delta, and passing the end stores 0 at +0xcf4 and returns with the low byte clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060cd30",
+      "size": 69,
+      "name": "Unit_C_FinishKitAnimDelay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When +0xd10 is set and now has passed the delay stored with it, passes the float from virtual +0x6c of the saved tag to 0x00614f80 and clears +0xd10; an idle timer or a delay still in the future returns without that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060cd30",
+          "detail": "0x00614f80 receives the virtual +0x6c float and the tag at +0xd18, and +0xd10 is cleared only on that path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060d020",
+      "size": 26,
+      "name": "Unit_C_SetSpellVisualId",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Stores the spell id at +0xc8c, ors 0x400 into +0xd58, and returns; there is no compare and no call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-flags.md",
+          "detail": "0x0060d020 stores its one stack dword at the object plus 0xc8c and ors 0x400 into the dword at plus 0xd58."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060d020",
+          "detail": "The caller 0x006ec220 passes the spell id immediately before it plays the SpellVisualKit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060d150",
+      "size": 46,
+      "name": "Unit_C_ReleaseSpellVisuals",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the visual list at +0xb50 through each node's +0x8c and calls 0x006210e0 when the node's +0x18 equals the spell id; an empty list or a nonmatching id returns without that call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "Proc 1 stores the spell id at the visual plus 0x18, and 0x006210e0 drops that visual."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060d150",
+          "detail": "The walk starts at +0xb50, follows +0x8c, and calls 0x006210e0 only when +0x18 matches the argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060d450",
+      "size": 278,
+      "name": "Unit_C_FillSpellVisual64",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Copies 16 SpellVisual dwords from 0x006ec1e0 into the destination, or zeroes them when that lookup misses and the item visual exists, then fills still-zero fields from the ItemDisplayInfo spell visual at +0x28; both lookups missing returns 0, and a hit returns the destination.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re8-anim.md",
+          "detail": "0x0060d450 copies sixteen dwords and replaces zero fields from the side row, returning 0 only when both sources are missing."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables.md",
+          "detail": "SpellVisual rows are 16 fields and 64 bytes, and ItemDisplayInfo places the spell visual id after the three geosets and the flags, at +0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060de00",
+      "size": 41,
+      "name": "Unit_C_QueueFacingDelta",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Passes the angle returned by 0x007c4b30 to 0x0060de30 and returns; a zero guid in 0x007c4b30 keeps the original angle, and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060de00",
+          "detail": "The only two calls are 0x007c4b30 on the second argument and 0x0060de30 with that float."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060dea0",
+      "size": 201,
+      "name": "Unit_C_ClickMoveOrOpcode171",
+      "module": "WoW\\Source\\UIUtil+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0060e990, then 0x00617930 when UNIT_FIELD_MOUNTDISPLAYID at view +0x1fc is below 1 or movement flags have a low nibble, and otherwise writes opcode 0x171 through 0x00418190 and TheSendFanIn when bits 0x30 are clear and 0x00605650 returns 0; a set 0x30 mask or a nonzero 0x00605650 returns without sending.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_MOUNTDISPLAYID is index 0x085, which is unit view byte offset 0x1fc."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0060dea0",
+          "detail": "0x00418190 is called with 0x171 and TheSendFanIn follows only after 0x00605650 returns 0 and movement bits 0x30 are clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e790",
+      "size": 85,
+      "name": "Unit_C_BeginInput100000Move",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "ORs input flag 0x100000 through Player_C_MoveClickCancelsSpell and, when 0x005144e0 returns nonzero, sets DAT_00c4da48 bit 0 around 0x0060dc60; a failed 0x005144e0 returns without that move call, and the flag update still runs first.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060e790",
+          "detail": "Player_C_MoveClickCancelsSpell receives 0x100000 and 1, and 0x0060dc60 runs only after 0x005144e0 returns nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e7f0",
+      "size": 97,
+      "name": "Unit_C_ClearInput100000Move",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears input flag 0x100000 through Player_C_MoveClickCancelsSpell and, when 0x005144e0 returns nonzero, sets DAT_00c4da48 bit 0 around 0x0060dc90 and then calls 0x00514630; a failed 0x005144e0 returns without those two calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0060e7f0",
+          "detail": "Player_C_MoveClickCancelsSpell receives 0x100000 and 0, and 0x0060dc90 plus 0x00514630 run only after 0x005144e0 returns nonzero."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0060b570",
+      "why": "thunk of unnamed 0x005fd9e0"
+    },
+    {
+      "addr": "0x0060bb80",
+      "why": "thunk of unnamed 0x0060bbc0"
+    }
+  ]
+}

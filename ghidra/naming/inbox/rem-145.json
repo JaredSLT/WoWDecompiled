@@ -1,0 +1,149 @@
+{
+  "batch": "rem-145",
+  "functions": [
+    {
+      "addr": "0x006646e0",
+      "size": 287,
+      "name": "LimbVec_Field140LoopUntilOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reserves three limb slots at field +0x140, seeds two bits, divides through LimbVec_DivideKnuthOrCopy, optionally adds 1, then loops adding 2 and subtracting when LimbVec_CompareFromIndex is positive until LimbVec_TrimIsValueOne succeeds, then restores the slot count and returns void.",
+      "evidence": [{"kind": "store", "at": "0x006646e0", "detail": "Writes field +0x140 plus 3 and later minus 3 around LimbVec_AddU32PropagateCarry(2) and LimbVec_SubWithBorrow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664800",
+      "size": 295,
+      "name": "LimbVec_AddU32PropagateCarry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds a uint onto source limbs from the base index, stores each low sum and the carry into the destination, grows through FUN_004291f0, resizes through FUN_00429340, and sets the destination length; it returns void with no failure status.",
+      "evidence": [{"kind": "store", "at": "0x00664800", "detail": "Stores param_3 + limb with CARRY4 into dest limbs and sets param_1[1] to the new length"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664930",
+      "size": 272,
+      "name": "LimbVec_SwapDivUntilBaseZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Orders two limb vectors with LimbVec_CompareFromIndex, copies counts at +0xc and +0x10, then while LimbVec_TrimToBaseIsZero is false replaces them through LimbVec_DivideKnuthOrCopy and FUN_00667220, restores field +0x140 by two, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00664930", "detail": "Stores field +0x140 plus 2 then minus 2, and copies fields +0xc and +0x10 after each divide"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664a70",
+      "size": 114,
+      "name": "LimbVec_TrimIsValueOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops high zero limbs, shrinking through FUN_004291f0 when the count would pass the stored length, and returns 1 only when the span above field +0x10 is one limb whose dword is 1; otherwise it returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00664a70", "detail": "Writes field +4 down while the last dword is 0, then returns 1 if count-base is 1 and that limb is 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664af0",
+      "size": 773,
+      "name": "LimbVec_TrialRemThenFourRounds",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears its flag when LimbVec_TrimToBaseIsZero is false and the base limb is even, or when LimbVec_DivU64StoreRem leaves remainder 0 on a value that is not one, then runs bounded rounds through FUN_00665160 and returns 0 after releasing four field-+0x140 slots, or returns the flag if those compares stay clear.",
+      "evidence": [{"kind": "store", "at": "0x00664af0", "detail": "Sets local_8 to 0 on an even base limb or a zero remainder, and writes field +0x140 minus 4 before each return"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664e00",
+      "size": 121,
+      "name": "LimbVec_TrimToBaseIsZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Shrinks the limb count while the highest dword is zero, resizing through FUN_00429340 only if the decremented count wraps above capacity, and returns whether the count equals the base at field +4; it returns that equality immediately when they already match.",
+      "evidence": [{"kind": "store", "at": "0x00664e00", "detail": "Writes param_1[1] down to param_1[4] while the last limb is 0 and returns param_1[1] == param_1[4]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665360",
+      "size": 346,
+      "name": "LimbVec_WriteShiftedOneBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros one limb per five bits of the shift, stores 1 shifted by the low five bits at the base plus that index, grows through FUN_004291f0, resizes through FUN_00429340, and sets the length to that index plus one; it returns void with no failure status.",
+      "evidence": [{"kind": "store", "at": "0x00665360", "detail": "Stores 0 for param_2>>5 limbs then 1 << (param_2 & 0x1f) and sets param_1[1]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665820",
+      "size": 197,
+      "name": "LimbVec_WriteU32AtBaseIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows so the base index at field +4 is writable, zeros the gap through FUN_004291f0, stores the uint at that index, resizes through FUN_00429340 when the new length exceeds capacity, and sets the length to the base plus one; it returns void.",
+      "evidence": [{"kind": "store", "at": "0x00665820", "detail": "Stores param_2 at param_1[2] + param_1[4]*4 and sets param_1[1] to param_1[4] + 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665a80",
+      "size": 54,
+      "name": "LimbVec_Mul10AddDecimal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the limb length to the base through FUN_00664370, then for each nonzero byte multiplies by 10 through LimbVec_MulU64Carry and adds that byte minus 0x30 through LimbVec_AddU32PropagateCarry, stopping at a zero byte; it returns void with no reject path.",
+      "evidence": [{"kind": "callee", "at": "0x00665a80", "detail": "FUN_00664370 then LimbVec_MulU64Carry(10, 0) and LimbVec_AddU32PropagateCarry(char - 0x30) until a zero byte"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665ae0",
+      "size": 70,
+      "name": "LimbVec_IngestLen0xffBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "AccumulateLen_Mul_0xff_ClampRemain consumes a 0xff length prefix into a local, FUN_00665910 loads that many bytes into the limb vector, and when the out pointer is non-null it stores the advanced pointer; it returns void and skips that store when the pointer is null.",
+      "evidence": [{"kind": "store", "at": "0x00665ae0", "detail": "*param_2 = local_8 + param_1 after AccumulateLen_Mul_0xff_ClampRemain and FUN_00665910, if param_2 is non-null"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665c10",
+      "size": 373,
+      "name": "LimbVec_SignedDivLoopField140",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reserves five slots at field +0x140, copies two limb headers, and while LimbVec_TrimToBaseIsZero is false divides and negates a sign; if that sign is negative LimbVec_SubWithBorrow adjusts the result, then the slot count drops by five and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x00665c10", "detail": "local_14 starts at 1 and becomes -local_14 each pass; field +0x140 is stored plus 5 and later minus 5"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665db0",
+      "size": 119,
+      "name": "LimbVec_TrimLowBitSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops high zero limbs, shrinking through FUN_004291f0 when the new count is below the stored length, and returns 1 when the limb at field +0x10 has bit 0 set; it returns 0 when the count equals that base or the low bit is clear.",
+      "evidence": [{"kind": "store", "at": "0x00665db0", "detail": "Writes field +4 downward while the last dword is 0, then returns 1 only if the base limb bit 0 is set"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00665e70",
+      "size": 54,
+      "name": "LimbVec_DivideUnderField154",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the scratch depth at field +0x154, LimbVec_DivideKnuthOrCopy divides the two arguments using the limb object at field +0x14, then the depth is decremented and the function returns void with no failure status.",
+      "evidence": [{"kind": "store", "at": "0x00665e70", "detail": "Stores field +0x154 plus 1, calls LimbVec_DivideKnuthOrCopy(param_2, param_3, param_1 + 0x14), then stores minus 1"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x006646c0", "why": "thunk of unnamed 0x006646e0"},
+    {"addr": "0x00665a60", "why": "thunk of unnamed 0x00665a80"},
+    {"addr": "0x00665ac0", "why": "thunk of unnamed 0x00665ae0"},
+    {"addr": "0x00665b90", "why": "thunk of unnamed 0x00665820"},
+    {"addr": "0x00665bb0", "why": "thunk of unnamed 0x00664930"},
+    {"addr": "0x00665bd0", "why": "thunk of unnamed 0x00664800"},
+    {"addr": "0x00665bf0", "why": "thunk of unnamed 0x00665c10"},
+    {"addr": "0x00665da0", "why": "thunk of unnamed 0x00665db0"},
+    {"addr": "0x00665e30", "why": "thunk of unnamed 0x00664a70"},
+    {"addr": "0x00665e40", "why": "thunk of unnamed 0x00664af0"},
+    {"addr": "0x00665e60", "why": "thunk of unnamed 0x00664e00"},
+    {"addr": "0x00665eb0", "why": "thunk of unnamed 0x00664f50"}
+  ]
+}

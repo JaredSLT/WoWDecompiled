@@ -1,0 +1,406 @@
+{
+  "batch": "str-084",
+  "functions": [
+    {
+      "addr": "0x0052ad90",
+      "size": 26,
+      "name": "ItemQuality_ColorCode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the item-quality color code for indexes 0 through 6 from the table whose first entry is the grey code, and returns the white code |cffffffff when the index is greater than 6.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "|cffffffff",
+          "detail": "fallback color when the quality index is above 6; lower indexes index the grey-based color table"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052adb0",
+      "size": 80,
+      "name": "FormatItemLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats %s|Hitem:%d:%d:%d:%d|h[%s]|h%s into the static buffer using the color from ItemQuality_ColorCode, four item ids, the item name, and a closing code that is the empty string when that color is empty, then returns the buffer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s|Hitem:%d:%d:%d:%d|h[%s]|h%s",
+          "detail": "FUN_0064a7f0 prints this hyperlink into the 0x400 static buffer"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052fa50",
+      "size": 375,
+      "name": "FormatDurationMilliseconds",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes a localized duration from a millisecond count into the caller buffer, choosing DAYS, HOURS, MIN, or SEC and rounding up when the last flag is set; a null buffer or key returns immediately, and FUN_00703bf0 supplies the format that FUN_0064a7f0 prints.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s_DAYS",
+          "detail": "also selects %s_HOURS, %s_MIN, and %s_SEC from 86400000, 3600000, and 60000 millisecond thresholds"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052fbd0",
+      "size": 350,
+      "name": "FormatDurationFloatSeconds",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes a localized duration from a floating-point second count into the caller buffer, choosing DAYS, HOURS, MIN, or SEC after comparing the cached day, hour, and minute thresholds; a null buffer or key returns immediately, and FUN_00703bf0 supplies the format that FUN_0064a7f0 prints.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s_SEC",
+          "detail": "float path also selects %s_MIN, %s_HOURS, and %s_DAYS"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005305b0",
+      "size": 113,
+      "name": "GameTooltip_AppendToLastLine",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the tooltip line count at +0x31c is nonzero, concatenates the current left font-string text with the new text through %s%s, passes that to CSimpleFontString_SetText, and calls FUN_00530640 to relayout; a zero count returns without changing text.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s%s",
+          "detail": "FUN_0064a7f0 joins the existing font string and the appended text before CSimpleFontString_SetText"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00530c40",
+      "size": 527,
+      "name": "GameTooltip_AddFontStrings",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the GameTooltip this and two font-string arguments, then passes both strings to FUN_00529940 and returns 0; a missing or wrong-type argument is reported through FUN_006f4940 with the AddFontStrings usage or type error and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: %s:AddFontStrings(leftstring, rightstring)",
+          "detail": "also reports Couldn't find this and Wrong object type for the font string"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00530f10",
+      "size": 195,
+      "name": "GameTooltip_SetExtraWidth",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "After the GameTooltip this check, reads one script number, scales it, and stores it at this+0x3bc where layout adds it into the tooltip width, then returns 0; a bad this is reported through FUN_006f4940 and the store still runs.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_00530630 writes the scaled number at +0x3bc after the member this check"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00530fe0",
+      "size": 236,
+      "name": "GameTooltip_IsOwned",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Compares the owner frame stored at this+0x314 with the script frame argument and pushes true or nil, returning 1; a bad this is reported through FUN_006f4940 and the comparison uses a null tooltip.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "pushes 1.0 through FUN_006f3810 when the owner pointer matches, otherwise FUN_006f37f0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005310d0",
+      "size": 781,
+      "name": "GameTooltip_SetOwner",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the owner frame, maps ANCHOR_LEFT through ANCHOR_PRESERVE to an anchor code, scales optional x and y, and calls FUN_0052ffe0, returning 0; a missing owner is reported through FUN_006f4940 with the SetOwner this error and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s:SetOwner(): Couldn't find 'this' in owner object",
+          "detail": "also matches ANCHOR_LEFT, ANCHOR_RIGHT, ANCHOR_CURSOR, ANCHOR_NONE, and ANCHOR_PRESERVE"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005313e0",
+      "size": 336,
+      "name": "GameTooltip_GetAnchorType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Pushes the ANCHOR_LEFT through ANCHOR_PRESERVE string for the anchor code stored at this+0x318 and returns 1, using the default string for any other code; a bad this is reported through FUN_006f4940 and the switch still runs.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ANCHOR_CURSOR",
+          "detail": "switch on the stored anchor also references ANCHOR_LEFT, ANCHOR_RIGHT, ANCHOR_NONE, and ANCHOR_PRESERVE"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00531560",
+      "size": 197,
+      "name": "GameTooltip_ClearLines",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears the tooltip lines by calling FUN_00530050, which zeroes the line count and the line font strings, and returns 0; a bad this is reported through FUN_006f4940 and the clear still runs.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "every path calls FUN_00530050, which writes 0 to the line count at +0x31c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00531630",
+      "size": 520,
+      "name": "GameTooltip_AddLine",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads an optional text argument and red, green, blue, and alpha, clamps the color channels, and adds one line through FUN_005303b0, returning 0; a bad this is reported through FUN_006f4940 before the add.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_005303b0 receives the text, one color, and the wrap flag from FUN_006f1c10"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00531840",
+      "size": 847,
+      "name": "GameTooltip_AddDoubleLine",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads left and right text plus two red, green, and blue colors, clamps each channel, and adds the pair through FUN_00530270, returning 0; a bad this is reported through FUN_006f4940 before the add.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_00530270 receives both strings and both colors, unlike the single-line FUN_005303b0 path"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00531f00",
+      "size": 197,
+      "name": "GameTooltip_FadeOut",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_00530ae0, which hides immediately when the anchor code is ANCHOR_CURSOR and otherwise starts the fade timer, then returns 0; a bad this is reported through FUN_006f4940 and the fade call still runs.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_00530ae0 sets the fade flag at +0x3b4 or hides when the anchor at +0x318 is 6"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00532c50",
+      "size": 182,
+      "name": "GameTooltip_SetTrackingSpell",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the current tracking spell id is nonzero, fills the tooltip through FUN_0052f880, sets the shown flag, and calls the show method, then returns 0; a zero id skips the fill, and a bad this is reported through FUN_006f4940 first.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_0052f880 is called with the tracking spell id and no script arguments are read"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00532d10",
+      "size": 463,
+      "name": "GameTooltip_SetSpell",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a spellbook slot and book type, selects the pet or player book, and calls Tooltip_SetSpell, pushing true and returning 1 when the spell is shown or nil and 1 when the slot is empty; an out-of-range slot reports Invalid spell slot in SetSpell through FUN_006f4940 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid spell slot in SetSpell",
+          "detail": "slot must be below 0x400 before Tooltip_SetSpell"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00533470",
+      "size": 408,
+      "name": "GameTooltip_SetLootItem",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads one loot slot, copies the loot item fields onto the tooltip, and calls Tooltip_SetItem, returning 0; a missing number or a non-positive item id reports Invalid loot slot in SetInventoryItem through FUN_006f4940 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid loot slot in SetInventoryItem",
+          "detail": "one numeric slot is passed to the loot readers before Tooltip_SetItem"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005338b0",
+      "size": 515,
+      "name": "GameTooltip_SetTrainerService",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a trainer service index and calls Tooltip_SetItem for an item service or Tooltip_SetSpell for a spell service, returning 0; a missing or unknown service reports Invalid trainer service in SetTrainerService(index) through FUN_006f4940 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid trainer service in SetTrainerService(index)",
+          "detail": "FUN_004d89b0 resolves the service before Tooltip_SetSpell or Tooltip_SetItem"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00533cd0",
+      "size": 437,
+      "name": "GameTooltip_SetCraftItem",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a craft index and a reagent index, finds the matching reagent among eight slots, and calls Tooltip_SetItem, returning 0; a missing index or reagent reports Invalid craft item in SetCraftItem(index, reagent) through FUN_006f4940 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid craft item in SetCraftItem(index, reagent)",
+          "detail": "the reagent walk stops at eight slots before Tooltip_SetItem"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00533e90",
+      "size": 483,
+      "name": "GameTooltip_SetCraftSpell",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a craft index and calls Tooltip_SetSpell for a spell row or Tooltip_SetItem for an item row, returning 0; an out-of-range index reports Invalid craft in SetCraftSpell(index) through FUN_006f4940 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid craft in SetCraftSpell(index)",
+          "detail": "spell rows use Tooltip_SetSpell and item rows use Tooltip_SetItem"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00534410",
+      "size": 514,
+      "name": "GameTooltip_SetTradeTargetItem",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a trade slot from 0 through 6, copies that target-trade item onto the tooltip, uses FUN_005d3fa0 for slot 6, and calls Tooltip_SetItem, returning 0; a missing or out-of-range slot reports Invalid trade slot in SetTradeTargetItem through FUN_006f4940 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid trade slot in SetTradeTargetItem",
+          "detail": "slot must be below 7 and the item id must be positive before Tooltip_SetItem"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005349b0",
+      "size": 265,
+      "name": "GameTooltip_SetUnit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a unit token, resolves it with ScriptEvents_ResolveUnitToken, and calls Tooltip_SetUnit, pushing true and returning 1 when that fill succeeds or nil and 1 when the unit is missing; a missing argument reports Usage: SetUnit(\"unit\") through FUN_006f4940 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: SetUnit(\"unit\")",
+          "detail": "FUN_00515970 resolves the token and Tooltip_SetUnit fills the tooltip"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00535ad0",
+      "size": 209,
+      "name": "GameTooltip_NumLines",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Pushes the tooltip line count stored at this+0x31c and returns 1; a bad this is reported through FUN_006f4940 and the push then uses a null object.",
+      "evidence": [
+        {
+          "kind": "behavior",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_006f3810 pushes the unsigned count at field 199, the same +0x31c line count cleared by the line reset"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00535bb0",
+      "size": 168,
+      "name": "GameTooltip_SetQuestDetailRewardSpell",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the quest-detail reward spell id is nonzero, calls Tooltip_SetSpell with that id and no book or slot arguments, then returns 0; a zero id skips the fill, and a bad this is reported through FUN_006f4940 first.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "Tooltip_SetSpell is called with the quest-detail reward spell id and six zero arguments"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00536910",
+      "size": 23,
+      "name": "CSimpleFontString_FreeOwned",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the pointer at +8 is nonzero, releases that storage as CSimpleFontString through FUN_00646430 with a count of -2 and returns; a null pointer returns without a call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCSimpleFontString@@",
+          "detail": "FUN_00646430 receives the owned pointer, this type name, and 0xfffffffe"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

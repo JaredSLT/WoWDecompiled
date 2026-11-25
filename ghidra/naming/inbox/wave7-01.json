@@ -1,0 +1,570 @@
+{
+  "batch": "wave7-01",
+  "functions": [
+    {
+      "addr": "0x0046a6f0",
+      "size": 115,
+      "name": "CGlueMgr_InitFfxGlowDeath",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "On the first call it sets the once flag, runs 0x006ccfc0, stores an ffxGlow object from a 0x28-byte allocation or 0 if that allocation fails, then stores an ffxDeath object from a 0x18-byte allocation or 0 if that allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Glue\\CGlueMgr.cpp",
+          "detail": "Both allocations are asserted in CGlueMgr.cpp at lines 0x128 and 0x129."
+        },
+        {
+          "kind": "call",
+          "at": "0x0046a6f0",
+          "detail": "DAT_00b414ec gates the body; success stores ffxGlow at DAT_00b414c4 and ffxDeath at DAT_00b41468, and a null 0x006462e0 result stores 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046fa00",
+      "size": 40,
+      "name": "CSimpleModelFFX_New",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Allocates 0x3dc bytes and returns the object constructed by 0x0046fa30 when that allocation succeeds, or 0 when it fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Glue\\CSimpleModelFFX.cpp",
+          "detail": "The 0x3dc-byte allocation is asserted in CSimpleModelFFX.cpp at line 0x17."
+        },
+        {
+          "kind": "call",
+          "at": "0x0046fa00",
+          "detail": "A nonzero 0x006462e0 result is passed to 0x0046fa30 and returned; a zero result returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00537910",
+      "size": 138,
+      "name": "NetClient_ReplaceWorldSocket",
+      "module": "WoW\\Source\\Net\\NetClient",
+      "confidence": "certain",
+      "summary": "If +0x70 is 6, stores 7 and returns after 0x005b5370, which sets link state 7 only when +4 is nonnegative and +0x10 is 5, else signals 0x005b71e0, clears the queue in 0x00538700, drops the socket in 0x005b5200, stores a 0x130-byte socket from 0x005b4f10 at +0x1a58 or 0 on allocation failure, and sets +0x70 to 2.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Net\\NetClient\\NetClient.cpp",
+          "detail": "The replacement socket allocation is asserted in NetClient.cpp at line 0x114."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "Tag 0x13 stores 6 at connection +0x70, and tags 0x14 and 0x15 store 2, which is the value this function writes on the replace path."
+        },
+        {
+          "kind": "call",
+          "at": "0x00537910",
+          "detail": "The state-6 arm only stores 7 and calls 0x005b5370; every other state replaces the object at +0x1a58 and stores 2 even when the 0x130-byte allocation returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab4b0",
+      "size": 226,
+      "name": "ClientServices_BeginLogon",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient+WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "If the active flag is set and a login exists, destroys and deletes it, then allocates 0x1f8 bytes and constructs a login through 0x005b32b0 when the global is null, leaving it null if that allocation fails, stores the account and password through 0x005b30b0, and starts the connect through 0x005b2fb0 with the host from 0x005ab680.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowSvcs\\WowSvcsClient\\ClientServices.cpp",
+          "detail": "The login allocation is asserted in ClientServices.cpp at line 0x338, and the callback object uses WowSvcsClientServices.h."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "An existing login is passed to 0x005b3250 and then freed with the delete string before the flag is cleared."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ab4b0",
+          "detail": "0x005b30b0 receives the two arguments, 0x005ab680 supplies the host, and 0x005b2fb0 starts the connect."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aca80",
+      "size": 47,
+      "name": "FriendList_FreeNameStrings",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Walks all 0x32 friend slots from the name pointer at +0x624 down to +4 and frees each nonzero name through 0x00646430, without clearing those pointers.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowSvcs\\WowSvcsClient\\FriendList.h",
+          "detail": "Each free is asserted in FriendList.h at line 0xc."
+        },
+        {
+          "kind": "call",
+          "at": "0x005aca80",
+          "detail": "The loop count is 0x32 and the stride is 0x20, so the last pointer freed is the name at object +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005adc50",
+      "size": 214,
+      "name": "FriendList_Init",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "evidenced",
+      "summary": "If the friend global is already set it returns, and otherwise it stores the object from 0x005aca10 or null when that allocation fails, calls 0x005ab650 six times, registers whois and the account-lookup help through 0x0063f9e0, and zeroes seven index pairs.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "whois",
+          "detail": "The function references the whois command while registering through 0x0063f9e0."
+        },
+        {
+          "kind": "string",
+          "at": "Ask the server to do an account/real name lookup on a character name",
+          "detail": "That sentence is the help text passed to 0x0063f9e0."
+        },
+        {
+          "kind": "call",
+          "at": "0x005adc50",
+          "detail": "A failed 0x006462e0 leaves DAT_00c28168 null, but the six 0x005ab650 calls, the registration, and the seven-pair clear still run."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ae350",
+      "size": 319,
+      "name": "FriendList_ReadListPacket",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Frees all 0x32 names, then reads a count and up to 0x32 records of an 8-byte guid and a status byte, storing zeroes for a zero status or three further dwords otherwise, copies a name when 0x0055f080 returns nonzero and otherwise increments +0x640, and calls 0x005ae850 only when +0x640 is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowSvcs\\WowSvcsClient\\FriendList.cpp",
+          "detail": "Name frees use FriendList.cpp line 0x38c, and a copied name uses line 0x3a8."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "Opcode 0x0067 reaches this function, a zero lookup increments +0x640, and +0x640 of 0 is what calls 0x005ae850."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ae350",
+          "detail": "The count byte stops the loop at 0, and an index at or above 0x32 is not stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aea00",
+      "size": 94,
+      "name": "FriendList_ClearSlotByGuid",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Searches the 0x32 slots for the guid pair at +8 and +0xc and, on a hit, zeroes that guid and frees the name at +4, while no match returns without a free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowSvcs\\WowSvcsClient\\FriendList.cpp",
+          "detail": "The name free is asserted in FriendList.cpp at line 0x477."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "Friend-update case 5 calls this function with the two guid halves."
+        },
+        {
+          "kind": "call",
+          "at": "0x005aea00",
+          "detail": "The search stops after index 0x31, and a hit clears +8 and +0xc before freeing +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aeac0",
+      "size": 105,
+      "name": "FriendList_SetNameByGuid",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Searches the 0x32 slots for the guid pair and, on a hit, frees the previous name and stores the copy from 0x0064a620, which is null when that copy fails, while no match returns without a change.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowSvcs\\WowSvcsClient\\FriendList.cpp",
+          "detail": "The old name is freed at FriendList.cpp line 0x495 and the new copy is allocated at line 0x496."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "A nonzero name lookup for immediate 0x105 calls this function with the two guid halves and that name."
+        },
+        {
+          "kind": "call",
+          "at": "0x005aeac0",
+          "detail": "The free runs before 0x0064a620, so a failed copy leaves a null name on a slot that matched."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b1170",
+      "size": 371,
+      "name": "ChecksumExecutables_WriteFileDigest",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Copies 20 bytes to the caller buffer and returns, including a file slot only when 0x0042a460 opens it, 0x0042a670 returns a nonzero size, the buffer allocation succeeds, and 0x0042a520 reads that same length, so a miss adds nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowSvcs\\WowSvcsClient\\ChecksumExecutables.cpp",
+          "detail": "The read buffer is allocated and freed in ChecksumExecutables.cpp at lines 0x47 and 0x4e."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "The stored result is 20 bytes, and a module file contributes only when its read length equals its size."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b1170",
+          "detail": "Five slots are visited, a short read is not passed to 0x005d1a80, and the final 20 bytes are copied to the caller pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b20e0",
+      "size": 280,
+      "name": "Login_BeginAuth",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Builds a logon block with platform 0x783836, os 0x57696e, version bytes 1, 0xc and 1, and build 0x16f3, then calls 0x005bb6d0 with the account and the block at +0x54 when +0xc is set, and otherwise notifies LOGIN_STATE_AUTHENTICATING and LOGIN_OK and calls 0x005bb540 only when a password is present, wiping that password afterward, while a missing password returns without a send.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOGIN_STATE_AUTHENTICATING",
+          "detail": "The password arm passes this state string to the listener at +0x1f0 before 0x005bb540."
+        },
+        {
+          "kind": "string",
+          "at": "LOGIN_OK",
+          "detail": "The same listener call pairs LOGIN_OK with the authenticating state."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b20e0",
+          "detail": "A set byte at +0xc returns after 0x005bb6d0, and the password arm wipes and frees +0x50 after 0x005bb540."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b30b0",
+      "size": 105,
+      "name": "Login_SetAccountPassword",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Copies the account into +0xd with a 0x40 cap, wipes and frees any password already at +0x50, and stores a new copy from 0x0064a620, leaving a null there when that copy fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\Login.cpp",
+          "detail": "The old password is freed at Login.cpp line 0x1cc and the new copy is allocated at line 0x1ce."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b30b0",
+          "detail": "0x0064a5a0 writes the account at +0xd, and the previous +0x50 buffer is zeroed before 0x00646430."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3250",
+      "size": 94,
+      "name": "Login_Destroy",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Wipes and frees the password at +0x50 when it is set, clears the callback at +0x1f0, and virtual-deletes the connection at +0x1ec when that pointer is set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\Login.cpp",
+          "detail": "The password free is asserted in Login.cpp at line 0x1fb."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b3250",
+          "detail": "The password bytes are zeroed through the length from 0x0064a6f0 before the free, and a null connection skips the virtual delete."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b32b0",
+      "size": 109,
+      "name": "Login_Construct",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Clears the flag bytes, sets +8 to -1 and the callback to the argument, installs the vtable, and returns the object after storing a 0x224-byte connection from 0x005bc410 at +0x1ec, or 0 when that allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\Login.cpp",
+          "detail": "The connection allocation is asserted in Login.cpp at line 0x20a."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b32b0",
+          "detail": "A zero return from 0x006462e0 stores 0 at +0x1ec and still returns the login object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b84e0",
+      "size": 198,
+      "name": "Grunt_InsertRandomRequest",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Draws a nonzero value from 0x0065ad30 masked with 0x3fff, allocates an 0x18-byte node through 0x005b8450 or uses the fallback slot when that allocation fails, links the node into the list at +0x28, and returns the masked value.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\Grunt.cpp",
+          "detail": "The node allocation is asserted in Grunt.cpp at line 0xd0."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b84e0",
+          "detail": "The mask loop rejects 0, a null node is linked at +0x28 instead of the constructed node, and the return is the masked id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8980",
+      "size": 292,
+      "name": "Grunt_ConstructServerLink",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Initializes the server link, seeds the RNG, loads login.lst through 0x005be300, logs the server type, stores the copied name or null if 0x0064a620 fails, starts the worker through 0x005b8310 only when 0x00659990 returns nonzero, and returns the object.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "login.lst",
+          "detail": "0x005be300 is called with login.lst as the address-list filename."
+        },
+        {
+          "kind": "string",
+          "at": "Grunt Server link with server type %d created",
+          "detail": "The log prints the server-type argument after the vtables are installed."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b8980",
+          "detail": "0x005b8310 is the worker start, and the constructor still returns the object when that start does not run."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8af0",
+      "size": 324,
+      "name": "Grunt_DestroyServerLink",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Stops the worker through 0x005b8210, drops the socket through 0x005b9d90, frees the name, destroys the address list through 0x005be5c0, closes a handle that is not -1, and unlinks the remaining nodes.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\Grunt.cpp",
+          "detail": "The name free is asserted in Grunt.cpp at line 0x19d."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b8af0",
+          "detail": "0x005b9d90 clears the socket at +0xd0, 0x005be5c0 destroys the embedded address list, and the handle at +0xc4 is closed only when it is not -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9e70",
+      "size": 307,
+      "name": "Grunt_ConnectNextAddress",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Returns while +0x90 is set or 3000 ms have not elapsed, and otherwise reloads via 0x005be6a0, logs the miss when 0x005be7d0 returns null, and on a node stores the socket from 0x005b4f10 or 0 if allocation fails, logs the connect, calls 0x005b6e20 with port 0x1e61 when the node port is 0, and advances the index.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Unable to locate a Grunt server!",
+          "detail": "This log runs when 0x005be7d0 returns no address, and the index at +0x10c still advances."
+        },
+        {
+          "kind": "string",
+          "at": "Establishing connection to Grunt server at %s",
+          "detail": "This log runs after the socket is stored and before 0x005b6e20, using the text from 0x005b90a0."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b9e70",
+          "detail": "A zero node port becomes 0x1e61, the timeout passed to 0x005b6e20 is 5000, and a failed 0x130-byte allocation stores 0 and still calls the connect."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bc250",
+      "size": 90,
+      "name": "Grunt_ConnectHostPort",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Stores a new 0x130-byte socket from 0x005b4f10 at +0x194, or 0 when that allocation fails, sets the flag through 0x005b72f0, and calls 0x005b6e20 with the caller host, port, and 5000.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\Grunt.cpp",
+          "detail": "The socket allocation is asserted in Grunt.cpp at line 0x78a."
+        },
+        {
+          "kind": "call",
+          "at": "0x005bc250",
+          "detail": "0x005b72f0 is called with 1, and 0x005b6e20 receives the two caller arguments plus 5000 even if the socket pointer stored at +0x194 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be260",
+      "size": 59,
+      "name": "AddressListNode_Construct",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Zeroes the link fields, stores the address and port, copies the name through 0x0064a620, and returns the node, leaving a null name when that copy fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\AddressList.cpp",
+          "detail": "The name copy is asserted in AddressList.cpp at line 0x18."
+        },
+        {
+          "kind": "call",
+          "at": "0x005be260",
+          "detail": "The address is stored at +8, the port at +0xc, and the name pointer at +0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be2a0",
+      "size": 84,
+      "name": "AddressListNode_FreeAndUnlink",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Frees the name at +0x10 when it is set and unlinks the node when its next pointer is set, and it does not free the node itself.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\AddressList.cpp",
+          "detail": "The name free is asserted in AddressList.cpp at line 0x1d."
+        },
+        {
+          "kind": "call",
+          "at": "0x005be2a0",
+          "detail": "A null name skips 0x00646430, and a null next pointer skips the unlink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be300",
+      "size": 92,
+      "name": "AddressList_Construct",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Initializes an empty node list, copies the filename, stores the limit, flag, and port, loads the nodes through 0x005be360, and returns the list.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\WowServices\\AddressList.cpp",
+          "detail": "The filename copy is asserted in AddressList.cpp at line 0x23."
+        },
+        {
+          "kind": "call",
+          "at": "0x005be300",
+          "detail": "0x005be360 runs after the filename, limit, flag byte, and port are stored, and the list head starts empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be360",
+      "size": 600,
+      "name": "AddressList_LoadFile",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Clears existing nodes and returns empty when 0x0073f333 fails, skips lines when bit 0x10 is set, appends a host from 0x0043f550 and a port from 0x0064ade0 for each other line, uses No Name when the name is empty, and still appends a No Name local-address node when no line matched and +0x18 is set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "No Name",
+          "detail": "An empty name token is replaced with No Name, and the fallback node uses that same string."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUAddressListNode@@",
+          "detail": "Removed nodes are freed with the AddressListNode RTTI string before the file is read."
+        },
+        {
+          "kind": "call",
+          "at": "0x005be360",
+          "detail": "A zero open returns immediately, a node whose address equals the local address suppresses the fallback, and 0x0073f285 closes the file."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be5c0",
+      "size": 214,
+      "name": "AddressList_Destroy",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Unlinks and frees every AddressListNode, frees the filename and the node-pointer array, and clears the list head.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUAddressListNode@@",
+          "detail": "Each linked node is freed with the AddressListNode RTTI string after 0x005be2a0."
+        },
+        {
+          "kind": "string",
+          "at": ".PAUAddressListNode@@",
+          "detail": "The pointer array at +0x24 is freed with the AddressListNode pointer RTTI string."
+        },
+        {
+          "kind": "call",
+          "at": "0x005be5c0",
+          "detail": "The filename at +0x10 is freed at AddressList.cpp line 0x6b, and a null name or null array skips that free."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,438 @@
+{
+  "batch": "str-032",
+  "functions": [
+    {
+      "addr": "0x005bc830",
+      "size": 98,
+      "name": "CDataStore_scalar_dtor_delete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the scalar deleting destructor of a CDataStore and returns this; when field +0xc is not -1 it closes through the derived vtable then the CDataStore vtable, and flag bit 0 passes this to FUN_00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete filename to FUN_00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "Packet callees CDataStore_FreeNonInline and CDataStore_FreeBuffer match the two closers used when +0xc is not -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bda30",
+      "size": 166,
+      "name": "NetThreads_StopAndJoin",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stops the main network thread and each worker and returns; it sets the stop byte, calls TheOneByteWake, and FUN_0063cd50 reports a thread that fails FUN_006599c0 within 10000 or 5000 ms.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Main network thread did not send stop event normally",
+          "detail": "Logged when the first 10000 ms wait returns nonzero."
+        },
+        {
+          "kind": "string",
+          "at": "Main network thread did not exit normally",
+          "detail": "Logged when the following 5000 ms wait returns nonzero."
+        },
+        {
+          "kind": "string",
+          "at": "Network thread %d did not exit normally",
+          "detail": "Logged per worker at stride 0x30 when its 10000 ms wait fails."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be000",
+      "size": 61,
+      "name": "WowConnection_CloseAndDeleteIfField0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Closes and deletes a WowConnection when its first field is zero and returns; FUN_006579b0 and FUN_006579c0 bracket the check, and WowConnection_Close runs only on that zero path before FUN_00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The zero-field path passes the object and the delete filename to FUN_00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "WowConnection_Close runs only when the first field is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bf300",
+      "size": 224,
+      "name": "CGxuLight_FreeGlobalLists",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the global light lists and returns; each live CLightList, CGxuLight, and CGxuLightLink node is unlinked and passed to FUN_00646430 with that type string, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCLightList@@",
+          "detail": "Each popped global CLightList node is freed with this type string."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUCGxuLight@@",
+          "detail": "Each popped global CGxuLight node is freed with this type string."
+        },
+        {
+          "kind": "string",
+          "at": ".?AVCGxuLightLink@@",
+          "detail": "Each popped global CGxuLightLink node is freed with this type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c0020",
+      "size": 263,
+      "name": "CLightList_Alloc24AndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x24 CLightList node, links it into the caller's list, and returns the node; a failed FUN_006462e0 returns 0 after linking a null node, and a recycled node is unlinked first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCLightList@@",
+          "detail": "FUN_006462e0 allocates 0x24 bytes with the CLightList type string when the list head is empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c0130",
+      "size": 163,
+      "name": "CLightList_ClearOwnerLists",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears an owner's light lists and returns; it unlinks the primary chain, visits each bucket through the vtable, and frees every CLightList node with FUN_00646430, with no separate failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCLightList@@",
+          "detail": "Each node taken from the +0x30 chain is freed with the CLightList type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c01e0",
+      "size": 89,
+      "name": "CLightList_dtor_free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys a CLightList and frees it; it unlinks every node at +0x20, calls the two list cleanups, then always passes this to FUN_00646430 with the CLightList type string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCLightList@@",
+          "detail": "FUN_00646430 always receives this and the CLightList type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c0240",
+      "size": 204,
+      "name": "CLightList_AllocExtraAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a CLightList of size argument plus 0x24, links it, and returns the node; FUN_006462e0 uses the CLightList type string, a null allocation still links a null node, and a busy slot is unlinked first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCLightList@@",
+          "detail": "FUN_006462e0 allocates param_2+0x24 with the CLightList type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c0310",
+      "size": 189,
+      "name": "TSExplicitList_CLightList_Reset",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resets a CLightList explicit list and returns; it clears the chains, calls FUN_005c0bc0 once per bucket, frees the bucket array with the TSExplicitList type string, and zeroes the count fields.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UCLightList@@$0?CCCCCCCD@@@",
+          "detail": "The bucket array at +0x1c is freed with the CLightList TSExplicitList type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c04b0",
+      "size": 225,
+      "name": "CLightListOwner_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the scalar deleting destructor of a CLightList owner and returns this; it frees owned CLightList nodes, then the base list via FUN_005c08b0 and FUN_005c0cc0, and flag bit 0 passes this to FUN_00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCLightList@@",
+          "detail": "Owned nodes are freed with the CLightList type string before the base destructor."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete filename to FUN_00646430."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c06b0",
+      "size": 190,
+      "name": "CLightListBase_scalar_dtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the scalar deleting destructor of the CLightList list base and returns this; it unlinks the head and each bucket, calls FUN_005c0cc0, and flag bit 0 passes this to FUN_00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete filename to FUN_00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "FUN_005c0cc0 frees the CLightList TSExplicitList buckets after the chains are unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c0cc0",
+      "size": 135,
+      "name": "TSExplicitList_CLightList_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every bucket of a CLightList explicit list and returns; each chain is unlinked through FUN_005c0e50 and FUN_005c07d0, then the bucket array is passed to FUN_00646430 with the TSExplicitList type string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UCLightList@@$0?CCCCCCCD@@@",
+          "detail": "The array at +8 is freed with the CLightList TSExplicitList type string when it is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c19e0",
+      "size": 46,
+      "name": "CGxString_ShutdownGlobals",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Shuts down the global text objects and returns; live CGxString nodes are destroyed by CGxString_destroy and freed with the CGxString type string, then the font and string-batch globals and DAT_00c2b9a8 are cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCGxString@@",
+          "detail": "Each popped CGxString node is freed with this type string after CGxString_destroy."
+        },
+        {
+          "kind": "call",
+          "at": ".?AUCGxString@@",
+          "detail": "CGxString_destroy runs on both CGxString global chains before the pointer is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1ae0",
+      "size": 254,
+      "name": "CGxFont_Create",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Creates a CGxFont and returns the setup result; an empty name or a height outside range calls FUN_0064e850(0x57) and returns 0, and a failed FUN_005ca1d0 frees the new node with the CGxFont type string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCGxFont@@",
+          "detail": "FUN_006462e0 allocates 0x250 bytes with the CGxFont type string, and the failure path frees that node with the same string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1c00",
+      "size": 41,
+      "name": "CGxFont_Release",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases a CGxFont pointer and returns; a null pointer only stores zero, and a non-null pointer is passed to FUN_005caa20 then FUN_00646430 with the CGxFont type string before the slot is cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCGxFont@@",
+          "detail": "A non-null font is freed with the CGxFont type string after FUN_005caa20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1d60",
+      "size": 243,
+      "name": "CGxStringBatch_PopOrAlloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reuses or allocates the global CGxStringBatch and returns; an empty global list allocates 0x34 bytes with the CGxStringBatch type string, and the two character arguments set or clear flag bits 0 and 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCGxStringBatch@@",
+          "detail": "FUN_006462e0 allocates 0x34 bytes with the CGxStringBatch type string when the global list is empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3510",
+      "size": 34,
+      "name": "BATCHEDRENDERFONTDESC_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys a BATCHEDRENDERFONTDESC and frees it; FUN_005c91b0 runs first, then FUN_00646430 receives the object and the BATCHEDRENDERFONTDESC type string, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUBATCHEDRENDERFONTDESC@@",
+          "detail": "FUN_00646430 is called with this type string after FUN_005c91b0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3540",
+      "size": 207,
+      "name": "BATCHEDRENDERFONTDESC_AllocAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a BATCHEDRENDERFONTDESC of size argument plus 0x28, links it, and returns the node; FUN_006462e0 uses that type string, a null allocation still links null, and a busy slot is unlinked first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUBATCHEDRENDERFONTDESC@@",
+          "detail": "FUN_006462e0 allocates param_2+0x28 with the BATCHEDRENDERFONTDESC type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c37b0",
+      "size": 189,
+      "name": "TSExplicitList_BATCHEDRENDERFONTDESC_Reset",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resets a BATCHEDRENDERFONTDESC explicit list and returns; it clears the chains, calls FUN_005c3a70 once per bucket, frees the bucket array with the TSExplicitList type string, and zeroes the count fields.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UBATCHEDRENDERFONTDESC@@$0?CCCCCCCD@@@",
+          "detail": "The bucket array at +0x1c is freed with the BATCHEDRENDERFONTDESC TSExplicitList type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3870",
+      "size": 190,
+      "name": "BATCHEDRENDERFONTDESC_List_scalar_dtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the scalar deleting destructor of a batched-font-desc list and returns this; it unlinks the head and each bucket, calls FUN_005c3b70, and flag bit 0 passes this to FUN_00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete filename to FUN_00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "FUN_005c3b70 frees the BATCHEDRENDERFONTDESC TSExplicitList buckets after the chains are unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3b70",
+      "size": 135,
+      "name": "TSExplicitList_BATCHEDRENDERFONTDESC_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every bucket of a BATCHEDRENDERFONTDESC explicit list and returns; each chain is unlinked through FUN_005c3ca0 and FUN_005c3930, then the bucket array is passed to FUN_00646430 with the TSExplicitList type string.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UBATCHEDRENDERFONTDESC@@$0?CCCCCCCD@@@",
+          "detail": "The array at +8 is freed with the BATCHEDRENDERFONTDESC TSExplicitList type string when it is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8050",
+      "size": 343,
+      "name": "CHARCODEDESC_FreeSpanAndStoreMax",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees a span of CHARCODEDESC nodes and stores the widest measured run; each node is passed to FUN_005c96e0, FUN_005c95b0, and FUN_00646430 with the CHARCODEDESC type string, and the first field receives the max of FUN_005c8010 and FUN_005c8030.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCHARCODEDESC@@",
+          "detail": "Every released node is freed with the CHARCODEDESC type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c84e0",
+      "size": 123,
+      "name": "FontGlyphCache_FlushOrDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Flushes a glyph-cache object while the running total stays under 0x80001, and otherwise deletes it; under the cap it zeroes the count, adds FUN_005c8560 to the total, and calls FUN_005c93e0, and over the cap FUN_005c8590 runs before FUN_00646430 with delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "When DAT_00c2b9c8 is at least 0x80001 the object is passed to FUN_00646430 with the delete filename."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The under-cap path calls FUN_005c8560 and FUN_005c93e0; the over-cap path calls FUN_005c8590 then the delete helper."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005bc4d0",
+      "why": "Scalar deleting destructor whose only string is delete; the destroyed object is the unnamed callee 0x005bc500."
+    },
+    {
+      "addr": "0x005c0770",
+      "why": "Scalar deleting destructor whose only string is delete; the base cleanup is the unnamed callee 0x007bfdf0."
+    }
+  ]
+}

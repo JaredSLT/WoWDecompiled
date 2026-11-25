@@ -1,0 +1,248 @@
+{
+  "batch": "leafc-007",
+  "functions": [
+    {
+      "addr": "0x004410d0",
+      "size": 41,
+      "name": "OsNet_TCPLISTEN_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word at +4 plus the offset, or that word with bit 0 cleared when the link is empty or flagged, and a negative offset is rewritten from the previous node; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x004410d0", "detail": "reads prev at +4, returns prev+base or prev&~1; sole caller OsNet_TCPLISTEN_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441140",
+      "size": 41,
+      "name": "OsTcp_StartDns_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word at +4 plus the offset, or that word with bit 0 cleared when the link is empty or flagged, and a negative offset is rewritten from the previous node; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00441140", "detail": "reads prev at +4, returns prev+base or prev&~1; callers OsTcp_ServiceThread and OsTcp_StartDns"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441170",
+      "size": 60,
+      "name": "OsTcp_Shutdown_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the next pointer is nonzero, splices this node out of the intrusive list and stores 0 to next and prev; it returns void, calls nothing, and does nothing when next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x00441170", "detail": "writes neighbor next/prev then zeros both link words; callers OsNet_Destroy_PAX, OsTcp_Shutdown, OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441210",
+      "size": 77,
+      "name": "OsNet_Destroy_PAX_DrainLink2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link word at +8 has bit 0 clear and is nonzero, unlinks that node and stores 0 to its next and prev; it returns void, calls nothing, and stops when the link is empty or flagged.",
+      "evidence": [{"kind": "store", "at": "0x00441210", "detail": "loop on field +8 unlinks and zeros next and prev; sole caller OsNet_Destroy_PAX"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441280",
+      "size": 33,
+      "name": "OsTcp_ConnectionPump_InitLinkSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 to the head, points the embedded link at itself, and sets the following word to that self pointer with bit 0 set; it returns void, calls nothing, and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00441280", "detail": "head 0, next=self, next|1 at +8; callers OsTcp_ConnectionPump and OsNet_Destroy_PAX"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004412b0",
+      "size": 77,
+      "name": "OsTcp_ConnectionPump_DrainLink2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link word at +8 has bit 0 clear and is nonzero, unlinks that node and stores 0 to its next and prev; it returns void, calls nothing, and stops when the link is empty or flagged.",
+      "evidence": [{"kind": "store", "at": "0x004412b0", "detail": "loop on field +8 unlinks and zeros next and prev; callers OsTcp_ConnectionPump and OsNet_Destroy_PAX"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004416d0",
+      "size": 17,
+      "name": "OsTcp_ServiceThread_LinkOrPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the given pointer, or this plus 4 when that pointer is 0, so the caller uses the embedded link; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x004416d0", "detail": "param_2==0 becomes this+4, else returns param_2; callers OsNet_Destroy_PAX and OsTcp_ServiceThread"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441740",
+      "size": 41,
+      "name": "NETSELSOCKPTR_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word at +4 plus the offset, or that word with bit 0 cleared when the link is empty or flagged, and a negative offset is rewritten from the previous node; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00441740", "detail": "reads prev at +4, returns prev+base or prev&~1; callers NETSELSOCKPTR TakeOrAlloc, ClearSelector, Destroy, and FreeNETSELSOCKPTRChain"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441770",
+      "size": 60,
+      "name": "NETSELSOCKPTR_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the next pointer is nonzero, splices this node out of the intrusive list and stores 0 to next and prev; it returns void, calls nothing, and does nothing when next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x00441770", "detail": "writes neighbor next/prev then zeros both link words; callers OsTcp_ListenThread and NETSELSOCKPTR destroy, clear, and bucket free"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004417b0",
+      "size": 25,
+      "name": "NETSELSOCKPTR_LinkAtOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer at this plus the offset when the offset is nonzero, otherwise the embedded link at this plus 4; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x004417b0", "detail": "nonzero offset returns *this+offset else this+1; callers ListenThread, NETSELSOCKPTR destroy, and SetCount"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441890",
+      "size": 77,
+      "name": "NETSELSOCKPTR_DrainLinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link word at +8 has bit 0 clear and is nonzero, unlinks that node and stores 0 to its next and prev; it returns void, calls nothing, and stops when the link is empty or flagged.",
+      "evidence": [{"kind": "store", "at": "0x00441890", "detail": "loop on field +8 unlinks and zeros next and prev; callers NETSELSOCKPTR destroy, Reserve, and SetCount"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004418e0",
+      "size": 41,
+      "name": "OsNet_AddTcpListen_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word at +4 plus the offset, or that word with bit 0 cleared when the link is empty or flagged, and a negative offset is rewritten from the previous node; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x004418e0", "detail": "reads prev at +4, returns prev+base or prev&~1; sole caller OsNet::AddTcpListen"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00441910",
+      "size": 41,
+      "name": "OsNet_EnqueueNetConnect_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word at +4 plus the offset, or that word with bit 0 cleared when the link is empty or flagged, and a negative offset is rewritten from the previous node; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00441910", "detail": "reads prev at +4, returns prev+base or prev&~1; callers OsNet::EnqueueNetConnect and OsNet::EnqueueFile"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00442cf0",
+      "size": 7,
+      "name": "ConsoleClient_SetStoredPointer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the fastcall argument into the global at DAT_00885644 and returns void; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00442cf0", "detail": "DAT_00885644 = fastcall arg; caller ConsoleClient_InitArialAndCommands"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004435b0",
+      "size": 99,
+      "name": "CAsyncObject_Shutdown_RunAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the global async list at DAT_008856cc, unlinks each node at +0x20 by storing 0 to its next and prev, and calls the code pointer at +0x14 when it is nonzero; it returns void and stops when the list link is empty or flagged.",
+      "evidence": [{"kind": "store", "at": "0x004435b0", "detail": "unlinks +0x20/+0x24 then calls code at +0x14; sole caller CAsyncObject_Shutdown"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00443620",
+      "size": 13,
+      "name": "CAsyncObject_SetReadProgressCb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the fastcall argument as the async-read progress callback at DAT_00885668 and the second argument at DAT_008856d8, then returns void; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00443620", "detail": "DAT_00885668 and DAT_008856d8 written from the two fastcall args; callers Client_InitRuntime and GameObject_MoTransport_UpdateHeading"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00443f50",
+      "size": 60,
+      "name": "CAsyncObject_Shutdown_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the next pointer is nonzero, splices this node out of the intrusive list and stores 0 to next and prev; it returns void, calls nothing, and does nothing when next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x00443f50", "detail": "writes neighbor next/prev then zeros both link words; sole caller CAsyncObject_Shutdown"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00443f90",
+      "size": 41,
+      "name": "CAsyncObject_Acquire_PrevLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word at +4 plus the offset, or that word with bit 0 cleared when the link is empty or flagged, and a negative offset is rewritten from the previous node; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00443f90", "detail": "reads prev at +4, returns prev+base or prev&~1; sole caller CAsyncObject_Acquire"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445910",
+      "size": 60,
+      "name": "ProfileInternal_STRINGBLOCK_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the next pointer is nonzero, splices this node out of the intrusive list and stores 0 to next and prev; it returns void, calls nothing, and does nothing when next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x00445910", "detail": "writes neighbor next/prev then zeros both link words; sole caller ProfileInternal_STRINGBLOCK_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445f20",
+      "size": 60,
+      "name": "ProfileInternal_STRINGBLOCK_UnlinkLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the next pointer is nonzero, splices this link out of the intrusive list and stores 0 to next and prev; it returns void, calls nothing, and does nothing when next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x00445f20", "detail": "writes neighbor next/prev then zeros both link words; sole caller ProfileInternal_STRINGBLOCK_Destroy"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445f80",
+      "size": 60,
+      "name": "ProfileInternal_SECTION_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the next pointer is nonzero, splices this section node out of the intrusive list and stores 0 to next and prev; it returns void, calls nothing, and does nothing when next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x00445f80", "detail": "writes neighbor next/prev then zeros both link words; callers WowIni_Construct, STRINGBLOCK_Destroy, SECTION free/clear/dtor, and ProfileSECTION grow/setcount"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004461e0",
+      "size": 136,
+      "name": "TSExplicitList_ProfileKEYVALUE_DrainAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link word at +8 has bit 0 clear, unlinks each node and stores 0 to its next and prev, then unlinks the embedded sentinel at +4 the same way; it returns void, calls nothing, and skips a node whose next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x004461e0", "detail": "drain field +8 then zero the +4 link pair; callers TSExplicitList_KEYVALUE_Clear and ProfileKEYVALUE_Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446400",
+      "size": 136,
+      "name": "TSExplicitList_ProfileSECTION_DrainAndUnlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link word at +8 has bit 0 clear, unlinks each node and stores 0 to its next and prev, then unlinks the embedded sentinel at +4 the same way; it returns void, calls nothing, and skips a node whose next is already 0.",
+      "evidence": [{"kind": "store", "at": "0x00446400", "detail": "drain field +8 then zero the +4 link pair; callers TSExplicitList_SECTION_Clear and ProfileSECTION_Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00446520",
+      "size": 17,
+      "name": "ProfileInternal_STRINGBLOCK_LinkOrPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the given pointer, or this plus 4 when that pointer is 0, so the caller uses the embedded link; it calls nothing and has no error path.",
+      "evidence": [{"kind": "store", "at": "0x00446520", "detail": "param_2==0 becomes this+4, else returns param_2; sole caller ProfileInternal_STRINGBLOCK_Destroy"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004420b0", "why": "listing is only an empty return"}
+  ]
+}

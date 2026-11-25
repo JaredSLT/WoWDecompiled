@@ -1,0 +1,258 @@
+{
+  "batch": "wave4-05",
+  "functions": [
+    {
+      "addr": "0x006f9c30",
+      "size": 28,
+      "name": "luaS_freeall",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Releases the global string hash by calling FUN_006fc980 with the table size in bytes and a new size of 0 at lstring.c line 23, returns nothing, and has no local error path because that pool free is the only call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstring.c",
+          "detail": "Line 0x17 frees G(L) string-table size at global+0xc, shifted to a byte count, with a new size of 0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006f9c30",
+          "detail": "The only callee is FUN_006fc980 and the function then returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9c50",
+      "size": 166,
+      "name": "luaS_resize",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Builds a zeroed hash vector of the requested pointer count through FUN_006fc980 at lstring.c line 28, rebuckets every string by its hash masked with the new size minus one, frees the old vector at line 45, stores the new size and pointer, and returns nothing with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstring.c",
+          "detail": "Line 0x1c allocates the new vector and line 0x2d frees the old vector whose length is the size at global+0xc."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f9c50",
+          "detail": "Each chain node is reinserted with its hash at object offset 8 masked by the new size minus one, then global+4 and global+0xc become the new vector and size."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9d90",
+      "size": 153,
+      "name": "Lua_lstring_newlstr",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns the new string object after FUN_006fc980 allocates length plus 0x11 bytes at lstring.c line 52, copies the bytes and a trailing 0, tags it as type 4 with the supplied hash, chains it into the string table, and calls luaS_resize when use exceeds size and size is below 0x3fffffff; a failed allocation stays inside the pool.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstring.c",
+          "detail": "Line 0x34 allocates param_3+0x11 bytes for a header whose type byte is 4, hash is param_4, and length is param_3."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006f9d90",
+          "detail": "When global+8 use count passes the size at global+0xc and that size is below 0x3fffffff, it calls luaS_resize."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9e30",
+      "size": 63,
+      "name": "luaS_newudata",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns a userdata header plus the requested bytes from FUN_006fc980 at lstring.c line 92, tags it type 7 with mark 2, copies the default metatable from global state offset 0x48, and links it at the head of the root userdata list, with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstring.c",
+          "detail": "Line 0x5c allocates param_2+0x10 bytes and stores the length at header offset 0xc."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f9e30",
+          "detail": "Type byte 7 and mark 2 are stored, the metatable comes from global+0x48, and the node is pushed onto the list at global+0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa4f0",
+      "size": 103,
+      "name": "luaH_new",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns a new table after FUN_006fc980 allocates 0x20 bytes at ltable.c line 335, FUN_006f7b20 links it as type 5, flags are set to 0xff, the default metatable is copied, FUN_006fa560 sizes the array, and Lua_ltable_TableOverflow sizes the hash, which is the overflow error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\ltable.c",
+          "detail": "Line 0x14f allocates 0x20 bytes, then the array, sizearray, lsizenode, and node fields are cleared."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fa4f0",
+          "detail": "FUN_006f7b20 is called with type 5, FUN_006fa560 receives the array count, and Lua_ltable_TableOverflow receives the hash size."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa560",
+      "size": 100,
+      "name": "Lua_ltable_setarrayvector",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns nothing after FUN_006fc980 reallocates the array to the requested TObject count at ltable.c line 241, nil-fills only the new slots, and stores that count as sizearray, with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\ltable.c",
+          "detail": "Line 0xf1 reallocates the pointer at table+0xc from the old size at table+0x1c to the new count, both scaled by 16."
+        },
+        {
+          "kind": "field",
+          "at": "0x006fa560",
+          "detail": "Each new 16-byte slot is stored as tag 0 plus DAT_00ceeac0, and table+0x1c becomes the requested count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa690",
+      "size": 104,
+      "name": "luaH_free",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns nothing after freeing the node vector when lsizenode is nonzero at ltable.c line 352, the array at line 353, and the 0x20-byte table header at line 354, each by calling FUN_006fc980 with a new size of 0, and it has no other error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\ltable.c",
+          "detail": "Lines 0x160, 0x161, and 0x162 pass a new size of 0 for the node vector, the array, and a 0x20-byte header."
+        },
+        {
+          "kind": "field",
+          "at": "0x006fa690",
+          "detail": "The node free is skipped when the byte at table+7 is 0; its byte count is 1<<lsizenode times 0x28, and the array count is the dword at table+0x1c times 16."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fab90",
+      "size": 493,
+      "name": "Lua_ltable_resize",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns nothing after growing the array through FUN_006fa560 when needed, replacing the node vector through Lua_ltable_TableOverflow, reinserting a shrinking array slice through FUN_006fad80 and old hash nodes through FUN_006fa840, then shrinking the array at ltable.c line 305 and freeing the old nodes at line 314; table overflow is raised by the node-vector callee.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\ltable.c",
+          "detail": "Line 0x131 reallocates the array from the old count to the new count, and line 0x13a frees the old node vector when lsizenode was nonzero."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fab90",
+          "detail": "FUN_006fa560 grows the array, Lua_ltable_TableOverflow installs the new hash, FUN_006fad80 reinserts integer keys, and FUN_006fa840 reinserts hash keys."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb5c0",
+      "size": 56,
+      "name": "luaZ_openspace",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns the buffer pointer, and when the request exceeds the stored size it raises the size to at least 0x20 and replaces the block through FUN_006fc980 at lzio.c line 75, otherwise it returns the existing pointer with no allocation and no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lzio.c",
+          "detail": "Line 0x4b reallocates from the size at buffer+4 to the clamped request and stores the new pointer and size."
+        },
+        {
+          "kind": "field",
+          "at": "0x006fb5c0",
+          "detail": "A request below 0x20 is raised to 0x20, and a request that already fits returns the pointer at buffer+0 unchanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006feea0",
+      "size": 62,
+      "name": "Lua_lundump_LoadCode",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns nothing after FUN_006fed80 reads the instruction count, FUN_006fc980 allocates that many 4-byte slots at lundump.c line 114 into prototype offset 0xc with the count at offset 0x2c, and FUN_006feee0 fills the vector, with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lundump.c",
+          "detail": "Line 0x72 allocates the integer from FUN_006fed80 times 4 bytes."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006feea0",
+          "detail": "FUN_006feee0 then receives that count and an element size of 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fef60",
+      "size": 124,
+      "name": "Lua_lundump_LoadLocals",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns nothing after FUN_006fed80 reads the local count, FUN_006fc980 allocates 12 bytes per local at lundump.c line 123 into prototype offset 0x18 with the count at offset 0x38, and each slot receives a name from FUN_006fee40 plus start and end integers, with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lundump.c",
+          "detail": "Line 0x7b allocates the count from FUN_006fed80 times 0xc bytes."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fef60",
+          "detail": "Each 12-byte record stores FUN_006fee40 at offset 0 and two FUN_006fed80 results at offsets 4 and 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fefe0",
+      "size": 65,
+      "name": "Lua_lundump_LoadLines",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns nothing after FUN_006fed80 reads the line count, FUN_006fc980 allocates that many 4-byte integers at lundump.c line 136 into prototype offset 0x14 with the count at offset 0x30, and FUN_006feee0 fills the vector, with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lundump.c",
+          "detail": "Line 0x88 allocates the integer from FUN_006fed80 times 4 bytes."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fefe0",
+          "detail": "FUN_006feee0 then receives that count and an element size of 4."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

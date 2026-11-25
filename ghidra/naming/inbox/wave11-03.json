@@ -1,0 +1,499 @@
+{
+  "batch": "wave11-03",
+  "functions": [
+    {
+      "addr": "0x004049e0",
+      "size": 115,
+      "name": "Console_Register_port_worldport_setrawpos",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Calls 0x0063f9e0 once each for port, worldport, setrawpos, showplayer, togglehelm, and togglecloak, and returns nothing; a name longer than 0x3f or a duplicate makes 0x0063f9e0 return 0, which this function ignores.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "worldport",
+          "detail": "The six 0x0063f9e0 calls register port, worldport, setrawpos, showplayer, togglehelm, and togglecloak."
+        },
+        {
+          "kind": "string",
+          "at": "togglecloak",
+          "detail": "togglehelm and togglecloak are the last two command names passed to 0x0063f9e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041a150",
+      "size": 23,
+      "name": "CStatus_IsEmpty",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the STATUSENTRY link at +0xc is 0 or has bit 0 set, and returns 0 when that link is a live even pointer; it calls nothing, and 0x0044cb40 returns 1 without CStatus::ConcatText when this result is nonzero.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0041a150",
+          "detail": "The dword at +0xc is forced to 0 when it is 0 or bit 0 is set, and the bool is that result compared with 0."
+        },
+        {
+          "kind": "call",
+          "at": "0x0041a150",
+          "detail": "0x0044cb40 is the only caller and treats a nonzero return as nothing to concatenate or free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00443630",
+      "size": 305,
+      "name": "Texture_RegisterFn_P6IXXZ",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Appends the pointer when it is not already in the .P6IXXZ array, growing that array through 0x00646320 and, if that returns 0, through 0x006462e0 with a copy and 0x00646430 of the old block, and returns nothing; a pointer already stored returns before any allocation.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".P6IXXZ",
+          "detail": "0x00646320, 0x006462e0, and 0x00646430 all pass this function-pointer tag with line 0xfffffffe."
+        },
+        {
+          "kind": "call",
+          "at": "0x00443630",
+          "detail": "Texture init 0x00448bd0 is the only caller and passes the callback in the register argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00443770",
+      "size": 305,
+      "name": "Texture_RegisterFn_P6IHXZ",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Appends the pointer when it is not already in the .P6IHXZ array, growing that array through 0x00646320 and, if that returns 0, through 0x006462e0 with a copy and 0x00646430 of the old block, and returns nothing; a pointer already stored returns before any allocation.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".P6IHXZ",
+          "detail": "0x00646320, 0x006462e0, and 0x00646430 all pass this function-pointer tag with line 0xfffffffe."
+        },
+        {
+          "kind": "call",
+          "at": "0x00443770",
+          "detail": "Texture init 0x00448bd0 calls this immediately after Texture_RegisterFn_P6IXXZ."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044be70",
+      "size": 60,
+      "name": "CMipBitsCache_Unlink",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Unlinks this CMipBitsCache link when its next pointer is nonzero, fixes the neighbor with the low-bit absolute form or the even offset form, clears both link dwords, and returns; a null next leaves the node unchanged, and there is no callee.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0044be70",
+          "detail": "A nonzero next is spliced out, a previous field with bit 0 clear is an offset, and both link dwords are then stored as 0."
+        },
+        {
+          "kind": "call",
+          "at": "0x0044be70",
+          "detail": "CMipBitsCache_Release and Texture shutdown call this before freeing a .?AVCMipBitsCache@@ node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c340",
+      "size": 181,
+      "name": "CTextureHash_SpliceLink",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Unlinks the selected CTextureHash link when its next pointer is nonzero, splices it onto the destination, and returns nothing; a zero offset selects the link at +4, the third argument chooses the previous side when it equals 1, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0044c340",
+          "detail": "A zero offset selects the link at plus 4, and the third argument chooses the previous side when it equals 1."
+        },
+        {
+          "kind": "call",
+          "at": "0x0044c340",
+          "detail": "The texture-name inserts and CTextureHash_RehashLongChain splice with the same link form."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c4e0",
+      "size": 41,
+      "name": "CMipBitsCache_PrevLink",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Returns the absolute previous-link address and calls no callee: a clear low bit adds the offset to the base, a negative base is this minus the next node's previous field, and a set bit or zero returns the field with bit 0 cleared.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0044c4e0",
+          "detail": "The previous field at plus 4 is returned with bit 0 cleared, or added to the base when that bit is clear and the value is nonzero."
+        },
+        {
+          "kind": "call",
+          "at": "0x0044c4e0",
+          "detail": "CMipBitsCache_Release calls this with 0xffffffff before it clears a live size-bucket link."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c510",
+      "size": 25,
+      "name": "CMipBitsCache_LinkAt",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Returns the link at the base pointer plus the offset, or the embedded link at +4 when the offset is 0, and calls nothing; CMipBitsCache_Release uses that pointer before it splices the node, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0044c510",
+          "detail": "A nonzero offset is added to the pointer at plus 0, and a zero offset returns this plus 4."
+        },
+        {
+          "kind": "call",
+          "at": "0x0044c510",
+          "detail": "CMipBitsCache_Release is the only caller and splices through the returned link."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c560",
+      "size": 462,
+      "name": "CTextureHash_RehashLongChain",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "When the mask at +0x24 is below 0x1fff, decays the counter at +0x10 and walks that bucket, and if the chain passes 13 doubles the buckets through 0x0044c8d0, sets the mask to the new count minus 1, reinserts through 0x0044c340, and returns 1; otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0044c560",
+          "detail": "The chain counter at +0x10 is compared with 13, the mask at +0x24 must be below 0x1fff, and a hit stores the doubled count minus 1 back into the mask."
+        },
+        {
+          "kind": "call",
+          "at": "0x0044c560",
+          "detail": "Both texture-name inserts call this on the chosen bucket and keep the old bucket when the return is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c8c0",
+      "size": 12,
+      "name": "CTextureHash_InitLinkSentinel",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Points the link at +4 at itself and stores that address with bit 0 set at +8, leaves the offset word unchanged, and returns nothing; CTextureHash_RehashLongChain uses this temporary head, and there is no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0044c8c0",
+          "detail": "Plus 4 stores its own address and plus 8 stores that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c8d0",
+      "size": 316,
+      "name": "TSExplicitList_CTextureHash_SetCount",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte CTextureHash bucket count and returns nothing, rounding capacity up and reallocating through 0x0044ca10 when the count rises, or unlinking each dropped head when it falls; new heads store 0xdddddddd, and a failed realloc is not a separate return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0044c8d0",
+          "detail": "The count at plus 4 becomes the argument, and each new 0xc-byte head stores 0xdddddddd before its sentinel link."
+        },
+        {
+          "kind": "call",
+          "at": "0x0044c8d0",
+          "detail": "A count past capacity calls 0x0044ca10, which allocates under the TSExplicitList<CTextureHash> tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044ca10",
+      "size": 264,
+      "name": "TSExplicitList_CTextureHash_Realloc0xc",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns nothing, unlinking elements past it, then reallocating that count times 0xc through 0x00646320 with the CTextureHash explicit-list tag; a zero result falls back to 0x006462e0, copies the kept heads, and frees the old buffer through 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UCTextureHash@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<CTextureHash> tag with line 0xfffffffe."
+        },
+        {
+          "kind": "field",
+          "at": "0x0044ca10",
+          "detail": "Both allocation calls use the requested count times 0xc, and the capacity dword at plus 0 is replaced before the copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457770",
+      "size": 194,
+      "name": "Sound_InitCvarsAndZoneCaches",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers speech and ambience cvars through 0x00457840, and when 0x00419c10 returns 0 caches GhostMusic, Ghost, and Underwater, loads SoundWaterType for MapWaterSounds, resets intro-music stamps, builds TEXTEMOTELOOKUP, sets 0x00b05f18 from the 0x00642710 day test, and calls 0x00460c30, then returns; a nonzero 0x00419c10 skips that work.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00457770",
+          "detail": "0x00457840 always runs, and the cache, stamp, emote, and 0x00460c30 calls are skipped when 0x00419c10 returns nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-light.md",
+          "detail": "This function stores 1 at 0x00b05f18 and clears it when 0x00642710 says the clock is in the day window from hour 5:30 to hour 21:00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457840",
+      "size": 125,
+      "name": "Sound_RegisterSpeechCvars",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Registers EnableGroupSpeech, EnableErrorSpeech, SoundListenerAtCharacter, and SoundZoneMusicNoDelay through 0x0063db90 with category 7, then calls 0x00460a60 for the ambience pair, and returns nothing; a failed insert is ignored.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "EnableGroupSpeech",
+          "detail": "The category-7 0x0063db90 calls register EnableGroupSpeech, EnableErrorSpeech, SoundListenerAtCharacter, and SoundZoneMusicNoDelay."
+        },
+        {
+          "kind": "string",
+          "at": "SoundZoneMusicNoDelay",
+          "detail": "SoundZoneMusicNoDelay is the fourth name, and 0x00460a60 then registers the ambience cvars."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "Those four names are category 7, with SoundZoneMusicNoDelay defaulting to 0 and the other three to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00457ae0",
+      "size": 473,
+      "name": "TEXTEMOTELOOKUP_Build",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns nothing after indexing EmotesTextSound rows into TEXTEMOTELOOKUP: 0x004599d0 grows id pointers to the EmotesText max plus 1, and 0x00459f20 adds one 0x54-byte record per new emote id, storing the sound at +0x10 only when race at +8 is below 10 and sex at +0xc is below 2; a zero row count of either table returns before either call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00457ae0",
+          "detail": "0x004599d0 grows the pointer table and 0x00459f20 allocates each 0x54-byte record, whose last dword is the emote id."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "EmotesTextSound is id, emotes-text id, race, sex, and sound id, matching the +4 key and the race and sex gates."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458be0",
+      "size": 11,
+      "name": "SoundInterface_InstallObjectPos",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Stores the address of 0x00458bf0 in the object-position callback slot and returns; it calls nothing, and 0x007a4d50 skips the 3D attribute update when that slot is null.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00458be0",
+          "detail": "The only store writes 0x00458bf0, SoundInterface_CopyObjectPos, into the slot 0x007a4d50 calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004599d0",
+      "size": 226,
+      "name": "TEXTEMOTELOOKUP_GrowPtrs",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Grows the TEXTEMOTELOOKUP pointer capacity by the added count, rounding to the step at +0xc when the third argument is nonzero, and if that exceeds capacity reallocates the new count times 4 through 0x00646320; a zero result falls back to 0x006462e0, copies, and frees the old block, and a fit returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUTEXTEMOTELOOKUP@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TEXTEMOTELOOKUP pointer tag with line 0xfffffffe."
+        },
+        {
+          "kind": "field",
+          "at": "0x004599d0",
+          "detail": "The allocation size is the new capacity times 4, and TEXTEMOTELOOKUP_Build asks for the added id count with rounding enabled."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459f20",
+      "size": 146,
+      "name": "TEXTEMOTELOOKUP_Realloc0x54",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Sets the capacity to the argument and reallocates that many 0x54-byte TEXTEMOTELOOKUP records through 0x00646320, falling back to 0x006462e0 when that returns 0, copies the kept records, and frees the old block through 0x00646430; a null old pointer skips the copy and the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUTEXTEMOTELOOKUP@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TEXTEMOTELOOKUP record tag with line 0xfffffffe."
+        },
+        {
+          "kind": "field",
+          "at": "0x00459f20",
+          "detail": "Each copied record is 0x54 bytes, and the capacity dword at plus 0 is replaced with the argument before the copy."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045ffc0",
+      "size": 118,
+      "name": "ZoneMusic_FindGhostMusic",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Calls 0x0041fc90, sets the mode dword to -1, and scans ZoneMusic names through 0x0064a480 for GhostMusic (DONOTRENAME), storing the matching row and returning; no match or an empty table returns without replacing the previous row pointer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GhostMusic (DONOTRENAME)",
+          "detail": "0x0064a480 compares each ZoneMusic name at row +4 with this string, and a match stores that row."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "ZoneMusic +4 is the set name this scan compares with GhostMusic (DONOTRENAME)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004609b0",
+      "size": 136,
+      "name": "SoundEntries_FindGhostUnderwater",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Scans SoundEntries names through 0x0064a480, stores the Ghost (DONOTRENAME) id and the Underwater (DONOTRENAME) id, and returns; it returns early once both ids are set, and a row that matches neither leaves those ids unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Ghost (DONOTRENAME)",
+          "detail": "A name match stores the row id, and both ids already set returns before the next row."
+        },
+        {
+          "kind": "string",
+          "at": "Underwater (DONOTRENAME)",
+          "detail": "The second 0x0064a480 compare stores the Underwater row id in the other slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00460a60",
+      "size": 67,
+      "name": "Sound_RegisterAmbienceCvars",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Registers AmbienceVolume with callback 0x00460ad0 and EnableAmbience with callback 0x00460ab0 through 0x0063db90 at category 7, and returns nothing; a failed insert is ignored and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "AmbienceVolume",
+          "detail": "The first 0x0063db90 call passes category 7 and callback 0x00460ad0 for AmbienceVolume."
+        },
+        {
+          "kind": "string",
+          "at": "EnableAmbience",
+          "detail": "The second 0x0063db90 call passes category 7 and callback 0x00460ab0 for EnableAmbience."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "AmbienceVolume's callback is 0x00460ad0 and EnableAmbience's callback is 0x00460ab0, both category 7."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004611a0",
+      "size": 155,
+      "name": "ZoneIntroMusicTable_ResetPlayStamps",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Grows the ZoneIntroMusicTable play-stamp array to the max id plus 1 through 0x00429340 when both capacities are smaller, stores 0 in every slot, clears the suppress flag, and returns; a count that already fits skips the grow, and a zero stamp is what the cooldown accepts.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004611a0",
+          "detail": "The new count is the ZoneIntroMusicTable max id plus 1, every dword in the stamp array is stored as 0, and the byte flag is cleared."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "Stamps live in the array at 0x00b06d5c indexed by ZoneIntroMusicTable row id, and a stamp of 0 accepts."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00462a40",
+      "size": 174,
+      "name": "MapWaterSounds_LoadSoundWaterType",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores each SoundWaterType row whose type at +4 is below 4 into the slot for that type and bits 2..3 of the subtype, registers MapWaterSounds through 0x0063db90 at category 5, calls 0x0041fc90, clears the dword at 0x00b23270, and returns; an out-of-range sound id stores 0 and a type of 4 or more is skipped.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "MapWaterSounds",
+          "detail": "0x0063db90 registers MapWaterSounds at category 5 with callback 0x00462af0 and stores the cvar at 0x00b2306c."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "SoundWaterType is id, sound type, sound subtype, and sound id, and the walk keeps type below 4."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "MapWaterSounds is category 5, callback 0x00462af0, and its object is 0x00b2306c."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00461980",
+      "why": "thunk of unnamed 0x0041fc90"
+    }
+  ]
+}

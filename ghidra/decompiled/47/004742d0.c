@@ -1,0 +1,10 @@
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void thunk_StoreSq_DAT_00b421dc(void)
+
+{
+  _DAT_00b421dc = _DAT_00803b0c * _DAT_00803b0c;
+  return;
+}
+

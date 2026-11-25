@@ -1,0 +1,256 @@
+{
+  "batch": "rem-072",
+  "functions": [
+    {
+      "addr": "0x007c6230",
+      "size": 94,
+      "name": "Movement_StartJumpUnlessBlocked",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 without a call when a nonzero argument meets hover bit 0x40000000, the spline at +0xa4 has bit 0x200 without bit 4, or flags 0x3000 are set; otherwise FUN_007c61f0 gets 0xc1118c48 while swim bit 0x200000 is set and 0xc0fe93d8 otherwise, and this returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_C_OpcodeBB_Jump says 0x007c6230 sets jump bit 0x2000 unless hover, an active spline, or root blocks it."}, {"kind": "store", "at": "0x007c6230", "detail": "Blocked paths return 0; the open path passes 0xc1118c48 or 0xc0fe93d8 to FUN_007c61f0 and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6290",
+      "size": 37,
+      "name": "Movement_ClearFallBits6000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When jump bit 0x2000 is set, clears bits 0x2000 and 0x4000 at +0x40, then FUN_007c5cd0 and Movement_StoreSelectedSpeed84 both receive 0; a clear jump bit returns without those calls, and the function itself returns void.",
+      "evidence": [{"kind": "store", "at": "0x007c6290", "detail": "Tests +0x40 against 0x2000, stores the dword masked with 0xffff9fff, then calls FUN_007c5cd0(0) and Movement_StoreSelectedSpeed84(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6790",
+      "size": 168,
+      "name": "Movement_WrapObjectYawClearTransportSpline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Movement_C_GetObjectFacing supplies the yaw that TaxiArc_WrapYawAndMeasure combines with the argument, the link at +8 is unlinked, a nonzero guid at +0x38/+0x3c is passed to FUN_00630c10, and GameObject_Transport_ClearSplineBit always runs; it returns that facing, with no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x007c6790", "detail": "Calls Movement_C_MatrixAtObject, Movement_C_GetObjectFacing, TaxiArc_WrapYawAndMeasure, optional FUN_00630c10, and GameObject_Transport_ClearSplineBit, then returns the facing."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c69a0",
+      "size": 124,
+      "name": "Movement_StorePosClearAxesDropSpline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the three position dwords at +0x10, the fourth argument at +0x1c, and 0 at +0x20, masks +0x40 with 0xfbc07f00, then FUN_007c6290, FUN_007c5cd0, and Movement_StoreSelectedSpeed84 run with 0; a live spline calls Movement_DropSplineZeroSpeed84 when the last argument is nonzero and otherwise ors bit 4, and it returns void.",
+      "evidence": [{"kind": "store", "at": "0x007c69a0", "detail": "Writes +0x10,+0x14,+0x18,+0x1c, zeros +0x20, masks +0x40 with 0xfbc07f00, then calls FUN_007c6290, FUN_007c5cd0(0), Movement_StoreSelectedSpeed84(0), and maybe Movement_DropSplineZeroSpeed84."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6ae0",
+      "size": 135,
+      "name": "Movement_SetForwardOrBackFlag",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears bits 0x8000, 0x20000, and 0x40000, and while jumping with a direction already set returns 0 after oring pending bit 0x20000 or 0x40000; otherwise a nonzero argument sets forward bit 0x1 and a zero argument sets back bit 0x2, FUN_007c5cd0 and Movement_StoreSelectedSpeed84 receive 1 only if the jump had no direction, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "re7-flags.md", "detail": "0x007c6ae0 sets bit 0x1 or 0x2, may or 0x20000 or 0x40000 and return 0, and otherwise calls 0x007c5cd0 and 0x007c5c20 and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6ba0",
+      "size": 90,
+      "name": "Movement_StopForwardBackOrPend8000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after clearing pending bits 0x60000 when forward and back are already clear; a set bit 0x4000000 is cleared and FUN_007c61c0 runs, a set jump bit 0x2000 stores pending-stop bit 0x8000 and returns 0, and otherwise FUN_007c6c00 runs and this returns 1.",
+      "evidence": [{"kind": "store", "at": "0x007c6ba0", "detail": "Tests +0x40 bits 3, 0x60000, 0x4000000, and 0x2000; the fall path ors 0x8000 and returns 0, else calls FUN_007c6c00 and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6c00",
+      "size": 79,
+      "name": "Movement_ClearForwardBackBits",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears forward, back, and bit 0x8000 at +0x40, then Movement_StoreSelectedSpeed84 and FUN_007c5cd0 both receive 0; a spline at +0xa4 without bit 4 gets that bit, and FUN_007c61c0 runs only when that spline also has bit 0x200, otherwise it returns void with no further call.",
+      "evidence": [{"kind": "wiki", "at": "re7-flags.md", "detail": "0x007c6c00 ands +0x40 with 0xffff7ffc, calls 0x007c5c20 and 0x007c5cd0 with 0, and may or spline bit 4 then jump to 0x007c61c0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6c50",
+      "size": 135,
+      "name": "Movement_SetStrafeLeftOrRight",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears bits 0x10000, 0x80000, and 0x100000, and while jumping with a strafe already set returns 0 after oring pending bit 0x80000 or 0x100000; otherwise a nonzero argument sets strafe-left bit 0x4 and a zero argument sets strafe-right bit 0x8, FUN_007c5cd0 and Movement_StoreSelectedSpeed84 receive 1 only if the jump had no strafe, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "re7-flags.md", "detail": "0x007c6c50 clears 0x10000, 0x80000, and 0x100000, uses bits 0x4 and 0x8 the way 0x007c6ae0 uses 0x1 and 0x2, then calls 0x007c5cd0 and 0x007c5c20 and returns 1."}, {"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_C_StartStrafeB8 says 0x007c6c50 sets bit 0x4 or bit 0x8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6ce0",
+      "size": 26,
+      "name": "Movement_ClearStrafeBits48",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears strafe bits 0x4 and 0x8 and pending bit 0x10000 at +0x40, then Movement_StoreSelectedSpeed84 and FUN_007c5cd0 both receive 0 and it returns void; there is no compare and no early return.",
+      "evidence": [{"kind": "wiki", "at": "re7-flags.md", "detail": "0x007c6ce0 ands +0x40 with 0xfffefff3, calls 0x007c5c20(0) then 0x007c5cd0(0), and does not write eax."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6d30",
+      "size": 90,
+      "name": "Movement_StopStrafeOrPend10000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after clearing pending bits 0x180000 when strafe bits 0xc are already clear; a set bit 0x4000000 is cleared and FUN_007c61c0 runs, a set jump bit 0x2000 stores pending-stop bit 0x10000 and returns 0, and otherwise FUN_007c6ce0 runs and this returns 1.",
+      "evidence": [{"kind": "store", "at": "0x007c6d30", "detail": "Tests +0x40 bits 0xc, 0x180000, 0x4000000, and 0x2000; the fall path ors 0x10000 and returns 0, else calls FUN_007c6ce0 and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6d90",
+      "size": 56,
+      "name": "Movement_SetTurnLeftOrRight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A nonzero argument clears turn-right bit 0x20 and sets turn-left bit 0x10, and a zero argument clears bit 0x10 and sets bit 0x20; FUN_007c5cd0(0) runs on both paths and the function returns void with no reject path.",
+      "evidence": [{"kind": "store", "at": "0x007c6d90", "detail": "Stores +0x40 as (flags & ~0x20) | 0x10 or (flags & ~0x10) | 0x20, then calls FUN_007c5cd0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6dd0",
+      "size": 29,
+      "name": "Movement_ClearTurnBits30",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when neither turn bit 0x10 nor 0x20 is set; otherwise it clears both with mask 0xffffffcf, FUN_007c5cd0 receives 0, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_C_OpcodeBE_StopTurn says 0x007c6dd0 clears turn bits 0x10 and 0x20 when either is set and that result is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6df0",
+      "size": 64,
+      "name": "Movement_SetSwimPitchUpOrDown",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Does nothing and returns void when swim bit 0x200000 is clear; while swimming, a nonzero argument sets pitch-up bit 0x40 and a zero argument sets pitch-down bit 0x80, and FUN_007c5cd0(0) runs on either store.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyStartPitch says 0x007c6df0 sets pitch bit 0x40 or 0x80 while swimming."}, {"kind": "store", "at": "0x007c6df0", "detail": "Under bit 0x200000, stores (flags & ~0x80) | 0x40 or (flags & ~0x40) | 0x80 and calls FUN_007c5cd0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6e30",
+      "size": 31,
+      "name": "Movement_ClearPitchBitsC0",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when pitch bits 0x40 and 0x80 are both clear; otherwise it clears both with mask 0xffffff3f, FUN_007c5cd0 receives 0, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyStopPitch returns the 0x007c6e30 result after it clears pitch bits 0xc0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6e50",
+      "size": 44,
+      "name": "Movement_SetSwimFlag200000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets swim bit 0x200000 and clears bit 0x4000000 at +0x40, then FUN_007c5cd0(0), FUN_007c6290, and Movement_StoreSelectedSpeed84(0) run in that order; it returns void and has no reject path.",
+      "evidence": [{"kind": "store", "at": "0x007c6e50", "detail": "Stores (flags & 0xfbffffff) | 0x200000, then calls FUN_007c5cd0(0), FUN_007c6290, and Movement_StoreSelectedSpeed84(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6e80",
+      "size": 42,
+      "name": "Movement_ClearSwimAndPitch",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears swim bit 0x200000 and pitch bits 0x40 and 0x80, stores 0 at +0x54 and +0x20, then FUN_007c61c0 and Movement_StoreSelectedSpeed84(0) run; it returns void and has no reject path.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyStopSwim says 0x007c6e80 clears the swim and pitch bits."}, {"kind": "store", "at": "0x007c6e80", "detail": "Masks +0x40 with 0xffdfff3f, zeros +0x54 and +0x20, then calls FUN_007c61c0 and Movement_StoreSelectedSpeed84(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6f30",
+      "size": 57,
+      "name": "Movement_StoreFacingClearTurn30",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores the facing at +0x1c only when the absolute change reaches the epsilon at 0x008026bc, and only then calls FUN_007c5cd0(0) if jump bit 0x2000 is clear; it always clears turn bits 0x30 and returns void, so a small change skips both the store and that call.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_C_SetWrappedFacing says 0x007c6f30 stores +0x1c only when the change reaches 0x008026bc, calls 0x007c5cd0 only if jump bit 0x2000 is clear, and always clears turn bits 0x30."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6f70",
+      "size": 128,
+      "name": "Movement_StorePitchOrStartFall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores pitch at +0x20 only when the change reaches 0x008026bc; a set swim bit then makes FUN_007c5cd0(0) run and returns 0 after clearing pitch bits 0xc0, while water-walk bit 0x10000000 with move mask 0x200f clear can return 1 from FUN_007c61c0, and every path clears bits 0xc0.",
+      "evidence": [{"kind": "store", "at": "0x007c6f70", "detail": "Writes +0x20 past the 0x008026bc test, calls FUN_007c5cd0(0) under bit 0x200000 or FUN_007c61c0 under bit 0x10000000, and always masks +0x40 with 0xffffff3f."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6ff0",
+      "size": 58,
+      "name": "Movement_SetTurnRate9c",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the turn-rate argument is within the epsilon at 0x008029d4 of the float at +0x9c; otherwise it stores that float, FUN_007c5cd0 receives 0, and it returns 1 without calling Movement_StoreSelectedSpeed84.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyCheatTurnSpeed says 0x007c6ff0 stores the turn speed at +0x9c only if it changed and that 0 or 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c7030",
+      "size": 74,
+      "name": "Movement_SetRunSpeed8c",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the run-speed argument is within the epsilon at 0x008029d4 of the float at +0x8c; otherwise it stores that float, FUN_007c5cd0 and Movement_StoreSelectedSpeed84 both receive 0, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyCheatRunSpeed says 0x007c7030 stores the run speed at +0x8c only if it changed and that 0 or 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c7080",
+      "size": 74,
+      "name": "Movement_SetRunBackSpeed90",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the run-back argument is within the epsilon at 0x008029d4 of the float at +0x90; otherwise it stores that float, FUN_007c5cd0 and Movement_StoreSelectedSpeed84 both receive 0, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyCheatRunBackSpeed says 0x007c7080 stores the run-back speed at +0x90 only if it changed and that 0 or 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c70d0",
+      "size": 74,
+      "name": "Movement_SetWalkSpeed88",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the walk-speed argument is within the epsilon at 0x008029d4 of the float at +0x88; otherwise it stores that float, FUN_007c5cd0 and Movement_StoreSelectedSpeed84 both receive 0, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyCheatWalkSpeed says 0x007c70d0 stores the walk speed at +0x88 only if it changed and that 0 or 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c7120",
+      "size": 74,
+      "name": "Movement_SetSwimSpeed94",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the swim-speed argument is within the epsilon at 0x008029d4 of the float at +0x94; otherwise it stores that float, FUN_007c5cd0 and Movement_StoreSelectedSpeed84 both receive 0, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyCheatSwimSpeed says 0x007c7120 stores the swim speed at +0x94 only if it changed and that 0 or 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c7170",
+      "size": 74,
+      "name": "Movement_SetSwimBackSpeed98",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the swim-back argument is within the epsilon at 0x008029d4 of the float at +0x98; otherwise it stores that float, FUN_007c5cd0 and Movement_StoreSelectedSpeed84 both receive 0, and it returns 1.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_ApplyCheatSwimBackSpeed says 0x007c7170 stores the swim-back speed at +0x98 only if it changed and that 0 or 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007c71c0",
+      "size": 54,
+      "name": "Movement_SetWalkModeBit100",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "A zero argument sets walk bit 0x100 and a nonzero argument clears it for run, then FUN_007c5cd0 and Movement_StoreSelectedSpeed84 both receive 0; it returns void and has no reject path.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Object_ObjectClient.md", "detail": "Movement_C_SetWalkBit100 says 0x007c71c0 clears bit 0x100 for run or sets it for walk."}, {"kind": "store", "at": "0x007c71c0", "detail": "param_2 == 0 ors 0x100; otherwise ands with 0xfffffeff, then calls FUN_007c5cd0(0) and Movement_StoreSelectedSpeed84(0)."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "rem-066",
+  "functions": [
+    {
+      "addr": "0x0076d0d0",
+      "size": 78,
+      "name": "CSimpleModel_HeightOrSpan3a0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns CLayoutFrame_GetHeight, but when that value equals the unset float and a model sits at +0x2f4, FUN_007103d0 gates a return of the span +0x3a0 minus +0x394; a zero result from that callee keeps the layout height.",
+      "evidence": [{"kind": "store", "at": "0x0076d0d0", "detail": "Success path subtracts floats at +0x394 and +0x3a0 only after FUN_007103d0 returns nonzero; otherwise the GetHeight result is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076d7f0",
+      "size": 125,
+      "name": "CSimpleModel_ScriptFloatLinkM2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_CallField128FormattedFloat, and when +0xd4 is set, +0x320 is -1, and +0x318 is set, a nonzero FUN_00710450 links the M2 through M2Model_LinkOrUnlinkAt44 and M2Model_StoreField1d8Or50; it then always runs CSimpleModel_EnsureM2Scene and FUN_007074b0 and returns void, skipping the link when FUN_00710450 is zero.",
+      "evidence": [{"kind": "callee", "at": "0x0076d7f0", "detail": "FUN_00710450 is the only branch that reaches the two M2 stores; EnsureM2Scene still runs with the truncated value."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076fb00",
+      "size": 317,
+      "name": "CSimpleRenderBatch_FlushStride1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the batch count at +0xc is nonzero, records render slots and, per 0x1c record, calls CGxDevice_StoreEd2cThenCopyFiveStreams and CGxDevice_ResizeAndFillCchIfEd2c; a nonzero +0x18 then calls FUN_005c1ef0, and a chain at +0x24 runs each node +8, returning void with the stream loop skipped when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x0076fb00", "detail": "Stride 0x1c matches the batch records filled elsewhere; CGxDevice_StoreEd2cThenCopyFiveStreams is the per-record write, and a zero count skips it."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076fc40",
+      "size": 193,
+      "name": "CSimpleTexture_ConstructFullQuad",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Constructs a texture by calling FUN_0077f640, stores blend 2 at +0x34, zeroes the quad tables, installs the texture vtables, increments the counter at 0x00cf4cd8, and calls CSimpleTexture_ExpandRectToQuad with a 0..1 rect, returning this with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x0076fc40", "detail": "Stores 2 at +0x34, zeroes twelve quad dwords and eight more, sets two vtables, increments 0x00cf4cd8, then ExpandRectToQuad on 0,0,1,1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770200",
+      "size": 245,
+      "name": "CSimpleTexture_LoadPathOrKeepCc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 immediately when +0xcc is set and FUN_0044ac70 reports the path already resident; otherwise Texture_LoadTgaOrBlp loads the path after CGxDevice_PackFlagsClampAc, a status above 1 releases and returns 0, and success stores the shader at +0x128 and the texture at +0xcc, calls CSimpleFrame_OrLayerBitIfC8, and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00770200", "detail": "Writes +0x128 from GxShader_IndexedEntryIfField2c and +0xcc from Texture_LoadTgaOrBlp; local_8 greater than 1 returns 0 after the status teardown."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770670",
+      "size": 98,
+      "name": "CSimpleTexture_RefreshPositionQuad",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the rect at +0x40 through FUN_00768cf0 and, when +0x100 is set, scales that copy with CSimpleTexture_ScaleRectByTexCoords before CSimpleTexture_StorePositionQuad; otherwise StorePositionQuad receives the rect at +0x40, and the function returns void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x00770670", "detail": "Field +0x100 selects ScaleRectByTexCoords on the local copy of +0x40; both paths end in StorePositionQuad."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007706e0",
+      "size": 26,
+      "name": "CSimpleTexture_EnqueueIfCc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the texture handle at +0xcc is nonzero, passes this to FUN_00772fd0 so the draw batch grows, and otherwise returns without that call.",
+      "evidence": [{"kind": "callee", "at": "0x007706e0", "detail": "The only callee is FUN_00772fd0, gated by the dword at +0xcc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770700",
+      "size": 24,
+      "name": "CSimpleTexture_GpuObjectIfCc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When +0xcc is nonzero, calls FUN_0044acf0 with 0 to obtain the loaded texture object, and otherwise returns without that call.",
+      "evidence": [{"kind": "callee", "at": "0x00770700", "detail": "FUN_0044acf0 is invoked only when the handle at +0xcc is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770720",
+      "size": 98,
+      "name": "CSimpleTexture_WidthFromTexIfZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads CLayoutFrame_GetWidth and, only when that equals the unset float and a texture sits at +0xa8, queries FUN_0044b3b0 and passes the quotient through GetScreenWidth_LoadAspectTimes075 and GetScreenWidth_MulByScaleX; otherwise it returns without those calls, and the scaled result is not stored.",
+      "evidence": [{"kind": "callee", "at": "0x00770720", "detail": "GetWidth plus a nonzero +0xa8 selects FUN_0044b3b0; the sibling height function uses GetHeight instead."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770790",
+      "size": 99,
+      "name": "CSimpleTexture_HeightFromTexIfZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads CLayoutFrame_GetHeight and, only when that equals the unset float and a texture sits at +0xa8, queries FUN_0044b3b0 into a local and scales it through GetScreenWidth_LoadAspectTimes075 and GetScreenWidth_MulByScaleX; otherwise it returns without those calls, and the scaled result is not stored.",
+      "evidence": [{"kind": "callee", "at": "0x00770790", "detail": "GetHeight plus a nonzero +0xa8 selects FUN_0044b3b0 with the local out pointer; the width sibling calls GetWidth."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770800",
+      "size": 265,
+      "name": "CSimpleFont_ApplyMaskToString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Applies a font object's dirty mask onto a font string: bit 0x100 calls FUN_007714f0, bit 0x200 may call FUN_007724a0, bit 0x400 calls FUN_0077f750, bit 0x800 calls FontString_CacheColorPosShadow or CSimpleFrame_ClearFlag100AndStride, and bit 0x1000 calls FUN_00772240; a null string calls SErr_SetCachedError(0x57) and returns.",
+      "evidence": [{"kind": "callee", "at": "0x00770800", "detail": "Mask bits 1, 2, 4, 8, and 0x10 select those five callees; SErr_SetCachedError(0x57) is the null-string path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770910",
+      "size": 434,
+      "name": "CSimpleFont_MergeStyleInto",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies masked font-style fields onto the destination, using FUN_0064a4c0 and HTEXTFONT_find_or_insert for the font at +0x10 and or-ing 0x101, 0x202, 0x404, 0x808, or 0x1010 when size, flags, color, shadow, or spacing differ; a failed find leaves the destination font unchanged and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x00770910", "detail": "Stores destination slots +4 through +0xb and ors those mask bits; HTEXTFONT_find_or_insert must succeed before the font slot is replaced."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770d30",
+      "size": 226,
+      "name": "CSimpleFontString_Construct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Constructs a font string by calling FUN_0077f640, stores style 0x1f, color 0xff000000, flags 0x212 and 0x3f, and a trailing byte 1, installs the font-string vtables, increments the counter at 0x00cf1cc4, and returns this with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x00770d30", "detail": "Writes 0x1f at +0x35, 0xff000000 at +0x41, 0x212 at +0x48, byte 1 at +0x4b, three vtables, and increments 0x00cf1cc4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007714f0",
+      "size": 266,
+      "name": "CSimpleFontString_SetFontOrSame",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when SErr57_IfFieldE0ElseZero, FUN_0064a4c0, and FontString_PackFlagsIfFont show the font, height at +0xe4, and flags are unchanged; otherwise HTEXTFONT_find_or_insert supplies the new font, a null font returns 0, and success stores +0xe4 and +0xe0, clears the text block, calls FUN_007680e0, and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x007714f0", "detail": "Writes the height at +0xe4 and the font at +0xe0, clears +0xf8, +0xfc, and +0x100; HTEXTFONT_find_or_insert returning 0 returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007716f0",
+      "size": 114,
+      "name": "CSimpleFontString_ExpandPipeCodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the byte string with KeyBinding_NextUtf8Codepoint, and on a single pipe plus a digit uses SStr_AtoiSigned so code 1 is rewritten by FUN_00771770 and code 2 by CSimpleFontString_ApplyFrenchDe, returning the rewritten pointer or the original when the scan ends.",
+      "evidence": [{"kind": "callee", "at": "0x007716f0", "detail": "Pipe byte 0x7c plus atoi result 1 calls FUN_00771770 and result 2 calls CSimpleFontString_ApplyFrenchDe; the scan returns the current pointer at code -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00771770",
+      "size": 310,
+      "name": "CSimpleFontString_ExpandPipe1Wide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts the source with SDir_Utf8ToWide, and for each |1 choice asks FUN_007718b0 which wide alternative to copy into the global wide buffer, then Utf16ToUtf8_WriteCounts writes DAT_00cf1cc8 and that pointer is returned; an empty wide string still converts and returns that buffer.",
+      "evidence": [{"kind": "callee", "at": "0x00771770", "detail": "SDir_Utf8ToWide fills the local buffer, FUN_007718b0 picks a |1 branch, and Utf16ToUtf8_WriteCounts returns through DAT_00cf1cc8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007718b0",
+      "size": 229,
+      "name": "CSimpleFontString_PickAltByBatchim",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks wide characters backward and returns one of the two alternative pointers: Hangul syllables in ac00..d7a3 are chosen by whether (code-ac00) mod 0x1c is zero, and Latin letters are chosen by FUN_0040f92b against the class table, returning the first alternative when the index runs below zero.",
+      "evidence": [{"kind": "return", "at": "0x007718b0", "detail": "Returns param_3 or param_4; FUN_0040f92b classifies Latin, and Hangul uses modulo 0x1c without that callee."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00771ec0",
+      "size": 575,
+      "name": "CSimpleFontString_EllipsizeIntoCf0cc0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the text at +0xf0, or null when it is empty, after sizing the box with FontString_ReturnE4OrStoreLineH, HTEXTFONT_QuantizeByDeviceSpan, and the layout width and height; when FUN_0044d960 says the string does not fit, SStr_CopyCapped writes a shortened copy at DAT_00cf0cc0 and that buffer is returned.",
+      "evidence": [{"kind": "callee", "at": "0x00771ec0", "detail": "FUN_0044d960 compares the fit count with SStr_Len; SStr_CopyCapped writes DAT_00cf0cc0 only on the overflow path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00772100",
+      "size": 119,
+      "name": "CSimpleFontString_SetOffset110",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the two offsets at +0x110 and +0x114 when either differs, and if a text block exists at +0xf8 calls FUN_0044d600 with those offsets scaled by +0x7c and added to the rect; equal values return without that call.",
+      "evidence": [{"kind": "store", "at": "0x00772100", "detail": "Writes +0x110 and +0x114, then FUN_0044d600 only when +0xf8 is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00772180",
+      "size": 189,
+      "name": "CSimpleFontString_ApplyGlyphColor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the argument to FUN_0077fac0, and when a text block exists at +0xf8 calls FontGlyph_SetColorIfArgOrError57 and, if flag 0x100 is set at +0x120, packs the color with the parent alpha and calls HTEXTBLOCK_ApplyXYAndShadow; a missing block skips both glyph calls and the function returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00772180", "detail": "FUN_0077fac0 always runs; FontGlyph_SetColorIfArgOrError57 and HTEXTBLOCK_ApplyXYAndShadow require +0xf8, and the shadow path also requires bit 0x100."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00772240",
+      "size": 88,
+      "name": "CSimpleFontString_StoreSpacingF4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps a negative spacing to zero, and when it differs from +0xf4 stores it there, clears +0x100, and calls FUN_007724a0 if a text block exists at +0xf8; a change smaller than the epsilon returns without those stores.",
+      "evidence": [{"kind": "store", "at": "0x00772240", "detail": "Writes the spacing float at +0xf4 and zero at +0x100; FUN_007724a0 runs only when +0xf8 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007724a0",
+      "size": 667,
+      "name": "CSimpleFontString_RebuildTextBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 1 of +0x60 is set and the rect is nonempty, releases the old block at +0xf8, and if a font and text exist builds a new block with FUN_00771ec0 and HTEXTBLOCK_Create, optionally applies shadow through HTEXTBLOCK_ApplyXYAndShadow, then calls CSimpleFrame_OrLayerBitIfC8; a clear bit or an empty rect returns without creating a block.",
+      "evidence": [{"kind": "store", "at": "0x007724a0", "detail": "HTEXTBLOCK_Create's result is stored at +0xf8 after FUN_00771ec0; bit 1 of +0x60 gates the whole body."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00772830",
+      "size": 34,
+      "name": "CSimpleFontString_SetWidthClearD8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the argument to FUN_007683d0, which stores the layout width, then clears the cached dwords at +0xd8 and +0xdc and returns void, with no separate error path.",
+      "evidence": [{"kind": "store", "at": "0x00772830", "detail": "After FUN_007683d0, stores zero at +0xd8 and +0xdc; the height sibling calls FUN_007683f0 instead."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00772860",
+      "size": 34,
+      "name": "CSimpleFontString_SetHeightClearD8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the argument to FUN_007683f0, which stores the layout height, then clears the cached dwords at +0xd8 and +0xdc and returns void, with no separate error path.",
+      "evidence": [{"kind": "store", "at": "0x00772860", "detail": "After FUN_007683f0, stores zero at +0xd8 and +0xdc; the width sibling calls FUN_007683d0 instead."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00772890",
+      "size": 149,
+      "name": "CSimpleFontString_MeasureWidthFc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the cached width at +0xfc, and when that float is unset and a font is at +0xe0 measures the string from FUN_00771ec0 through FUN_0044d670, divides the written width by the scale at +0x7c, and returns it; an empty string leaves the cached zero in place.",
+      "evidence": [{"kind": "store", "at": "0x00772890", "detail": "FUN_0044d670 writes +0xfc when GetHeight sees the unset float and +0xe0 is set; the return is that field."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

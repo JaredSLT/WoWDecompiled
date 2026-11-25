@@ -1,0 +1,221 @@
+{
+  "batch": "str-046",
+  "functions": [
+    {
+      "addr": "0x006a23b0",
+      "size": 254,
+      "name": "CMapLight_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the CMapLight vtable, unlinks the node at this+0x160 through 0x00687800, frees the pointer array at this+0x144 with the CMapLight tag, drains the list at this+0x138 through 0x00695fe0, unlinks two more nodes, and returns after 0x006c3120; a null array skips the free and an odd or null link ends each drain.",
+      "evidence": [{"kind": "string", "at": ".PAVCMapLight@@", "detail": "0x00646430 frees the pointer array at this+0x144 with the CMapLight tag and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5620",
+      "size": 34,
+      "name": "CMapObj_DestroyAndFree",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the CMapObj teardown at 0x006a34b0 and then always frees this through 0x00646430 with the CMapObj tag, returning nothing; there is no flag and no null check before the free.",
+      "evidence": [{"kind": "string", "at": ".?AVCMapObj@@", "detail": "The free uses the CMapObj tag with line 0xfffffffe after 0x006a34b0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5650",
+      "size": 185,
+      "name": "CMapObj_AllocAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates param_2 plus 0x7f4 bytes under the CMapObj tag through 0x006462e0, constructs it with 0x006a3430, and splices the node into the intrusive list at param_1, storing the allocation at param_1+8; a failed alloc or a zero construct still splices the head at param_1+4 and stores zero.",
+      "evidence": [{"kind": "string", "at": ".?AVCMapObj@@", "detail": "0x006462e0 allocates the object with the CMapObj tag, flags param_3|8, and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5710",
+      "size": 189,
+      "name": "TSExplicitList_CMapObj_Reset",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the active link, unlinks every live bucket node through 0x006a5890, runs 0x006a58d0 once per occupied slot, frees the bucket array with the CMapObj explicit-list tag, and zeroes the count, capacity, and pointer while setting the index at this+0x24 to -1; a null array skips the free.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@VCMapObj@@$0?CCCCCCCD@@@", "detail": "The block at this+0x1c is freed with the TSExplicitList<CMapObj> tag and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a57d0",
+      "size": 190,
+      "name": "TSExplicitList_CMapObj_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the explicit-list vtable, releases live nodes through 0x006a5aa0 and 0x006a5890, frees the bucket array by calling 0x006a59d0, unlinks the head, and returns this; when flag bit 0 is set, 0x00646430 frees this with the delete tag.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Flag bit 0 passes this to 0x00646430 with the delete tag and line 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a59d0",
+      "size": 135,
+      "name": "TSExplicitList_CMapObj_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each 0xc bucket, releases live nodes through 0x006a5aa0 and 0x006a5890, then frees the bucket block at this+8 with the CMapObj explicit-list tag and returns nothing; a zero count skips the walk and a null block skips the free.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@VCMapObj@@$0?CCCCCCCD@@@", "detail": "The block at this+8 is freed with the TSExplicitList<CMapObj> tag and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5da0",
+      "size": 176,
+      "name": "ExplicitListHead_UnlinkMaybeDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live intrusive node hanging off this+8, then unlinks the sentinel at this+4, and returns this; when flag bit 0 is set and this is non-null, 0x00646430 frees this with the delete tag.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Flag bit 0 passes this to 0x00646430 with the delete tag and line 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a5fd0",
+      "size": 319,
+      "name": "TSExplicitList_CMapObj_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows a CMapObj explicit-list bucket array by the added count, rounding up by the step at this+0xc or by 0x15, reallocating count times 0xc through 0x00646320 and falling back to 0x006462e0, copying heads and releasing old nodes through 0x006a6110 and 0x006a5890; a null old block skips the copy and the free.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@VCMapObj@@$0?CCCCCCCD@@@", "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<CMapObj> tag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a6160",
+      "size": 264,
+      "name": "TSExplicitList_CMapObj_Realloc0xc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the capacity to the requested count, drops extra buckets through 0x006a6110 and 0x006a5890, and reallocates count times 0xc under the CMapObj explicit-list tag through 0x00646320 with a 0x006462e0 fallback that copies surviving heads; a null old buffer skips the copy and the free.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@VCMapObj@@$0?CCCCCCCD@@@", "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the TSExplicitList<CMapObj> tag with line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006acb70",
+      "size": 274,
+      "name": "CGxVertexPC_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the capacity is below count plus the added length, rounds that sum by the step at this+0xc or by 0x10 when rounding is requested, stores the new capacity, and reallocates 16 bytes per vertex through 0x00646320 with a 0x006462e0 fallback that copies four dwords per element; a null old buffer skips the copy and the free.",
+      "evidence": [{"kind": "string", "at": ".?AUCGxVertexPC@@", "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the CGxVertexPC tag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006aec00",
+      "size": 283,
+      "name": "CGxTex_AppendPtr_PreCall",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x0058ad00 with 0, then appends the pointer to the global CGxTex array, growing by steps of 0x40 through 0x00646320 and falling back to 0x006462e0, and returns nothing; a failed realloc keeps the old buffer only when the fallback also fails to replace it, and a null slot skips the store.",
+      "evidence": [{"kind": "string", "at": ".PAVCGxTex@@", "detail": "The global pointer buffer is grown and the old buffer is freed with the CGxTex tag before the new pointer is stored."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006aee30",
+      "size": 282,
+      "name": "CGxTex_AppendPtr_PostCall",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Appends the pointer to the second global CGxTex array, growing by steps of 0x40 through 0x00646320 with a 0x006462e0 fallback, then calls 0x0058ad00 with 0 and returns nothing; a null destination slot skips the store and a null old buffer skips the free.",
+      "evidence": [{"kind": "string", "at": ".PAVCGxTex@@", "detail": "This second global pointer buffer is grown and freed with the CGxTex tag, and 0x0058ad00 runs only after the append."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b1350",
+      "size": 133,
+      "name": "CGxTex_ReallocPtrs",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the capacity to the requested count and reallocates that many CGxTex pointers through 0x00646320, copying from the old buffer when 0x006462e0 has to allocate a replacement, and returns nothing; a null old buffer skips the copy and the free.",
+      "evidence": [{"kind": "string", "at": ".PAVCGxTex@@", "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the CGxTex tag with line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b1c10",
+      "size": 126,
+      "name": "CDetailDoodadInst_ReleaseAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For each live entry in the global pointer table, calls 0x006b2420, frees the object with the delete tag, and stores null, then walks the CDetailDoodadInst list, calls 0x006b2860, and frees each node with the CDetailDoodadInst tag; a null entry is skipped and an odd or null link ends the list walk.",
+      "evidence": [{"kind": "string", "at": ".?AVCDetailDoodadInst@@", "detail": "Each list node is freed with the CDetailDoodadInst tag after 0x006b2860."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006b2530",
+      "size": 32,
+      "name": "CDetailDoodadInstAdd_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the CDetailDoodadInstAdd object through 0x006b2550, then frees the pointer at this+0x1c with the CDetailDoodadInstAdd tag and returns nothing; a null pointer skips the free.",
+      "evidence": [{"kind": "string", "at": ".?AVCDetailDoodadInstAdd@@", "detail": "The pointer at this+0x1c is freed with the CDetailDoodadInstAdd tag and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ba280",
+      "size": 187,
+      "name": "VBBList_FreeBlocks",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the chain at this+0x18, calling 0x0058a040 and 0x006bc030 before freeing each VBBList block, then walks the chain at this+0xc, calling 0x0058a040 and 0x006bc0a0, unlinking through 0x006bc070, and freeing those blocks, and finishes with 0x0058a1a0; an odd or null link ends each walk.",
+      "evidence": [{"kind": "string", "at": ".?AUBlock@VBBList@@", "detail": "Both block chains are freed with the VBBList Block tag and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ba340",
+      "size": 197,
+      "name": "VBBList_AcquireBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reuses the VBBList block already linked at this+0xc, or allocates 0x1c bytes under the VBBList Block tag and links it through 0x006bc0e0 and 0x006bc0a0, stores the 0x00589f80 result at the block+0x14, unlinks the block's own node, zeroes two counts, and returns the block; a failed allocation uses a null block.",
+      "evidence": [{"kind": "string", "at": ".?AUBlock@VBBList@@", "detail": "The new block is allocated with the VBBList Block tag, line 0xfffffffe, and flags 8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006bbd70",
+      "size": 254,
+      "name": "CMapObjGroup_VertArray_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Takes the global CMapObjGroup VertArray, allocating an 0x18 node under that tag and registering it through 0x006bbf80 when the global is empty, unlinks that node, grows the vertex buffer through 0x00596f90 and 0x00596ff0 when the count is below the request, zeroes new 0xc vertices, stores the count, and returns nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUVertArray@CMapObjGroup@@", "detail": "A missing global VertArray is allocated as 0x18 bytes with the CMapObjGroup VertArray tag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006bbf20",
+      "size": 93,
+      "name": "CMapObjGroup_VertArray_FreePool",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the global CMapObjGroup VertArray list, calls 0x00408400 and 0x006bc130, unlinks the node through 0x006bc100, and frees it with the VertArray tag, returning nothing; an odd, null, or already-unlinked head ends the walk.",
+      "evidence": [{"kind": "string", "at": ".?AUVertArray@CMapObjGroup@@", "detail": "Each pooled node is freed with the CMapObjGroup VertArray tag and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006bd520",
+      "size": 117,
+      "name": "FVBBList_FreeBlocks",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the FVBBList block chain at this+0x10, calls 0x0058a040, unlinks a non-null child through 0x006926d0, and frees the block with the FVBBList Block tag, then calls 0x0058a1a0 and returns nothing; an odd or null link ends the walk.",
+      "evidence": [{"kind": "string", "at": ".?AUBlock@FVBBList@@", "detail": "Each block is freed with the FVBBList Block tag and line 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006c2720",
+      "size": 319,
+      "name": "Map_LoadAdtTile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats a map tile path with the adt pattern, sets bit 2 on that tile's flag, allocates records through 0x006a05d0 and 0x006a0450, links the record, stores the tile indices and scaled origin, and passes the path to 0x006c1e70; when 0x006a0450 returns zero the link uses the global head instead.",
+      "evidence": [{"kind": "string", "at": "%s\\%s_%d_%d.adt", "detail": "0x0064a7f0 formats the tile path with this adt pattern, the map directory, the map name, and the two tile indices."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x006a7f00", "why": "Scalar deleting destructor: calls unnamed 0x006a7f30 and optionally frees with the delete tag; no class string."},
+    {"addr": "0x006af430", "why": "Scalar deleting destructor: calls unnamed 0x006af460 and optionally frees with the delete tag; no class string."},
+    {"addr": "0x006c0960", "why": "Scalar deleting destructor: calls unnamed 0x006c0990 and optionally frees with the delete tag; no class string."},
+    {"addr": "0x006c1d90", "why": "Scalar deleting destructor: calls unnamed 0x006c1dc0 and optionally frees with the delete tag; no class string."}
+  ]
+}

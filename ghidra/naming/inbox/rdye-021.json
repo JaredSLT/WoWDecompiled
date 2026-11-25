@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-021",
+  "functions": [
+    {
+      "addr": "0x00632f80",
+      "size": 636,
+      "name": "Collide_WriteFourIndexedPlanes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For four indexed vertices, C3Vector_StoreXYZ builds the offset edges and returns 0 when their cross product is near zero; otherwise Collide_PlaneFromThreePoints writes a plane, Vec3_NegateToDest and CGxDevice_Copy3AndStore replace it when the fourth vertex is in front, a fifth plane is stored from the normal, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00632f80",
+          "detail": "C3Vector_StoreXYZ, Collide_PlaneFromThreePoints, Vec3_NegateToDest, CGxDevice_Copy3AndStore; early return 0 on a tiny cross, else store plane 4 and return 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006333d0",
+      "size": 204,
+      "name": "Collide_RecordDotNearAnyOfFour",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls MonsterMove_Vec3Dot on four stride-0x34 records selected by the argument and returns 1 when the absolute value of that dot plus the record field at +0xc is below epsilon, otherwise returns 0 after the fourth miss.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006333d0",
+          "detail": "MonsterMove_Vec3Dot; return 1 if abs(dot + float at +0xc) < epsilon else 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006337d0",
+      "size": 83,
+      "name": "Vec3_IsFiniteChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Port_MapXY_IsFiniteDouble on x, then on y only if x is finite, then on z only if y is finite, discards every result, and returns void with no stored error.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006337d0",
+          "detail": "Port_MapXY_IsFiniteDouble short-circuits y and z; no store"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00634960",
+      "size": 383,
+      "name": "Collide_RadiusCornersNearFivePlanes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Offsets the position at +0x10 by the radius at +0xb0 through C3Vector_StoreXYZ into five corners, then returns 1 when MonsterMove_Vec3Dot against any of five planes is within epsilon of the negated plane constant, and returns 0 if none match.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00634960",
+          "detail": "C3Vector_StoreXYZ fills corners; MonsterMove_Vec3Dot decides return 1 versus 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00634da0",
+      "size": 414,
+      "name": "Collide_StoreMinEdgeResidualDir",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes three cyclic edges of the indexed triangle and keeps the direction with the smallest squared gap, using PointLineResidualSq when the edge is nearly parallel to the query, stores that unit vector, and returns void, leaving a zero vector if every edge is degenerate.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00634da0",
+          "detail": "PointLineResidualSq or a cross residual updates the best edge; three components stored to the out vector"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00635550",
+      "size": 174,
+      "name": "WalkSlide_ShouldStopForFall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the flag is nonzero; if +0xa0 is below the zero constant, returns 1 when the two heights sum below WalkSlide_ScaledFallSpeed or the horizontal speed squared is below the scaled gap times +0x84, and returns 0 when the height gate fails or the speed is large enough.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00635550",
+          "detail": "WalkSlide_ScaledFallSpeed compared with param_2+param_3 and with horizontal speed; returns 1 or 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00635d80",
+      "size": 274,
+      "name": "WalkSlide_StoreProjectedSlideXY",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a zero vector and returns when direction z is below the zero constant and its negation matches the equality constant; otherwise ReturnVec2SumOfSquares normalizes xy unless the length is tiny, a dot ratio scales that direction, and xy is stored with z zero and no failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00635d80",
+          "detail": "ReturnVec2SumOfSquares scales xy; stores zero or scaled xy with z 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063bd50",
+      "size": 317,
+      "name": "ConsoleClient_ApproachStoredScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps a target from globals into the unit range, calls ConsoleClient_ExecLine and decrements a counter when both enable flags are set, lerps or snaps the stored scale by the argument unless it already matches, writes it twice through StoreFourDwordsAtPlus8, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0063bd50",
+          "detail": "ConsoleClient_ExecLine optional; StoreFourDwordsAtPlus8 twice after the scale store; return 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063e7b0",
+      "size": 337,
+      "name": "TSExplicitList_CVar_ForceFourBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 3 at +0x24, grows to four buckets through StormBucket_HighestPow2OrStore15, AlignUp_AddRemainder, and TSExplicitList_CVar_Realloc0xc or shrinks with TSExplicitList_CVar_UnlinkBucket, inits each slot with StormHashC4edb0_InitHeadAndSentinel and StormHashC4edb0_SelfLinkOrBit, unlinks live chains, stores count 4, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0063e7b0",
+          "detail": "count stored as 4; six hash callees grow, init, or unlink buckets"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063ec40",
+      "size": 317,
+      "name": "TSExplicitList_CVar_SetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows capacity with TSExplicitList_CVar_Realloc0xc after rounding up by the stored stride and inits new 0xc sentinel slots, or shrinks by unlinking live nodes with TSExplicitList_CVar_UnlinkNode and StormLink_ResolveNeighborOrClearBit, then stores the requested count and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0063ec40",
+          "detail": "TSExplicitList_CVar_Realloc0xc or UnlinkNode plus StormLink_ResolveNeighborOrClearBit; param_1[1] stored"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00640160",
+      "size": 113,
+      "name": "CONSOLECOMMAND_DrainAndCallback",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the head dword, unlinks the live chain with CONSOLECOMMAND_UnlinkNode, invokes the stored callback on every bucket node whose link bit is clear, and returns void without writing a new count.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00640160",
+          "detail": "CONSOLECOMMAND_UnlinkNode on the head, then callback on live bucket links"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00640a00",
+      "size": 316,
+      "name": "CONSOLECOMMAND_SetBucketCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows with TSExplicitList_CONSOLECOMMAND_Realloc0xc when capacity is short and inits new 0xc sentinel slots, or shrinks through CONSOLECOMMAND_UnlinkNode and CONSOLECOMMAND_ResolveLink, stores the requested count, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00640a00",
+          "detail": "Realloc0xc or UnlinkNode plus CONSOLECOMMAND_ResolveLink; param_1[1] stored"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00642770",
+      "size": 266,
+      "name": "Record_LexLessNonNegFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when both pointers match; otherwise walks +0x14, +0x10, +0xc, +0x8, +0x4, and +0x0 through Record_ThreeWayCmpField14, Record_ThreeWayCmpField10, and the four CmpAsc helpers and returns whether the first nonzero compare is negative, skipping a field when either side is negative, else false.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00642770",
+          "detail": "six compare callees; return iVar1 < 0 or false"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006428c0",
+      "size": 266,
+      "name": "Record_LexGreaterNonNegFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when both pointers match; otherwise walks +0x14 through +0x0 with Record_ThreeWayCmpField14, Record_ThreeWayCmpField10, and the four CmpAsc helpers and returns whether the first nonzero compare is positive, skipping a field when either side is negative, else false.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006428c0",
+          "detail": "six compare callees; return 0 < iVar1 or false"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00642c30",
+      "size": 30,
+      "name": "thunk_StoreSevenMaskedFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls StoreSevenMaskedFields with the six pointers at +4 through +0x18 and returns void, with no local store and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00642c30",
+          "detail": "single call to StoreSevenMaskedFields"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00642e10",
+      "size": 118,
+      "name": "CDataStore_AppendSparseU64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends a zero mask with CDataStore_AppendU8, shifts the 64-bit field by eight-bit steps with __aullshr, appends each nonzero byte and sets the matching mask bit, patches that mask with WriteByteAtAbsoluteIndex, and returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00642e10",
+          "detail": "CDataStore_AppendU8, __aullshr, WriteByteAtAbsoluteIndex rewrites the mask byte"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006433f0",
+      "size": 93,
+      "name": "TSExplicitList_TIMESTAMPSTRUCT_DrainNodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears +0x58, unlinks the live head with TSExplicitList_TIMESTAMPSTRUCT_UnlinkNode, calls the callback at +0x48 on each bucket node whose link bit is clear, and returns void without resizing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006433f0",
+          "detail": "TSExplicitList_TIMESTAMPSTRUCT_UnlinkNode then callback on live links; store 0 at +0x58"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006452a0",
+      "size": 46,
+      "name": "SMem3_CrashDialogAndExit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a message with SMem3_ErrorString, passes it to Error_ShowCrashDialog, then calls Import_ExitProcess and does not return a value.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006452a0",
+          "detail": "SMem3_ErrorString, Error_ShowCrashDialog, Import_ExitProcess"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006453b0",
+      "size": 159,
+      "name": "SMem3_HeapRemoveIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Decrements the heap count, moves the last slot into the removed index, rewrites that slot's index bits, then bubbles the hole up and down by swapping through SMem3_HeapSwapSlots until parent and children are ordered, and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006453b0",
+          "detail": "SMem3_HeapSwapSlots in the up and down loops after the last-slot store"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006454e0",
+      "size": 208,
+      "name": "SMem3_InitLockedHeap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes and enters a critical section, and when the ready flag is clear zeros six dwords, calls Clear3_StoreArgAt0c thirty-two times and StorePtrTargetZero until it returns 1, stores page sizes and a platform cap from GetVersionExA, sets the ready flag, leaves the section, and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006454e0",
+          "detail": "Clear3_StoreArgAt0c and StorePtrTargetZero; stores 0x1000, 0xfff, 0xc, and the ready flag"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00646470",
+      "size": 45,
+      "name": "ReturnZeroIfPtrElseConstOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the first dword is nonzero; otherwise returns the value from Const_ReturnOne called with the next two dwords, with no other error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00646470",
+          "detail": "return 0 if *param_1 != 0 else Const_ReturnOne"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00646fc0",
+      "size": 120,
+      "name": "FILEMAP_DrainBucketsClearFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the head dword, unlinks the live chain with FILEMAP_UnlinkNode, calls the stored callback on each bucket node whose link bit is clear, stores zero to the trailing flag, and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00646fc0",
+          "detail": "FILEMAP_UnlinkNode then callback; trailing dword stored 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00647290",
+      "size": 61,
+      "name": "SSync_CtorInitCritSec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_InitializeCriticalSection_8, stores the argument at offset 0, zeros eleven later slots, and returns the object pointer, with no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00647290",
+          "detail": "Import_InitializeCriticalSection_8; *param_1 = param_2 and eleven zero stores"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648be0",
+      "size": 56,
+      "name": "SSync_StoreLowBitsThenGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores bit 0 and, when set, bit 1 of the argument into the flag dword, calls SetGlobal866534_UnderCs_c53ff0 with the same argument, and returns 1 with no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00648be0",
+          "detail": "flag stores then SetGlobal866534_UnderCs_c53ff0; return 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648cd0",
+      "size": 20,
+      "name": "thunk_SSync_WaitOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_WaitOne with an all-bits timeout and returns void, with no local store and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00648cd0",
+          "detail": "single call to SSync_WaitOne"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

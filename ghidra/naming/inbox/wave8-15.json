@@ -1,0 +1,319 @@
+{
+  "batch": "wave8-15",
+  "functions": [
+    {
+      "addr": "0x004c2790",
+      "size": 431,
+      "name": "Player_C_LootSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Loots a slot for the active player: coins play LOOTWINDOWCOINSOUND, 0x005ea8c0 sends opcode 0x15e, event 0x10c fires, and 0x0048f200 runs when nothing remains; state 1 posts message 0x19a, state 2 calls 0x00703e50, a bindable quality fires event 0x11f, and other items go through 0x005e1ad0 as opcode 0x108, while a missing player returns.",
+      "evidence": [
+        {"kind": "string", "at": "LOOTWINDOWCOINSOUND", "detail": "The coin slot plays this sound, then 0x005ea8c0 sends opcode 0x15e and event 0x10c is LOOT_SLOT_CLEARED."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x10c is LOOT_SLOT_CLEARED and 0x11f is LOOT_BIND_CONFIRM."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Item-cache bonding is +0x194 and quality is +0x1c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c2ac0",
+      "size": 128,
+      "name": "Player_C_OnLootItemCached",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the callback flag is nonzero, clears every live loot slot whose item id matches and decrements the remaining count, then calls 0x004c1fa0 if the player byte at +0x1d30 is set or 0x00703e50 once the count reaches zero; a clear flag returns without touching the slots.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c2ac0", "detail": "A nonzero third argument clears stride-0x1c loot rows whose item id equals ecx and then branches on the decremented count."},
+        {"kind": "string", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before testing +0x1d30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c3f50",
+      "size": 394,
+      "name": "Player_C_FillPrizeItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Fills the indexed nonzero id among four prize slots with the item name, an icon path from %s%s%s, quality or -1 when inventory type is 0, and a usability flag that 0x005ea930 clears when the player fails the item checks, and returns 1; an index above 4 or no matching slot returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "%s%s%s", "detail": "The icon buffer is formatted from the locale prefix, a separator, and the icon name."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Cache +0x8 is the name, +0x1c is quality, and +0x2c is inventory type."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7000",
+      "size": 174,
+      "name": "Player_C_OnCharacterPoints",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads PLAYER_CHARACTER_POINTS1 and PLAYER_CHARACTER_POINTS2 for the active player and fires CHARACTER_POINTS_CHANGED through 0x00703f50 with the two deltas from the previous pair, then returns 1; a missing player skips the event and still returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "%d%d", "detail": "Event 0x108 is fired with this two-integer format and the point deltas."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x108 is CHARACTER_POINTS_CHANGED."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0xe48 and +0xe4c are PLAYER_CHARACTER_POINTS1 and PLAYER_CHARACTER_POINTS2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c70b0",
+      "size": 115,
+      "name": "Player_C_OnAmmoId",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads PLAYER_AMMO_ID for the active player, passes it to 0x0060ba30 to refresh the ranged attachment, fires UNIT_INVENTORY_CHANGED for player through 0x00703f50, and returns 1; a missing player skips both calls and still returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "player", "detail": "Event 0xba is fired with the unit name player."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0x102c is PLAYER_AMMO_ID."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0xba is UNIT_INVENTORY_CHANGED."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7180",
+      "size": 369,
+      "name": "Player_C_NotifyInvChanged",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Searches the active player's slot list for an item guid and fires UNIT_INVENTORY_CHANGED through 0x00703f50 for an index below 23 or an ammo-id match, or PLAYERBANKSLOTS_CHANGED for a bank index, using the container's slot when the item is contained; a missing player returns immediately and an unmatched guid fires nothing.",
+      "evidence": [
+        {"kind": "string", "at": "player", "detail": "Both 0xba and 0x15b are fired with the unit name player."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0xba is UNIT_INVENTORY_CHANGED and 0x15b is PLAYERBANKSLOTS_CHANGED."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "Bank slots are 39 through 62 and bank bags are 63 through 68."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7300",
+      "size": 1634,
+      "name": "Player_C_ClickInvSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clicks an inventory slot: repair sends opcode 0x2a8 after 0x004faf30 or posts message 0x25 when coinage is short, a projectile or the ammo id sends opcode 0x268, 0x00494b60 picks up a free cursor, 0x005e0c40 swaps a fitting item, and 0x00495d60 runs while targeting; otherwise 0x00495190 plays the drop sound, and a missing player or a closed bank returns.",
+      "evidence": [
+        {"kind": "string", "at": "ITEM_REPAIR", "detail": "The repair cursor compares PLAYER_FIELD_COINAGE with 0x004faf30 and sends opcode 0x2a8."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x004c7300 sends opcode 0x268 as one uint32 and opcode 0x2a8 as the vendor guid plus the slot item guid."},
+        {"kind": "wiki", "at": "re4-actor.md", "detail": "0x005d9f30 returns the item-cache class, and this click sends 0x268 only when that class is 6."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7970",
+      "size": 396,
+      "name": "Player_C_UseInvSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Uses an inventory item: cursor mode 0x11 with a vendor from 0x004fadb0 sends opcode 0x2a8 when coinage covers 0x004faf30 and posts message 0x25 when it does not, and any other present item is passed to 0x005d8d00 after 0x00495190; a missing player or item returns without a send.",
+      "evidence": [
+        {"kind": "string", "at": "ITEM_REPAIR", "detail": "The repair branch sends opcode 0x2a8 with the vendor guid and the item guid."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x004c7970 sends opcode 0x2a8 as the global vendor pair plus the item guid from 0x006228a0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7b00",
+      "size": 245,
+      "name": "PaperDoll_PickupSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "On a paper-doll press, a held cursor plays the drop sound through 0x00495190, an unlocked occupied slot is picked up by 0x00494b60 and 0x004953e0, and an empty slot falls through to 0x004c7300; a missing player, a clear UI flag, a closed bank, a missing item, or the lock bit at +0x314 returns without a pickup.",
+      "evidence": [
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PaperDollInfoFrame.cpp", "detail": "The slot walk and the empty-slot call to 0x004c7300 assert through PaperDollInfoFrame.cpp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7c00",
+      "size": 708,
+      "name": "PaperDoll_PlaceOnSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Places the cursor on a paper-doll slot and returns 1 when it clears the same item, swaps a bag or container through 0x005e0c40, splits through 0x005e1210, moves through 0x005e12e0, or applies cursor mode 5 through 0x005e1f30; an empty slot calls 0x004c7300 and returns 0, and a missing player, a clear UI flag, or a closed bank returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PaperDollInfoFrame.cpp", "detail": "The place, split, and enchant paths assert through PaperDollInfoFrame.cpp and return 1 only after a cursor action."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7ee0",
+      "size": 433,
+      "name": "Player_C_RefreshInvAlerts",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Rewrites twelve inventory-alert dwords for the active player, using 3 for low ammo, 4 for zero durability, 3 for durability at or below 5, and 1 or 2 for a temporary enchant whose 0x005d9d00 time is below 30001, then calls 0x00703e50; a missing player skips every write.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c7ee0", "detail": "The loop stores one status every 4 bytes through 0x30, and broken or low durability also calls 0x004b5390."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The ammo arm reads PLAYER_AMMO_ID, and the durability dwords are the item view +0xa0 and +0xa4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c8e60",
+      "size": 157,
+      "name": "IsInventoryItemLocked",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x006f4940 when the inventory slot is invalid; otherwise pushes 1.0 through 0x006f3810 when the slot item has bit 0 of +0x314 set and nil through 0x006f37f0 when it does not, then returns 1, including when the player or item is missing.",
+      "evidence": [
+        {"kind": "string", "at": "Invalid inventory slot in IsInventoryItemLocked", "detail": "The invalid-slot path passes this text to 0x006f4940 and returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c8ff0",
+      "size": 191,
+      "name": "CursorCanGoInSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x006f4940 when the slot is invalid; otherwise pushes 1.0 through 0x006f3810 when 0x005ea720 accepts the cursor item from 0x00494c60 and nil through 0x006f37f0 when it does not, then returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "Invalid inventory slot in CursorCanGoInSlot", "detail": "The invalid-slot path passes this text to 0x006f4940 and returns 0 before the fit test."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c90b0",
+      "size": 157,
+      "name": "ShowInventorySellCursor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x006f4940 when the slot is invalid; when the player is not targeting, cursor mode is 1, and the slot item is unlocked, it calls 0x00523c20 and still returns 0, while targeting, another mode, a missing player, or the lock bit skips that call.",
+      "evidence": [
+        {"kind": "string", "at": "Invalid inventory slot in ShowInventorySellCursor", "detail": "The invalid-slot path passes this text to 0x006f4940 and returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9570",
+      "size": 98,
+      "name": "OffhandHasWeapon",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when slot 0x10 on the active player has item class 2, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player or item takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "Item class 2 is the weapon class used for ready and parry."},
+        {"kind": "wiki", "at": "ui-script.md", "detail": "Wire slot 0 is the head, so slot 0x10 is the off hand."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9790",
+      "size": 521,
+      "name": "GetWeaponEnchantInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes six values for two held items: 1.0, the time left from 0x005d9d00, and the charge dword when the enchant id at the item view +0x4c is set and bit 0x2000 is clear, otherwise three nils from 0x006f37f0, and returns 6; a missing player pushes six nils and returns 6.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "ITEM_FIELD_ENCHANTMENT starts at 0x16, so the temporary slot is the three dwords at the item view +0x4c, +0x50, and +0x54."},
+        {"kind": "assert", "at": "0x004c9790", "detail": "Each weapon pushes three values and the function returns 6 on every path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c99a0",
+      "size": 140,
+      "name": "HasWandEquipped",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when slot 0x11 exists and 0x005d9f90 reports item subclass 0x13, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player, a short slot list, or another subclass takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "re-data.md", "detail": "The dword after the item class is the subclass, and 0x005d9f90 returns that dword."},
+        {"kind": "wiki", "at": "ui-script.md", "detail": "Wire slot 0 is the head, so slot 0x11 is the ranged slot."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PaperDollInfoFrame.cpp", "detail": "The ranged-slot subclass test asserts through PaperDollInfoFrame.cpp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cb080",
+      "size": 334,
+      "name": "Player_C_BuyStableSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sends opcode 0x272 with the stable npc guid through TheSendFanIn when the next price row exists and PLAYER_FIELD_COINAGE covers the price at that row +4, then returns 0; a missing player, mode 2, a bad index, or a short coinage returns 0 without a send.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x004cb080 sends opcode 0x272 as the guid pair at 0x00b72240."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The compared money dword is PLAYER_FIELD_COINAGE."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d18c0",
+      "size": 105,
+      "name": "CanGuildPromote",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when the active player's guild id is set and bit 0x80 of that rank's roster rights is set, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player or a rank of 10 or more takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0xc is PLAYER_GUILDID and +0x10 is PLAYER_GUILDRANK."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x8a writes the ten guild-rank rights dwords at 0x00b726d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1930",
+      "size": 106,
+      "name": "CanGuildDemote",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when the active player's guild id is set and bit 0x100 of that rank's roster rights is set, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player or a rank of 10 or more takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0xc is PLAYER_GUILDID and +0x10 is PLAYER_GUILDRANK."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The tested dword is one of the ten rank-rights values stored at 0x00b726d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d19a0",
+      "size": 105,
+      "name": "CanGuildInvite",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when the active player's guild id is set and bit 0x10 of that rank's roster rights is set, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player or a rank of 10 or more takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0xc is PLAYER_GUILDID and +0x10 is PLAYER_GUILDRANK."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The tested dword is one of the ten rank-rights values stored at 0x00b726d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1a10",
+      "size": 105,
+      "name": "CanGuildRemove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when the active player's guild id is set and bit 0x20 of that rank's roster rights is set, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player or a rank of 10 or more takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0xc is PLAYER_GUILDID and +0x10 is PLAYER_GUILDRANK."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The tested dword is one of the ten rank-rights values stored at 0x00b726d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1a80",
+      "size": 106,
+      "name": "CanEditMOTD",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when the active player's guild id is set and bit 0x1000 of that rank's roster rights is set, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player or a rank of 10 or more takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0xc is PLAYER_GUILDID and +0x10 is PLAYER_GUILDRANK."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The tested dword is one of the ten rank-rights values stored at 0x00b726d0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1af0",
+      "size": 106,
+      "name": "CanEditPublicNote",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Pushes 1.0 through 0x006f3810 when the active player's guild id is set and bit 0x2000 of that rank's roster rights is set, otherwise pushes nil through 0x006f37f0, and returns 1; a missing player or a rank of 10 or more takes the nil path.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-cache +0xc is PLAYER_GUILDID and +0x10 is PLAYER_GUILDRANK."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The tested dword is one of the ten rank-rights values stored at 0x00b726d0."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

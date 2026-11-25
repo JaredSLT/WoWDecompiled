@@ -1,0 +1,256 @@
+{
+  "batch": "rem-038",
+  "functions": [
+    {
+      "addr": "0x005c21c0",
+      "size": 339,
+      "name": "CGxFont_BytesFittingHeightBudget",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the font, string, scales, or DAT_00c2b9a0 are unusable; otherwise optionally replaces the line step via CGxFont_Size24cOverScaleOrError, derives spacing with TheTruncateItCalls, and accumulates bytes advanced by FUN_005c7260 until the height budget is exceeded.",
+      "evidence": [{"kind": "stores", "at": "0x005c21c0", "detail": "local_c adds line byte deltas from FUN_005c7260; returns local_c or 0; flag 4 stores scaled height from CGxFont_Size24cOverScaleOrError"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2320",
+      "size": 259,
+      "name": "CGxFont_GlyphCountPastWidth",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 for an empty string or a zero width or scale; otherwise FUN_005c6c50 fills per-glyph widths and this walks them until the running width passes the limit, stores the leftover width when requested, and returns the glyph count still past that cut.",
+      "evidence": [{"kind": "stores", "at": "0x005c2320", "detail": "optional *param_6 stores param_5 or param_5-*pfVar5 or 0; return is uVar3, uVar3-uVar4, or 0 from FUN_005c6c50 widths"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2430",
+      "size": 263,
+      "name": "CGxFont_FillLineStartOffsets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 for an empty string or a bad scale; otherwise records line-start byte offsets, skips a newline token from FUN_005c2810, advances wrapped lines through FUN_005c7260, appends a final offset when the buffer ends in newline, and returns the line count.",
+      "evidence": [{"kind": "stores", "at": "0x005c2430", "detail": "stores (param_2-local_c) and param_3 into param_6[uVar3]; flag 4 overwrites height via CGxFont_Size24cOverScaleOrError; returns uVar3"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2590",
+      "size": 329,
+      "name": "CGxFont_FilterPipeCodesToDest",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the destination, and on an empty source or zero length copies the source with FUN_0064a7f0 and returns the source; otherwise FUN_005c2810 classifies pipe and newline tokens and the mask either drops them or writes a replacement bar code, then returns the terminated destination.",
+      "evidence": [{"kind": "stores", "at": "0x005c2590", "detail": "writes kept bytes or '|' plus DAT_0085f4dc into param_4; returns param_1 on the copy path and pcVar2 after the filter loop"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2770",
+      "size": 19,
+      "name": "CGxFont_SetTextPosOrSErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately after SErr_SetCachedError(0x57) when this is null; otherwise forwards the position pointer to FUN_005ccb10, which stores the triple and runs the justify update, and returns without a value.",
+      "evidence": [{"kind": "stores", "at": "0x005c2770", "detail": "null this calls SErr_SetCachedError(0x57); else sole path is FUN_005ccb10(param_2)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c27e0",
+      "size": 14,
+      "name": "CGxFont_ReturnField80OrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when this is null; otherwise returns FUN_005cd420, which writes field 0x84 to the out pointer and returns field 0x80 only when that count and both screen scales are nonzero.",
+      "evidence": [{"kind": "stores", "at": "0x005c27e0", "detail": "null returns 0; else returns FUN_005cd420 which stores *(this+0x84) and returns *(this+0x80)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c27f0",
+      "size": 28,
+      "name": "CGxFont_SetShadowExtentsOrNeg1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 when this is null; otherwise returns FUN_005cd4d0, which returns 0 if the extents already match, stores the new pair at 0x68 and 0x6c with flag bits in 0x5c, and returns -1 when field 0x9c is zero.",
+      "evidence": [{"kind": "stores", "at": "0x005c27f0", "detail": "null returns 0xffffffff; else return is FUN_005cd4d0 which stores extents at +0x68/+0x6c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2810",
+      "size": 737,
+      "name": "CGxFont_ClassifyPipeOrNewline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses KeyBinding_NextUtf8Codepoint to consume one token and returns 2 for CR, LF, or |n, 0 after storing an 8-digit |c color, 1 for |r, 3 for ||, 4 or 5 for hyperlink |H or |h, and 6 for a plain code or a truncated escape.",
+      "evidence": [{"kind": "stores", "at": "0x005c2810", "detail": "writes byte length to *param_2, codepoint to *param_5, and packed color to *param_3 on |c; return is 0 through 6"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2b50",
+      "size": 380,
+      "name": "CGxFont_RefreshScaleIfScreenChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the device size through CGxDevice_ForwardArgAt5c, defaults a zero size to 640 by 480, and when the cached rect differs stores the new rect plus two TheTruncateItCalls scales at DAT_00c2b9a4 and DAT_00c2b9a0, then CGxFont_ReleaseCacheCommitThenRefresh walks the font list; it returns nothing.",
+      "evidence": [{"kind": "stores", "at": "0x005c2b50", "detail": "stores DAT_00c2b82c..838, DAT_00c2b9a4, and DAT_00c2b9a0; calls CGxFont_ReleaseCacheCommitThenRefresh on the DAT_00c2b97c list"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2ce0",
+      "size": 1886,
+      "name": "CGxFont_SubmitCachedQuadsThisFrame",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears queued glyphs with FontGlyph_ClearAfterCount1e and returns if DAT_00c2b9b0 is clear; otherwise records a tick into the frametime ring, copies cached quad blocks, installs an ortho view via Mat44_StoreOrthoOrError57, and uploads and draws that vertex batch through the CGxDevice pool calls.",
+      "evidence": [{"kind": "stores", "at": "0x005c2ce0", "detail": "increments DAT_00c2b84c, stores tick delta at DAT_00c2a9b4, copies DAT_00c2af38 quads, then CGxDevice draw after Mat44_StoreOrthoOrError57"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c6940",
+      "size": 523,
+      "name": "CGxFont_MeasureStringWidth",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SErr_SetCachedError(0x57) and returns when the font, string, or out pointer is missing; otherwise walks tokens with FUN_005c2810, adds kerning from FUN_005ca2d0 or CGxFont_CachedKernOrCenteredAdvance and the next advance from FUN_005c6b70, and stores the max line width scaled by CGxFont_GetSizeField24c.",
+      "evidence": [{"kind": "stores", "at": "0x005c6940", "detail": "writes *param_5 as scaled max of local_8 and local_c, divided by DAT_00c2b9a4 unless flag 0x80; error path is SErr_SetCachedError(0x57)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c6b70",
+      "size": 217,
+      "name": "CGxFont_GlyphAdvanceOrBearing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the zero sentinel when this is null; otherwise scans with FUN_005c2810 and returns a nonzero kern or centered advance from FUN_005ca2d0 or CGxFont_CachedKernOrCenteredAdvance, or else the rasterized glyph bearing plus FUN_005cb080 when CGxFont_FindOrRasterizeCharDesc succeeds.",
+      "evidence": [{"kind": "stores", "at": "0x005c6b70", "detail": "local_c stores kern; return is that kern, the zero sentinel, or FUN_005cb080 plus *(desc+0x48)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c6c50",
+      "size": 725,
+      "name": "CGxFont_GlyphsFittingWidth",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the font, string, or width out-pointer is missing; otherwise FUN_005c2810 walks the run, kern and advance callees add width, and it stops at a newline or the budget, stores the used width and optional byte count, and returns the fitting glyph count.",
+      "evidence": [{"kind": "stores", "at": "0x005c6c50", "detail": "*param_6 stores scaled width and optional *param_9 stores bytes consumed; return local_8 is the glyph count or 0 on the error path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c70b0",
+      "size": 424,
+      "name": "CGxFont_StoreScreenOrthoOrFail",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the viewport with thunk_CGxDevice_ReadViewportFloats, applies a half-texel bias when the device flag at +4 is clear, floors edges scaled by DAT_00c2b9a4 and DAT_00c2b9a0 through FUN_0073ff3f, returns 0 if an edge inverts, and otherwise stores the ortho via Mat44_StoreOrthoOrError57 and returns 1.",
+      "evidence": [{"kind": "stores", "at": "0x005c70b0", "detail": "local_1c/local_14 get -0.5/0.5; Mat44_StoreOrthoOrError57 receives the floored viewport; return is 0 or 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c7260",
+      "size": 148,
+      "name": "CGxFont_MeasureLineOrUnbroken",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero into the three out pointers and returns when the string is empty or the width or limit compares equal to the float sentinel; if flag 0x80 is set it returns through FUN_005c7300, otherwise through FUN_005c7470.",
+      "evidence": [{"kind": "stores", "at": "0x005c7260", "detail": "failure writes 0 to *param_5, *param_6, and *param_7; success is FUN_005c7300 when (char)param_9<0 else FUN_005c7470"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c7300",
+      "size": 343,
+      "name": "CGxFont_MeasureUnbrokenToNewline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes the three outs and returns when the width is the float sentinel; otherwise sums glyph advances until FUN_005c2810 reports a newline, scales that sum by CGxFont_GetSizeField24c, skips trailing Crt_iswspace codepoints, and stores the byte count, width, and end pointer.",
+      "evidence": [{"kind": "stores", "at": "0x005c7300", "detail": "*param_4 is bytes to the newline, *param_5 is scaled local_14+local_18, *param_6 is the pointer after iswspace"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c7470",
+      "size": 753,
+      "name": "CGxFont_WrapToWidthBreak",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales the font height when flag 4 is set, accumulates kerning and FUN_005c6b70 advances until FUN_005c2810 hits a newline or the width budget, records a legal break from CGxFont_CanBreakBetweenCodes, skips trailing spaces, and stores the width, end pointer, and break flag.",
+      "evidence": [{"kind": "stores", "at": "0x005c7470", "detail": "*param_6 stores scaled width, *param_7 the stop pointer, *param_5 0, and *param_10 the break byte from CGxFont_CanBreakBetweenCodes or flag bit 6"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8710",
+      "size": 1115,
+      "name": "CGxFont_EmitGlyphVertsTransformed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without writing when the count or glyph span is zero; otherwise copies 0x14 glyph records into 0x18 vertices with UVs and color, and when DAT_00c2b9dc is set TransformOfAPoint after Mat4_InverseScaledByRecip and Mat4_CopyProduct16 replaces the positions.",
+      "evidence": [{"kind": "stores", "at": "0x005c8710", "detail": "writes position, z, color, and uv at stride 0x18; DAT_00c2b9dc path uses TransformOfAPoint on the identity built at local_a8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8b70",
+      "size": 707,
+      "name": "CGxFont_DrawQueuedBatches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when DAT_00c2b9b0 is set; otherwise records device matrices and render slots, may fail FUN_005c70b0 and clear DAT_00c2b9dc, and on success walks the batch list calling FUN_005c8fe0 and optionally FontDesc_UnlinkPair before restoring state.",
+      "evidence": [{"kind": "stores", "at": "0x005c8b70", "detail": "stores DAT_00c2b9dc to 0 on the FUN_005c70b0 failure path and to 1 when byte +8 bit 0 is set; draws via FUN_005c8fe0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8fe0",
+      "size": 462,
+      "name": "CGxFont_FlushPageQuads",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when DAT_00c2b9d4 is zero; otherwise expands eight page rects with GxObj_ExpandRect256IfFlag8, reserves an 0x800-vert pool, copies live page spans through FUN_005ce0c0, and submits each full chunk with CGxDevice_SetupStringQuadDraw.",
+      "evidence": [{"kind": "stores", "at": "0x005c8fe0", "detail": "thunk_GxPoolSlot_ResizeStoreDims(0x800) then CGxDevice_SetupStringQuadDraw whenever the remaining vert count hits 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ca1d0",
+      "size": 109,
+      "name": "CGxFont_BindFaceAndCommitSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats the face path at +0x74 with FUN_0064a7f0, stores the style and flag arguments at +0x184 and +0x180, releases the old face with RefObj_ReleaseClear28OrSErr57, and returns without committing when HFACE_find_or_insert stores a null face; otherwise CGxFont_CommitScaledSlotOrFail runs.",
+      "evidence": [{"kind": "stores", "at": "0x005ca1d0", "detail": "stores param_4 at +0x184, param_3 at +0x180, and HFACE_find_or_insert result at +0x70; early return if that face is 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ca2d0",
+      "size": 467,
+      "name": "CGxFont_CacheKernAdvance",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns a cached kern float when the pair node already has flag bit 2; otherwise combines FontHash_MetricForCodepoint with FT_Face_ForwardCharmapMethod and Size_RequestMetricsOrAlign, inserts a node through KERNNODE_RehashIfChainOver13 when needed, stores the floored advance, and returns it.",
+      "evidence": [{"kind": "stores", "at": "0x005ca2d0", "detail": "sets node flag bit 2 and stores FUN_0073fdf5(local_c) at node+7; early return is the cached float at puVar4[7]"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cb080",
+      "size": 90,
+      "name": "CGxFont_ScaledField50OrFloor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag byte is zero, returns FUN_0073fdf5 of the float at +0x50; otherwise divides Float_ReturnOrTruncateScaled by CGxFont_GetSizeField24c, multiplies by that same +0x50 field, and returns the product.",
+      "evidence": [{"kind": "stores", "at": "0x005cb080", "detail": "reads *(param_1+0x50); unscaled path returns FUN_0073fdf5 of it, scaled path multiplies by extraout_ST0/CGxFont_GetSizeField24c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ccb10",
+      "size": 36,
+      "name": "CGxFont_StorePosThenJustify",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the three source dwords to +0x20, +0x24, and +0x28, then calls FUN_005cdf70, which copies them to +0x70 and shifts the position for the justify mode, and returns nothing.",
+      "evidence": [{"kind": "stores", "at": "0x005ccb10", "detail": "stores *param_2, param_2[1], and param_2[2] at this+0x20/+0x24/+0x28 before FUN_005cdf70"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ccbe0",
+      "size": 1726,
+      "name": "CGxFont_TessellateStringQuads",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears page counts when flag 8 is set, then walks the string with FUN_005c2810, applies color and reset tokens, acquires pages with FontPageNode_Acquire, and appends four colored glyph vertices per CGxFont_FindOrRasterizeCharDesc hit, including hyperlink and gradient slots, until the string ends.",
+      "evidence": [{"kind": "stores", "at": "0x005ccbe0", "detail": "zeroes page counts at +0x1c, ORs *param_6 with the page bit, and writes four colors plus grows vertex storage from the rasterized glyph"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,248 @@
+{
+  "batch": "rem-068",
+  "functions": [
+    {
+      "addr": "0x0077a790",
+      "size": 193,
+      "name": "CSimpleEditBox_OnUpdateToggleCursorBlink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_CallField128FormattedFloat with the elapsed float, then FUN_0077d3e0, and when blink interval 0x370 is set and cursor 0x36c lies in the visible span it adds elapsed into 0x374; if this is the focused box and the sum exceeds the interval it toggles cursor field 0xc4 through FUN_0077fcb0 or FUN_0077fc60 and clears 0x374, otherwise it returns without that toggle.",
+      "evidence": [{"kind": "store", "at": "0x0077a790", "detail": "Field 0x374 accumulates the elapsed argument and is cleared after FUN_0077fcb0 or FUN_0077fc60 writes cursor +0xc4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077a860",
+      "size": 100,
+      "name": "CSimpleEditBox_OnDragExtendHighlight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when CSimpleFrame_ArmDragThenHitTest returns 0; otherwise if drag flag 0x364 is set and FUN_0077d0d0 writes a hit index it calls ExtendRangeFromField36cSetFlag2 with that index minus cursor 0x36c and ClampStoreField36cSetFlag4 with the index, then returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0077a860", "detail": "ExtendRangeFromField36cSetFlag2 and ClampStoreField36cSetFlag4 run only after FUN_0077d0d0 returns nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077a8d0",
+      "size": 33,
+      "name": "CSimpleEditBox_OnSizeChangedRelayout",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to CSimpleFrame_RunOnSizeChanged, then calls FUN_0077b8c0 to reposition the text frames, and returns void with no other branch.",
+      "evidence": [{"kind": "callee", "at": "0x0077a8d0", "detail": "The body is CSimpleFrame_RunOnSizeChanged followed by FUN_0077b8c0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077afc0",
+      "size": 384,
+      "name": "CSimpleEditBox_HandleImeMessage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when field 0xd4 is 0 or this is not the focus and autofocus bit 0 of 0x318 is clear; otherwise CSimpleEditBox_TakeFocusNotifyIme may run, bit 8 of 0x318 skips the switch, and the code at argument +0x10 calls CSimpleEditBox_SyncImeConversionMode, sets composing 0x3cc, inserts via CSimpleEditBox_InsertKeyChar or FUN_0077bee0, places the cursor, or updates candidates through CSimpleEditBox_UpdateImeCandidates and SetChild3e0DwordD0Vcall88 or ClearChild3e0DwordD0Vcall84, then returns 1.",
+      "evidence": [{"kind": "store", "at": "0x0077afc0", "detail": "Case 1 stores 0 into field 0x364 and 1 into field 0x3cc; cases 5 and 6 store 0 into 0x3cc after ClearChild3e0DwordD0Vcall84."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077b160",
+      "size": 1340,
+      "name": "CSimpleEditBox_HandleKey",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when field 0xd4 is 0, the code is 0x212, ignore-arrows bit 0x10 rejects 0x204 through 0x207 because FUN_0041f8f0 returns 0, or this is not focused; otherwise it calls FUN_0077d3e0 and dispatches letters and codes 0x200 through 0x20b to the select, delete, cursor, clipboard, history, and FrameScript_PushObjectCallHandler paths, returning 1.",
+      "evidence": [{"kind": "callee", "at": "0x0077b160", "detail": "Ctrl-modified letters call CSimpleEditBox_StoreHighlightRange, CSimpleEditBox_InsertClipboardUtf8, FUN_0077e1d0, the delete helpers, and FUN_0077cfd0 or FUN_0077d030."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077b800",
+      "size": 143,
+      "name": "CSimpleEditBox_OnMouseDownPlaceCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of CSimpleFrame_RunOnMouseDown when that result is nonzero; when it is 0 it calls FUN_0077d3e0, and if composing flag 0x3cc is 0 and FUN_0077d0d0 hits it clears highlight fields 0x35c and 0x360, sets flag bit 2, stores the index through ClampStoreField36cSetFlag4, copies the range, and sets drag flag 0x364, then always calls CSimpleEditBox_TakeFocusNotifyIme and returns that hit result.",
+      "evidence": [{"kind": "store", "at": "0x0077b800", "detail": "A successful FUN_0077d0d0 stores 0 into 0x360 and 0x35c, ors 2 into 0x31c, and stores 1 into 0x364."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077b8c0",
+      "size": 463,
+      "name": "CSimpleEditBox_LayoutTextFrames",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 0 of field 0x60 is clear it returns without work; otherwise it releases anchors, sizes the font at 0x328 from the rect minus insets, points it with CLayoutFrame_SetPoint, sizes the three textures at 0x350 from FontString_ReturnE4OrStoreLineH, points the middle one, sizes optional 0x3d4, sets the cursor width from GetScreenWidth_MulByScaleX, and ors 7 into field 0x31c.",
+      "evidence": [{"kind": "store", "at": "0x0077b8c0", "detail": "The only store ors 7 into field 0x31c after CLayoutFrame_SetPoint and the screen-width callees."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077ba90",
+      "size": 160,
+      "name": "CSimpleEditBox_RebuildUtf8RunTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the run dwords at field 0x330 for the count in 0x344, then walks the text at 0x32c calling FUN_005c2810 and stores class shifted by 16, the byte length, and bit 0x80000000 when that callee returns 4, clearing the bit when it returns 5, and returns void when the text ends.",
+      "evidence": [{"kind": "store", "at": "0x0077ba90", "detail": "Each run dword is local_c masked to 16 bits, the FUN_005c2810 result shifted 16, and local_8 which sets 0x80000000 on result 4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077be00",
+      "size": 184,
+      "name": "CSimpleEditBox_ReplaceTextIfDiffers",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears highlight fields 0x35c and 0x360 and ors 2 into 0x31c when they differ, then if SStr_CmpN against text 0x32c is nonzero calls CSimpleEditBox_EraseZeroToTextLen and FUN_0077bee0 with the new string and notifies script slot 0x420 and the object at 0x3c8; an equal compare returns after the highlight clear.",
+      "evidence": [{"kind": "callee", "at": "0x0077be00", "detail": "FUN_0077bee0 runs only when SStr_CmpN against field 0x32c returns nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077bee0",
+      "size": 737,
+      "name": "CSimpleEditBox_InsertUtf8AtCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the run under cursor 0x36c stays negative after WalkField330DownToNonzero, or when numeric bit 4 rejects a codepoint outside 0x30..0x39 through KeyBinding_NextUtf8Codepoint; otherwise it erases a highlight, grows the buffer, memmoves and copies the bytes, advances length 0x338 and the cursor, rebuilds runs with FUN_0077ba90, trims with CSimpleEditBox_DeleteCursorRuns when byte or letter limits fail, and may notify the space script.",
+      "evidence": [{"kind": "store", "at": "0x0077bee0", "detail": "After Crt_Memmove_Alt the length at 0x338 and cursor 0x36c grow by SStr_Len, then field 0x31c is ored with 5."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077cfd0",
+      "size": 95,
+      "name": "CSimpleEditBox_RecallHistoryNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the history ring at 0x398 of count 0x388 forward from index 0x38c until a slot pointer is nonzero, stores that index into 0x38c, and calls FUN_0077be00 with the slot string and its paired dword; it returns without that call when the count is not positive or every slot is empty.",
+      "evidence": [{"kind": "store", "at": "0x0077cfd0", "detail": "Field 0x38c is stored as the forward modulo index before FUN_0077be00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077d030",
+      "size": 154,
+      "name": "CSimpleEditBox_RecallHistoryPrev",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the history ring at 0x398 of count 0x388 backward from index 0x38c, wrapping by the count, until a slot pointer is nonzero, stores that index into 0x38c, and calls FUN_0077be00 with the slot string and its paired dword; it returns without that call when the count is not positive or every slot is empty.",
+      "evidence": [{"kind": "store", "at": "0x0077d030", "detail": "Field 0x38c is stored as the wrapped backward index before FUN_0077be00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077d0d0",
+      "size": 591,
+      "name": "CSimpleEditBox_HitTestCharIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when CLayoutFrame_CopyCachedRect fails; otherwise it picks the line from the y argument using FontString_ReturnE4OrStoreLineH and HTEXTFONT_QuantizeByDeviceSpan, measures x with FUN_00772bc0 or FUN_00772c30, adjusts by CSimpleEditBox_SumRunSpan when the measured pointer is the plain text, stores the character index through the out pointer, and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x0077d0d0", "detail": "The out pointer receives 0 when x is left of the line, or a line-table index plus or minus the measured span."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077d3e0",
+      "size": 240,
+      "name": "CSimpleEditBox_FlushLayoutDirty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If flag bit 4 is set and cursor 0x36c is outside the visible window it ors bit 1 into 0x31c, then bit 1 calls CSimpleEditBox_LayoutText, bit 2 calls FUN_0077d950, and bit 4 calls CSimpleEditBox_UpdateCursor, clearing each bit after its callee; when the original flags had bit 1 it also calls FrameScript_PushObjectCallHandler at 0x418 and virtual +0x10 on the object at 0x3c0.",
+      "evidence": [{"kind": "store", "at": "0x0077d3e0", "detail": "Field 0x31c drops bits 1, 2, and 4 after CSimpleEditBox_LayoutText, FUN_0077d950, and CSimpleEditBox_UpdateCursor."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077d950",
+      "size": 294,
+      "name": "CSimpleEditBox_AnchorHighlightTextures",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If texture 0x3d4 exists it hides it through FUN_0077fc60 when 0x3cc is 0, otherwise FUN_0077de70 places it over 0x3d8..0x3dc; WalkField380WhileValueAtMostKey finds the highlight lines, and FUN_0077de70 anchors texture 0x350 and possibly 0x358 while FUN_0077fc60 or FUN_0077fcb0 hides or shows the middle texture at 0x354, then returns.",
+      "evidence": [{"kind": "callee", "at": "0x0077d950", "detail": "FUN_0077de70 receives textures 0x3d4, 0x350, and 0x358; a one-line gap calls FUN_0077fc60 on 0x354 and a wider gap calls FUN_0077fcb0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077de70",
+      "size": 859,
+      "name": "CSimpleEditBox_AnchorSpanTexture",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Measures the span from the line table at 0x380 with FontString_ReturnE4OrStoreLineH, HTEXTFONT_QuantizeByDeviceSpan, FUN_00772890, and FUN_00772ae0, points the texture argument with CLayoutFrame_SetPoint, sets its width by virtual +0x14, calls FUN_007680e0, and shows it through FUN_0077fcb0 when the span is wide or hides it through FUN_0077fc60.",
+      "evidence": [{"kind": "store", "at": "0x0077de70", "detail": "The texture argument field 0xc4 is stored as 1 before FUN_0077fcb0 or as 0 before FUN_0077fc60."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077e1d0",
+      "size": 127,
+      "name": "CSimpleEditBox_CopySelectionToClipboard",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when highlight ends 0x35c and 0x360 match; when password bit 8 of field 0x318 is set it calls CGxDevice_SetClipboardAcpText and returns, and otherwise it probes the stack, passes the span length to FUN_005c2590, and then calls CGxDevice_SetClipboardAcpText.",
+      "evidence": [{"kind": "callee", "at": "0x0077e1d0", "detail": "CGxDevice_SetClipboardAcpText is the exit on both the password bit and the FUN_005c2590 path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077e2a0",
+      "size": 55,
+      "name": "CSimpleEditBox_OnLayoutOrColor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the flag argument has bit 0 or bit 4 it calls FUN_0077b8c0, and if bit 2 is set it calls thunk_CSimpleFrame_SetSolidTextureCC with the object at field 0x10 plus 0x58, then returns; a flag with neither group does nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0077e2a0", "detail": "Mask 0x11 selects FUN_0077b8c0 and mask 4 selects thunk_CSimpleFrame_SetSolidTextureCC."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077e4b0",
+      "size": 47,
+      "name": "CSimpleEditBox_SubobjectCall70910ThenV14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes 0 to FUN_00770910 when this equals 0x24 and otherwise passes this plus 0x14 together with the dword at this plus 8, then calls virtual +0x14 on the object at this minus 0x24 and returns.",
+      "evidence": [{"kind": "callee", "at": "0x0077e4b0", "detail": "FUN_00770910 receives this+0x14 or 0 and the dword at this+8, then virtual +0x14 runs on this-0x24."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077f0c0",
+      "size": 833,
+      "name": "CSimpleFrame_FillBackdropEdgeQuads",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError of 0x57 when the rect pointer is null; otherwise it scales the rect by field 0x48, and when a backdrop name from FrameScript_BackdropDword1c is nonempty and field 0x40 is set, plus for bits 1, 2, 4, and 8 of field 0x3c, it fills eight floats and calls CSimpleTexture_CopyEightToQuad, then applies colors through FUN_0077f410 at this plus 0x60 and FUN_0077f440 at this plus 100.",
+      "evidence": [{"kind": "callee", "at": "0x0077f0c0", "detail": "A null rect calls SErr_SetCachedError(0x57); each live edge calls CSimpleTexture_CopyEightToQuad before the two color callees."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077f410",
+      "size": 45,
+      "name": "Backdrop_StoreByte60ColorApply",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the four source bytes in reverse order at offsets 0x63, 0x62, 0x61, and 0x60, and if the dword at offset 0 is nonzero calls FUN_0077f750 with that color; a zero dword skips the callee and returns.",
+      "evidence": [{"kind": "store", "at": "0x0077f410", "detail": "Bytes land at offsets 0x60 through 0x63 before the optional FUN_0077f750 call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077f440",
+      "size": 143,
+      "name": "Backdrop_StoreByte64ColorApplyChildren",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the four source bytes in reverse order at offsets 0x67, 0x66, 0x65, and 0x64, then calls FUN_0077f750 with that color for each nonzero child pointer at offsets 4, 8, 0xc, 0x10, 0x14, 0x18, 0x1c, and 0x20, skipping any zero pointer, and returns.",
+      "evidence": [{"kind": "store", "at": "0x0077f440", "detail": "Bytes land at offsets 100 through 0x67, then FUN_0077f750 is called once per live child."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077f640",
+      "size": 122,
+      "name": "Backdrop_ConstructVft81c9f4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Vftable811f4c_ConstructWithLayout, zeros fields 0x28 through 0x2f, stores vftable 0x0081c9f4 at offset 0 and 0x0081c9c8 at offset 0x24, zeros fields 0x30 through 0x32, and when the template argument is nonzero calls FUN_0077fd10 with the three arguments before returning this.",
+      "evidence": [{"kind": "store", "at": "0x0077f640", "detail": "After Vftable811f4c_ConstructWithLayout the object stores PTR_FUN_0081c9f4 and zeros 0xa0 through 0xc8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077f750",
+      "size": 355,
+      "name": "GfxColorTex_ApplyRgbaIfChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without work when the stored mode and color already match the argument; otherwise it allocates through GfxTex_Pow2ClampOrStore256 and UInt_RoundUpToMultiple, aligns storage with CGxDeviceD3d_CapPow2To64 and CImVector_ResizeStorage or clears extra slots with FUN_005ce1c0, stores mode 1, the alpha byte, and the color dword, then calls virtual +0x20 with whether the mode changed.",
+      "evidence": [{"kind": "store", "at": "0x0077f750", "detail": "Field 0x2d is stored as 1, the alpha byte is stored at field 0x2a, and the color dword is stored at field 0x2e before virtual +0x20."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0077e5e0", "why": "thunk of unnamed 0x0077e550"}
+  ]
+}

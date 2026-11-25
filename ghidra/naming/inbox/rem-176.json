@@ -1,0 +1,256 @@
+{
+  "batch": "rem-176",
+  "functions": [
+    {
+      "addr": "0x007130e0",
+      "size": 79,
+      "name": "M2Model_HasEventId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the MD20 event array at header +0x114 with stride 0x2c and returns 1 when an identifier matches the argument, otherwise 0; FUN_00710520 runs when model +0x10 is 0 but does not change that result.",
+      "evidence": [{"kind": "store", "at": "0x007130e0", "detail": "count at md20+0x114, records at +0x118, step 0xb dwords, compare *record to param_2, return 1 or 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713130",
+      "size": 119,
+      "name": "M2Model_CopyEventPosOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies event record floats at +0x0c,+0x10,+0x14 into the out vector when the id matches, and stores three zeros when the +0x114 scan ends; FUN_00710520 does not change the stored vector and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x00713130", "detail": "on id hit store piVar4[3..5]; else store 0,0,0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007131b0",
+      "size": 163,
+      "name": "M2Model_TransformEventPos",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On an event-id hit, FUN_00714000 then TransformOfAPoint of the bone matrix at +0x94 and of shared +0xdc write the out point and that pointer is returned; a miss stores three zeros and still returns the out pointer, and FUN_00710520 does not alter it.",
+      "evidence": [{"kind": "callee", "at": "0x007131b0", "detail": "TransformOfAPoint on ushort bone at record+8 times 0x40 plus model+0x94, then shared+0xdc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713260",
+      "size": 306,
+      "name": "M2Model_EventMatrixMulShared",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On an event-id hit, adds the event position into a copy of the bone matrix and D3DXPSGP_TailCallSlot3 multiplies it by shared +0xdc before 16 floats are stored to the out pointer; a miss stores identity and returns without that multiply.",
+      "evidence": [{"kind": "callee", "at": "0x00713260", "detail": "D3DXPSGP_TailCallSlot3(local_48, local_48, model+0x2c+0xdc); miss writes 1 on the diagonal"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007133d0",
+      "size": 34,
+      "name": "M2Model_GetMd20LightCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at MD20 +0x11c, the light count; FUN_00710520 runs when model +0x10 is 0 and does not replace that returned count.",
+      "evidence": [{"kind": "store", "at": "0x007133d0", "detail": "return *(md20+0x11c) after optional FUN_00710520(0)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713400",
+      "size": 47,
+      "name": "M2Model_GetLightDword100",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at light-array +0x100 plus the index times 0x170 from model +0x200; FUN_00710520 runs when +0x10 is 0 and does not change that returned dword.",
+      "evidence": [{"kind": "store", "at": "0x00713400", "detail": "return *(model+0x200 + 0x100 + index*0x170)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713500",
+      "size": 59,
+      "name": "M2Model_U16LookupNotFFFF",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether M2Model_LookupU16OrFFFF is not -1; FUN_00710520 runs when model +0x10 is 0 and does not replace that boolean.",
+      "evidence": [{"kind": "callee", "at": "0x00713500", "detail": "sVar1 = M2Model_LookupU16OrFFFF(); return sVar1 != -1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713540",
+      "size": 72,
+      "name": "M2Model_CameraField80ByU16Lookup",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at camera stride 0x84 plus 0x80 in the array at model +0x3c4, indexed by M2Model_LookupU16OrFFFF; FUN_00710520 does not change that dword and there is no separate failure return.",
+      "evidence": [{"kind": "store", "at": "0x00713540", "detail": "return *(lookup * 0x84 + 0x80 + model+0x3c4)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007135d0",
+      "size": 34,
+      "name": "M2Model_GetMd20ParticleCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at MD20 +0x13c, the particle count; FUN_00710520 runs when model +0x10 is 0 and does not replace that count.",
+      "evidence": [{"kind": "store", "at": "0x007135d0", "detail": "return *(md20+0x13c)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713600",
+      "size": 54,
+      "name": "M2Model_GetParticlePtr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer at model +0x3d4 plus the index times 4; both the live path and the FUN_00710520 path return that same pointer.",
+      "evidence": [{"kind": "store", "at": "0x00713600", "detail": "return *(model+0x3d4 + index*4) on both sides of the +0x10 test"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00713740",
+      "size": 128,
+      "name": "M2Model_CollisionBoxCenterRadius",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the averaged MD20 collision-box corners at +0xd0/+0xdc, +0xd4/+0xe0, and +0xd8/+0xe4, scaled by DAT_007ffa24, plus the radius at +0xe8, and returns void; FUN_00710520 does not change those four stores.",
+      "evidence": [{"kind": "store", "at": "0x00713740", "detail": "out xyz = half-sum of md20 floats +0xd0..+0xe4; out[3] = md20+0xe8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071b7c0",
+      "size": 867,
+      "name": "CGxuLight_ResetPackRecordSlot0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CGxuLight_ResetFields clears the light, ColorTable_PackFourBytes packs two colors from TheTruncateItCalls only when field +8 is 0, then FUN_00589d80 records slot 0 with trailing 1 and returns void; a nonzero +8 skips the packs.",
+      "evidence": [{"kind": "callee", "at": "0x0071b7c0", "detail": "CGxuLight_ResetFields; if +8==0 two ColorTable_PackFourBytes; FUN_00589d80(0,0,0,1)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071c730",
+      "size": 846,
+      "name": "CGxuLight_SubmitFourFromField180",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After CGxuLight_ResetFields, ClampToThreeMax_PackFourTruncs and FUN_00589d80 submit the colors at +0x54,+0x60,+0x6c and up to four lights from the +0x180 list, with FUN_00589de0 filling unused slots; when the third argument is set, EGxRenderState_RecordIntOrErr57 and the float and dword recorders run only if abs(+0x18c) is at least DAT_008029d4, otherwise only EGxRenderState_RecordDwordSlot8OrErr57 runs, and the function returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0071c730", "detail": "loop count at +0x180 down pointers at +0x160; FUN_00589de0 until slot 4; param_3 gates EGxRenderState_Record*"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071cdf0",
+      "size": 1225,
+      "name": "M2_FixupMd20Header",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Requires magic MD20 and version 256 or 257, rebases each header array through the FixupOneSpan and Rebase helpers, and returns 1 only when every helper returns nonzero; any bounds or helper failure returns 0, and version 257 still calls FUN_0071e160 on the two extra arrays without using their results.",
+      "evidence": [{"kind": "wiki", "at": "formats.md", "detail": "0x0071cdf0 accepts MD20, version 256 or 257, and rebases every array or rejects the file"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071d5e0",
+      "size": 37,
+      "name": "M2Shared_CloseFileThenFinish",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SFile_CloseAndFreeFile closes the file at *+0xc, WorkList85670_WaitThenRequeue runs, +0xc is stored as 0, and FUN_0071d640 finishes the image; the function returns void and ignores those results.",
+      "evidence": [{"kind": "store", "at": "0x0071d5e0", "detail": "SFile_CloseAndFreeFile(**(param+0xc)); *(param+0xc)=0; call FUN_0071d640"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071d610",
+      "size": 39,
+      "name": "M2Shared_HandFileThenClose",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the file at +0xc, the image at +0x130, and the file size field to FUN_00648460, then always calls FUN_0071d5e0; the read result is ignored and the function returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0071d610", "detail": "FUN_00648460(**(this+0xc), this+0x130, file[2], 0,0,0) then FUN_0071d5e0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071d640",
+      "size": 116,
+      "name": "M2Shared_FixupViewAndBuild",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 0 of +8 is clear, returns 0 if M2_FixupMd20Header on +0x130 or M2Shared_SelectView returns 0; otherwise sets that bit, unlinks each node at +0x10, calls M2Model_BuildRuntime, and returns 1, including when the bit was already set.",
+      "evidence": [{"kind": "callee", "at": "0x0071d640", "detail": "return 0 if FUN_0071cdf0 or M2Shared_SelectView is 0; else OR bit 0 and M2Model_BuildRuntime in the +0x10 loop"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0071fb70",
+      "size": 34,
+      "name": "Pcre_FreePtrAndOptional",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PTR_FUN_00873b34 on the first pointer and, when the second pointer is nonzero, on that pointer too, then returns void; a zero second pointer skips the second call.",
+      "evidence": [{"kind": "callee", "at": "0x0071fb70", "detail": "PTR_FUN_00873b34(*param_1); if param_1[1] != 0 call it again"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00721ae0",
+      "size": 138,
+      "name": "Pcre_OpcodeRunLength_721cb0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sums a PCRE opcode run through the jumptable at 0x00721cb0 and DAT_008122c8, adding the recursive Pcre_OpcodeRunLength_721cb0 result for nested groups, and returns that length, -1 on a count mismatch, or -2 for jumptable case 3.",
+      "evidence": [{"kind": "store", "at": "0x00721ae0", "detail": "switch byte at uVar3+0x721cb0; return -1 or -2; recurse and add iVar4"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00723b00",
+      "size": 66,
+      "name": "Pcre_ScanBlocksUntilKey",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the linked list while the key is less than or equal to node +4 and returns 0 as soon as Pcre_AcceptBytecodeMask returns 0; an exhausted list returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00723b00", "detail": "while param_2 && param_1 <= param_2[1], return 0 if FUN_00723b50 is 0 else 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00723b50",
+      "size": 278,
+      "name": "Pcre_AcceptBytecodeMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks bytecode with UpdateMaskedByte_via_DAT_008122c8 and returns 0 on a disallowed opcode or a nested call that never succeeds, and returns 1 when the cursor reaches the end pointer or an accepted alternative chain.",
+      "evidence": [{"kind": "callee", "at": "0x00723b50", "detail": "UpdateMaskedByte_via_DAT_008122c8(0,1); recurse; return 0 from default switch, else 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00723fb0",
+      "size": 206,
+      "name": "Pcre_OrOptionBitsWhileAlt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "UpdateMaskedByte_via_DAT_008122c8 supplies each opcode and a recursive Pcre_OrOptionBitsWhileAlt call carries the option bits OR-ed for opcodes at or above 0x51, returning 0 when a 0x2a or 0x2b check or the recursive call fails and 1 when the next byte is not 0x41.",
+      "evidence": [{"kind": "callee", "at": "0x00723fb0", "detail": "mask call (2,0); OR 1<<opcode into param_3; return 0 or 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00724080",
+      "size": 168,
+      "name": "Pcre_RejectOptUnlessByteB",
+      "module": "",
+      "confidence": "structural",
+      "summary": "UpdateMaskedByte_via_DAT_008122c8 reads each opcode and a recursive call handles 0x45, 0x4a, 0x4b, and 0x50, returning 0 unless opcodes 0x2a and 0x2b have following byte 0x0b and the masked bits are clear, or the opcode is 0x13, and returning 1 when the chain byte is not 0x41.",
+      "evidence": [{"kind": "store", "at": "0x00724080", "detail": "return 0 if byte after 0x2a/0x2b is not 0x0b or (param_3 & param_2) != 0; else 1 at non-'A'"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00724130",
+      "size": 176,
+      "name": "Pcre_AltSameByteOrMinus1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "UpdateMaskedByte_via_DAT_008122c8 and a recursive call on opcodes 0x45, 0x4a, 0x4b, and 0x50 collect one byte per alternative, returning 0xffffffff when the bytes differ or the opcode is rejected, and returning that byte when the chain leaves 0x41.",
+      "evidence": [{"kind": "store", "at": "0x00724130", "detail": "compare uVar4 to pbVar1[1] or recursive result; mismatch returns 0xffffffff"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072675e",
+      "size": 63,
+      "name": "Pcre_Call24970WhileAltA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00724970 with the frame arguments and a constant 2 and returns that result when it is nonzero; otherwise advances by the big-endian length at +1 and repeats while the byte is 0x41, returning 0 when the chain ends.",
+      "evidence": [{"kind": "callee", "at": "0x0072675e", "detail": "iVar2 = FUN_00724970(..., 2); if iVar2 != 0 return it; while *pc=='A'; return 0"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

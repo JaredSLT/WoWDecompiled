@@ -1,0 +1,239 @@
+{
+  "batch": "rem-032",
+  "functions": [
+    {
+      "addr": "0x00490250",
+      "size": 302,
+      "name": "FrameScript_RegisterUiAndWidgetCClosures",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_RegCClosures20ThenInsertWidgetMethods and the stride-8 string inserts, then walks FrameScript_SetGlobalCClosure0 by 8 until 0x6c0 and each frame RegisterLua helper, and returns void with no failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00490250", "detail": "Loop bound 0x6c0 stepping by 8 calls FrameScript_SetGlobalCClosure0, then SpellBookFrame_RegisterLua, LootFrame_RegisterScriptFns, TradeFrame_RegisterScriptFns, and the other named RegisterLua callees."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00490a80",
+      "size": 321,
+      "name": "GameUI_ClearB4b424CloseInteract",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If byte 0x00b4b424 is set it stores 0, runs the interact free and end-interact callees, signals an event, and calls GameUI_CloseInteractFrames; when 0x00b4e310 is also set it releases the camera, stops sounds, stores 0 there, and returns through Camera_ForwardModeToDevice, otherwise it returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x00490a80", "detail": "Stores 0 into DAT_00b4b424 before the teardown calls and stores 0 into DAT_00b4e310 only after CameraClip_ReleaseModel48 and FmodSound_StopFreelistIfNonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004913b0",
+      "size": 451,
+      "name": "SavedVariables_LoadAccountLua",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When SavedVariables_lua and SFile2_LoadFile are both nonzero it splits lines on equals, sends quoted values through FrameScript_SetGlobalStringOrNil and numeric values through FrameScript_SetGlobalNumberByName, frees the file with SFile2_FreeBytes, then always calls FrameScript_SignalEvent and returns void; a zero load skips the parse.",
+      "evidence": [{"kind": "wiki", "at": "re7-saved.md", "detail": "re7-saved.md says 0x004913b0 reads WTF\\Account\\%s\\SavedVariables.lua and sets globals from each name-equals-value line."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00492e90",
+      "size": 218,
+      "name": "GameUI_ApplyClampedUiScale",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the UI object and its +0x28 field are set and the held scale is at least the floor, FUN_00494550 applies it and a Gx_AspectRatioFromResolution result that differs from 0x00b4e30c is stored there after Player_C_ArmActionModeFlag; otherwise Gx_ApplyBackbufferScale(0) and FrameScript_SignalEvent run, and every path returns 1.",
+      "evidence": [{"kind": "wiki", "at": "re3-ui.md", "detail": "re3-ui.md says 0x00492e90 always returns 1, clamps the aspect float at 0x00b4e30c, and falls back when the scale is below the float at 0x00804584."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00494550",
+      "size": 56,
+      "name": "CSimpleFrame_SetScaleFloor064",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Raises a scale argument that is at most the global floor up to 0.64, and when DAT_00b4b44c is nonzero calls CSimpleFrame_SetScale with that value and 1 then FUN_00768ed0, returning void; a zero gate skips both calls.",
+      "evidence": [{"kind": "store", "at": "0x00494550", "detail": "Replaces param_1 with the literal 0.64 when it is less than or equal to DAT_00804584, then passes it to CSimpleFrame_SetScale only if DAT_00b4b44c is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00495a80",
+      "size": 34,
+      "name": "CSimpleFrame_SetShownThenSlot328",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the second argument to CSimpleFrame_SetShownFlagF8, then calls FUN_00779810 with the dword stored at this+0x328, and returns void with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00495a80", "detail": "CSimpleFrame_SetShownFlagF8(param_2) then FUN_00779810 of *(param_1+0x328)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b1b0",
+      "size": 66,
+      "name": "UnitCombatLog_C_FormatOrError57",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "A null argument calls SErr_SetCachedError with 0x57 and returns; otherwise UnitCombatLog_C_FormatLine runs with six zeros, and when DAT_00b4fdb8 is nonzero FUN_0065ace0 prints the pointer, returning void.",
+      "evidence": [{"kind": "wiki", "at": "re7-spell.md", "detail": "re7-spell.md says a null ecx pushes 0x57 into 0x0064e850, and a live pointer calls 0x0049b0b0 with six zeros then 0x0065ace0 when 0x00b4fdb8 is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0049be90",
+      "size": 83,
+      "name": "ChatFrame_FindChannelByName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks DAT_00b4fe00 records of stride 0xa0 at DAT_00b4fe04 and returns the record whose name at +4 matches via FUN_0064a4c0, or returns 0 when the count is zero or no compare matches.",
+      "evidence": [{"kind": "wiki", "at": "WoW_Source_Ui.md", "detail": "WoW_Source_Ui.md says ChatFrame_InsertChannel returns immediately when 0x0049be90 already finds the name in a 0xa0-byte slot."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004a2030",
+      "size": 266,
+      "name": "DwordArray_GrowCountTagH",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the requested count is already within the used or allocated size it stores that count and returns; otherwise it aligns the capacity, reallocates the dword buffer, copies the old entries, frees the previous block with SMem3_FreeLockedAlways1, stores the new count, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x004a2030", "detail": "Writes the requested count to param_1[1] and the aligned capacity to *param_1, and stores the new pointer from FUN_00646320 or FUN_006462e0 at param_1[2]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004b3250",
+      "size": 15,
+      "name": "FrameScript_SignalTwiceViaE5bf0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_004e5bf0, which itself signals a frame event, then calls FrameScript_SignalEvent again and returns void, with no error branch.",
+      "evidence": [{"kind": "callee", "at": "0x004b3250", "detail": "The body is only FUN_004e5bf0 then FrameScript_SignalEvent."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004b57f0",
+      "size": 80,
+      "name": "B71180_StoreMinNonnegDelta",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the list head at DAT_00b71180 is a live even pointer it keeps the smallest nonnegative difference of each node field +0xc minus the argument, stores FUN_00401520(0) into DAT_00b711d8, and returns void; a tagged or null head skips the store.",
+      "evidence": [{"kind": "store", "at": "0x004b57f0", "detail": "The only write is DAT_00b711d8 = FUN_00401520(0) after the walk of DAT_00b71180."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004b7990",
+      "size": 444,
+      "name": "KeyCommand_LookupAndDispatchDown",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes the command with SStr_JenkinsHashNorm, matches the node string with FUN_0064a4c0, copies the binding, sets field +0xd8, and returns KeyCommand_DispatchDown; a null or empty name or a missed hash returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x004b7990", "detail": "Stores 1 at param_1+0xd8 around KeyCommand_DispatchDown and returns that callee, or returns 0 when the hash walk never matches."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004b7e50",
+      "size": 119,
+      "name": "KeyCommand_CountMatchingName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the even-linked list at this+0x3c plus the index times 0x28 and returns how many nodes have a string at +0x1c that FUN_0064a4c0 matches, or 0 when the list is empty or tagged.",
+      "evidence": [{"kind": "callee", "at": "0x004b7e50", "detail": "local_8 increments only when FUN_0064a4c0 on node+0x1c returns 0, and that count is the return value."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004b7ed0",
+      "size": 110,
+      "name": "KeyCommand_DecField18IfNameAbove",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the same key-command list and, when FUN_0064a4c0 matches the name and field +0x18 is greater than the threshold, stores that field minus one, then returns void; a tagged head changes nothing.",
+      "evidence": [{"kind": "store", "at": "0x004b7ed0", "detail": "The only store is *(node+0x18) = *(node+0x18)-1 after FUN_0064a4c0 returns 0 and param_4 < that field."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004b9420",
+      "size": 337,
+      "name": "KEYCOMMAND_ResetBucketsTo4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 3 at field +0x24, grows or shrinks the KEYCOMMAND bucket array to 4 through TertiaryHash_ClampBucketPow2, BucketBytes_AlignUp, and TSExplicitList_KEYCOMMAND_Realloc0xc, unlinks nodes with FUN_004b9580, writes sentinel 4 into each slot, stores the count 4 at +0x18, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x004b9420", "detail": "Writes 3 at +0x24 and 4 at +0x18, and sets each 0xc-byte slot's first dword to 4 after KEYCOMMAND_InitSentinel."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c1820",
+      "size": 81,
+      "name": "LootButton_LeftClickThenLootSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the second argument is 0 it calls CSimpleButton_OnMouseClick and then Player_C_LootSlot only if three FUN_0041f8f0 calls all return 0; a nonzero argument or any nonzero gate returns without looting.",
+      "evidence": [{"kind": "callee", "at": "0x004c1820", "detail": "param_2 == 0 gates CSimpleButton_OnMouseClick and the nested FUN_0041f8f0 tests before Player_C_LootSlot."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004eb8b0",
+      "size": 36,
+      "name": "UiFlag_Set84c514IfAc90",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 and stores 1 at DAT_0084c514 when the low byte of FUN_0076ac90 is nonzero, and otherwise returns that result with the low byte cleared and no store.",
+      "evidence": [{"kind": "store", "at": "0x004eb8b0", "detail": "DAT_0084c514 = 1 only on the nonzero low byte of FUN_0076ac90, which also returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ee260",
+      "size": 77,
+      "name": "MinimapFrame_LoadModelThenStoreScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls virtual +0x94 on the object at this+0x338 and returns 0 when that object's field +0x318 is 0; otherwise a nonzero FUN_007103d0 calls MinimapFrame_StoreObjectScale and the function returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x004ee260", "detail": "Return 0 if *(object+0x318)==0; MinimapFrame_StoreObjectScale runs only when FUN_007103d0 returns nonzero, then return 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00503c10",
+      "size": 162,
+      "name": "CSimpleModel_MaskSoundFromExtents",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Always calls FUN_00505b30, and when field +0x31c is nonzero builds a zero vector with StoreVec3AndScalar, fills extents through FUN_00711a20, and passes the scaled delta to SoundFileRecord_MaskVec3OrError57, returning void; a zero model field skips the sound call.",
+      "evidence": [{"kind": "callee", "at": "0x00503c10", "detail": "SoundFileRecord_MaskVec3OrError57 receives local_1c computed from the FUN_00711a20 extent pair only when param_1+0x31c is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00504470",
+      "size": 27,
+      "name": "CSimpleModel_TickThenRebuildSkin3f8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00505c50 and, when field +0x3f8 is nonzero, calls CharacterBaseSkin_RebuildSections with 1, then returns void; a zero field skips the rebuild.",
+      "evidence": [{"kind": "callee", "at": "0x00504470", "detail": "FUN_00505c50 always runs; CharacterBaseSkin_RebuildSections(1) is gated by *(param_1+0x3f8)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00505890",
+      "size": 266,
+      "name": "CSimpleModel_CreateCameraSwap31c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0076cec0(1); a zero field 0x31c creates an HCAMERA and masks two SoundFileRecord vectors, while a live model unlinks it, calls CSimpleModel_EnsureM2Scene, and uses HCAMERA_CreateFromSource, then CSimpleFrame_SwapRef31c stores the camera and Fastcall_ReleaseAndDeleteAtZero runs, returning void.",
+      "evidence": [{"kind": "callee", "at": "0x00505890", "detail": "param_1[199] selects HCAMERA_Create versus HCAMERA_CreateFromSource, and CSimpleFrame_SwapRef31c receives that camera before Fastcall_ReleaseAndDeleteAtZero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00505b30",
+      "size": 27,
+      "name": "CSimpleModel_Ce00ThenCreateCamera",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes its argument to FUN_0076ce00 and then calls FUN_00505890, which swaps the camera at field 0x31c, and returns void with no error branch of its own.",
+      "evidence": [{"kind": "callee", "at": "0x00505b30", "detail": "Two calls only: FUN_0076ce00(param_1) then FUN_00505890."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00505c50",
+      "size": 92,
+      "name": "CSimpleModel_CommandOpcodeClearField1000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CSimpleFrame_PushScriptBuildXform, and when field 1000 is 0 and the tick is past field 0x3ec a nonzero FUN_00712090 runs CommandOpcode and stores 0 at 0x3ec; it always stores 0 at field 1000 and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00505c50", "detail": "Stores 0 at param_1+0x3ec only after CommandOpcode, and always stores 0 at param_1+1000."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00497710", "why": "thunk of unnamed 0x00495b70"},
+    {"addr": "0x004b5fc0", "why": "formats a 0x200 local then calls 0x004420b0, which is only an empty return, so no store or result survives"}
+  ]
+}

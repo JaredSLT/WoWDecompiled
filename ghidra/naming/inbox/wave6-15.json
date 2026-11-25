@@ -1,0 +1,352 @@
+{
+  "batch": "wave6-15",
+  "functions": [
+    {
+      "addr": "0x00403ba0",
+      "size": 17,
+      "name": "CmdLine_RegisterDisplaySwitches",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Registers the 17-row display-switch catalog at DAT_007ff8b8 through 0x0064fdc0 and then calls 0x00419c70, returning nothing; a failed register inside 0x0064fdc0 is not checked here.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "This is the first call in file startup and passes the 17-row catalog at 0x007ff8b8, whose rows include 640x480 through gxoverride, to 0x0064fdc0 before 0x00419c70."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00403ba0",
+          "detail": "The body calls 0x0064fdc0 with DAT_007ff8b8 and count 0x11, then 0x00419c70, and ignores both results."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004046d0",
+      "size": 31,
+      "name": "SArchive_CeilMultiple",
+      "module": "WoW\\Source\\DB",
+      "confidence": "structural",
+      "summary": "Returns the first count unchanged when it divides evenly by the second count, and otherwise returns the next higher multiple, with no test for a zero divisor.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004046d0",
+          "detail": "When param_1 modulo param_2 is nonzero, the return is param_1 plus param_2 minus that remainder; the startup caller passes the result to the SArchive pointer resize at 0x004046f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00404780",
+      "size": 16,
+      "name": "DbcFile_ReadU32",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Forwards the file cursor and destination to 0x00648460 with a 4-byte count and returns nothing; the read's success value is discarded, so a short read is not reported here.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00404780",
+          "detail": "The only callee is 0x00648460 with the two fastcall arguments, size 4, and three zero arguments, and the return is ignored."
+        },
+        {
+          "kind": "wiki",
+          "at": "databases.md",
+          "detail": "WDBC header fields after the magic, and ordinary record cells, are uint32 values, so a 4-byte read is one cell."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419c70",
+      "size": 22,
+      "name": "CmdLine_RegisterEngineSwitches",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Registers the 15-row engine-switch catalog at DAT_00801088 through 0x0064fdc0, then 0x0064fda0 parses GetCommandLineA, and returns nothing; neither call's failure is checked.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "The second catalog at 0x00801088 has 15 rows, from d3d through nowarnings, and is passed to the same registrar as the display catalog."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00419c70",
+          "detail": "0x0064fdc0 is called with DAT_00801088 and count 0xf, then 0x0064fda0, whose body calls GetCommandLineA and 0x0064f3c0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419ce0",
+      "size": 11,
+      "name": "Startup_AllocEvtTls",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0041dae0 and returns nothing; that callee stores a TlsAlloc index and calls TlsSetValue, and a failed TlsAlloc is not checked here.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00419ce0",
+          "detail": "The body is only the call to 0x0041dae0, which assigns TlsAlloc to DAT_00883e68 and then calls TlsSetValue through 0x00436db0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041dae0",
+      "size": 19,
+      "name": "EvtTls_AllocIndex",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Stores the index from TlsAlloc at DAT_00883e68, calls TlsSetValue through 0x00436db0, and returns nothing; a failed TlsAlloc is stored and not checked.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0041dae0",
+          "detail": "The first callee is TlsAlloc and its return is written to DAT_00883e68 before 0x00436db0, which calls TlsSetValue."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041f550",
+      "size": 47,
+      "name": "Startup_InitEvtSched",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Calls the empty returns at 0x00426400, 0x004253f0, and 0x004244f0, then the jump at 0x00423910, then EvtSched_Init, and returns nothing; no call is checked and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041f550",
+          "detail": "The last callee is EvtSched_Init at 0x004219d0; startup calls this after the TLS slot is allocated and before the IME context is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c060",
+      "size": 74,
+      "name": "CpuHz_PowrprofOrWait",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns the 64-bit value at DAT_00884c70 when 0x0042c0b0 is nonzero, and otherwise Sleeps 500 ms until DAT_00884060 is nonzero and returns that pair; a zero query never returns the powrprof value.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042c060",
+          "detail": "0x0042c0b0 gates the return; powrprof_dll stores processor MaxMhz times 1000000 at DAT_00884c70 when CallNtPowerInformation succeeds."
+        },
+        {
+          "kind": "import",
+          "at": "0x0042c060",
+          "detail": "The failure path calls Sleep with 500 while both halves of DAT_00884060 are zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c0b0",
+      "size": 36,
+      "name": "Powrprof_QueryOnce",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "On the first call, stores powrprof_dll's 0-or-1 result at DAT_00884c94, sets DAT_00884c90, and returns that result; a later call returns the stored result and does not call powrprof_dll again.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042c0b0",
+          "detail": "The only callee is powrprof_dll, and it runs only when DAT_00884c90 is still zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c940",
+      "size": 21,
+      "name": "Startup_ClearImmContext",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Passes the HWND from 0x00435c30 and a null HIMC to ImmAssociateContext, stores the previous context at DAT_00884ca0, and returns nothing; the window and the API result are not checked.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0042c940",
+          "detail": "ImmAssociateContext is called with the HIMC argument cleared, and the return is stored at DAT_00884ca0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00444460",
+      "size": 202,
+      "name": "WowIni_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Copies the path, trims trailing bytes that 0x0073f4e5 classifies as space, loads the file through 0x006485f0, parses it through 0x00444540, frees the buffer with SFile2_FreeBytes, and returns that parse result; a null path calls 0x0064e850 and returns 0, and a failed load returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "File startup reads Wow.ini before the Region, Language, and Country lookups, and this is the only load between the profile object create and those lookups."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00444460",
+          "detail": "0x00444540 parses bracket sections and key=value lines, and SFile2_FreeBytes releases the buffer from 0x006485f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445410",
+      "size": 82,
+      "name": "WowIni_GetInt",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Clears the out dword, loads one profile value through 0x004452c0, stores the integer from 0x00445470, and returns 1; a null argument among the three checked pointers calls 0x0064e850 with 0x57 and returns 0, and a missing value returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "Startup's only call passes the Region key and stores an integer, which boot.md treats as Region's own integer rather than part of the locale tag."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00445410",
+          "detail": "A nonzero 0x004452c0 result is parsed by 0x00445470 and written through the out pointer before the return of 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445470",
+      "size": 51,
+      "name": "WowIni_ParseInt",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "When the text starts with a single quote, packs up to four following bytes into a big-endian integer until a quote or a zero byte, and otherwise returns the signed decimal from 0x0064ac60; a short quoted run returns the bytes packed so far.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00445470",
+          "detail": "A leading byte 0x27 shifts each following byte into the accumulator for at most four bytes, and any other text is passed to 0x0064ac60."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004455d0",
+      "size": 81,
+      "name": "WowIni_GetString",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Clears the out buffer, loads one profile value through 0x004452c0, copies it through 0x0064a5a0, and returns 1; a null argument among the three checked pointers calls 0x0064e850 with 0x57 and returns 0, and a missing value returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "Startup calls this for the Language and Country keys and packs the copied text into the locale tag compared with enUS through xxYY."
+        },
+        {
+          "kind": "callee",
+          "at": "0x004455d0",
+          "detail": "0x0064a5a0 copies the 0x004452c0 value into the buffer that was first set to a zero byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445900",
+      "size": 11,
+      "name": "WowIni_Destroy",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "If the object is non-null, calls the function at its first vtable slot with 1 and returns nothing; a null object returns without a call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00445900",
+          "detail": "The only action is the virtual call through the object's first dword with argument 1, which is the deleting destructor, and startup calls it after the Wow.ini key reads."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00456820",
+      "size": 518,
+      "name": "Startup_StringsRec_Read",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Reads eleven 4-byte cells through 0x00648460, adds the string base to the nine offsets stored at +0x04 through +0x24, and returns 1; any failed read calls 0x0063cb50 and returns 0, and a zero string base stores DAT_00882748 in those slots and returns DAT_00882701.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Error reading Startup_StringsRec",
+          "detail": "This is the record reader for Startup_Strings; a short read calls 0x0063cb50 before the nine string slots are adjusted."
+        },
+        {
+          "kind": "wiki",
+          "at": "databases.md",
+          "detail": "Startup_Strings.dbc is 11 fields and 44-byte records, and a string cell is a uint32 offset into the string block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00554b00",
+      "size": 16,
+      "name": "WowClientDB_ReadCount",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Forwards the file cursor and destination to 0x00648460 with a 4-byte count and returns nothing; the bulk loader uses it for the record-count header cell, and the read's success value is discarded.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00554b00",
+          "detail": "The body matches a 4-byte 0x00648460 read, and 0x0053f8b0 calls it for the header cell stored in each table's record-count global."
+        },
+        {
+          "kind": "wiki",
+          "at": "databases.md",
+          "detail": "The header uint32 at offset 4 is the record count, and the bulk loader that compares the other DBC headers is 0x0053f8b0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00423910",
+      "why": "thunk of unnamed 0x0042cf20"
+    },
+    {
+      "addr": "0x004244f0",
+      "why": "The body is only a return, so the listing shows no behavior to name."
+    },
+    {
+      "addr": "0x004253f0",
+      "why": "The body is only a return, so the listing shows no behavior to name."
+    },
+    {
+      "addr": "0x00426400",
+      "why": "The body is only a return, so the listing shows no behavior to name."
+    },
+    {
+      "addr": "0x00456800",
+      "why": "The listing only returns its argument and has no string or callee that names the record."
+    },
+    {
+      "addr": "0x00456810",
+      "why": "The body is only a return, so the listing shows no behavior to name."
+    },
+    {
+      "addr": "0x005738d0",
+      "why": "The listing only returns its argument and has no string or callee that names the record."
+    }
+  ]
+}

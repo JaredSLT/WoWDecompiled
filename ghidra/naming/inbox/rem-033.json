@@ -1,0 +1,256 @@
+{
+  "batch": "rem-033",
+  "functions": [
+    {
+      "addr": "0x00505ce0",
+      "size": 21,
+      "name": "CSimpleFrame_Invoke90ThenHide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls virtual +0x90 with 0 on this, then FUN_0076ad50, which clears the shown field at +0x35, and returns nothing; there is no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00505ce0", "detail": "Virtual +0x90 is called with 0, then FUN_0076ad50, which stores 0 at this+0x35 before returning 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00506ac0",
+      "size": 38,
+      "name": "CSimpleFrame_ZeroBe0aa0OnScaleChange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0076ac90 with the flag and, when that returns nonzero, stores 0 at DAT_00be0aa0 and returns 1; a zero result returns 0 without the store.",
+      "evidence": [{"kind": "store", "at": "0x00506ac0", "detail": "DAT_00be0aa0 is stored as 0 only after FUN_0076ac90 returns nonzero, and the function then returns 1 else 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0050c4d0",
+      "size": 207,
+      "name": "CameraClip_WriteDistancePitch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats cameraDistance from +0x198 and cameraPitch from +0x1e0 times a degree factor, writes both through OsFile_WriteFile after WTF_Account_OpenFile and SStr_Len, then CloseHandle_SkipInvalid, and returns nothing; a 0 or -1 handle skips the writes.",
+      "evidence": [{"kind": "store", "at": "0x0050c4d0", "detail": "The two formatted lines use the float at +0x198 and the float at +0x1e0, and OsFile_WriteFile runs only when WTF_Account_OpenFile is neither 0 nor -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0050d900",
+      "size": 697,
+      "name": "CameraClip_StoreTerrainTiltAtA0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When CameraTerrainTilt_EnabledForUnit returns 0 it stores 0 at +0xa0 and returns; otherwise two FUN_00672170 traces with code 0x151 choose a slope that is clamped into +0xa0, and a tick within 100 of +0x188 returns with no store.",
+      "evidence": [{"kind": "store", "at": "0x0050d900", "detail": "Field +0xa0 is stored as 0 when CameraTerrainTilt_EnabledForUnit returns 0, and otherwise receives the clamped slope after FUN_00672170."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00513330",
+      "size": 290,
+      "name": "QwordPairBuf_ReallocTagK",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rounds the requested count up to the stride at +0xc, reallocates an 8-byte-pair buffer with FUN_00646320 using tag K, and on a null result allocates with FUN_006462e0, copies the overlap, and frees the old block with SMem3_FreeLockedAlways1, then stores the count at +4; a request already inside capacity only stores that count.",
+      "evidence": [{"kind": "store", "at": "0x00513330", "detail": "Capacity at +0 is the stride-rounded count times 8 bytes passed to FUN_00646320 and FUN_006462e0, and +4 receives the requested count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005144e0",
+      "size": 122,
+      "name": "InputControl_UnitAcceptsMove",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 only when the unit is non-null, the int at +0x110+0x40 is at least 1, an optional object at +0x118+0xa4 has bit 2 set, FUN_0060f5b0 returns 0, and an active player from Unit_C_IsActivePlayer lacks bit 0 at +0x1c70; every failed test returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x005144e0", "detail": "FUN_0060f5b0 and Unit_C_IsActivePlayer are the only callees, and each nonzero result returns 0 before the final return of 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005145b0",
+      "size": 47,
+      "name": "InputControl_FieldA0Bit18IfMoveOk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when InputControl_UnitAcceptsMove returns 0, and otherwise returns bit 18 of the inverted dword at unit+0x110+0xa0; it stores nothing.",
+      "evidence": [{"kind": "callee", "at": "0x005145b0", "detail": "The only call is 0x005144e0, and a zero result returns 0 before the shift of the dword at +0x110+0xa0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051e470",
+      "size": 491,
+      "name": "UIADDON_DependencyLoadCode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes the addon name with SStr_JenkinsHashNorm, matches the record with FUN_0064a4c0, walks the side list through UIADDON_LinkAtOffset, and returns 0, 1, or 2 from the loaded-versus-required counts, recursing on itself; an empty table or a missed name returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0051e470", "detail": "SStr_JenkinsHashNorm and FUN_0064a4c0 select the record, UIADDON_LinkAtOffset steps the list, and the return is 0, 2, or 2 minus a count compare."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051e6f0",
+      "size": 137,
+      "name": "UIADDON_LookupByteAt18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes the name with SStr_JenkinsHashNorm, compares the bucket record with FUN_0064a4c0, and returns the byte at the match plus 0x18; an empty table or a missed name returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0051e6f0", "detail": "A hash match confirmed by FUN_0064a4c0 returns the byte of the dword at record+0x18, and the miss path returns a value with the low byte cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051e780",
+      "size": 431,
+      "name": "UIADDON_CheckLoadStoreReason",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks the addon up with SStr_JenkinsHashNorm and FUN_0064a4c0, writes reason 0 through 7 through UIADDON_DependencyLoadCode, Addon_InterfaceVersion11200, CheckAddonVersion_IsEnabled, and UIADDON_LookupByteAt18, and returns 1 only on the accept path; a miss stores 1 and returns 0.",
+      "evidence": [{"kind": "store", "at": "0x0051e780", "detail": "The out pointer is stored as 1, 2, 3, 4, 7, 0, or 6 before the low byte of the return is 0 or 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051f1d0",
+      "size": 111,
+      "name": "UIADDON_SumField34IfLoadable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the addon chain and, when the byte at +0x2c is clear and UIADDON_CheckLoadStoreReason with ClientServices_GetWtfLeafName returns nonzero, adds the int at +0x34 into the sum and returns that sum; a masked or null link returns the sum accumulated so far, starting from 0.",
+      "evidence": [{"kind": "callee", "at": "0x0051f1d0", "detail": "ClientServices_GetWtfLeafName is passed into 0x0051e780, and only a nonzero result adds the dword at the node plus 0x34."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00523840",
+      "size": 385,
+      "name": "Cursor_DownsampleHeld64AndBlit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the held image is null, Fastcall_ReleaseAndDeleteAtZero clears it and CGxDevice_BlitPalette4k runs; a 64 by 64 image from FUN_0044ae00 and FUN_0044b3b0 is averaged 2 by 2 into the palette and then blitted the same way, and a wrong size returns without that copy.",
+      "evidence": [{"kind": "callee", "at": "0x00523840", "detail": "FUN_0044b3b0 must report 0x40 by 0x40 before the 2 by 2 average, and CGxDevice_BlitPalette4k runs after the release on both the null and the copied path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00523c40",
+      "size": 207,
+      "name": "Cursor_LoadBlp32Mode29",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the saved mode is 0x29 and FUN_0064a4c0 matches the path; otherwise Texture_OpenForcedBlp must yield a 32 by 32 image, which is copied, passed to CGxDevice_BlitPalette4k, and stored with SStr_CopyCapped before Fastcall_ReleaseAndDeleteAtZero, and a failed open or size returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00523c40", "detail": "Mode 0x29 is stored only after FUN_0044b3b0 reports 0x20 by 0x20, then 0x400 dwords are copied and SStr_CopyCapped saves the path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005268b0",
+      "size": 119,
+      "name": "ByteBuf_ReallocTagE",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the requested count and reallocates the byte buffer with FUN_00646320 using tag E, or on a null result with FUN_006462e0, copying the overlap and freeing the old block with SMem3_FreeLockedAlways1, and returns nothing; a successful realloc skips the copy.",
+      "evidence": [{"kind": "store", "at": "0x005268b0", "detail": "The count at +0 is set to the argument, and the pointer at +8 is replaced by FUN_00646320 or FUN_006462e0 of that many bytes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0052ffe0",
+      "size": 97,
+      "name": "GameTooltip_ApplyOwnerAnchor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the lines through GameTooltip_ResetLineFields, calls virtual +0x28 with 0xff, stores the owner, anchor 7 or the override, and the two offsets, and calls LayoutFrame_SetPointByMode318 only when the owner is nonzero; it returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x0052ffe0", "detail": "After 0x00530050, fields +0x314, +0x318, +0x3c4, and +0x3c8 are stored, and LayoutFrame_SetPointByMode318 runs only for a nonzero owner."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00530050",
+      "size": 543,
+      "name": "GameTooltip_ResetLineFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops a looked-up mirror with CMirrorHandler_DropLookedUpMatch, resets row anchors through CLayoutFrame_SetPoint, clears each font string with CSimpleFontString_SetText, zeroes the line counts, and calls FrameScript_PushObjectCallHandler when +0x44c is set; it returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00530050", "detail": "The guid pair, the counts at +0x364 and +0x31c, and each line extra dword are stored as 0 after CSimpleFontString_SetText."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00530270",
+      "size": 271,
+      "name": "GameTooltip_AppendDoubleFontLine",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the line index at +0x31c differs from the cap at +0x320, sets a non-empty left or right string through FUN_0077f750, CSimpleFontString_SetText, and FUN_0077fcb0, stores the extra dword, and increments the index; a null or empty pair returns without a store.",
+      "evidence": [{"kind": "store", "at": "0x00530270", "detail": "CSimpleFontString_SetText receives each non-empty side, the extra dword is stored in the array at +0x344, and +0x31c is incremented."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00530380",
+      "size": 34,
+      "name": "GameTooltip_AppendLineColorC0d3e8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the text with DAT_00c0d3e8 as both color pointers into GameTooltip_AppendDoubleFontLine and returns nothing; an empty text is rejected inside that callee and no line is stored.",
+      "evidence": [{"kind": "callee", "at": "0x00530380", "detail": "The only call is 0x00530270 with the text and DAT_00c0d3e8 passed for both color arguments."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005303b0",
+      "size": 27,
+      "name": "GameTooltip_AppendLineLeftNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards a null left string and the same text as the right string and its color into GameTooltip_AppendDoubleFontLine and returns nothing; an empty text is rejected inside that callee and no line is stored.",
+      "evidence": [{"kind": "callee", "at": "0x005303b0", "detail": "The only call is 0x00530270 with a null left argument and the text repeated as the right string and color."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00530a60",
+      "size": 24,
+      "name": "GameTooltip_ClearAnchorThenHide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GameTooltip_ApplyOwnerAnchor with four zeros, then FUN_0076ad50 to clear the shown state, and returns nothing; there is no error branch.",
+      "evidence": [{"kind": "callee", "at": "0x00530a60", "detail": "0x0052ffe0 is called with 0,0,0,0 and then FUN_0076ad50, which stores 0 at the shown field."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00530a80",
+      "size": 82,
+      "name": "GameTooltip_ReflowIfLinesElseHide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the owner and the line count are both nonzero, calls virtual +0x28 with 0xff, clears +0x3b4, reflows with LayoutFrame_ReflowTextColumns, and returns FUN_0076ae10; otherwise it stores 0 at +0xd0, calls virtual +0x84, and returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00530a80", "detail": "The success path clears +0x3b4 before LayoutFrame_ReflowTextColumns and returns FUN_0076ae10; the other path stores 0 at +0xd0 and returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0053f4f0",
+      "size": 32,
+      "name": "ClientDB_LoadCatalogAndIndexes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WowClientDB_LoadCatalog, Resistances_BuildRowPointers, Resistances_RebuildField10Index, ItemSubClassRec_FillClassIndex, ItemSubClassRec_RebuildClassSlots, and LightSlot_ScaleThenMulByGlobal in that order and returns nothing; there is no error branch.",
+      "evidence": [{"kind": "callee", "at": "0x0053f4f0", "detail": "The body is only those six calls, with WowClientDB_LoadCatalog first and LightSlot_ScaleThenMulByGlobal last."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0053f5c0",
+      "size": 126,
+      "name": "Resistances_RebuildField10Index",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes the index to the record count plus one with FUN_00429340, or frees it with SMem3_FreeField8TagI when that count is 0, then stores each source record's dword at +0x10 into the index and returns nothing; an unchanged count skips the resize.",
+      "evidence": [{"kind": "store", "at": "0x0053f5c0", "detail": "Each slot of the resized table is stored from the source record plus 0x10 after FUN_00429340 or SMem3_FreeField8TagI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0056d190",
+      "size": 372,
+      "name": "DBCache_CreatureStats_C_CreateHashedNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes the CreatureStats hash with DBCache_CreatureStats_C_SetHashCount, unlinks old chains with DBCache_CreatureStats_C_UnlinkNode, grows through the unnamed rehash when a bucket walk passes 13, allocates with virtual +4, and links with DBCache_CreatureStats_C_LinkNext, returning that node; a null node uses the head link.",
+      "evidence": [{"kind": "callee", "at": "0x0056d190", "detail": "DBCache_CreatureStats_C_SetHashCount, DBCache_CreatureStats_C_UnlinkNode, and DBCache_CreatureStats_C_LinkNext run around the virtual +4 allocation that is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0056d310",
+      "size": 372,
+      "name": "DBCache_GameObjectStats_C_CreateHashedNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes the GameObjectStats hash with DBCache_GameObjectStats_C_SetHashCount, unlinks old chains with DBCache_GameObjectStats_C_UnlinkNode, grows through the unnamed rehash when a bucket walk passes 13, allocates with virtual +4, and links with GameObjectStats_LinkByteOrOffset, returning that node; a null node uses the head link.",
+      "evidence": [{"kind": "callee", "at": "0x0056d310", "detail": "DBCache_GameObjectStats_C_SetHashCount, DBCache_GameObjectStats_C_UnlinkNode, and GameObjectStats_LinkByteOrOffset run around the virtual +4 allocation that is returned."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

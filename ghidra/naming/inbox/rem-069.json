@@ -1,0 +1,230 @@
+{
+  "batch": "rem-069",
+  "functions": [
+    {
+      "addr": "0x0077f910",
+      "size": 387,
+      "name": "CSimpleTexture_SetGradientFourVerts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows or shrinks the vertex arrays to four through FUN_00667300, NTempest_CImVector_Grow, and FUN_005ce1c0, writes the two colors into four vertices with the orientation argument selecting the pairing, then calls virtual +0x20 with the resize flag and returns; an existing count of four skips the resize.",
+      "evidence": [{"kind": "store", "at": "0x0077f910", "detail": "Stores 4 at +0xa4 and +0xb4, copies both color dwords and alpha bytes into +0xa8 and +0xb8, and the orientation argument swaps which color occupies the even slots."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077fac0",
+      "size": 405,
+      "name": "CSimpleTexture_ModulateVertexAlphaByParent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the parent alpha byte is below 0xfe and the vertex count is 0, FUN_00667300 and NTempest_CImVector_Grow create one white vertex; a nearly opaque parent with all-white vertices clears the counts; each alpha is then scaled by parent/255, and a dirty flag calls CSimpleFrame_OrLayerBitIfC8 before returning; a null parent skips the color work.",
+      "evidence": [{"kind": "callee", "at": "0x0077fac0", "detail": "CSimpleFrame_OrLayerBitIfC8 runs only after the parent-alpha scale loop or the white-vertex collapse stores 0 at +0xa4 and +0xb4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077fc60",
+      "size": 70,
+      "name": "CScriptRegion_UnlinkIfFieldC8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When +0xc8 is set, calls FUN_00768060(1) if the parent field +0x114 is 0, then CSimpleFrame_UnlinkRegionNode with the layer at +0xc0 and stores 0 at +0xc8; returns without unlinking when +0xc8 is already 0.",
+      "evidence": [{"kind": "callee", "at": "0x0077fc60", "detail": "CSimpleFrame_UnlinkRegionNode receives this and the dword at +0xc0, and the following store clears +0xc8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077fcb0",
+      "size": 90,
+      "name": "CScriptRegion_LinkIfC4AndParentD4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When +0xc4 and the parent field +0xd4 are set and +0xc8 is 0, calls FUN_00768060(0) if parent +0x114 is 0, then CSimpleFrame_LinkRegionNode with the layer at +0xc0 and stores 1 at +0xc8; any failed guard returns without linking.",
+      "evidence": [{"kind": "callee", "at": "0x0077fcb0", "detail": "CSimpleFrame_LinkRegionNode receives this and +0xc0 only after the +0xc4, parent +0xd4, and +0xc8 checks, then +0xc8 is stored as 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077fd10",
+      "size": 218,
+      "name": "CScriptRegion_SetParentLayerAndShow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rebinds the parent at +0x9c, the layer at +0xc0, and the show flag at +0xc4, returning immediately when all three already match; a cleared show calls FUN_0077fc60, a set show calls FUN_0077fcb0, and a new parent calls CScriptRegion_LinkRegionNode after the old unlink, while a null parent returns after that unlink.",
+      "evidence": [{"kind": "store", "at": "0x0077fd10", "detail": "Stores the parent at +0x9c, the layer at +0xc0, and 0 or 1 at +0xc4, and the early return is the equal parent, layer, and show triple."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00782d80",
+      "size": 68,
+      "name": "CSimpleStatusBar_Construct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_00769090 builds the frame base, the low three bits at +0x314 are cleared, +0x324, +0x328, +0x32c, and +0x330 are zeroed, the status-bar vtables are installed, and this is returned; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x00782d80", "detail": "After FUN_00769090, masks +0x314 with 0xfffffff8, zeroes the bar-texture and value-script slots, and stores both status-bar vtables before returning this."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00782dd0",
+      "size": 26,
+      "name": "CSimpleStatusBar_ColorBarIfPresent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the color argument to FUN_0077f750 when the bar texture at +0x324 is set and returns; a null texture skips that call.",
+      "evidence": [{"kind": "callee", "at": "0x00782dd0", "detail": "The only callee is FUN_0077f750, and it runs only when the bar-texture pointer at +0x324 is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00782ec0",
+      "size": 47,
+      "name": "CSimpleStatusBar_Destroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Restores the status-bar vtables, clears the bar texture through FUN_007831f0 with a null texture and layer 2, releases the script object at +0x32c through FrameScript_RawsetiTwiceIfArgNonzero, then finishes with CSimpleFrame_DestroyMembers and returns.",
+      "evidence": [{"kind": "callee", "at": "0x00782ec0", "detail": "FUN_007831f0(0, 2) runs before FrameScript_RawsetiTwiceIfArgNonzero on this+0x32c and CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007831f0",
+      "size": 85,
+      "name": "CSimpleStatusBar_SetBarTexture",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the texture differs from +0x324, destroys the previous object, parents the new one through FUN_0077fd10 with show 1 and stores 1 at its +0x124, writes +0x324, and sets bit 0 of +0x314; an equal pointer returns without a store.",
+      "evidence": [{"kind": "store", "at": "0x007831f0", "detail": "Stores the texture at +0x324 and ORs 1 into +0x314 after FUN_0077fd10(this, layer, 1) on a non-null replacement."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00784810",
+      "size": 337,
+      "name": "TSExplicitList_SIMPLEFONT_ResizeToFourAndRetie",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the bucket limit at +0x24 to 3, grows a short list to four through FloorPow2OrClamp21StoreFieldC, AlignUpWhenRemainder, and TSExplicitList_SIMPLEFONT_Resize or destroys extras through FUN_00784970, reties each node with InitSelfLinkNodeClearHead and RetieSelfLinkWithOddTag, and returns.",
+      "evidence": [{"kind": "callee", "at": "0x00784810", "detail": "TSExplicitList_SIMPLEFONT_Resize receives the aligned count 4, new nodes are tagged 0xdddddddd, and the walk stops once the index passes the stored 3 at +0x24."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785140",
+      "size": 40,
+      "name": "CSimpleCheckButton_Destroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs the check-button vtables, clears the checked texture through FUN_00785330(0) and the disabled-checked texture through FUN_00785440(0), then runs the button teardown FUN_00778850 and returns.",
+      "evidence": [{"kind": "callee", "at": "0x00785140", "detail": "After the vtable stores, FUN_00785330(0) and FUN_00785440(0) run before FUN_00778850."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785330",
+      "size": 74,
+      "name": "CSimpleCheckButton_SetCheckedTexture",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the texture differs from +0x4e0, destroys the old object, parents a non-null replacement through FUN_0077fd10 with layer 3 and show 0, stores +0x4e0, and refreshes visibility through FUN_007854c0 using +0x4dc; an equal pointer returns without a store.",
+      "evidence": [{"kind": "store", "at": "0x00785330", "detail": "The replacement is stored at +0x4e0, then FUN_007854c0 is called with the checked dword at +0x4dc and force 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785440",
+      "size": 74,
+      "name": "CSimpleCheckButton_SetDisabledCheckedTexture",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the texture differs from +0x4e4, destroys the old object, parents a non-null replacement through FUN_0077fd10 with layer 3 and show 0, stores +0x4e4, and refreshes visibility through FUN_007854c0 using +0x4dc; an equal pointer returns without a store.",
+      "evidence": [{"kind": "store", "at": "0x00785440", "detail": "The replacement is stored at +0x4e4, which distinguishes this from the checked-texture store at +0x4e0, then FUN_007854c0 runs with +0x4dc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785490",
+      "size": 36,
+      "name": "CSimpleCheckButton_SetStrataRefreshChecked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the argument to CSimpleFrame_SetStrata4IfArgZeroAndCaSet, then calls FUN_007854c0 with the checked dword at +0x4dc and force 1, and returns; there is no separate failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00785490", "detail": "CSimpleFrame_SetStrata4IfArgZeroAndCaSet runs first, then FUN_007854c0 receives *(this+0x4dc) and 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007854c0",
+      "size": 140,
+      "name": "CSimpleCheckButton_ApplyCheckedState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the checked flag at +0x4dc unless it already matches and the force argument is 0, unlinks both textures through FUN_0077fc60, and if checked links the disabled texture when +0x328 is 0 or else the normal texture through FUN_0077fcb0, then returns.",
+      "evidence": [{"kind": "store", "at": "0x007854c0", "detail": "Writes the checked argument at +0x4dc, clears +0xc4 on both texture slots before FUN_0077fc60, and sets +0xc4 to 1 on the chosen texture before FUN_0077fcb0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785550",
+      "size": 47,
+      "name": "CSimpleCheckButton_ToggleCheckedThenClick",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007854c0 with the inverted checked flag from +0x4dc and force 0, then forwards both arguments to CSimpleButton_OnMouseClick and returns.",
+      "evidence": [{"kind": "callee", "at": "0x00785550", "detail": "FUN_007854c0 receives whether +0x4dc is 0, then CSimpleButton_OnMouseClick receives the two click arguments."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785b80",
+      "size": 48,
+      "name": "CSimpleMessageFrame_StoreInsetsThenLayout",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the four inset arguments at +0x33c, +0x334, +0x338, and +0x330, then FUN_00785ea0 lays out the lines, and the function returns; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x00785b80", "detail": "Writes param_2 at +0x33c, param_3 at +0x334, param_4 at +0x338, and param_5 at +0x330 before the only call, FUN_00785ea0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785c00",
+      "size": 24,
+      "name": "CSimpleMessageFrame_LayoutIfFlag11",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00785ea0 when the flag argument has bit 0 or bit 4 set and returns; a flag without 0x11 skips the layout.",
+      "evidence": [{"kind": "callee", "at": "0x00785c00", "detail": "FUN_00785ea0 is the only callee and runs only when (flag & 0x11) is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785ce0",
+      "size": 21,
+      "name": "CSimpleMessageFrame_SetInsertModeThenLayout",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the insert-mode argument at +0x354 and calls FUN_00785ea0, which walks lines upward when that field is 0 and downward otherwise, then returns.",
+      "evidence": [{"kind": "store", "at": "0x00785ce0", "detail": "The argument is stored at +0x354 immediately before the only call, FUN_00785ea0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785dc0",
+      "size": 61,
+      "name": "CSimpleMessageFrame_ReleaseLinesThenFreeData",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the line count at +0x318 and passes each line object at array+8 to FUN_00786570, then calls CSimpleMessageFrame_FreeMessageData and returns; a zero count skips the loop.",
+      "evidence": [{"kind": "callee", "at": "0x00785dc0", "detail": "FUN_00786570 receives the pointer at each 0xc stride + 8, and CSimpleMessageFrame_FreeMessageData runs after the loop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785e80",
+      "size": 28,
+      "name": "CSimpleMessageFrame_OnRectThenLayoutLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the rect argument to FUN_0076b580 and then calls FUN_00785ea0 to rebuild the visible lines, and returns; both calls always run.",
+      "evidence": [{"kind": "callee", "at": "0x00785e80", "detail": "FUN_0076b580 receives the argument and FUN_00785ea0 follows with no intervening test."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00785ea0",
+      "size": 786,
+      "name": "CSimpleMessageFrame_LayoutVisibleLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 0 of +0x60 is set, computes the inset rect, sets the line count from HTEXTFONT_QuantizeByDeviceSpan and TheTruncateItCalls, resizes lines through CSimpleMessageFrameLine_Resize and CSimpleMessageFrame_ConstructLine, and places each line with CLayoutFrame_SetPoint, CSimpleFontString_BindFontParent, and CSimpleFontString_SetBytes; a clear flag returns immediately.",
+      "evidence": [{"kind": "callee", "at": "0x00785ea0", "detail": "The line count stored at +0x318 comes from TheTruncateItCalls after HTEXTFONT_QuantizeByDeviceSpan, and a clear bit 0 at +0x60 returns before any of those calls."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x007834b0", "why": "thunk of unnamed 0x00782e90"},
+    {"addr": "0x00784f80", "why": "thunk of unnamed 0x00783af0"},
+    {"addr": "0x007855d0", "why": "thunk of unnamed 0x00785110"}
+  ]
+}

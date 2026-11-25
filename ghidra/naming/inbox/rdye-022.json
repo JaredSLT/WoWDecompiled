@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-022",
+  "functions": [
+    {
+      "addr": "0x00649980",
+      "size": 337,
+      "name": "StplH_ForceFourBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores mask 3, grows a short table to four slots through ClampCountBelow21_ToHighBit, AlignUpUintWhenModulo, and TSExplicitList_FILEMAP_SetCount or drops extras through TSExplicitList_FILEMAP_UnlinkBucket, then resets each bucket with InitSelfPtrOddTag_ZeroHead and StplH_chain13_InitSentinel and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00649980",
+          "detail": "stores 3 at +0x24 and 4 at +0x18; new 0xc slots get InitSelfPtrOddTag_ZeroHead, tag 0xdddddddd, and StplH_chain13_InitSentinel; extras call TSExplicitList_FILEMAP_UnlinkBucket"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00649dc0",
+      "size": 477,
+      "name": "StplH_RehashToCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Collects live chain nodes after three StplH_chain13_InitSentinel calls, grows with TSExplicitList_FILEMAP_Grow or unlinks extras with TSExplicitList_FILEMAP_UnlinkBucket, re-inits each bucket through TSExplicitList_FILEMAP_NodeAtOffsetOrSentinel and FILEMAP_UnlinkNode, stores the count and mask, then TSExplicitList_FILEMAP_UnlinkChainAndSentinel runs and it returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/.._.._.._Storm_h.md",
+          "detail": "StplH_chain13_insert grows through 0x00649dc0 when the mask is below 0x1fff and a bucket chain is longer than 13"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00649fd0",
+      "size": 316,
+      "name": "TSExplicitList_FILEMAP_ResizeUsed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows capacity through TSExplicitList_FILEMAP_SetCount and tags new 0xc slots 0xdddddddd, or shrinks by FILEMAP_UnlinkNode and FILEMAP_ResolveLink, then stores the requested count at field 1 and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00649fd0",
+          "detail": "param_1[1] = param_2 after SetCount on growth or UnlinkNode plus FILEMAP_ResolveLink on shrink"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a3c0",
+      "size": 37,
+      "name": "SStr_Chr",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks a byte string until it finds the requested byte and returns that pointer, or returns 0 at the terminator; a null string calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "gaps.md",
+          "detail": "0x0064ae50 stops a line copy through 0x0064a3c0, which is the delimiter scan"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a3f0",
+      "size": 37,
+      "name": "SStr_Chr_EqualsScan",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks a byte string until the requested byte and returns that pointer, or returns 0 at the terminator; a null string calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_UIUtil.md",
+          "detail": "AddOn_LoadUrlAfterEquals copies bytes after 0x0064a3f0 finds 0x3d"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a420",
+      "size": 43,
+      "name": "SStr_ChrR",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a byte string and returns the last pointer whose byte matches the requested character, or 0 when none match; a null string calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0064a420",
+          "detail": "pcVar3 is overwritten on every match and returned after the NUL; null calls SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a450",
+      "size": 43,
+      "name": "SStr_ChrR_KeepLast",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a byte string and returns the last pointer whose byte matches the requested character, or 0 when none match; a null string calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0064a450",
+          "detail": "the saved pointer is updated on each equal byte and returned at NUL; null calls SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a480",
+      "size": 56,
+      "name": "SStr_CmpN",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the _strncmp result of the two strings limited by the count; a null argument calls SErr_SetCachedError with 0x57 and returns the pointer difference instead.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "a chain hit requires 0x0064a480 to return 0 when comparing the node name with the text and cap 0x7fffffff"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a5a0",
+      "size": 123,
+      "name": "SStr_CopyCapped",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Copies the source into the destination until a NUL or the cap minus one, writes a NUL, and returns the byte count before that NUL; a null destination or source calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "0x0064a5a0 returns with ret 0xc, copies while the next source byte is nonzero and the destination is below cap minus 1, then writes zero and returns the count"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a6f0",
+      "size": 46,
+      "name": "SStr_Len",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the number of bytes before the first 0; a null pointer calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "0x0064a6f0 returns the count before the first 0 and returns 0 for a null pointer"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a720",
+      "size": 49,
+      "name": "SStr_LenWide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the number of 16-bit units before the first zero word; a null pointer calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0064a720",
+          "detail": "((int)end - (int)start) >> 1 after walking shorts; null calls SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a760",
+      "size": 142,
+      "name": "SStr_AppendCapped",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Appends the source at the existing destination NUL, stopping at the cap minus one, writes a NUL, and returns the new length; a zero cap returns 0, and a null pointer calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-saved.md",
+          "detail": "0x00491580 appends the SavedVariables.lua suffix through 0x0064a760 using the buffer and the capacity"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064ac60",
+      "size": 98,
+      "name": "SStr_AtoiSigned",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses an optional leading minus and following decimal digits and returns that signed integer, or 0 when the first digit is missing; a null pointer calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re3-fields.md",
+          "detail": "0x006d1d60 passes the stack string to 0x0064ac60 and clamps a negative return to 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064ade0",
+      "size": 70,
+      "name": "SStr_AtoiUnsigned",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Parses consecutive decimal digits and returns that unsigned value, or 0 when the first byte is not a digit; a null pointer calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_WowServices.md",
+          "detail": "AddressList_LoadFile appends a port from 0x0064ade0 for each matched line"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064af90",
+      "size": 199,
+      "name": "SStr_HashPathTable",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Mixes each byte through the 16-entry nibble table, folding letters and slashes unless the flag bit is set, and returns the accumulator or 1 when that accumulator is 0; a null pointer calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/ENGINE_Source_Services.md",
+          "detail": "Texture_FindByName and Texture_InsertByName hash the path with 0x0064af90 before the bucket walk"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064b3f0",
+      "size": 100,
+      "name": "SStr_JenkinsHashNorm",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Uppercases letters and turns slashes into backslashes in a 1024-byte buffer, then returns the value JenkinsLookup3_HashBytes leaves for that buffer; it has no null check and no error path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x0064b3f0 is called with the text and the record first dword becomes that return"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064c450",
+      "size": 226,
+      "name": "SReg_QueryValueAorW",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Opens the key and queries the value with RegOpenKeyExA and RegQueryValueExA, or after SDir_Utf8ToWide with the wide delayloads when the wide flag is set, then RegCloseKey runs and the registry status is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064c450",
+          "detail": "DAT_00c53f14 selects ANSI RegOpenKeyExA/RegQueryValueExA versus SDir_Utf8ToWide plus delayload_RegOpenKeyExW and delayload_RegQueryValueExW; RegCloseKey then return LSTATUS"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064ce60",
+      "size": 50,
+      "name": "SErr_LoadStringOrTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "LoadStringA loads resource id plus 0x5100 from Import_GetModuleHandleA into the 256-byte cache and that cache is returned; a zero LoadStringA result returns the fallback string from the error table instead.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064ce60",
+          "detail": "LoadStringA(Import_GetModuleHandleA(), param_1+0x5100, DAT_00c53c00, 0x100); zero length returns PTR_s_ERROR table[param_1]"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064dc00",
+      "size": 158,
+      "name": "SErr_WriteCrLfLine",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hands the text, with a bare line feed preceded by a carriage return and a missing final newline added, to WriteFile and returns nothing; Crt_chkstk_Probe only sizes the stack and the write result is ignored.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064dc00",
+          "detail": "Crt_chkstk_Probe then WriteFile of the adjusted bytes; no status test"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064df00",
+      "size": 72,
+      "name": "SErr_AppendHeapCode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "HeapAlloc appends a 12-byte node on the c53d34 list, stores the code word and the Import_GetModuleHandleA result, and returns nothing; the allocation is not tested.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0064df00",
+          "detail": "HeapAlloc(GetProcessHeap(), 4, 0xc); *node = param_1; node+4 = Import_GetModuleHandleA(); node+8 = 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064e600",
+      "size": 226,
+      "name": "SErr_LinkNodeUnderLock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under SErr_InitOnceAndEnter, HeapAlloc creates a 12-byte node, the c53d04 link is cleared, the node is linked in, param_1 is stored at the node plus 8, and Import_LeaveCriticalSection_2 runs; it returns nothing and a null allocation is still written.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064e600",
+          "detail": "SErr_InitOnceAndEnter; HeapAlloc 0xc; relink DAT_00c53d04; piVar2[2] = param_1; Import_LeaveCriticalSection_2"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064e8a0",
+      "size": 35,
+      "name": "SErr_StoreLockedGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SErr_InitOnceAndEnter takes the lock, the argument is stored at the global, Import_LeaveCriticalSection_2 releases the lock, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0064e8a0",
+          "detail": "SErr_InitOnceAndEnter(); DAT_00c53dc8 = param_1; Import_LeaveCriticalSection_2()"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064ec80",
+      "size": 523,
+      "name": "Storm_SetOptionSwitch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SErr_SetCachedError is called with 0x57, then a matching option id and size stores the dword or flag and SErr_SetCachedError(0) makes the return 1; a bad id, size, or null pointer returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0064ec80",
+          "detail": "switch cases 1-7 and 9-0xd store DAT_00c53ee8 through DAT_00c53f1c when the byte count matches; success calls SErr_SetCachedError(0) and returns 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f200",
+      "size": 22,
+      "name": "thunk_FindNode3c_c53f24_c53f30",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether FindNode3c_c53f24_c53f30's node is nonzero, and it has no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064f200",
+          "detail": "return FindNode3c_c53f24_c53f30(param_1) != 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00650780",
+      "size": 93,
+      "name": "SFile_LockFindAddRef",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under the critical section, finds the list node equal to the argument, increments the count at plus 0x38, and returns that node; a missing node calls SErr_SetCachedError with 6 and returns 0, and a zero argument returns 0 without the lock.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/Storm_Source.md",
+          "detail": "SFile_TakeSectorBuf takes the archive lock from 0x00650780 before using the sector buffer"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

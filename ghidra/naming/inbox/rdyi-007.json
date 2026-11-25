@@ -1,0 +1,406 @@
+{
+  "batch": "rdyi-007",
+  "functions": [
+    {
+      "addr": "0x004e3140",
+      "size": 47,
+      "name": "ItemTextFrame_AtexitFreePagePtr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On the first call, sets the once bit and, when the item-text page block at DAT_00bc3fd0 is nonzero, frees it through SMem3_FreeLockedAlways1; a later call or a null pointer returns without freeing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e3140",
+          "detail": "DAT_00bc3f6c bit 0 gates one SMem3_FreeLockedAlways1 of DAT_00bc3fd0, the same page pointer ItemTextFrame_FreePagePtrs releases."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e6ca0",
+      "size": 118,
+      "name": "ActionBar_FillLatestSpellWindow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 into both out pointers, and for a slot below 0x78 either ItemStats_ReturnLatestOpenSpellWindow fills the first out when the action at DAT_00bc6980 has high nibble 0x80000000, or a nonzero ActionBar_SpellFromSlotTag lets SpellHistory_PickLatestWindow_Cat0 fill both outs; any other slot returns with both outs still 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004e6ca0",
+          "detail": "High nibble 0x80000000 calls ItemStats_ReturnLatestOpenSpellWindow; otherwise ActionBar_SpellFromSlotTag must be nonzero before SpellHistory_PickLatestWindow_Cat0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7c30",
+      "size": 63,
+      "name": "ActionBar_AtexitFreeSixPtrs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On the first call, sets the once bit and walks six 0xc-byte records backward from DAT_00bc6fe0, freeing each nonzero pointer through SMem3_FreeLockedAlways1; a later call returns immediately and a null slot is skipped.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e7c30",
+          "detail": "DAT_00bc6f34 bit 0 gates a six-step walk that frees the pointer dword of each record ending at DAT_00bc6fe0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fb570",
+      "size": 13,
+      "name": "thunk_FrameScript_SignalEvent_BuybackInfo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent with no arguments and returns; there is no store, no branch, and no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004fb570",
+          "detail": "The body is one call to FrameScript_SignalEvent and a return; GetBuybackItemInfo passes this function as the name-query callback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00504f6b",
+      "size": 297,
+      "name": "FrameScriptObject_VariableList_Be0938_Shutdown",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks every live FrameScript variable node in the DAT_00be0950 records at DAT_00be0954 through TSExplicitList_FrameScriptObject_Variable_LinkOrSentinel and FrameScriptObject_Variable_UnlinkNode, then FrameScriptObject_Variable_UnlinkAllAndSentinel, frees that array through SMem3_FreeLockedAlways1, and clears the second chain at DAT_00be0940; a zero count or null array skips the matching free.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00504f6b",
+          "detail": "The count at DAT_00be0950 drives UnlinkNode, UnlinkAllAndSentinel, and SMem3_FreeLockedAlways1 of DAT_00be0954, then the DAT_00be0940 chain is unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00506850",
+      "size": 25,
+      "name": "TaxiRoute_AtexitFreeLineBuf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the taxi-route buffer at DAT_00be0ad4 through SMem3_FreeLockedAlways1 when it is nonzero and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00506850",
+          "detail": "The only store-related call passes DAT_00be0ad4 to SMem3_FreeLockedAlways1, the same pointer TaxiRoute_ScalarDeletingDtor frees."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00525ab0",
+      "size": 47,
+      "name": "TempPortrait_AtexitFreeTwoBufs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the two temp-portrait records backward from DAT_00c0cdc4 and frees each nonzero pixel pointer through SMem3_FreeLockedAlways1, then returns; a null pointer is skipped.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00525ab0",
+          "detail": "Two steps of 0xc free the pointers at DAT_00c0cdac and DAT_00c0cdb8 that the 0x40 and 0x80 portrait loaders fill."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00536720",
+      "size": 215,
+      "name": "FrameScriptObject_VariableList_C0cf20_Atexit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On the first call, sets the once bit, installs the variable-list vtable at DAT_00c0cf20, unlinks the live nodes through TSExplicitList_FrameScriptObject_Variable_LinkOrSentinel, FrameScriptObject_Variable_UnlinkNode, and FrameScriptObject_Variable_UnlinkAllAndSentinel, frees DAT_00c0cf3c through SMem3_FreeLockedAlways1, and clears the head; a later call returns without touching the list.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00536720",
+          "detail": "DAT_00c0cf48 bit 0 gates the vtable store at DAT_00c0cf20 and the free of DAT_00c0cf3c after the variable-list unlink callees."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0053f470",
+      "size": 25,
+      "name": "Resistances_AtexitFreeField10Index",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the resistances field-+0x10 index at DAT_00c0d52c through SMem3_FreeLockedAlways1 when it is nonzero and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0053f470",
+          "detail": "SMem3_FreeLockedAlways1 receives DAT_00c0d52c, the table Resistances_BuildRowPointers fills with each row plus 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059f590",
+      "size": 25,
+      "name": "GxBlit_AtexitFreeScratch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the texture-upload scratch at DAT_00c0f458 through SMem3_FreeLockedAlways1 when it is nonzero and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0059f590",
+          "detail": "The only call passes DAT_00c0f458 to SMem3_FreeLockedAlways1, the scratch the compressed blit path grows before the once-registered exit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a7a80",
+      "size": 25,
+      "name": "BlpFile_AtexitFreeReadScratch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the BLP read scratch at DAT_00c15c48 through SMem3_FreeLockedAlways1 when it is nonzero and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005a7a80",
+          "detail": "SMem3_FreeLockedAlways1 receives DAT_00c15c48, the buffer the BLP file reader fills before parsing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aaff0",
+      "size": 10,
+      "name": "thunk_NetClient_SendLogout4bOr4a",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_SendLogout4bOr4a with 0 and 1 and returns; there is no test and no other result.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005aaff0",
+          "detail": "The body is NetClient_SendLogout4bOr4a(0, 1) and a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab3a0",
+      "size": 37,
+      "name": "NetClient_LogoutIfConn1b18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 after ClientServices_GetNetConnection, and calls NetClient_SendLogout4bOr4a(0, 1) only when the connection dword at +0x1b18 is nonzero; a zero field skips the send and still returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ab3a0",
+          "detail": "ClientServices_GetNetConnection plus 0x1b18 gates NetClient_SendLogout4bOr4a(0, 1); the return is 1 on both paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ace70",
+      "size": 202,
+      "name": "FriendList_OnRemoveFriendResult",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a zero result flag, Player_C_FormatIndexedMessage(0x10b) runs unless the code is 0x1d1, and a live friend list calls FriendList_DecPendingFriendsQsort plus Send_Opcode006a_TwoU32 before returning; on a nonzero flag NameCache_GetOrQuery supplies the name, FriendList_SetNameByGuid and FriendList_DecPendingFriendsQsort run when the list is live, and a code other than 0x1d1 is formatted, with no.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005ace70",
+          "detail": "param_4 zero takes Send_Opcode006a_TwoU32; the other path uses NameCache_GetOrQuery and FriendList_SetNameByGuid, and 0x1d1 skips Player_C_FormatIndexedMessage."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005acf40",
+      "size": 180,
+      "name": "FriendList_OnDelIgnoreResult",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a zero result flag, Player_C_FormatIndexedMessage(0x10b) runs unless the code is 0x1d1, and a live list calls Send_CMSG_DEL_IGNORE then FriendList_DecPendingIgnoreQsort and returns; on a nonzero flag NameCache_GetOrQuery runs, FriendList_DecPendingIgnoreQsort runs when the list is live, and a code other than 0x1d1 is formatted, with nothing returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005acf40",
+          "detail": "param_4 zero sends CMSG_DEL_IGNORE via Send_CMSG_DEL_IGNORE; the other path calls NameCache_GetOrQuery and FriendList_DecPendingIgnoreQsort, skipping format when the code is 0x1d1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005af530",
+      "size": 156,
+      "name": "FriendList_ReadIgnoreGuidList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears 0x32 dwords at this+0x650, reads a count byte, and for each guid calls FriendList_AddIgnoreGuidAndQuery and NameCache_GetOrQuery with the del-ignore callback, incrementing this+0x718 when the cache returns 0; FriendList_QsortIgnore19SignalUpdate runs only when that counter stays 0, and nothing is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005af530",
+          "detail": "TheByteReader supplies the count, GetInt64 the guid, and a zero NameCache_GetOrQuery increments this+0x718 so the qsort is skipped."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005afd70",
+      "size": 129,
+      "name": "AccountData_SendSlotIfDigestDiffers",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares the four words from WTF_Account_Md5FileOrZero with the cached slot digest and, only on a mismatch, calls AccountData_SendCompressedSlot020b and CacheMd5_WriteDigests after storing those words; either way the slot ready flag is cleared and 1 is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005afd70",
+          "detail": "A four-dword mismatch is what calls AccountData_SendCompressedSlot020b and CacheMd5_WriteDigests; the function then stores 0 in the slot flag and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4d20",
+      "size": 25,
+      "name": "WowConnection_AtexitFreeSocketMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the socket bit mask at DAT_00c2a378 through SMem3_FreeLockedAlways1 when it is nonzero and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005b4d20",
+          "detail": "SMem3_FreeLockedAlways1 receives DAT_00c2a378, the bit table the connection socket helpers index by socket>>5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b5af0",
+      "size": 727,
+      "name": "WowConnection_SendSpansOrQueue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the connection lock, reads both spans and, in state 5, either accepts a full send as 0 or queues a partial or busy span with WDataStore_AllocAndCopyFields or WDataStore_AllocCopyWithLenPrefix, then WowConnection_CipherPrefixThenSendOrQueue sends the second span and the function returns 0, 1, or 2; TheOneByteWake_SetField10(7) forces 2 on a hard send error or a full queue, and LeaveCritica.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b5af0",
+          "detail": "Return 0 is a full Ordinal_19 write, 1 is a linked queue, and 2 follows TheOneByteWake_SetField10(7); WowConnection_CipherPrefixThenSendOrQueue runs on the state-5 path that is not already 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8020",
+      "size": 36,
+      "name": "WowConnection_WaitUntilLinksExpire",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Repeats WowConnection_ExpireLinkOrRemain and SSync_WaitOne until the wait returns 0, then returns 1; there is no other failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005b8020",
+          "detail": "The loop continues while SSync_WaitOne of the WowConnection_ExpireLinkOrRemain result is nonzero, then returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bdae0",
+      "size": 107,
+      "name": "WowConnection_DispatchEventBits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the event mask is nonzero, bit 1 calls WowConnection_DrainSendOrError, bit 2 WowConnection_DispatchAcceptOrRecv, bit 4 WowConnection_ConnectCallbackIfState2, and bit 8 WowConnection_FailState6AndRelease, then the lock reloads and clears the mask at +0xe0; a zero mask returns without those calls.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005bdae0",
+          "detail": "Bits 1, 2, 4, and 8 select the four connection callees, and the next mask is the dword stored at param_1+0xe0 before it is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c6f60",
+      "size": 23,
+      "name": "EngineSource_FreeNonzeroLine1e5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the second argument through SMem3_FreeLockedAlways1 when it is nonzero, using the engine allocator file and line 0x1e5, and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c6f60",
+          "detail": "A nonzero param_2 is the only value passed to SMem3_FreeLockedAlways1, paired with the alloc at line 0x1dc and the resize at line 0x1f6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d7730",
+      "size": 148,
+      "name": "Item_C_ConstructStats74Links",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Item_C_InitStatsBytesAndLinks, self-links 0x4a triples from this+0xd4, copies the object and stats pointers into this+0x1b2 through this+0x1b5, stores 0 at this+0x1b6, installs the two item vtables, and returns this; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d7730",
+          "detail": "Item_C_InitStatsBytesAndLinks runs first, then 0x4a self-linked triples are stored and the vtables at this+0 and this+0x44 are written before this is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005db880",
+      "size": 25,
+      "name": "SpellSubclass_AtexitFreeSlotTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Frees the spell subclass slot table at DAT_00c4d738 through SMem3_FreeLockedAlways1 when it is nonzero and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005db880",
+          "detail": "SMem3_FreeLockedAlways1 receives DAT_00c4d738, the table the spell-effect walk indexes by the subclass byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064b6bd",
+      "size": 139,
+      "name": "StormHash_ShutdownStringBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Spins on SSync_LockedInc until it returns 1, calling SSync_LockedDec otherwise, then frees each DAT_00c52524 node and the DAT_00c52528 bucket array through SMem3_FreeLockedAlways1, clears both pointers, and returns the previous DAT_00c52548 value minus one.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064b6bd",
+          "detail": "SSync_LockedInc must return 1 before SMem3_FreeLockedAlways1 walks DAT_00c52524 and frees DAT_00c52528; the return is the pre-decrement DAT_00c52548."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

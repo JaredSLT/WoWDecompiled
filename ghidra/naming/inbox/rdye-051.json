@@ -1,0 +1,456 @@
+{
+  "batch": "rdye-051",
+  "functions": [
+    {
+      "addr": "0x004d4ae0",
+      "size": 50,
+      "name": "SmsgDuelCountdown_StoreSeconds",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads one dword with CDataStore_ReadU32_ObjectUpdate, stores that value divided by 1000 at DAT_00b73248, calls DUEL_COUNTDOWN, and returns 1; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x02b7 at 0x004d4ae0 reads one dword, stores the unsigned quotient divided by 1000 at 0x00b73248, and calls 0x004d4930."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_DUEL_COUNTDOWN is 0x02B7, one uint32, and the reader divides that field by 1000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d56b0",
+      "size": 86,
+      "name": "FactionAtWar_ReadFlagAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a dword with CDataStore_ReadU32 and a byte with TheByteReader, stores that flag through SendFactionAtWar_StoreByte, signals a script event with FrameScript_SignalEvent, and returns 1 with no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d56b0",
+          "detail": "SendFactionAtWar_StoreByte writes the byte at DAT_00b73294 plus the index times 4, and FrameScript_SignalEvent runs before the return of 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d61e0",
+      "size": 34,
+      "name": "Faction_PeaceForcedBit",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Faction_IdAtIndex selects the slot, and when that index is in 0..63 the function returns bit 0x10 of the flag byte at DAT_00b73294; an out-of-range index returns 0 in the low byte.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004d61e0",
+          "detail": "Returns (*(byte*)(&DAT_00b73294 + index*4) >> 4) & 1 when Faction_IdAtIndex is in 0..0x3f, else the index masked with 0xffffff00."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "Faction flags include peace forced 0x10, which is bit 4 of the stored flag byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6330",
+      "size": 55,
+      "name": "FactionStanding_StoreAndLog",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the new standing differs from the dword at DAT_00b7329c plus the slot times 0x10, stores it, and if the third argument is nonzero calls FactionStanding_IdAtSlot and UnitCombatLog_C_LogFactionStanding; an equal standing or a zero third argument skips the log and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d6330",
+          "detail": "The standing store is gated on inequality, and UnitCombatLog_C_LogFactionStanding runs only when the third argument is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d64c0",
+      "size": 44,
+      "name": "GetNumFactions",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the visible faction count at DAT_00b73764 with lua_pushnumber and returns 1; it has no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d64c0",
+          "detail": "lua_pushnumber receives DAT_00b73764, the count left after the faction-header filter, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6c00",
+      "size": 78,
+      "name": "GetSelectedFaction",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the first DAT_00b73764 reputation rows at DAT_00b73258 for the id stored at DAT_00b73768 and lua_pushnumber pushes that index plus one, or 0 when the scan misses, then returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d6c00",
+          "detail": "A match of *(slot+4) with DAT_00b73768 pushes the 1-based index; the miss path sets the index to 0xffffffff and still pushes 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d89d0",
+      "size": 148,
+      "name": "Trainer_SendBuySpell1b2",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When GetTrainerService_RowPtr returns a row whose status byte is 0, writes opcode 0x1b2, the trainer guid, and the spell id and TheSendFanIn sends it; a null row or a nonzero status byte returns without sending.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004d89d0",
+          "detail": "CDataStore_AppendU32 writes 0x1b2 and *row, CDataStore_Append8_SendIgnoredGuid writes DAT_00b73a00/DAT_00b73a04, and the send is skipped unless the byte at row+0x30 is 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_TRAINER_BUY_SPELL is 0x01B2, the trainer guid and the spell id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8d90",
+      "size": 44,
+      "name": "GetNumTrainerServices",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the filtered trainer-service count at DAT_00b73a18 with lua_pushnumber and returns 1; it has no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d8d90",
+          "detail": "lua_pushnumber receives DAT_00b73a18 and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8ea0",
+      "size": 38,
+      "name": "Trainer_PushTrueIfType2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the trainer type at DAT_00b73a08 is 2, lua_pushnumber pushes 1, otherwise Lua_lua_pushnil pushes nil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d8ea0",
+          "detail": "The compare is DAT_00b73a08 == 2; the true path pushes 1.0 and the other path calls Lua_lua_pushnil."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8ed0",
+      "size": 51,
+      "name": "Trainer_PushTrueIfIdleOrType1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the trainer guid at DAT_00b73a00/DAT_00b73a04 is set and DAT_00b73a08 is not 1, Lua_lua_pushnil pushes nil; otherwise lua_pushnumber pushes 1, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d8ed0",
+          "detail": "Nil is pushed only for a nonzero guid pair with type other than 1; every other case pushes 1.0 and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dcb00",
+      "size": 44,
+      "name": "TaxiNodeCost_PushGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TaxiNodeCost_ReturnGlobal supplies the cost, lua_pushnumber pushes that dword, and the function returns 1 with no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004dcb00",
+          "detail": "The only value pushed is the uint from TaxiNodeCost_ReturnGlobal, then the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df050",
+      "size": 22,
+      "name": "SelectedQuest_ReturnLogSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SelectedQuest_FindLogIndex picks the quest-log row, and a nonnegative index returns the dword at DAT_00bb71c4 for that row; a negative index returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004df050",
+          "detail": "Returns (&DAT_00bb71c4)[index*4] when SelectedQuest_FindLogIndex is at least 0, otherwise 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df8b0",
+      "size": 127,
+      "name": "GetNumQuestLogEntries",
+      "module": "",
+      "confidence": "structural",
+      "summary": "lua_pushnumber first pushes the visible quest-log count at DAT_00bb7490, then pushes how many DAT_00bb71c8 header fields are zero across DAT_00bb7478 rows, and returns 2; an empty log pushes 0 for the second value.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004df8b0",
+          "detail": "Two lua_pushnumber calls push DAT_00bb7490 and the count of zero dwords at DAT_00bb71c8, and the function returns 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dfb20",
+      "size": 42,
+      "name": "GetQuestLogSelection",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SelectedQuest_FindLogIndex supplies the selected row, lua_pushnumber pushes that index plus one, and the function returns 1; a miss of -1 still pushes 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004dfb20",
+          "detail": "lua_pushnumber receives SelectedQuest_FindLogIndex plus 1, so a -1 miss pushes 0, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e09e0",
+      "size": 137,
+      "name": "GetNumQuestLogRewards",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "QuestCache_GetOrQuery loads the selected quest at DAT_00bb7480 and lua_pushnumber pushes the run of nonzero reward ids at +0x3c up to four, or 0 when the row is missing or every slot is nonzero, then returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e09e0",
+          "detail": "The walk starts at record+0x3c and stops at the first zero or after four slots, and lua_pushnumber pushes that count or the initial 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "GetNumQuestLogRewards reads the reward id slots of the quest cache record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e0a70",
+      "size": 135,
+      "name": "GetNumQuestLogChoices",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "QuestCache_GetOrQuery loads the selected quest at DAT_00bb7480 and lua_pushnumber pushes how many leading dwords at +0x5c are nonzero, at most six, or 0 when the row is missing, then returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e0a70",
+          "detail": "The walk starts at record+0x5c, stops on a zero or after six slots, and lua_pushnumber pushes that count."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "GetNumQuestLogChoices reads the choice slots of the quest cache record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1220",
+      "size": 137,
+      "name": "GetQuestLogRequiredMoney",
+      "module": "",
+      "confidence": "certain",
+      "summary": "QuestCache_GetOrQuery loads the selected quest, and when the money at +0x28 is negative lua_pushnumber pushes its negation and returns 1; a missing row or a nonnegative value pushes 0 and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e1220",
+          "detail": "A negative dword at record+0x28 is negated and pushed; every other path pushes 0.0 and returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "GetQuestLogRequiredMoney uses the negation of a negative +0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e12b0",
+      "size": 129,
+      "name": "GetQuestLogPushable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "QuestCache_GetOrQuery loads the selected quest, and when bit 8 of the dword at +0x38 is set lua_pushnumber pushes 1; a missing id, a missing row, or a clear bit makes Lua_lua_pushnil push nil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e12b0",
+          "detail": "The test is (*(byte*)(record+0x38) & 8) != 0, which pushes 1.0 or else Lua_lua_pushnil, and the function returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "GetQuestLogPushable tests bit 8 of +0x38."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e1860",
+      "size": 44,
+      "name": "GetNumQuestWatches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the watched-quest count at DAT_00bb7488 with lua_pushnumber and returns 1; it has no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e1860",
+          "detail": "lua_pushnumber receives DAT_00bb7488, the watch-list count capped at 5 by the add and remove paths, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e26e0",
+      "size": 274,
+      "name": "SmsgGossipMessage_ReadOptions",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the npc guid with GetInt64, stores it through Gossip_SetInteractGuid, clears the text slots, reads the title id and at most 15 option rows and then the quest rows, and GossipInfo_PickText finishes the frame; it returns 1 with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e26e0",
+          "detail": "The option count is capped at 0xf and each row reads an id, two bytes, and a C string; the quest loop reads three dwords and a C string before GossipInfo_PickText."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "SMSG_GOSSIP_MESSAGE is the npc guid, a title text id, at most 15 gossip lines, and quest records of id, icon, level, and title."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3ad0",
+      "size": 45,
+      "name": "ItemText_PushPageNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the item-text page index at DAT_00bc3fc4 plus one with lua_pushnumber and returns 1; it has no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e3ad0",
+          "detail": "lua_pushnumber receives DAT_00bc3fc4 + 1, the same page index the item-text next and previous paths adjust, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3b10",
+      "size": 59,
+      "name": "ItemText_PushHasNextPage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00bc3fbc is 0 and the page pointer after DAT_00bc3fc4 is nonzero, lua_pushnumber pushes 1; otherwise Lua_lua_pushnil pushes nil, and both paths return 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e3b10",
+          "detail": "The next-page test is *(DAT_00bc3fd0 + 4 + DAT_00bc3fc4*4) != 0 with DAT_00bc3fbc == 0; the miss path calls Lua_lua_pushnil."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e7620",
+      "size": 44,
+      "name": "GetBonusBarOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes the bonus-bar offset at DAT_00bc6e88 with lua_pushnumber and returns 1; it has no other callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e7620",
+          "detail": "lua_pushnumber receives DAT_00bc6e88, the value the action-bar refresh stores from the form row, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e76e0",
+      "size": 155,
+      "name": "ActionBarToggles_Send2bf",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "ORs a bit for each of four FrameScript_CoerceEnabled results, writes opcode 0x2bf and that byte, TheSendFanIn sends the store, and the function returns 0; it always sends.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004e76e0",
+          "detail": "CDataStore_AppendU32 writes 0x2bf and CDataStore_AppendU8 writes the four-bit mask before TheSendFanIn, and the function returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x02bf at 0x004e76e0 sends one byte whose bits come from four calls of 0x006f1c10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e8dc0",
+      "size": 410,
+      "name": "LfgList_ReadOpcode1ff",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "QuestCache_CancelCallback drops prior type-3 queries, then the handler reads a count capped at 0x32 and each name, two dwords, three typed dwords, and a comment, QuestCache_GetOrQuery counts misses, and FrameScript_SignalEvent runs only when that count is 0; it returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x01ff is 0x004e8dc0: it caps the count at 0x32, queries the quest cache when a typed dword's high byte is 3, and calls 0x00703e50 with 0x214 only when the pending count is 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x214 is UPDATE_LFG_LIST."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

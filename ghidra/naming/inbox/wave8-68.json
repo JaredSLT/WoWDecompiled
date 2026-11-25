@@ -1,0 +1,314 @@
+{
+  "batch": "wave8-68",
+  "functions": [
+    {
+      "addr": "0x006232c0",
+      "size": 194,
+      "name": "Unit_C_DispatchFidgetFourcc",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Sends fourccs 0x31444624 through 0x39444624 to 0x00623440 with indexes 0 through 8 and fourcc 0x58444624 to 0x006236b0, then returns; any other fourcc returns without either call.",
+      "evidence": [
+        {"kind": "call", "at": "0x006232c0", "detail": "The compared immediates are the little-endian tokens $FD1 through $FD9 and $FDX, and each $FDn arm passes its zero-based index to 0x00623440."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623390",
+      "size": 166,
+      "name": "Unit_C_PlayFootfallSound",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When visibility-flag bit 2 and hover bit 0x40000000 are clear, and bit 0x10 is clear in the object-type dword or at the +0xe68 pointer plus 8, calls virtual +0x8c and plays terrain index +0xc60 through 0x00458380 if 0x0060c480 has a nonzero id at +0x24 and FootstepSounds is enabled, passing 0x0060a740 and a wider radius when 0x00625500 is above 2; any failed gate returns before that play.",
+      "evidence": [
+        {"kind": "call", "at": "0x00623390", "detail": "View +0x213 bit 2, unit +0x9e8 bit 0x40000000, and the two bit 0x10 tests return first; 0x00458380 then receives +0xc60 and the return of 0x0060a740."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "FootstepSounds is the cvar node stored at 0x00c4e140."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Movement flag 0x40000000 is hover."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 byte 3 is the visibility flags, and object type bit 0x10 is a player."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623440",
+      "size": 79,
+      "name": "Unit_C_PlayFidgetSound",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Adds the bias at 0x00801628 to the Z from virtual +0x14 and plays that point through 0x00458870 when 0x006230a0 returns a nonzero id from the row 0x0060c480 selected; a null row or a zero id returns without the play.",
+      "evidence": [
+        {"kind": "call", "at": "0x00623440", "detail": "0x006230a0 reads one of the four dwords at the sound row +0x38, and 0x0060c480 prefers unit +0xb44 over +0xb40."},
+        {"kind": "wiki", "at": "modules/WoW_Source_DB.md", "detail": "CreatureSoundDataRec_Copy reads 0x10-byte blocks at +0x38 and +0x48."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006236b0",
+      "size": 44,
+      "name": "Unit_C_FdxAnimIfRemote",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Calls virtual +0x88 with 5 and 0 when the guid through the pointer at this+8 differs from TheActivePlayerGetter, and returns; an equal guid returns without that call.",
+      "evidence": [
+        {"kind": "call", "at": "0x006236b0", "detail": "The only caller is 0x006232c0 on fourcc 0x58444624, and the virtual arguments are the immediates 5 and 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006236e0",
+      "size": 211,
+      "name": "Unit_C_PlayDeathThudSound",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Plays a positioned sound through 0x00458870 when 0x00670630 fails or the queried height is not above the unit by more than the bias at 0x00801628, 0x00625500 is below 5, and the TerrainType sound id is below the per-class cap; a high query, a size of 5 or more, a missing terrain row, or a sound id at or above the cap returns without playing.",
+      "evidence": [
+        {"kind": "call", "at": "0x006236e0", "detail": "0x006247d0 calls this for fourcc 0x48544424, and the terrain row is indexed at +0xc60 in the TerrainType table."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "TerrainType stores the sound id at the row dword +0x10, the field compared with the cap."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623870",
+      "size": 122,
+      "name": "Unit_C_WeaponSwingType",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns true and stores 0 when virtual +0xa0 returns 0, stores the subclass-row dword at +0x24 and returns whether 0x00588d10 hit when virtual +0x98 is item class 2, and returns false when that item is missing or is not class 2.",
+      "evidence": [
+        {"kind": "call", "at": "0x00623870", "detail": "0x00588d10 returns the subclass row for class and subclass below the per-class count, and the stored dword is that row +0x24."},
+        {"kind": "call", "at": "0x00623870", "detail": "0x006247d0 calls this from fourcc 0x53534324 with the inverted off-hand bit and keeps the written value for 0x00457f60."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623910",
+      "size": 161,
+      "name": "Unit_C_CycleNpcSound",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns -1 when display +0x2c misses NPCSounds or sound +4 is 0; a step below 5 stores sound +4 and variation -1 and returns the step plus 1, a step past 0x00458f70 resets to sound +4 and returns 0, and an in-range step stores sound +0xc with variation step minus 5 and returns the step plus 1.",
+      "evidence": [
+        {"kind": "call", "at": "0x00623910", "detail": "The id index is the NPCSounds index freed by NPCSounds_FreeTable, and 0x00458f70 supplies the variation count."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "NPCSounds is an id plus four sound ids, and this reader uses the ids at +4 and +0xc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006239c0",
+      "size": 34,
+      "name": "Unit_C_Opcode278AiSound",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Calls 0x007a5700 when 0x00458fb0 returns nonzero, and returns without that stop when the start returns 0; opcode 0x278 uses this for a unit and 0x00458870 for any other looked-up object.",
+      "evidence": [
+        {"kind": "call", "at": "0x006239c0", "detail": "The body is only the nonzero test of 0x00458fb0 before 0x007a5700, and 0x0048f690 is the only caller."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006239f0",
+      "size": 68,
+      "name": "Unit_C_PlayEmoteStateSnd",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Plays through 0x00458870 at volume 1 when UNIT_NPC_EMOTESTATE at view +0x238 indexes an Emotes row whose dword at +0x10 equals 2, and returns; a negative id, an id past the table, a null row, or any other +0x10 returns without playing.",
+      "evidence": [
+        {"kind": "call", "at": "0x006239f0", "detail": "0x005ffbd0 calls this for fourcc 0x44534524, and the row index is the Emotes index freed by Emotes_FreeTable."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_NPC_EMOTESTATE is index 0x094, which is unit view +0x238."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623a40",
+      "size": 185,
+      "name": "Unit_C_PlayVoiceByRank",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the rank at +0xb24 and stops the channel at +0xb20 when the row at +0xb40 exists, 0x004591f0 is clear, and the slot is idle or the stored rank is lower, then plays attachment 0x11 through 0x00459230 only for ranks 0, 1, 2, and 4; a missing row, a live rank that is not lower, or any other rank leaves no new channel.",
+      "evidence": [
+        {"kind": "call", "at": "0x00623a40", "detail": "Death passes rank 4, and the switch plays only cases 0, 1, 2, and 4 after the stop."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x0324 calls 0x00623a40 with stack values 1 and 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623b90",
+      "size": 123,
+      "name": "Unit_C_AttachWorldPos",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes the attachment point from 0x00712d50 when the model at +0xd8 accepts the slot through 0x00712cb0, otherwise writes virtual +0x14 and adds the height at 0x00862708 when the slot is below 0x25, and returns that vector.",
+      "evidence": [
+        {"kind": "call", "at": "0x00623b90", "detail": "A rejected or missing model falls through to virtual +0x14, and the height add is gated by the slot range 0 through 0x24."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623c10",
+      "size": 111,
+      "name": "Unit_C_PlayEmoteAtAttach",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Plays the last argument through 0x00459230 at attachment slot 0x11 from 0x00623b90, binds the guid with 0x007a57e0, stops the prior channel with 0x007a5700, and stores the channel at +0xb28 when EmoteSounds is enabled or the check argument is 0; a disabled node or a zero channel returns without the store.",
+      "evidence": [
+        {"kind": "string", "at": "EmoteSounds", "detail": "A nonzero check argument returns before the play when 0x0063de30 misses EmoteSounds or the node dword at +0x28 is 0."},
+        {"kind": "call", "at": "0x00623c10", "detail": "0x005ffbd0 calls this for fourcc 0x44534324 with the check forced on."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623c80",
+      "size": 129,
+      "name": "Unit_C_PlayEmoteTextSound",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When EmoteSounds is enabled and 0x005efea0 returns 0 or 2, takes race and gender from 0x0060c6a0 and 0x0060c6c0, the sound from 0x00459270, and passes that id to 0x00623c10; a missing cvar, a disabled node, or any other relation returns without that play.",
+      "evidence": [
+        {"kind": "string", "at": "EmoteSounds", "detail": "0x0063de30 must return a node whose dword at +0x28 is nonzero or the function returns before 0x005efea0."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "EmotesTextSound is keyed by emote text, race, and sex, the three indexes 0x00459270 combines."},
+        {"kind": "call", "at": "0x00623c80", "detail": "Player_C_EmotesTextLine calls this after the formatted emote line, passing the resolved speaker."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006243e0",
+      "size": 327,
+      "name": "UnitCombat_C_LogAttackerState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns immediately when 0x00625e40 returns 0; otherwise posts 0x004946d0 after 0x00607140 for damage states 8, 3, 6, 2, 5, and 7, after 0x006128b0 when another state has damage at +0x14, and after 0x00607140 for other zero-damage rows, while a guid at +8 equal to the active player or hit-info bit 0x1000 posts only 0x004946d0.",
+      "evidence": [
+        {"kind": "call", "at": "0x006243e0", "detail": "Damage state is the dword at +0xa4, hit info is +0x10, damage is +0x14, and the compared guid is +8."},
+        {"kind": "wiki", "at": "combat.md", "detail": "SMSG_ATTACKERSTATEUPDATE lists total damage, damage state, and spell id, and this build has no public names for the damage-state values."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0xb6 is UNIT_COMBAT."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x00494600 calls 0x00703f50 with immediate 0xb6."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00624530",
+      "size": 356,
+      "name": "UnitCombat_C_PresentAttackerState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Presents one attacker-state record unless UNIT_DYNFLAG_LOOTABLE is set: 0x006243e0 logs it, hit-info bit 0x02 calls 0x0060ea70 and calls 0x00625010 for states 1 and 4 when +0x14 is nonzero, states 3 and 5 call 0x00623640, state 8 calls 0x00457f20, state 7 or mask 0x60 calls 0x00458610, and bit 0x02 otherwise plays virtual +0x88 as 9, 3, or 2.",
+      "evidence": [
+        {"kind": "call", "at": "0x00624530", "detail": "View +0x224 bit 0 returns before 0x006243e0, and hit-info bit 0x02 selects the victim animation."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Hit info 0x02 plays the victim animation, 0x10 is a miss, 0x20 is an absorb, 0x40 is a partial resist, 0x80 is a crit, and 0x8000 is crushing."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_DYNAMIC_FLAGS is index 0x08F and bit 0 is UNIT_DYNFLAG_LOOTABLE."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006246a0",
+      "size": 241,
+      "name": "UnitCombat_C_PlayWeaponAttack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Selects an attack id from the class-2 subclass at virtual +0x98, or 0x10, 0x57, 0x58, or 0x75 for the empty and off-hand cases, and 0x005fe2f0 plays it when the spell id at +0xac is 0; health below 1 or hit-info bit 0x10000 returns first, and a nonzero damage state also calls virtual +0x88 with the crit bit.",
+      "evidence": [
+        {"kind": "call", "at": "0x006246a0", "detail": "The dword at view +0x40 below 1 returns, and item class 2 is the byte test before the subclass switch."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_HEALTH is index 0x016, and a view byte offset is absolute index 6 plus that offset divided by 4."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Hit info 0x04 is the off hand and 0x80 is a crit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00624ca0",
+      "size": 29,
+      "name": "UnitCombat_C_FieldA4In026",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the dword at +0xa4 is 0, 2, or 6, and returns 0 for every other value; it calls nothing and has no other branch.",
+      "evidence": [
+        {"kind": "call", "at": "0x00624ca0", "detail": "0x006247d0 uses a nonzero return to play the attachment sound on fourcc 0x53534324 and to call Opcode at rate 0.5 on an attack hit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00624cc0",
+      "size": 379,
+      "name": "UnitCombat_C_SyncBowPull",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without CommandOpcode when +0xd24 is 0, 0x007103d0 is 0, 0x00711960 misses animation 0xa0, or the model at +0xd8 is 0; otherwise 0x00711fe0 reads sequence 4 when +0xd5c is 4 and sequence -1 otherwise, and a zero field at that record +0x14 with a positive remainder sends the 0x00711a20 sample divided by that remainder through CommandOpcode.",
+      "evidence": [
+        {"kind": "call", "at": "0x00624cc0", "detail": "0x006247d0 calls this only for fourcc 0x50574224, and the fraction is the sampled time divided by the remaining time."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "0x007121a0 stores its seven stack arguments into an animation slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625190",
+      "size": 66,
+      "name": "Unit_C_PlayDeathFeedback",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Logs the death through 0x0062c160, flushes pending experience through 0x006251e0, plays Death or Drown through 0x0060ea30, plays voice rank 4 through 0x00623a40, clears +0xcbc through 0x006237e0, and signals through 0x00495850 when 0x005fa6d0 reports the active player; any other unit returns after the clear.",
+      "evidence": [
+        {"kind": "call", "at": "0x00625190", "detail": "0x00605860 calls this when health falls below 1, and 0x005fa6d0 gates the final 0x00495850."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "0x0060ea30 plays 1 Death when movement flag bit 0x200000 is clear, and plays 131 Drown when that bit is set."},
+        {"kind": "wiki", "at": "modules/WoW_Source_Object_ObjectClient.md", "detail": "Player_C_SignalAliveOrDead at 0x00495850 signals PLAYER_DEAD when health at the unit view plus 0x40 is below 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625400",
+      "size": 71,
+      "name": "UnitSound_C_SwingItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the main-hand record when the slot is 0 and virtual +0x98 is null or class 2, and otherwise returns the off-hand record when its class is 2 or 4, or 0 when that off-hand record is missing or is another class.",
+      "evidence": [
+        {"kind": "call", "at": "0x00625400", "detail": "Slot 0 keeps a null or class-2 main hand; every other case reads virtual +0x98 slot 1 and keeps class 2 or class 4."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Hit info 0x04 is the off hand."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625460",
+      "size": 146,
+      "name": "Unit_C_HeldWeaponItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the class-2 item from virtual +0x98 for the off-hand bit when sheath at +0xd40 is nonzero, and when the third argument is set also requires 0x007103d0 and attachment 0x00712f00; sheath 0, a non-weapon, or a failed attachment returns 0.",
+      "evidence": [
+        {"kind": "call", "at": "0x00625460", "detail": "The swing-sound caller passes the third argument 0, and the attack-hit caller passes 1 so the hand attachment must exist."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Byte 0 of UNIT_FIELD_BYTES_2 is sheath: 0 unarmed, 1 melee, and 2 ranged."},
+        {"kind": "wiki", "at": "re5-bytes.md", "detail": "0x005fad50 stores the low byte at view +0x278 into unit +0xd40."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625500",
+      "size": 24,
+      "name": "Unit_C_ModelSizeClass",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the CreatureDisplayInfo size class at +0x24, or the CreatureModelData size class at +0xc when that dword is -1; it calls nothing and has no other branch.",
+      "evidence": [
+        {"kind": "call", "at": "0x00625500", "detail": "Reads the display row at +0xb34 plus 0x24, and when that dword is -1 reads the model row at +0xb3c plus 0xc."},
+        {"kind": "wiki", "at": "characters.md", "detail": "CreatureDisplayInfo lists size class after the three texture names, and CreatureModelData lists size class after the model path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625c30",
+      "size": 48,
+      "name": "Unit_C_PlayDeathShake",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the death-thud shake id at CreatureModelData +0x30 is nonzero, reads the position through virtual +0x14, takes the camera from 0x004818f0, and starts that CameraShakes row through 0x00511d40; a zero id returns without either call.",
+      "evidence": [
+        {"kind": "call", "at": "0x00625c30", "detail": "0x006247d0 calls this for fourcc 0x48544424 beside the death-thud sound, and 0x00511c60 allocates the CameraShake."},
+        {"kind": "wiki", "at": "characters.md", "detail": "CreatureModelData lists death thud shake immediately before sound id."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00625450",
+      "why": "The body only returns 0, and its one caller uses that 0 when the summon lookup misses."
+    }
+  ]
+}

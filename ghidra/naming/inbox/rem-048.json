@@ -1,0 +1,230 @@
+{
+  "batch": "rem-048",
+  "functions": [
+    {
+      "addr": "0x0064fc10",
+      "size": 398,
+      "name": "SCmd_ParseLineMatchDef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a command string, matches a definition through FUN_0064fac0, stores that pointer, the matched length, and a capped copy of the token, and sets field +0x38 when flags 0x30000 remain with no further text; FUN_0064fa40 advances the argument span and a failed match calls SCmd_ReportSyntaxError then returns 0, while an empty line or a finished line returns 1.",
+      "evidence": [{"kind": "listing", "at": "0x0064fc10", "detail": "Stores *param_2, param_2[5], a SStr_CopyCapped token, and def+0x38; SCmd_ReportSyntaxError returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006530d0",
+      "size": 108,
+      "name": "SFile_HashNameByTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Folds a path, turning slash into backslash, through the crypt table selected by the table index and returns the running hash, or the seed 0x7fed7fed when the pointer is null; FUN_0041089b supplies each character and there is no separate error return.",
+      "evidence": [{"kind": "listing", "at": "0x006530d0", "detail": "Updates uVar4 from DAT_00c53fbc using param_2*0x100 and returns uVar4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006548b0",
+      "size": 26,
+      "name": "SFile_OpenNestedPathZeroOut",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the path with a zero mode and a null out-pointer to SFile_OpenPathAfterHashInit after SFile_NestedArchiveModeFlags(0) supplies the flags, and returns without its own status; a bad path is reported only inside the callee.",
+      "evidence": [{"kind": "listing", "at": "0x006548b0", "detail": "Calls SFile_NestedArchiveModeFlags(0) then FUN_00654920(0, param_1, flags, 0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00654920",
+      "size": 116,
+      "name": "SFile_OpenPathAfterHashInit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rejects a null or empty path by SErr_SetCachedError(0x57) and returning 0; otherwise SFile_InitHashTable runs, SFile_ProbeHashAndLocale fills the out handle, a result of 3 is rewritten to 0, and a stored handle is released with SFile_DecArchiveRef before that status is returned.",
+      "evidence": [{"kind": "listing", "at": "0x00654920", "detail": "Empty path sets error 0x57; result 3 becomes 0; *out stores the handle then SFile_DecArchiveRef."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006549a0",
+      "size": 1057,
+      "name": "SFile_ProbeHashAndLocale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Searches the locked archive chain for a path and, when attributes match, copies them with SFile_AttributesViaBase and returns 2; a hash hit returns 1 only when SFile_SignatureRecordAt yields a negative field at +0xc, otherwise SErr_SetCachedError stores 0x3ee or 2 and the function returns 0 or 3.",
+      "evidence": [{"kind": "listing", "at": "0x006549a0", "detail": "SFile_SignatureRecordAt result +0xc < 0 keeps status 1; else caches 0x3ee. Miss caches error 2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006587d0",
+      "size": 158,
+      "name": "SSync_SpinExchangeReset_c54074",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments a lock count, optionally resets the event at DAT_00c54074 indexed by the shifted ticket, and spins on SSync_LockedExchange until it returns 0, calling FUN_00657960 and Sleep(0) every DAT_00866888 tries; it returns void and has no error code.",
+      "evidence": [{"kind": "listing", "at": "0x006587d0", "detail": "ResetEvent on DAT_00c54074 then loops SSync_LockedExchange with Sleep(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006588a0",
+      "size": 160,
+      "name": "SSync_AcquireOrSetEvent_c55074",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the second argument is nonzero it returns SSync_WaitField4Then_c54074; otherwise SSync_CasLoopThenResetEvent claims a ticket and, if the low 21 bits are clear, sets the DAT_00c55074 event, while a 60000 ms wait that returns signaled yields 0 after the dump callees run.",
+      "evidence": [{"kind": "listing", "at": "0x006588a0", "detail": "SetEvent on DAT_00c55074; WaitForSingleObject 60000 returning 0 returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00658940",
+      "size": 105,
+      "name": "SSync_CasLoopThenResetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Spins in SSync_DecIncSpinUntilExchange, then loops LockedCompareExchangeInt from 0 until the observed value is stable, calls SSync_SpinExchangeReset_c54074(0), and returns that stable value plus the argument, or the spin result when the compare returns 0.",
+      "evidence": [{"kind": "listing", "at": "0x00658940", "detail": "Returns iVar1 if CAS is 0, else iVar2+param_1 after FUN_006587d0(0)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006589b0",
+      "size": 101,
+      "name": "SSync_DecIncSpinUntilExchange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_LockedDec then SSync_LockedInc and spins while SSync_LockedExchange stays 0, sleeping the interval from FUN_00657960 once the DAT_00866888 counter hits zero; it returns void with no failure status.",
+      "evidence": [{"kind": "listing", "at": "0x006589b0", "detail": "LockedDec, LockedInc, then Sleep while LockedExchange is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00658a20",
+      "size": 186,
+      "name": "SSync_WaitField4Then_c54074",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Spins until field +4 is nonzero or SSync_LockedExchange is nonzero, claims a ticket with SSync_CasLoopThenResetEvent(1), waits up to 60000 ms on DAT_00c54074 and dumps both debug lock tables if the wait is not signaled, then calls SSync_CasMatchThenResetEvent with the ticket masked by 0xffe00000 and returns void.",
+      "evidence": [{"kind": "listing", "at": "0x00658a20", "detail": "Waits on DAT_00c54074[field>>0x15] for 60000 then FUN_00658ae0(mask, 1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00658ae0",
+      "size": 104,
+      "name": "SSync_CasMatchThenResetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loops LockedCompareExchangeInt against the expected ticket and, when the compare returns that ticket, calls SSync_SpinExchangeReset_c54074(1) and returns 1; a stable mismatched value returns 0 without the reset.",
+      "evidence": [{"kind": "listing", "at": "0x00658ae0", "detail": "CAS equals param_1 then FUN_006587d0(1) returns 1, else 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00658b60",
+      "size": 52,
+      "name": "SSync_ReleaseOrFlag_c54074",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the second argument is nonzero it calls FlagOneAndSetEvent_c54074 and returns; otherwise SSync_CasMatchThenResetEvent tries the masked field-8 ticket plus one, and only a nonzero result calls FlagOneAndSetEvent_c54074, with a zero result returning without signaling.",
+      "evidence": [{"kind": "listing", "at": "0x00658b60", "detail": "param_2 nonzero or FUN_00658ae0 success calls FlagOneAndSetEvent_c54074."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ac20",
+      "size": 191,
+      "name": "StormLog_VPrintStampAndFlush",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds a log slot, stamps a prefix and spaces, formats the message with FUN_007412c1 into the buffer at field 0x114, advances that field by SStr_Len, appends two bytes, optionally prints field 0x118, and flushes when the offset reaches 0xbfff before StormLog_LeaveSlotCs; a missing slot returns without writing.",
+      "evidence": [{"kind": "listing", "at": "0x0065ac20", "detail": "Stores field 0x114 from SStr_Len and copies it to 0x118; flush if 0x114 >= 0xbfff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00662910",
+      "size": 127,
+      "name": "OsFile_OpenHandleOrBufferedStream",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the second argument is nonzero or when OsFile_CreateAorW fails or the 0x18 or 0x128 allocation fails; without flag 0x20000000 it returns OsHandleStream_Ctor, and with that flag it returns the buffered object from FUN_00662d60.",
+      "evidence": [{"kind": "listing", "at": "0x00662910", "detail": "Flag 0x20000000 selects FUN_00662d60 after a 0x128 alloc; else OsHandleStream_Ctor. Failures return 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00662d60",
+      "size": 226,
+      "name": "OsBufferedStream_CtorAlloc1Mb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a stream with vtable PTR_FUN_0080fa74, stores an OsHandleStream_Ctor child, copies the path, VirtualAllocs 0x100000 bytes into field +6, and sets field +7 to the sector mask from GetDiskFreeSpaceA or to 0xffff when that call fails or the sector size is not a power of two, then returns this.",
+      "evidence": [{"kind": "listing", "at": "0x00662d60", "detail": "Stores vtable 0x0080fa74, VirtualAlloc 0x100000, and field +7 from GetDiskFreeSpaceA or 0xffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00662f00",
+      "size": 160,
+      "name": "OsBufferedStream_DtorFlushFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets vtable PTR_FUN_0080fa74, VirtualFrees field +6, destroys the child at +3, and if OsFile_OpenHandleOrBufferedStream returns a stream calls its +0x14 method with fields +4 and +5 then drops the ref and may call SFile_DecRefDeleteChain; it finishes on vtable PTR_FUN_0080fa70 and returns void.",
+      "evidence": [{"kind": "listing", "at": "0x00662f00", "detail": "VirtualFree field +6, reopen via FUN_00662910, then store vtable PTR_FUN_0080fa70."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663a10",
+      "size": 866,
+      "name": "LimbVec_DivideKnuthOrCopy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Trims both operands with LimbVec_LastDwordPtr, copies the dividend and returns through FUN_00664370 when it is shorter than the divisor, divides by one limb through LimbVec_DivU64StoreRem, or runs multi-limb division using LimbVec_MulU64Carry, LimbVec_SubWithBorrow, and LimbVec_CompareFromIndex before LimbVec_TrimHighZerosToBase; it returns void.",
+      "evidence": [{"kind": "listing", "at": "0x00663a10", "detail": "Short dividend calls FUN_00663e20; one-limb divisor calls FUN_00663ea0; longer path calls FUN_006640d0 and FUN_00664210."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663d80",
+      "size": 157,
+      "name": "LimbVec_TrimHighZerosToBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Shrinks the limb length while the highest dword is zero, reallocating through FUN_00429340 when the length drops below the capacity, and stops when the length equals the base index at field +4; it returns void and does nothing when length already equals that base.",
+      "evidence": [{"kind": "listing", "at": "0x00663d80", "detail": "Writes param[1] down to param[4] while the last dword is 0, calling FUN_00429340."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663e20",
+      "size": 120,
+      "name": "LimbVec_AssignCopyDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies another limb vector's count into this, allocates the dword buffer with FUN_00646320 when needed, stores each source dword, and copies the capacity field; it returns this, and a self-assignment only refreshes the capacity.",
+      "evidence": [{"kind": "listing", "at": "0x00663e20", "detail": "Stores count, buffer from FUN_00646320, copied dwords, and field +3, then returns this."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663ea0",
+      "size": 420,
+      "name": "LimbVec_DivU64StoreRem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Divides the source limbs by the 64-bit divisor using __aulldiv, stores each quotient limb, keeps the remainder from __aullrem, trims high zeros with FUN_00429340, and writes that remainder through the out pointer; it returns void and grows the destination with FUN_004291f0 when the length is short.",
+      "evidence": [{"kind": "listing", "at": "0x00663ea0", "detail": "Stores quotient limbs from __aulldiv and *param_2 from __aullrem."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006640d0",
+      "size": 311,
+      "name": "LimbVec_MulU64Carry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies each source limb by a 64-bit factor with __allmul, stores the low 32 bits and carries the high 32, grows the buffer through FUN_004291f0 and FUN_00429340, and sets the destination length to the base plus the limb count; it returns void with no error status.",
+      "evidence": [{"kind": "listing", "at": "0x006640d0", "detail": "Stores low 32 of __allmul plus carry and sets param_1[1] to the new length."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00664210",
+      "size": 344,
+      "name": "LimbVec_SubWithBorrow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Subtracts two limb vectors limb by limb with a borrow into the destination, growing it through FUN_004291f0 and resizing with FUN_00429340, and returns once both sources are exhausted after storing the resulting length; there is no separate failure return.",
+      "evidence": [{"kind": "listing", "at": "0x00664210", "detail": "Stores each difference with borrow and sets param_1[1] when both inputs end."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00658890", "why": "thunk of unnamed 0x006588a0"},
+    {"addr": "0x00658b50", "why": "thunk of unnamed 0x00658b60"},
+    {"addr": "0x0065ace0", "why": "thunk of unnamed 0x0065ac20"}
+  ]
+}

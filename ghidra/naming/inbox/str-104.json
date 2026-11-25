@@ -1,0 +1,256 @@
+{
+  "batch": "str-104",
+  "functions": [
+    {
+      "addr": "0x0071fac0",
+      "size": 176,
+      "name": "pcre_regerror",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats a PCRE POSIX error into the caller buffer, using unknown error code when the code is past the table, and appends at offset plus a six-digit offset through the formatter when the regex object has an error offset and the buffer fits; otherwise it copies only the message with strncpy and still returns the full length.",
+      "evidence": [{"kind": "string", "at": "unknown error code", "detail": "Selects unknown error code when the code is not below 0x12, then formats %s%s%-6d with at offset when the regex offset is set and the buffer is large enough."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00721460",
+      "size": 574,
+      "name": "pcre_check_escape",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decodes one PCRE backslash escape and returns the resulting value, or 0 after storing \\ at end of pattern, \\c at end of pattern, unrecognized character follows \\, the \\L \\l \\N \\U \\u rejection, or character value in \\x{...} sequence is too large.",
+      "evidence": [{"kind": "string", "at": "PCRE does not support \\L, \\l, \\N, \\U, or \\u", "detail": "Cases L, N, U, l, and u store the PCRE unsupported-escape string; x with a brace form stores the too-large \\x message, and a trailing backslash or \\c stores the end-of-pattern strings."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007217a0",
+      "size": 167,
+      "name": "pcre_read_repeat_counts",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the minimum and maximum of a PCRE {} quantifier into the two out pointers and returns, or stores numbers out of order in {} quantifier when the maximum is below the minimum, or number too big in {} quantifier when either count is at least 65536.",
+      "evidence": [{"kind": "string", "at": "numbers out of order in {} quantifier", "detail": "If the second number is present and smaller than the first, the out error pointer receives numbers out of order in {} quantifier; counts at or above 0x10000 receive number too big in {} quantifier."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007218a0",
+      "size": 563,
+      "name": "pcre_compile_regex",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compiles one PCRE alternative group by calling the branch compiler and, when a lookbehind length check returns negative, stores \\C not allowed in lookbehind assertion for -2 or lookbehind assertion is not fixed length otherwise and returns 0; a successful group returns 1 with the compiled end and length outputs updated.",
+      "evidence": [{"kind": "string", "at": "lookbehind assertion is not fixed length", "detail": "After the branch compiler, a negative lookbehind-length result selects \\C not allowed in lookbehind assertion only for -2 and lookbehind assertion is not fixed length otherwise, then returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00723de0",
+      "size": 73,
+      "name": "pcre_check_posix_name",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the POSIX class-name table and returns the matching index when strncmp of the given length matches a name such as alpha or lower, or -1 when every entry has been tried.",
+      "evidence": [{"kind": "string", "at": "alpha", "detail": "Compares the caller string with strncmp against the class-name table that includes alpha and lower, returning the index or -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00728f40",
+      "size": 88,
+      "name": "CHATMESSAGE_ShutdownStatic",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, walks the CHATMESSAGE static count and destroys each entry, then frees the CHATMESSAGE allocation tagged .?AUCHATMESSAGE@@ when that pointer is set; later calls return immediately.",
+      "evidence": [{"kind": "string", "at": ".?AUCHATMESSAGE@@", "detail": "The once-only path calls the per-entry destructor and then FUN_00646430 with .?AUCHATMESSAGE@@ on the static pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b2b0",
+      "size": 391,
+      "name": "Chat_FormatMinutesSecondsAbbr",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the chat gate and the two setup calls succeed, formats a name with %s %d, turns the remaining time into minutes and seconds using MINUTES_ABBR and SECONDS_ABBR, fills the message id 0x16 template, posts it, and flashes the chat frame; it returns without posting if the template node is missing.",
+      "evidence": [{"kind": "string", "at": "SECONDS_ABBR", "detail": "Remaining time is divided into minutes and seconds and formatted with %d %s or %d %s %d %s using the SECONDS_ABBR and MINUTES_ABBR lookups before the chat post."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072e1e0",
+      "size": 92,
+      "name": "BASE_DeleteNodeByMatch",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the BASE list at this+0x3c and, when a node's object pointer equals the argument, calls that object's destructor, unlinks the node, frees it with the .?AUBASE@@ tag, and returns 1; if no node matches it returns 0.",
+      "evidence": [{"kind": "string", "at": ".?AUBASE@@", "detail": "A matching list node is virtually destroyed and passed to FUN_00646430 with .?AUBASE@@, then the function returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072edc0",
+      "size": 91,
+      "name": "BASE_DeleteHeadIfZero",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the BASE list at this+0x3c and, only when the argument is 0, destroys the first node's object, unlinks it, and frees the node with the .?AUBASE@@ tag; a nonzero argument walks the list and deletes nothing.",
+      "evidence": [{"kind": "string", "at": ".?AUBASE@@", "detail": "If the argument is 0 the current node is virtually destroyed and freed with .?AUBASE@@; otherwise the walk only follows the next pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007303a0",
+      "size": 43,
+      "name": "scalar_deleting_destructor_delete",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls the real destructor and, when the low flag bit is set and this is non-null, frees this through the allocator with the delete tag, then returns this.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "After the destructor call, flag bit 0 selects FUN_00646430 with the delete tag and returns this."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00730c50",
+      "size": 149,
+      "name": "zlib_uncompress_122",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the zlib 1.2.2 version and a 0x38 stream size and returns that error if it fails; otherwise runs the finish inflate, and if the result is not 1 ends the stream and returns -5 when the result was 0, else that result, while success stores the output length and returns the end call.",
+      "evidence": [{"kind": "string", "at": "1.2.2", "detail": "Passes 1.2.2 and 0x38 to the version check, then treats a finish result of 1 as success and maps a 0 result to -5 after the end call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007313ba",
+      "size": 372,
+      "name": "zlib_inflate_invalid_block_type",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the deflate block header bits and, when the type field is the reserved value, stores invalid block type and moves the inflate state to the error state; the other type values select stored, fixed, or dynamic decoding and the function returns the stream status.",
+      "evidence": [{"kind": "string", "at": "invalid block type", "detail": "Block type case 3 assigns invalid block type to the stream message and sets the state to 0x1b."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00731f9e",
+      "size": 454,
+      "name": "zlib_inflate_incorrect_length_check",
+      "module": "",
+      "confidence": "certain",
+      "summary": "At the gzip trailer state, compares the trailer length word with the inflated byte count and on mismatch stores incorrect length check and enters the error state; a match clears the bit buffer, marks the stream finished, and returns the inflate status from the flush path.",
+      "evidence": [{"kind": "string", "at": "incorrect length check", "detail": "State 0x19 compares the read length with the output count and assigns incorrect length check before setting the error state."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741de9",
+      "size": 80,
+      "name": "crt_strerror",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x86-byte per-thread buffer on first use, or uses the static fallback if malloc fails, copies the No error table entry for the index, and substitutes the Unknown error slot when the index is negative or past the table, then returns that buffer.",
+      "evidence": [{"kind": "string", "at": "Unknown error", "detail": "An out-of-range index selects the table slot counted by DAT_008764f4, whose text is Unknown error, and FUN_0040d510 copies it into the thread buffer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007425f7",
+      "size": 202,
+      "name": "crt_asctime",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x1a-byte per-thread buffer, or uses the static fallback if malloc fails, and writes the SunMonTueWedThuFriSat and JanFebMarAprMayJunJulAugSepOctNovDec abbreviations plus day, time, and year from the tm fields, returning that NUL-terminated string ending in a newline.",
+      "evidence": [{"kind": "string", "at": "SunMonTueWedThuFriSat", "detail": "Copies three characters from SunMonTueWedThuFriSat and from JanFebMarAprMayJunJulAugSepOctNovDec using the tm weekday and month, then appends the numeric time fields."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007485e6",
+      "size": 37,
+      "name": "delayload_SetFileAttributesW",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binds SetFileAttributesW from kernel32.dll through 0x00415c44 into PTR_FUN_008824bc and tail-calls that pointer; the stub has no separate failure return if the bind leaves the pointer unset.",
+      "evidence": [{"kind": "string", "at": "SetFileAttributesW", "detail": "FUN_00415c44 is called with kernel32.dll and SetFileAttributesW, then PTR_FUN_008824bc is tail-called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074863c",
+      "size": 37,
+      "name": "delayload_CopyFileW",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binds CopyFileW from kernel32.dll through 0x00415c44 into PTR_FUN_00882458 and tail-calls that pointer; the stub has no separate failure return if the bind leaves the pointer unset.",
+      "evidence": [{"kind": "string", "at": "CopyFileW", "detail": "FUN_00415c44 is called with kernel32.dll and CopyFileW, then PTR_FUN_00882458 is tail-called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00748794",
+      "size": 37,
+      "name": "delayload_GetDiskFreeSpaceExW",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binds GetDiskFreeSpaceExW from kernel32.dll through 0x00415c44 into PTR_FUN_00882480 and tail-calls that pointer; the stub has no separate failure return if the bind leaves the pointer unset.",
+      "evidence": [{"kind": "string", "at": "GetDiskFreeSpaceExW", "detail": "FUN_00415c44 is called with kernel32.dll and GetDiskFreeSpaceExW, then PTR_FUN_00882480 is tail-called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00748840",
+      "size": 37,
+      "name": "delayload_SetPropA",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binds SetPropA from user32.dll through 0x00415c44 into PTR_FUN_008824e4 and tail-calls that pointer; the stub has no separate failure return if the bind leaves the pointer unset.",
+      "evidence": [{"kind": "string", "at": "SetPropA", "detail": "FUN_00415c44 is called with user32.dll and SetPropA, then PTR_FUN_008824e4 is tail-called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00748896",
+      "size": 37,
+      "name": "delayload_EnableWindow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binds EnableWindow from user32.dll through 0x00415c44 into PTR_FUN_008824cc and tail-calls that pointer; the stub has no separate failure return if the bind leaves the pointer unset.",
+      "evidence": [{"kind": "string", "at": "EnableWindow", "detail": "FUN_00415c44 is called with user32.dll and EnableWindow, then PTR_FUN_008824cc is tail-called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007488ec",
+      "size": 37,
+      "name": "delayload_CallWindowProcA",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binds CallWindowProcA from user32.dll through 0x00415c44 into PTR_FUN_008824c4 and tail-calls that pointer; the stub has no separate failure return if the bind leaves the pointer unset.",
+      "evidence": [{"kind": "string", "at": "CallWindowProcA", "detail": "FUN_00415c44 is called with user32.dll and CallWindowProcA, then PTR_FUN_008824c4 is tail-called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00748998",
+      "size": 37,
+      "name": "delayload_CreateProcessW",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Binds CreateProcessW from kernel32.dll through 0x00415c44 into PTR_FUN_00882464 and tail-calls that pointer; the stub has no separate failure return if the bind leaves the pointer unset.",
+      "evidence": [{"kind": "string", "at": "CreateProcessW", "detail": "FUN_00415c44 is called with kernel32.dll and CreateProcessW, then PTR_FUN_00882464 is tail-called."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074f9d8",
+      "size": 178,
+      "name": "Direct3D_ReadDisableMMX",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens HKLM Software\\Microsoft\\Direct3D and, when DisableMMX is a nonzero DWORD, closes the key, clears the MMX flag, and returns 0; otherwise it closes the key and, if the flag is still unset, uses GetSystemInfo plus the feature probe to set the flag and returns that flag.",
+      "evidence": [{"kind": "string", "at": "DisableMMX", "detail": "RegQueryValueExA reads DisableMMX under Software\\Microsoft\\Direct3D; a nonzero DWORD forces the MMX flag to 0 and returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074fc4c",
+      "size": 80,
+      "name": "CpuId_CheckGenuineIntel",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Executes CPUID basic leaf 0 and returns whether the reported maximum leaf is nonzero; the GenuineIntel vendor literal is the vendor text compared by this check.",
+      "evidence": [{"kind": "string", "at": "GenuineIntel", "detail": "The function executes cpuid_basic_info(0) and contains the GenuineIntel vendor literal, returning a bool from that leaf."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075097a",
+      "size": 95,
+      "name": "Direct3D_QueryNamedRegValue",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens HKLM Software\\Microsoft\\Direct3D, queries the caller-named value into the caller buffer, closes the key, and returns 1 only when the query succeeds and the returned type or size matches the expected argument; any open or query failure returns 0.",
+      "evidence": [{"kind": "string", "at": "Software\\Microsoft\\Direct3D", "detail": "RegOpenKeyA uses Software\\Microsoft\\Direct3D, RegQueryValueExA reads the caller value name, and the function returns 1 only on success with a matching type or size."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

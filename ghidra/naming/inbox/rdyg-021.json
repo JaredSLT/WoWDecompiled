@@ -1,0 +1,311 @@
+{
+  "batch": "rdyg-021",
+  "functions": [
+    {
+      "addr": "0x00648f30",
+      "size": 38,
+      "name": "SFile_CopyArchiveNameIfHeadZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the object head is nonzero; otherwise SFile_CopyArchiveName3c copies the archive name from the second field into the caller buffer and that copy result is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00648f30",
+          "detail": "Calls SFile_CopyArchiveName3c only when the first dword is 0 and returns its result; otherwise returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064b8f0",
+      "size": 113,
+      "name": "SStr_LockProbeAdvanceCString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the previous cached cstring cursor after SSync_LockedDec when the argument is null; otherwise waits until SSync_LockedInc yields 1, probes with SStr_ProbeHashSlot, and SStr_Len advances the cached cursor, returning 0 if the slot is negative or the string pointer is null.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0064b8f0",
+          "detail": "Stores SStr_Len(slot)+1+slot into DAT_00c52544 and the slot string into DAT_00c52550, or returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064c010",
+      "size": 149,
+      "name": "SReg_DeleteValueUnlessHiveFlags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the company key with SReg_AppendKeyAfterCompany and returns 1 when SReg_DeleteValueAndEmptyParents succeeds on a hive not skipped by the flag bits; otherwise SetLastError receives the failing code and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064c010",
+          "detail": "Skips the first delete when bit 2 is set and the second when bit 0 is set; success is a zero result from SReg_DeleteValueAndEmptyParents."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064cb00",
+      "size": 213,
+      "name": "SReg_QueryOpenKeySubkeyCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the key or out pointer is null; otherwise opens HKCU or HKLM from the flag bit via SReg_AppendKeyAfterCompany, stores the RegQueryInfoKeyA subkey count, closes the key, and returns 1, or 0 after SetLastError.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0064cb00",
+          "detail": "RegOpenKeyExA hive is 0x80000001 plus whether flag bit 2 is set; RegQueryInfoKeyA subkey count is stored through the out pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00653e40",
+      "size": 123,
+      "name": "SFile_ScanToRecordId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads 8-byte records with thunk_SFile_ReadFile and skips nonmatching ids with SFile_SetPosByOrigin until the id matches, then stores that record size and the following file position and returns whether the final seek is not -1; a failed read or a seek of -1 returns false.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00653e40",
+          "detail": "Loop compares the first dword of each 8-byte thunk_SFile_ReadFile result to the target id and seeks by the second dword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00655110",
+      "size": 76,
+      "name": "SFile_CopyModuleDirLocked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the module-directory lock, calls SFile_ModuleDirWithSlash when the cached path is empty, then SStr_CopyCapped copies that cache into the caller buffer and the function always returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00655110",
+          "detail": "EnterCriticalSection, optional SFile_ModuleDirWithSlash, SStr_CopyCapped from DAT_00866538, LeaveCriticalSection, return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b030",
+      "size": 28,
+      "name": "thunk_WNDREC_EnsureLinkThenInsertEvt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the first argument and returns void after WNDREC_EnsureLinkThenInsertEvt receives the other two arguments; that callee performs the insert and this thunk has no separate error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b030",
+          "detail": "One call: WNDREC_EnsureLinkThenInsertEvt(param_2, param_3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b530",
+      "size": 191,
+      "name": "CrashReport_SetDbghelpActive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when dbghelp is already inactive and disable is requested, or when dbghelp_dll or CrashReport_SendExeDir fails during enable; otherwise sets or clears the active flag, CrashReport_DecDbghelpRef runs on disable and on a failed enable, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066b530",
+          "detail": "Enable path calls dbghelp_dll then CrashReport_SendExeDir; disable and failed enable call CrashReport_DecDbghelpRef and clear DAT_00c5a42c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066d030",
+      "size": 57,
+      "name": "SSignature_MatchSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns void after SSignature_Matches stores whether the span matches; SSignature_AllocContext and Sha1_UpdateKeepBlockTail run first and there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066d030",
+          "detail": "Calls SSignature_AllocContext, Sha1_UpdateKeepBlockTail, then SSignature_Matches and returns void."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066d270",
+      "size": 50,
+      "name": "Sha1_DigestSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns void after Sha1_AbsorbPadAndStoreDigest writes the digest of the span; SSignature_InitSha1State and Sha1_AbsorbLenAndFoldBlocks run first and there is no error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066d270",
+          "detail": "Calls SSignature_InitSha1State, Sha1_AbsorbLenAndFoldBlocks, then Sha1_AbsorbPadAndStoreDigest."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00681ed0",
+      "size": 329,
+      "name": "Mat4_NegCamOffsetThenNdcCorners",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies two device matrices, negates the camera offset, and Mat44_AddTransformedOffset applies it; Mat4_StoreEightNdcCorners then writes eight corners to the caller buffer and the function returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00681ed0",
+          "detail": "Stores the negated DAT_00c7cf20 triple, calls Mat44_AddTransformedOffset, then Mat4_StoreEightNdcCorners."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00682490",
+      "size": 1141,
+      "name": "Collide_LerpGlobalCornersToPlanes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lerps eight corner triples from the global corner table by the caller scale floats and returns void; Collide_StoreEightVec3ThenPlanes writes the planes and ArrayRelease_CallFnN releases the temporary vectors, with no error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00682490",
+          "detail": "Reads DAT_00c7bc corner deltas, scales them, then calls Collide_StoreEightVec3ThenPlanes and ArrayRelease_CallFnN."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00682910",
+      "size": 25,
+      "name": "thunk_Collide_StoreEightVec3ThenPlanes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its only argument to Collide_StoreEightVec3ThenPlanes and returns void; that callee stores the eight vectors and planes and this thunk has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00682910",
+          "detail": "One call: Collide_StoreEightVec3ThenPlanes(param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00682930",
+      "size": 1119,
+      "name": "Collide_LerpCallerCornersToPlanes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lerps eight corner triples from the caller buffer by the scale floats and returns void; Collide_StoreEightVec3ThenPlanes writes the planes and ArrayRelease_CallFnN releases the temporary vectors, with no error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00682930",
+          "detail": "Walks caller corner floats instead of the global table, then calls Collide_StoreEightVec3ThenPlanes and ArrayRelease_CallFnN."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00682ed0",
+      "size": 25,
+      "name": "thunk_Collide_XformEightThenPlanes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its only argument to Collide_XformEightThenPlanes and returns void; that callee transforms the eight corners into planes and this thunk has no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00682ed0",
+          "detail": "One call: Collide_XformEightThenPlanes(param_1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00686340",
+      "size": 448,
+      "name": "Collide_ViewFrustumFromEyeUp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores eye, target, up, and the four projection floats on this, builds the look-at and perspective matrices, and returns this; Mat4_StoreEightNdcCorners fills the corner buffer and Collide_NegDotPlanesFromCorners writes the planes, with no separate failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00686340",
+          "detail": "Writes eye, target, up, and four floats at this+0xc0, then calls Mat44_LookAtFromEyeTargetUp, Mat44_StorePerspectiveOrError57, Mat4_StoreEightNdcCorners, and Collide_NegDotPlanesFromCorners."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068cc60",
+      "size": 239,
+      "name": "GxPool_PopPairOrResize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the pool count is zero, thunk_GxPoolSlot_ResizeStoreDims stores new sizes 0x51 and 0xc0 and returns; otherwise the last pair is copied out, the count drops by two, CGxBufPtr_SetCapacity may shrink the buffer, and ClearByteAtField1C runs twice before a void return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068cc60",
+          "detail": "Empty pool calls thunk_GxPoolSlot_ResizeStoreDims(0x51) and (0xc0); otherwise pops two dwords from DAT_00c81b88 and sets DAT_00c81b84 minus 2."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0066b130",
+      "why": "Same one-call thunk of WNDREC_EnsureLinkThenInsertEvt as 0x0066b030; no unique string or field, so a second thunk_ name would collide."
+    },
+    {
+      "addr": "0x0066b150",
+      "why": "Same one-call thunk of WNDREC_EnsureLinkThenInsertEvt as 0x0066b030; no unique string or field, so a second thunk_ name would collide."
+    },
+    {
+      "addr": "0x0066b170",
+      "why": "Same one-call thunk of WNDREC_EnsureLinkThenInsertEvt as 0x0066b030; no unique string or field, so a second thunk_ name would collide."
+    },
+    {
+      "addr": "0x0066b190",
+      "why": "Same one-call thunk of WNDREC_EnsureLinkThenInsertEvt as 0x0066b030; no unique string or field, so a second thunk_ name would collide."
+    },
+    {
+      "addr": "0x0066b260",
+      "why": "One-call thunk of WNDREC_LinkMissingThenRemoveCb, but thunk_WNDREC_LinkMissingThenRemoveCb is already used and the listing has no unique string or field."
+    },
+    {
+      "addr": "0x0066b280",
+      "why": "One-call thunk of WNDREC_LinkMissingThenRemoveCb, but thunk_WNDREC_LinkMissingThenRemoveCb is already used and the listing has no unique string or field."
+    },
+    {
+      "addr": "0x0066b2a0",
+      "why": "One-call thunk of WNDREC_LinkMissingThenRemoveCb, but thunk_WNDREC_LinkMissingThenRemoveCb is already used and the listing has no unique string or field."
+    },
+    {
+      "addr": "0x0066b2c0",
+      "why": "One-call thunk of WNDREC_LinkMissingThenRemoveCb, but thunk_WNDREC_LinkMissingThenRemoveCb is already used and the listing has no unique string or field."
+    }
+  ]
+}

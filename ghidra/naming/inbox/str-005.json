@@ -1,0 +1,426 @@
+{
+  "batch": "str-005",
+  "functions": [
+    {
+      "addr": "0x0041f4f0",
+      "size": 43,
+      "name": "TSExplicitList_CStringRep_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the destructor that frees the .?AV?$TSExplicitList@VCStringRep@@ buffer through 0041dee0, and when flag bit 0 is set and this is non-null frees this through 00646430 with the delete tag, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 and a non-null this pass this and the delete tag to 00646430 after 0041dee0."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "0041dee0 is the body destructor and frees the pointer array tagged .?AV?$TSExplicitList@VCStringRep@@."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420c00",
+      "size": 543,
+      "name": "EvtSched_EngineThreadLoop",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats Engine %x from GetCurrentThreadId, registers the thread, and loops until the quit wait at 006599c0 returns 0, running a frame only when the timed wait returns 0x102 or the forced-run flag skips that wait, then releases the slot through 004211d0 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Engine %x",
+          "detail": "0064a7f0 formats Engine %x with GetCurrentThreadId before OsCall_RegisterThread."
+        },
+        {
+          "kind": "wiki",
+          "at": "loop.md",
+          "detail": "This is the frame loop that does not return until quit; 0x102 is the timeout that runs the frame and 0x00883f0c forces that result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00421080",
+      "size": 336,
+      "name": "EvtThread_GetOrAlloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds a null EvtThread slot or allocates 0x38 bytes tagged .?AUEvtThread@@, links it, stores the slot index, and increments the refcount at +0xc before returning that index; a null allocation substitutes the sentinel at DAT_00883ee8.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtThread@@",
+          "detail": "006462e0 allocates 0x38 bytes with the .?AUEvtThread@@ tag when the chosen slot pointer is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004211d0",
+      "size": 404,
+      "name": "EvtThread_Release",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the EvtThread refcount at +0xc and, when it hits zero, clears the slot, drains contexts, frees the thread with the .?AUEvtThread@@ tag through 00646430, and then wakes each saved context; a nonzero refcount only unlocks and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtThread@@",
+          "detail": "00646430 frees the slot object with the .?AUEvtThread@@ tag after the refcount reaches zero."
+        },
+        {
+          "kind": "string",
+          "at": ".PAUEvtContext@@",
+          "detail": "00422e90 is called on the context pointer vector before the thread object is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422720",
+      "size": 290,
+      "name": "PtrVec_PAX_EnsureIndex",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the .PAX pointer count is at or below the index, raises capacity to at least index plus one, reallocates through 00646320 and falls back to 006462e0, zero-fills new slots when the third argument is nonzero, and sets the count; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAX",
+          "detail": "00646320 and 006462e0 size the buffer as capacity times 4 with the .PAX tag, and the old buffer is freed with the same tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422850",
+      "size": 266,
+      "name": "PtrVec_PAX_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the .PAX pointer-vector count to the requested size, reallocating through 00646320 when that size exceeds both count and capacity and falling back to 006462e0 plus a copy and 00646430 of the old buffer; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAX",
+          "detail": "The reallocation and the free of the previous buffer both pass the .PAX tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422ac0",
+      "size": 137,
+      "name": "EvtThread_ClearDueHeap",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeros the link words of each due-heap element, frees the .PAX pointer array through 00646430, calls 00659960, and unlinks this from its list; a null array skips the free and a null list head returns without unlinking.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAX",
+          "detail": "The pointer at +0x2c is freed with the .PAX tag after each element link at the +0x34 offset is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422b50",
+      "size": 226,
+      "name": "PtrVec_PAX_Reserve",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When .PAX capacity is below the count plus the added count, rounds that sum to the quantum if the third argument is nonzero, reallocates through 00646320, and on null falls back to 006462e0 and frees the old buffer; it does not change the count and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAX",
+          "detail": "Capacity is stored and the pointer buffer is grown or replaced using the .PAX tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422e90",
+      "size": 226,
+      "name": "EvtContextPtr_Reserve",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When EvtContext pointer capacity is below the count plus the added count, optionally rounds to the quantum, reallocates through 00646320 with the .PAUEvtContext@@ tag, and on null copies via 006462e0 and frees the old buffer; the count is unchanged and it returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUEvtContext@@",
+          "detail": "00646320, 006462e0, and 00646430 all use the .PAUEvtContext@@ tag for the pointer buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423140",
+      "size": 133,
+      "name": "EvtContextPtr_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the requested EvtContext pointer capacity and reallocates through 00646320, and when that returns null allocates with 006462e0, copies old pointers, and frees the old buffer through 00646430; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUEvtContext@@",
+          "detail": "The new capacity times 4 is allocated and the previous buffer is freed with the .PAUEvtContext@@ tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423240",
+      "size": 396,
+      "name": "EvtContext_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks and frees every EvtHandler, EvtMessage, and EvtKeyDown node, deletes the extra timer objects, tears down the timer heap and handler lists, then if flag bit 0 is set frees this through 00646430 with the delete tag and returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtHandler@@",
+          "detail": "Each of the 0x1d handler-list nodes is freed with the .?AUEvtHandler@@ tag."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUEvtMessage@@",
+          "detail": "The message-list nodes are freed with the .?AUEvtMessage@@ tag."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUEvtKeyDown@@",
+          "detail": "The key-down list nodes are freed with the .?AUEvtKeyDown@@ tag."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete tag to 00646430 after the base vtable is stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004234d0",
+      "size": 62,
+      "name": "EvtTimerHeap_ClearArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeros the link words of each timer-heap element using the element offset at +0x10, then frees the .PAX pointer array at +8 through 00646430 when it is nonzero, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAX",
+          "detail": "00646430 frees the pointer at +8 with the .PAX tag after the per-element links are cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423650",
+      "size": 23,
+      "name": "EvtTimerPtr_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the pointer at +8 through 00646430 with the .PAUEvtTimer@@ tag when it is nonzero, and returns nothing when that pointer is already null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUEvtTimer@@",
+          "detail": "00646430 is called with the pointer at +8 and the .PAUEvtTimer@@ tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423670",
+      "size": 91,
+      "name": "EvtHandler_Unlink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks this EvtHandler node from the doubly linked list at +0 and +4, and when flag bit 0 is set frees it through 00646430 with the delete tag, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete tag to 00646430 after the list links are cleared."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "EvtContext_ScalarDeletingDtor calls this with flag 0 on each node before freeing that node as .?AUEvtHandler@@."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004236d0",
+      "size": 101,
+      "name": "EvtMessage_Unlink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks the EvtMessage node using the list words at +4 and +8, and when flag bit 0 is set and this is non-null frees it through 00646430 with the delete tag, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 and a non-null this pass this and the delete tag to 00646430."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "EvtContext_ScalarDeletingDtor calls this with flag 0 before freeing the node as .?AUEvtMessage@@."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423740",
+      "size": 91,
+      "name": "EvtKeyDown_Unlink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks this EvtKeyDown node from the list at +0 and +4, and when flag bit 0 is set frees it through 00646430 with the delete tag, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete tag to 00646430 after the links are cleared."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "EvtContext_ScalarDeletingDtor calls this with flag 0 before freeing the node as .?AUEvtKeyDown@@."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424790",
+      "size": 117,
+      "name": "EvtContext_ClearKeyQueue",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the dword at context +0x1c4 and, while the key queue at +0x1d0 is a real node, unlinks it through 00425310 and frees it with the .?AUEvtKeyDown@@ tag, then returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtKeyDown@@",
+          "detail": "Each node taken from context +0x1d0 is passed to 00646430 with the .?AUEvtKeyDown@@ tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424810",
+      "size": 262,
+      "name": "EvtKeyDown_SyncQueue",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Removes EvtKeyDown nodes whose key at +8 matches the argument, freeing them with the .?AUEvtKeyDown@@ tag, and when the message code is 8 allocates a new node, stores that key, and changes the code to 10 if any node was removed; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtKeyDown@@",
+          "detail": "Removed nodes are freed and a new 0xc-byte node is allocated with the .?AUEvtKeyDown@@ tag when the message code is 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424a70",
+      "size": 96,
+      "name": "EvtMessage_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks the EvtMessage node through 00425290 and returns it to the recycler through CDataRecycler_AllocNode when its size is within DAT_00883f7c, otherwise calls the release at vtable +0x10 with the .?AUEvtMessage@@ tag, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtMessage@@",
+          "detail": "Both the recycler path and the large-block release pass the .?AUEvtMessage@@ tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424cd0",
+      "size": 159,
+      "name": "EvtMessage_Alloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Raises a requested size below 4 to 4, adds 0x10, and allocates an EvtMessage node through 00760100 or the grow function, returning the block with its size at +0 and links cleared; a null allocation writes the size through a null pointer and returns null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtMessage@@",
+          "detail": "The small-block, grow, and large-block allocators are all called with the .?AUEvtMessage@@ tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424f00",
+      "size": 244,
+      "name": "EvtHandler_Insert",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates an 0x18-byte .?AUEvtHandler@@ node, stores the function, argument, and priority, and inserts it into the category list in priority order; a null context calls 0064e850 with 0x57 and returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtHandler@@",
+          "detail": "006462e0 allocates 0x18 bytes with the .?AUEvtHandler@@ tag for the category list at context +0x5c plus category times 0xc."
+        },
+        {
+          "kind": "call",
+          "at": ".?AUEvtHandler@@",
+          "detail": "A null context calls 0064e850 with 0x57 and returns before the allocation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00425000",
+      "size": 204,
+      "name": "EvtHandler_Remove",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks all 0x1d EvtHandler lists and frees nodes whose function and argument match the filter bits, using 00425250 and the .?AUEvtHandler@@ tag; a null context calls 0064e850 with 0x57 and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEvtHandler@@",
+          "detail": "Each matching node is passed to 00646430 with the .?AUEvtHandler@@ tag."
+        },
+        {
+          "kind": "call",
+          "at": ".?AUEvtHandler@@",
+          "detail": "A null context calls 0064e850 with 0x57 and does not walk the lists."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0041f520",
+      "why": "Scalar deleting destructor calls unnamed 0041e330 then operator delete; the only string is delete and no class tag is in the listing."
+    },
+    {
+      "addr": "0x004229e0",
+      "why": "Identical to 00422a50: sets vtable 00801370, unlinks one list node, and optionally calls operator delete; no class string distinguishes them."
+    },
+    {
+      "addr": "0x00422a50",
+      "why": "Identical to 004229e0: sets vtable 00801370, unlinks one list node, and optionally calls operator delete; no class string distinguishes them."
+    }
+  ]
+}

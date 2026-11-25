@@ -1,0 +1,246 @@
+{
+  "batch": "str-067",
+  "functions": [
+    {
+      "addr": "0x00676e70",
+      "size": 1284,
+      "name": "Ribbon_DrawMotionBlurTail",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the object list at +0x8c is live, builds identity and rotation matrices, uploads c_motionBlurRotateMtx, c_tailLength, vtxCoordsY, vtxCoordsZ, and c_currentTime through the constant setters, then draws each unexpired tail segment with FUN_0058a830 and ends with FUN_00589f50; a tagged or null list returns without drawing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "c_motionBlurRotateMtx",
+          "detail": "Packet strings also name c_tailLength, vtxCoordsY, vtxCoordsZ, and c_currentTime; the body multiplies matrices with TheProduct and walks the +0x8c list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00678960",
+      "size": 1845,
+      "name": "Ribbon_EmitCZfadeVerts",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the trail list at +0x8c is live, builds an orthonormal frame, fades each in-range sample with FUN_0067ad90, writes three vertices and the c_zfade color, and submits them with FUN_0058a830 before FUN_00589f50; a tagged or null list returns without emitting.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "c_zfade",
+          "detail": "Sole packet string is c_zfade; the loop writes three offset vertices per sample and calls FUN_0058a7c0 then FUN_0058a830."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff610",
+      "size": 1366,
+      "name": "LuaLex_NextToken",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the next Lua token from the lexer buffer, returning 0x11e for a string via FUN_007002a0, 0x11d for a number via FUN_006ffd20, or 0x116 for a name, and on a control character formats char(%d) and calls FUN_006ff530 with invalid control char instead of returning that character.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "invalid control char",
+          "detail": "Also formats char(%d) through FUN_006f5c20 before FUN_006ff530; quote cases call FUN_007002a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007002a0",
+      "size": 1093,
+      "name": "LuaLex_ReadString",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies a quoted Lua string into luaZ_openspace, decoding backslash escapes into the buffer, and on EOF or a raw newline calls FUN_006fffd0 with unfinished string, or with escape sequence too large when a decimal escape does not fit.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "unfinished string",
+          "detail": "Packet also has escape sequence too large; both are passed to FUN_006fffd0, and growth uses luaZ_openspace."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00720261",
+      "size": 4205,
+      "name": "Pcre_Compile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compiles a PCRE pattern into a malloc block after checking options, and returns null after writing erroffset passed as NULL, invalid UTF-8 string, unknown option bit(s) set, or a later syntax string such as missing ) after comment when FUN_00721460 or the class compiler fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "erroffset passed as NULL",
+          "detail": "Entry rejects a null error offset, UTF-8 failure from FUN_00724230, and option bits 0xffff8580 before compiling."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00721d20",
+      "size": 7014,
+      "name": "Pcre_CompileBranch",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compiles one PCRE alternative, accepting POSIX class names only inside a class and emitting repeats and conditionals, and fails with nothing to repeat, missing ), or conditional group contains more than two branches when the opcode sequence is illegal.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "nothing to repeat",
+          "detail": "Packet strings also include POSIX named classes are supported only within a class and conditional group contains more than two branches."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073152e",
+      "size": 2672,
+      "name": "Zlib_Inflate_invalidstoredblocklength",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the zlib inflate state machine for stored and dynamic blocks, calling FUN_00734920 for literal and distance codes, and on a bad stored length or Huffman set stores invalid stored block lengths or invalid code lengths set and switches the stream state to 0x1b.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "invalid stored block lengths",
+          "detail": "Also reports invalid code lengths set, invalid literal/lengths set, invalid distances set, and incorrect data check."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00734920",
+      "size": 1068,
+      "name": "Zlib_InflateFast",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies literals and matches from the inflate bit window until input or output is exhausted, and records invalid literal/length code, invalid distance code, or invalid distance too far back when a decoded symbol or back-reference is illegal.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "invalid distance too far back",
+          "detail": "Packet strings are only the three inflate_fast error messages; the body has no further callees."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00739760",
+      "size": 6648,
+      "name": "Bz2_SendMtfValues",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Chooses bzip2 MTF selectors and Huffman code lengths for the block, logging pass size and group uses, bytes mapping, selectors, and code lengths through FUN_0073f3fa when verbosity is high, and returns after the final codes count is written.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "      pass %d: size is %d, grp uses are ",
+          "detail": "Same function also prints bytes: mapping, selectors, and code lengths via FUN_0073f3fa."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073d590",
+      "size": 1059,
+      "name": "Bz2_HbMakeCodeLengths",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds bzip2 Huffman code lengths by bucket-sorting symbol weights and calling FUN_0073d9c0, printing depth counts when verbosity is above 3, and reconstructs the block weights while any code stays longer than the limit.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "        depth %6d has ",
+          "detail": "Listing also prints bucket sorting and reconstructing block through FUN_0073f3fa."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076e1e0",
+      "size": 1516,
+      "name": "FrameScript_SetLight",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the framescript this pointer and parses SetLight enabled, omni, direction, and ambient and directional colors, applying them with FUN_0076cf30 and returning 0, or calls FUN_006f4940 with the Usage SetLight string when the object or argument count is wrong.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: %s:SetLight(enabled[, omni, dirX, dirY, dirZ, ambIntensity[, ambR, ambG, ambB], dirIntensity[, dirR, dirG, dirB]])",
+          "detail": "Also errors with Attempt to find this in non-table object and Wrong object type for member function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e98a0",
+      "size": 5684,
+      "name": "Expat_DoProlog",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Dispatches Expat prolog tokens for the DTD, recording attribute types CDATA, IDREF, IDREFS, ENTITY, ENTITIES, NMTOKEN, and NMTOKENS and building NOTATION lists, and returns 1 when a name pool or token scan from FUN_007ed6c0 fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CDATA",
+          "detail": "Token cases store IDREF, ENTITY, NMTOKEN, and NOTATION( into the attribute-type field at +0x148."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00401420",
+      "size": 25,
+      "name": "SArchive_RttiTeardown",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the SArchive global is nonzero, passes that object, the .PAVSArchive@@ type name, and -2 to FUN_00646430 and returns; a null global returns without the call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVSArchive@@",
+          "detail": "Only callee is unnamed FUN_00646430, invoked with the RTTI name and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00401850",
+      "size": 163,
+      "name": "Chat_PrintTimePlayed",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the total and level play times with FUN_0049e9d0, prints Time played, Total, and Level through FUN_0063cd50, notifies FUN_00703f50 with id 0x103, and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Time played:",
+          "detail": "Also prints Total: %s and Level: %s after FUN_0049e9d0 fills the 256-byte buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00401900",
+      "size": 152,
+      "name": "SMSG_TransferPending_3f",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x3f by printing World transfer pending through FUN_0063cd50, then calls begin_transition_by_area when the area and map reads are valid, otherwise TheLoadingLabel, and returns 1 either way.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "World transfer pending...",
+          "detail": "wiki/vanilla-1.12.1/re7-packets.md registers this body at ecx 0x3f and names begin_transition_by_area versus TheLoadingLabel."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

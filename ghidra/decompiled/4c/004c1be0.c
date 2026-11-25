@@ -1,0 +1,15 @@
+
+undefined4 FrameScript_PushB71b64OrFindCf4e14(undefined4 param_1,undefined4 param_2)
+
+{
+  int iVar1;
+  undefined4 uVar2;
+  
+  iVar1 = FrameScript_HashFindAndPushFour(&DAT_00b71b64);
+  if (iVar1 != 0) {
+    return 1;
+  }
+  uVar2 = FrameScript_HashFindFourOrSibling_cf4e14(param_1,param_2);
+  return uVar2;
+}
+

@@ -1,0 +1,421 @@
+{
+  "batch": "str-063",
+  "functions": [
+    {
+      "addr": "0x007aa050",
+      "size": 225,
+      "name": "SoundFileCache_DeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deleting destructor of the sound-file cache: it frees each live SoundFileObjectCacheNode through 0x00646430, drains the embedded hash through 0x007ab5b0 and 0x007aa950, and returns this; the low flag bit also operator-deletes this with the delete tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSoundFileObjectCacheNode@@",
+          "detail": "Each live node at field +0x30 is passed to 0x00646430 with the SoundFileObjectCacheNode tag before the hash vtable is set to PTR_FUN_0081d790."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa140",
+      "size": 190,
+      "name": "SoundFileCache_HashDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the sound-file cache hash base: it installs PTR_FUN_0081d790, unlinks the primary chain and every 0xc-byte bucket through 0x007ab5b0 and 0x007ab220, frees the bucket array through 0x007aa950, and returns this; the low flag bit operator-deletes this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag bit passes this and the delete tag to 0x00646430 after the bucket array is released."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "0x007aa950 frees the SoundFileObjectCacheNode explicit-list bucket array after the primary chain and each bucket are drained."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa3b0",
+      "size": 135,
+      "name": "TSExplicitList_SoundFileDataCacheBlock_FreeArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains every SoundFileDataCacheBlock bucket through 0x007aa320 and 0x007aa2b0, then frees the bucket array through 0x00646430 with that list tag and returns; a null array pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USoundFileDataCacheBlock@@$0?CCCCCCCD@@@",
+          "detail": "0x00646430 frees the pointer at field +8 with the SoundFileDataCacheBlock explicit-list tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa950",
+      "size": 135,
+      "name": "TSExplicitList_SoundFileObjectCacheNode_FreeArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains every SoundFileObjectCacheNode bucket through 0x007ab5b0 and 0x007ab220, then frees the bucket array through 0x00646430 with that list tag and returns; a null array pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USoundFileObjectCacheNode@@$0?CCCCCCCD@@@",
+          "detail": "0x00646430 frees the pointer at field +8 with the SoundFileObjectCacheNode explicit-list tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aa9e0",
+      "size": 411,
+      "name": "SoundFileObject_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets a SoundFileObject array to the requested count, dropping extra 0x1a4-byte records through 0x007aab80, then reallocates through 0x00646320 and, if that returns null, through 0x006462e0, copying kept records and freeing the old block; a null realloc leaves the new pointer unset only when both allocators fail.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSoundFileObject@@",
+          "detail": "Both allocators and the old-block free pass the SoundFileObject tag with a stride of 0x1a4 and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aabc0",
+      "size": 176,
+      "name": "SoundFileCache_NodeUnlinkDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every intrusive node hanging from this record and then unlinks this record, returning this; the low flag bit and a non-null this operator-delete this through 0x00646430 with the delete tag, and a clear flag leaves the record allocated.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag bit passes this and the delete tag to 0x00646430 after both the child chain and this node are unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ab7a0",
+      "size": 319,
+      "name": "TSExplicitList_SoundFileObjectCacheNode_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows a SoundFileObjectCacheNode explicit list by the added count and returns nothing, rounding up by the step at field +0xc when the third argument is nonzero; 0x00646320 is tried first and 0x006462e0 allocates the replacement when that returns null, and a capacity that already fits returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USoundFileObjectCacheNode@@$0?CCCCCCCD@@@",
+          "detail": "The realloc, the fallback allocation, and the old-buffer free all pass the SoundFileObjectCacheNode list tag with stride 0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ab940",
+      "size": 264,
+      "name": "TSExplicitList_SoundFileDataCacheBlock_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets a SoundFileDataCacheBlock explicit list to the requested count, dropping extra buckets through 0x007a99c0 and 0x007aa2b0, then reallocates count times 0xc through 0x00646320 and, on a null result, through 0x006462e0 before freeing the old block; a fit still stores the new count.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USoundFileDataCacheBlock@@$0?CCCCCCCD@@@",
+          "detail": "Both allocators and the old-block free pass the SoundFileDataCacheBlock list tag with stride 0xc and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007abab0",
+      "size": 264,
+      "name": "TSExplicitList_SoundFileObjectCacheNode_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets a SoundFileObjectCacheNode explicit list to the requested count, dropping extra buckets through 0x007ab600 and 0x007ab220, then reallocates count times 0xc through 0x00646320 and, on a null result, through 0x006462e0 before freeing the old block; a fit still stores the new count.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USoundFileObjectCacheNode@@$0?CCCCCCCD@@@",
+          "detail": "Both allocators and the old-block free pass the SoundFileObjectCacheNode list tag with stride 0xc and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ac930",
+      "size": 472,
+      "name": "HCAMERA_Create",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x170-byte HCAMERA, builds its link subobjects and nine CBaseManaged slots, registers the channels through 0x007abc90 and 0x007abcf0, and returns the result of 0x0041af10; a null allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "HCAMERA",
+          "detail": "0x006462e0 allocates 0x170 bytes tagged HCAMERA, and the finished object vtable is PTR_FUN_0081d7c0 before 0x0041af10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007acb50",
+      "size": 102,
+      "name": "HCAMERA_LinkBase_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the HCAMERA link base at vtable PTR_FUN_0081d7f0: it unlinks the intrusive node at field +4 and returns this; the low flag bit operator-deletes this through 0x00646430, and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag bit passes this and the delete tag to 0x00646430 after the vtable is set to PTR_FUN_0081d7f0 and the node is unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007acca0",
+      "size": 102,
+      "name": "HCAMERA_AngleLink_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the HCAMERA angle-link subobject whose vtable slot is this function: it sets PTR_FUN_0081d7f0, unlinks the node at field +4, and returns this; the low flag bit operator-deletes this through 0x00646430, and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag bit passes this and the delete tag to 0x00646430 after the intrusive node at field +4 is unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007acd10",
+      "size": 109,
+      "name": "CBaseManagedPtrVec_DeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Deleting destructor of the CBaseManaged pointer vector: it drains the link chain through 0x007adf70 and 0x007adee0, frees the pointer buffer through 0x00646430 with the CBaseManaged tag, installs PTR_FUN_0080257c, and returns this; the low flag bit also operator-deletes this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCBaseManaged@@",
+          "detail": "When field +0x10 is non-null, 0x00646430 frees it with the CBaseManaged tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007acd80",
+      "size": 175,
+      "name": "HCAMERA_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the 0x170-byte HCAMERA: it tears down the angle and channel subobjects from +0x120 downward through 0x007ace30 and 0x007adee0, runs the CBaseManaged vector destructor at 0x007ace80, and returns this; the low flag bit operator-deletes this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag bit and a non-null this pass this and the delete tag to 0x00646430 after the subobjects at +0x70 through +0x120 are destroyed."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "0x007ace80 frees the CBaseManaged pointer buffer that the HCAMERA constructor allocates as its base."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ace80",
+      "size": 136,
+      "name": "CBaseManagedPtrVec_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Non-deleting destructor of the CBaseManaged pointer vector: it unlinks the chain at field +0x14 through 0x007ac570, frees the pointer buffer through 0x00646430 with the CBaseManaged tag, installs PTR_FUN_0080257c, and returns; a null buffer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCBaseManaged@@",
+          "detail": "When field +0x10 is non-null, 0x00646430 frees it with the CBaseManaged tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007acf10",
+      "size": 672,
+      "name": "HCAMERA_CreateFromSource",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds a 0x170-byte HCAMERA from the source at the argument, copying nine channel blocks through the subobject vtables, and returns the result of 0x0041af10; a null source calls 0x0064e850(0x57) and returns 0, and a null allocation also returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "HCAMERA",
+          "detail": "0x006462e0 allocates 0x170 bytes tagged HCAMERA only when the source pointer is non-null; otherwise 0x0064e850 is called with 0x57."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ad1d0",
+      "size": 233,
+      "name": "CBaseManagedPtrVec_Construct",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Constructs a CBaseManaged pointer vector with vtable PTR_FUN_0081d7e8 and the requested slot count, allocating count times 4 through 0x00646320 and, on a null result, through 0x006462e0, and returns this; a zero count frees any existing buffer through 0x007adb70 and leaves the fields clear.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCBaseManaged@@",
+          "detail": "The slot buffer is allocated and freed with the CBaseManaged tag at stride 4, and the vtable stored is PTR_FUN_0081d7e8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007adb70",
+      "size": 23,
+      "name": "CBaseManagedPtrVec_FreeStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the CBaseManaged pointer buffer at field +8 through 0x00646430 and returns; a null buffer skips the free and the count fields are left unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCBaseManaged@@",
+          "detail": "0x00646430 frees the pointer at field +8 with the CBaseManaged tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007adb90",
+      "size": 187,
+      "name": "CBaseManagedPtrVec_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resizes a CBaseManaged pointer vector to the requested count, reallocating count times 4 through 0x00646320 and, on a null result, through 0x006462e0 while copying kept slots, and returns; a zero count frees the buffer and clears the three fields, and an unchanged count returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCBaseManaged@@",
+          "detail": "Both allocators and the old-buffer free pass the CBaseManaged tag with stride 4 and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ade00",
+      "size": 102,
+      "name": "HCAMERA_ValueLink_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the HCAMERA value-link subobject at vtable PTR_FUN_0081d7c8: it sets the base vtable PTR_FUN_0081d7f0, unlinks the node at field +4, and returns this; the low flag bit operator-deletes this, and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag bit passes this and the delete tag to 0x00646430 after the vtable is set to PTR_FUN_0081d7f0 and field +4 is unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ade70",
+      "size": 102,
+      "name": "HCAMERA_ChannelLink_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Deleting destructor of the HCAMERA channel-link subobject at vtable PTR_FUN_0081d7d8: it sets the base vtable PTR_FUN_0081d7f0, unlinks the node at field +4, and returns this; the low flag bit operator-deletes this, and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag bit passes this and the delete tag to 0x00646430 after the vtable is set to PTR_FUN_0081d7f0 and field +4 is unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ae190",
+      "size": 58,
+      "name": "ParticleEmitterRegistry_Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Destroys the global particle-emitter registry at DAT_00cf575c when it is non-null, calling 0x007b1170 and 0x007ae1d0 and then operator-deleting it through 0x00646430, and clears the global; a null global returns without a free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A non-null DAT_00cf575c is passed to 0x00646430 with the delete tag after 0x007ae1d0, and the global is then set to 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ae1d0",
+      "size": 98,
+      "name": "ParticleEmitterRegistry_FreeArrays",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the particle-emitter registry arrays and returns: 0x007ae240 runs first, then non-null buffers at +0x38 and +0x18 are freed as CParticleEmitter2 and buffers at +0x28 and +8 as CParticleEmitter through 0x00646430; a null buffer skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCParticleEmitter2@@",
+          "detail": "The pointers at +0x38 and +0x18 are freed with the CParticleEmitter2 tag when non-null."
+        },
+        {
+          "kind": "string",
+          "at": ".PAVCParticleEmitter@@",
+          "detail": "The pointers at +0x28 and +8 are freed with the CParticleEmitter tag when non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aecd0",
+      "size": 45,
+      "name": "RibbonEmitterRegistry_Destroy",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Destroys the global ribbon-emitter registry at DAT_00cf5760 when it is non-null, calling 0x007aed00 and then operator-deleting it through 0x00646430, and clears the global; a null global returns without a free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A non-null DAT_00cf5760 is passed to 0x00646430 with the delete tag after 0x007aed00, and the global is then set to 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aed00",
+      "size": 54,
+      "name": "RibbonEmitterRegistry_FreeArrays",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the ribbon-emitter registry arrays and returns: 0x007aed40 runs first, then non-null buffers at +0x18 and +8 are freed as CRibbonEmitter through 0x00646430; a null buffer skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCRibbonEmitter@@",
+          "detail": "The pointers at +0x18 and +8 are freed with the CRibbonEmitter tag and line 0xfffffffe when non-null."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

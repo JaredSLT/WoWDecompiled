@@ -1,0 +1,406 @@
+{
+  "batch": "str-006",
+  "functions": [
+    {
+      "addr": "0x004251f0",
+      "size": 45,
+      "name": "HeapWrapper_DeletingDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets this vtable, calls FUN_00760080 to install the base allocator vtable, and when flag bit 0 is set frees this through FUN_00646430 with the delete tag, then returns this; a clear flag skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 is the only path that passes this and the delete tag to FUN_00646430."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "The function writes PTR_FUN_00801388, calls FUN_00760080, and returns this."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00426410",
+      "size": 58,
+      "name": "EventReg_FreeTypeChunks",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases chunk storage for EventReg, EVENTCALLBACKREG, and EVENTDISPATCHREG through CDataAllocator_FreeChunks with a negative line and count 1, then returns; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEventReg@@",
+          "detail": "The first CDataAllocator_FreeChunks call passes the EventReg type tag."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUEVENTCALLBACKREG@EventReg@@",
+          "detail": "The second free passes the EVENTCALLBACKREG tag."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUEVENTDISPATCHREG@EventReg@@",
+          "detail": "The third free passes the EVENTDISPATCHREG tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00426c60",
+      "size": 196,
+      "name": "EventReg_AllocAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Locks through FUN_006579b0, allocates an EventReg through CDataAllocator_Alloc, constructs it with FUN_00426d30 when the block is non-null, unlocks through FUN_006579c0, splices the node into the caller list, and returns the allocation offset, using the caller sentinel when allocation returns null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEventReg@@",
+          "detail": "CDataAllocator_Alloc is called with the EventReg tag and line 0xfffffffe."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AUEventReg@@",
+          "detail": "A null allocation selects the caller sentinel; the function still stores the link and returns the offset, which is 0 in that case."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00426ec0",
+      "size": 198,
+      "name": "EventReg_AddCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If a callback node already stores the id, it writes the id and context and returns; otherwise it locks, allocates an EVENTCALLBACKREG through CDataAllocator_Alloc, unlocks, links the node at this+0x20, and stores both arguments, using the sentinel at this+0x20 when allocation returns null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEVENTCALLBACKREG@EventReg@@",
+          "detail": "The new node is allocated with the EVENTCALLBACKREG tag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AUEVENTCALLBACKREG@EventReg@@",
+          "detail": "A matching id at node+8 returns after storing the context; a null allocation is linked through the sentinel at this+0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00426f90",
+      "size": 283,
+      "name": "EventReg_AddDispatch",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds or allocates an EVENTDISPATCHREG, links a new node at this+0x2c after FUN_004276c0 and an initial -1 field, bumps the object refcount when the object is non-null, and either stores the object and id or drops the previous object's refcount and calls its first virtual when that count hits zero; a null allocation is not turned into a status return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEVENTDISPATCHREG@EventReg@@",
+          "detail": "CDataAllocator_Alloc receives the EVENTDISPATCHREG tag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AUEVENTDISPATCHREG@EventReg@@",
+          "detail": "An existing node whose third field matches the object skips allocation; a zero refcount calls the object's first virtual before the new object is stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427720",
+      "size": 34,
+      "name": "EventReg_TeardownAndFree",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Tears the registration down through FUN_00426d70 and then frees the same pointer through FUN_00646430 with the EventReg tag, and returns; there is no null check or other result.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEventReg@@",
+          "detail": "FUN_00646430 is called with the EventReg tag, line 0xfffffffe, and a zero flag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AUEventReg@@",
+          "detail": "FUN_00426d70 runs before the free, and the function always returns after that call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427750",
+      "size": 182,
+      "name": "EventReg_AllocWithExtra",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates the requested extra size plus 0x34 through FUN_006462e0 with the EventReg tag and the caller flags or-ed with 8, constructs the block with FUN_00426d30 when that returns non-null, splices it into the caller list, and returns; a null allocation stores a zero link through the caller sentinel.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUEventReg@@",
+          "detail": "FUN_006462e0 is called with the EventReg tag and line 0xfffffffe."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AUEventReg@@",
+          "detail": "A null FUN_006462e0 result skips FUN_00426d30 and still writes the list link as zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427810",
+      "size": 189,
+      "name": "TSExplicitList_EventReg_Reset",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the active count, unlinks every live chain through FUN_00427a80, resets each occupied slot through FUN_00427c10, frees a non-null bucket block through FUN_00646430 with the EventReg explicit-list tag, zeros the capacity fields, and returns; a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "The bucket pointer is freed with the TSExplicitList<EventReg> tag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "A zero bucket pointer skips FUN_00646430, and the counts at +0x14, +0x18, and +0x1c are cleared either way."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427990",
+      "size": 190,
+      "name": "EventRegList_Dtor_WalkBuckets",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the list vtable, unlinks the head chain and every 0xc bucket chain through FUN_00427bf0 and FUN_00427a80, frees the bucket storage through FUN_00427ca0, unlinks again, and when flag bit 0 is set frees this through FUN_00646430 with the delete tag, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this and the delete tag to FUN_00646430."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "Each bucket at a stride of 0xc is unlinked before FUN_00427ca0, and a clear flag returns this without that free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427ca0",
+      "size": 135,
+      "name": "TSExplicitList_EventReg_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every 0xc slot through FUN_00427bf0 and FUN_00427a80, frees a non-null bucket pointer through FUN_00646430 with the EventReg explicit-list tag, and returns; a null pointer skips the free and a zero count skips the loop.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646430 receives the bucket pointer and the TSExplicitList<EventReg> tag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "The free runs only when the pointer at +8 is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00427fa0",
+      "size": 176,
+      "name": "ExplicitListHead_DeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live explicit-list node and the head link, and when flag bit 0 is set and this is non-null frees this through FUN_00646430 with the delete tag, then returns this; a clear flag or a null this skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The only free passes this and the delete tag to FUN_00646430."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "The unlink loop runs before the flag test, and the function returns this on every path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004281a0",
+      "size": 319,
+      "name": "TSExplicitList_EventReg_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the EventReg explicit-list capacity to at least the current count plus the added count, optionally rounding up to the step or to 0x15, reallocates that many 0xc slots through FUN_00646320, and on a null result allocates with FUN_006462e0, copies the kept slots, and frees the old block through FUN_00646430; a capacity that already fits returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "Both allocations and the old-block free pass the TSExplicitList<EventReg> tag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "The copy and FUN_00646430 run only after FUN_00646320 returns null; a sufficient capacity returns immediately."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004282e0",
+      "size": 264,
+      "name": "TSExplicitList_EventReg_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Destroys slots past the requested count through FUN_00427d30 and FUN_00427a80, stores that count, reallocates count times 0xc through FUN_00646320 with the EventReg explicit-list tag, and on a null result allocates with FUN_006462e0, copies the lesser count, and frees the old block through FUN_00646430; a null old block skips the copy and the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "FUN_00646320, FUN_006462e0, and FUN_00646430 all receive the TSExplicitList<EventReg> tag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AV?$TSExplicitList@UEventReg@@$0?CCCCCCCD@@@",
+          "detail": "A successful FUN_00646320 returns before any copy; the old block is freed only on the fallback path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00428470",
+      "size": 156,
+      "name": "EventRegList_Dtor_UnlinkCount",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the list vtable, unlinks the head chain, calls FUN_00427d30 once per stored count, frees the buckets through FUN_00427ca0, unlinks and calls FUN_00427a80 again, and when flag bit 0 is set frees this through FUN_00646430 with the delete tag, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 is the only call that passes this and the delete tag to FUN_00646430."
+        },
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "FUN_00427ca0 runs after the per-count FUN_00427d30 loop, and a clear flag still returns this."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429450",
+      "size": 50,
+      "name": "FormatTime_mdy_HMS",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills a local time value through FUN_0073f049, converts it through FUN_0073f125, and passes that result to FUN_004134e3 with the month-day-year hour-minute-second format, then returns; neither time call is checked for failure.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%m%d%y_%H%M%S",
+          "detail": "FUN_004134e3 receives this format after FUN_0073f125."
+        },
+        {
+          "kind": "assert",
+          "at": "%m%d%y_%H%M%S",
+          "detail": "FUN_0073f049 runs first and its result is not tested before FUN_0073f125 and the format call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004299b0",
+      "size": 145,
+      "name": "CheckCpu_ProbeThreads",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For each recorded processor, starts a thread named s_CheckCpu through FUN_0064bf90, pins it with SetThreadAffinityMask, resumes it, waits until the result byte leaves 0xff, and closes the handle; a null thread from FUN_0064bf90 returns immediately and a zero count skips the loop.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "s_CheckCpu",
+          "detail": "FUN_0064bf90 is called with the thread name s_CheckCpu."
+        },
+        {
+          "kind": "assert",
+          "at": "s_CheckCpu",
+          "detail": "A null thread handle returns before SetThreadAffinityMask; otherwise the loop waits while the byte stays 0xff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429b90",
+      "size": 350,
+      "name": "Cpu_ClassifyVendorFeatures",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the cached feature flags and vendor id when already classified; otherwise it reads the processor count and cpuid record, sets feature bits, compares the vendor text with GenuineIntel, AuthenticAMD, CyrixInstead, and CentaurHalls, stores the vendor id, calls CheckCpu when the logical-processor bit is set, logs through cpu_log, and returns the flags with the high bit set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GenuineIntelAuthenticAMDCyrixInsteadCentaurHalls",
+          "detail": "The first 12-byte compare selects vendor id 1 and may set the SSE2 and logical-processor bits."
+        },
+        {
+          "kind": "string",
+          "at": "AuthenticAMDCyrixInsteadCentaurHalls",
+          "detail": "A match selects vendor id 2 and may set the logical-processor bit."
+        },
+        {
+          "kind": "assert",
+          "at": "GenuineIntelAuthenticAMDCyrixInsteadCentaurHalls",
+          "detail": "A prior classification returns DAT_00884410 without calling CheckCpu; the CyrixInstead and CentaurHalls compares do not store a vendor id."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004254a0",
+      "why": "Scalar deleting destructor that only calls FUN_00426450 and optionally frees with the delete tag; the listing is identical to 0x004283f0 and has no unique field or class string."
+    },
+    {
+      "addr": "0x00426190",
+      "why": "Scalar deleting destructor that only resets one shared vtable and optionally frees with the delete tag; the listing is identical to five other functions and has no unique field or class string."
+    },
+    {
+      "addr": "0x004261c0",
+      "why": "Scalar deleting destructor that only resets one shared vtable and optionally frees with the delete tag; the listing is identical to five other functions and has no unique field or class string."
+    },
+    {
+      "addr": "0x004261f0",
+      "why": "Scalar deleting destructor that only resets one shared vtable and optionally frees with the delete tag; the listing is identical to five other functions and has no unique field or class string."
+    },
+    {
+      "addr": "0x00426220",
+      "why": "Scalar deleting destructor that only resets one shared vtable and optionally frees with the delete tag; the listing is identical to five other functions and has no unique field or class string."
+    },
+    {
+      "addr": "0x00426250",
+      "why": "Scalar deleting destructor that only resets one shared vtable and optionally frees with the delete tag; the listing is identical to five other functions and has no unique field or class string."
+    },
+    {
+      "addr": "0x00426280",
+      "why": "Scalar deleting destructor that only resets one shared vtable and optionally frees with the delete tag; the listing is identical to five other functions and has no unique field or class string."
+    },
+    {
+      "addr": "0x004283f0",
+      "why": "Scalar deleting destructor that only calls FUN_00426450 and optionally frees with the delete tag; the listing is identical to 0x004254a0 and has no unique field or class string."
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+{
+  "batch": "leafc-072",
+  "functions": [
+    {
+      "addr": "0x006ea910",
+      "size": 60,
+      "name": "SPELLHISTORY_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For SPELLHISTORY_FreeNodes, unlinks the node when the first dword is nonzero by splicing the even or masked-odd link into the neighbor, then stores 0 into both link slots and returns.",
+      "evidence": [{"kind": "store", "at": "0x006ea910", "detail": "SPELLHISTORY_FreeNodes callee writes the neighbor link and then zeroes *param and param[1]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ebe10",
+      "size": 25,
+      "name": "SpellVisual_ClearShardFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For SpellVisual_SpawnShard, stores 0 into six leading dwords and the byte at offset 0x1c and returns; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x006ebe10", "detail": "Six dwords and the byte at param+0x1c are cleared for SpellVisual_SpawnShard."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ed340",
+      "size": 17,
+      "name": "SpellVisual_ArgOrField4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the second argument when it is nonzero, and returns this+4 when that argument is 0, for SpellVisual_SpawnShard.",
+      "evidence": [{"kind": "return", "at": "0x006ed340", "detail": "A zero param_2 is replaced with param_1+4; otherwise param_2 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f30d0",
+      "size": 193,
+      "name": "lua_remove",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves a Lua stack index, shifts each later 16-byte TValue down one slot while updating the GC anchor, then subtracts 0x10 from the stack top and returns; a null index is not rejected before the shift.",
+      "evidence": [{"kind": "store", "at": "0x006f30d0", "detail": "Callers Lua_lauxlib_loadfile, Lua_lauxlib_LoadfileReadError, and Lua_luaL_traceback; top is decreased by 0x10 after the downward TValue copy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f32b0",
+      "size": 156,
+      "name": "lua_replace",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Copies the top TValue onto the stack slot selected for luaB_setfenv, records a non-null GC value into the anchor, subtracts 0x10 from the stack top, and returns.",
+      "evidence": [{"kind": "store", "at": "0x006f32b0", "detail": "luaB_setfenv callee writes four dwords from top-0x10 into the indexed slot and then drops top by 0x10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3d50",
+      "size": 196,
+      "name": "lua_getfenv",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "For luaB_has_fenv, pushes the closure environment when the slot type is 6 and the C-function flag is clear, otherwise pushes the value at state+0x40, adds 0x10 to the stack top, and returns.",
+      "evidence": [{"kind": "store", "at": "0x006f3d50", "detail": "Type 6 with byte +6 clear selects closure+0x10; otherwise state+0x40 is copied and top grows by 0x10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f40d0",
+      "size": 163,
+      "name": "lua_setfenv",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "For luaB_setfenv, returns 1 after copying the top TValue into a non-C closure environment and dropping the stack top, and returns 0 when the indexed value is not that kind of function.",
+      "evidence": [{"kind": "return", "at": "0x006f40d0", "detail": "Type 6 and a zero C-function byte copy four dwords into closure+0x10, pop 0x10 bytes, and return 1; every other slot returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5300",
+      "size": 16,
+      "name": "luaL_buffinit",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Initializes a Lua buffer for the string and table library callers by storing the state at offset 8, the buffer base at offset 0, and 0 at offset 4, then returns.",
+      "evidence": [{"kind": "store", "at": "0x006f5300", "detail": "param_2[2] becomes the state, *param_2 becomes param_2+3, and param_2[1] becomes 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcc50",
+      "size": 52,
+      "name": "lparser_removevars",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "While the active-local count at fs+0x34 is above the requested level, decrements that count and stores the current pc into each local's end-pc slot, then returns.",
+      "evidence": [{"kind": "store", "at": "0x006fcc50", "detail": "lparser_close_func callee walks fs[0xd] down and writes fs[6] into the local record at stride 0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcd10",
+      "size": 34,
+      "name": "lparser_block_follow",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the token is 0x104, 0x105, 0x106, 0x114, or 0x11f, and returns 0 for every other token, for lparser_chunk.",
+      "evidence": [{"kind": "return", "at": "0x006fcd10", "detail": "Five token cases return 1 and the default returns 0; the only named caller is lparser_chunk."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcf50",
+      "size": 41,
+      "name": "lparser_enterblock",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Fills a block record with breaklist -1, the breakable flag, the active-local count, upvalue 0, and the previous block, links it at fs+0x14, and returns.",
+      "evidence": [{"kind": "store", "at": "0x006fcf50", "detail": "lparser_whilestat and lparser_forstat pass the block; fields 1, 4, 2, 3, and 0 are written and fs+0x14 is updated."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd3e0",
+      "size": 24,
+      "name": "lparser_init_exp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores -1 into the two jump fields of an expression descriptor, stores the kind and info arguments, and returns; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x006fd3e0", "detail": "Callers lparser_pushclosure, lparser_funcargs, and lparser_assignment; slots 3 and 4 become -1 and slots 0 and 1 take the two arguments."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd870",
+      "size": 50,
+      "name": "lparser_adjustlocalvars",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Adds the requested count to the active-local counter and stores the current pc as the start pc of each new local, then returns.",
+      "evidence": [{"kind": "store", "at": "0x006fd870", "detail": "lparser_parlist_finish callee adds param_2 to fs[0xd] and writes fs[6] into each new local's start-pc field."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fe0a0",
+      "size": 18,
+      "name": "lparser_getunopr",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 for token 0x2d, 1 for token 0x10e, and 2 for every other token, for lparser_subexpr.",
+      "evidence": [{"kind": "return", "at": "0x006fe0a0", "detail": "Minus yields 0; any other token yields 1 when it is 0x10e and 2 otherwise."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fe0c0",
+      "size": 111,
+      "name": "lparser_getbinopr",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Maps the Lua binary-operator token to codes 0 through 13 and returns 14 for any other token, for lparser_subexpr.",
+      "evidence": [{"kind": "return", "at": "0x006fe0c0", "detail": "Plus, minus, star, slash, caret, and the comparison and logical tokens return distinct codes; the default is 0xe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00700850",
+      "size": 7,
+      "name": "luaK_getlabel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the FuncState dword at offset 0x18 into offset 0x1c for lparser_whilestat and returns; it has no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00700850", "detail": "The only store is *(param_1+0x1c) = *(param_1+0x18), and the named caller is lparser_whilestat."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00700bd0",
+      "size": 79,
+      "name": "luaK_setcallreturns",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the expression kind is 0xc, patches the 9-bit instruction field at bit 6 with param_3+1, and if param_3 is 1 also changes the kind to 0xb and stores the instruction's high byte as the register; other kinds return unchanged.",
+      "evidence": [{"kind": "store", "at": "0x00700bd0", "detail": "lparser_funcargs and lparser_assignment; mask 0x7fc0 is updated, and param_3==1 rewrites kind 0xc to 0xb."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00701810",
+      "size": 13,
+      "name": "luaK_SetLastInstruction",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the supplied dword over the instruction at code[pc-1] for lparser_funcargs and returns; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00701810", "detail": "The store uses proto code at *fs+0x14 indexed by fs[6]*4-4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007023e0",
+      "size": 16,
+      "name": "CSimpleFrameScript_AddFrameToAllEvents",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks the global event records for CSimpleFrameScript_RegisterAllEvents, skips a record whose list already holds the frame, and otherwise allocates a node, grows the frame's index vector, and stores the event index; a zero record count returns immediately.",
+      "evidence": [{"kind": "store", "at": "0x007023e0", "detail": "Named caller CSimpleFrameScript_RegisterAllEvents; a matching +8 link skips the insert, and a new node stores the loop index into the frame vector at +0x1c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00721420",
+      "size": 64,
+      "name": "Pcre_Ord2Utf",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Chooses a 1-to-6-byte length from the threshold table, writes 0x80 continuation bytes and a lead byte into the output, and returns the byte count for Pcre_Compile and Pcre_CompileBranch.",
+      "evidence": [{"kind": "return", "at": "0x00721420", "detail": "The loop stops at six thresholds, stores continuation bytes, and returns uVar2+1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00721710",
+      "size": 142,
+      "name": "Pcre_IsBraceRepeat",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns true when the text is digits followed by '}', or digits, a comma, and either '}' or more digits and '}', and returns false as soon as a required digit or closer is missing.",
+      "evidence": [{"kind": "return", "at": "0x00721710", "detail": "Ctype bit 0x04 selects digits; 0x7d and 0x2c decide the true and false returns for Pcre_Compile and Pcre_CompileBranch."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00721850",
+      "size": 80,
+      "name": "Pcre_MatchPosixClassEnd",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Skips an optional caret and following letters, and returns 1 after storing the pointer when the next byte matches the saved opener and the byte after that is ']'; otherwise returns 0.",
+      "evidence": [{"kind": "return", "at": "0x00721850", "detail": "Ctype bit 0x02 consumes letters; a match on param_1[1] plus 0x5d stores *param_2 and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00723a30",
+      "size": 137,
+      "name": "Pcre_FindBracket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks PCRE bytecode for Pcre_CompileBranch, returns NULL when the opcode is 0, and returns the pointer whose bracket id equals the requested number after skipping ordinary opcodes by the length table.",
+      "evidence": [{"kind": "return", "at": "0x00723a30", "detail": "Opcode 0 returns NULL; opcodes at or above 0x51 compare the group id with param_3 and return that pointer on a match."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00723f40",
+      "size": 52,
+      "name": "Pcre_EmitOp40Offset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes opcode 0x40, byte 0xff, the 16-bit distance from the cursor at param_3+0x14 to param_2, and two zero bytes, then returns the pointer six bytes ahead.",
+      "evidence": [{"kind": "store", "at": "0x00723f40", "detail": "Pcre_CompileBranch callee stores 0x40, 0xff, the high and low offset bytes, and two zeros, and returns param_1+6."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x006ff3f0",
+      "why": "Returns constant 1 with no stores or branches; caller luaU_LoadHeader does not identify which header result this is."
+    }
+  ]
+}

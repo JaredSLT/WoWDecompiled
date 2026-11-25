@@ -1,0 +1,311 @@
+{
+  "batch": "rdyf-027",
+  "functions": [
+    {
+      "addr": "0x004c2670",
+      "size": 201,
+      "name": "LootFrame_CopySlotItemLink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Formats one loot-slot item link into the caller buffer and returns that buffer, or 0 when the loot guid is zero, the copper slot is selected, the index is not below 16, the slot item id is 0, or ItemStats_GetOrQuery returns 0; on success ITEM_SUFFIX_TEMPLATE, FormatItemLink, and SStr_CopyCapped produce the text.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004c2670",
+          "detail": "Requires the guid at 0x00b71b48/0x00b71b4c, adjusts the index when 0x00b71ba0 is set, and copies FormatItemLink into the caller buffer only after ItemStats_GetOrQuery succeeds for the stride-7 slot at 0x00b7196c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c4d20",
+      "size": 20,
+      "name": "Minigame_SendMoveIfObject",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sends the minigame move by calling Minigame_SendCmsgMove02F8 with both arguments when the session object at 0x00b71e5c is nonzero, and returns void without that call when the object is zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c4d20",
+          "detail": "The only callee is Minigame_SendCmsgMove02F8, and it runs only when the dword at 0x00b71e5c is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9610",
+      "size": 8,
+      "name": "thunk_InspectHonor_SendGuid2d6Once",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls InspectHonor_SendGuid2d6Once and returns 0; that callee is the only side effect, and the listing has no separate failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c9610",
+          "detail": "The body is one call to InspectHonor_SendGuid2d6Once followed by return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ca5a0",
+      "size": 8,
+      "name": "thunk_MeetingStone_SendLeave293",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls MeetingStone_SendLeave293 and returns 0; that callee is the only side effect, and the listing has no separate failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ca5a0",
+          "detail": "The body is one call to MeetingStone_SendLeave293 followed by return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cab10",
+      "size": 413,
+      "name": "PetStable_ApplyListOpcode26f",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the opcode 0x26f stable list, stores the guid through InteractGuid_StoreIfChanged, fills 0x64-byte records, and uses SStr_CopyCapped for the record whose flag bit 1 is clear, then FrameScript_SignalEvent fires PET_STABLE_SHOW and the function returns 1; a zero count skips the records but still signals.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "re7-packets.md",
+          "detail": "0x004cab10 is the opcode 0x26f handler and ends in FrameScript_SignalEvent with event 0x1b5, which re7-events.md names PET_STABLE_SHOW."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4ce0",
+      "size": 8,
+      "name": "thunk_DuelInfo_SendAccepted16c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls DuelInfo_SendAccepted16c and returns 0; that callee is the only side effect, and the listing has no separate failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d4ce0",
+          "detail": "The body is one call to DuelInfo_SendAccepted16c followed by return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4cf0",
+      "size": 8,
+      "name": "thunk_DuelInfo_SendCancelled16d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls DuelInfo_SendCancelled16d and returns 0; that callee is the only side effect, and the listing has no separate failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d4cf0",
+          "detail": "The body is one call to DuelInfo_SendCancelled16d followed by return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d5640",
+      "size": 112,
+      "name": "Faction_ApplyInitializeOpcode122",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads the SMSG_INITIALIZE_FACTIONS count, and for each entry stores the flag through SendFactionAtWar_StoreByte and the standing through FactionStanding_StoreAndLog, then Player_C_RebuildFactionList and FrameScript_SignalEvent run and the function returns 1; a zero count skips the loop but still rebuilds and signals.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x122 is registered at 0x4d5640, and services.md describes that opcode as a count of flag byte plus standing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d85c0",
+      "size": 409,
+      "name": "Trainer_CmpListIdxByte14CostNameRank",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two trainer rows by the index in the list at 0x00b739c0, then the byte at +0x14, the dword at +0x1c, the spell name, and the spell rank, returning that SStr_CmpN result or an earlier -1 or 1; a missing spell row returns 0, and a zero field at +0x34 sorts that row last.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d85c0",
+          "detail": "SStr_CmpN is called on spell+0x1e0 and, when that matches, on spell+0x204 using the locale stride at 0x00c0e080."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8760",
+      "size": 240,
+      "name": "Trainer_CmpField4ThenCostName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two trainer rows by the dword at +4, then the dword at +0x1c, then the spell name through SStr_CmpN, and returns that result; a missing spell row returns 0, and a zero field at +0x34 sorts that row last.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d8760",
+          "detail": "The only callee is SStr_CmpN on the localized spell name at row+0x1e0 after the +4 and +0x1c compares."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8850",
+      "size": 340,
+      "name": "Trainer_CmpListIdxByte30Name",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two trainer rows by the index in the list at 0x00b739c0, then the byte at +0x30, then the spell name through SStr_CmpN, and returns that result; a missing spell row returns 0, and a zero field at +0x34 sorts that row last.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d8850",
+          "detail": "SStr_CmpN runs on spell+0x1e0 only after the service-list index and the byte at +0x30 compare equal."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8a70",
+      "size": 35,
+      "name": "Trainer_SendBuy1b2WhileCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Trainer_SendBuySpell1b2 once for each count stored at 0x00b73a18 and returns void; a zero count performs no call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d8a70",
+          "detail": "The loop index runs while it is below DAT_00b73a18 and the only callee is Trainer_SendBuySpell1b2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004df0fd",
+      "size": 78,
+      "name": "QuestLog_Send194IfRow8Clear",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the quest index is inside the count at 0x00bb7478 and the row dword at +8 is zero, looks up the active player and, if TheTypedLookup is nonzero, sends the row dword at +4 through World_SendOpcode194Byte, then returns void; an out-of-range index, a nonzero +8, or a missing player skips the send.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004df0fd",
+          "detail": "World_SendOpcode194Byte receives the dword at 0x00bb71c4 plus the index stride only after the dword at 0x00bb71c8 is zero and the player lookup succeeds."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5cc0",
+      "size": 76,
+      "name": "ActionBar_CommitMacroIdMatch128",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks all 0x78 action slots at 0x00bc6980 and calls ActionBar_CommitSlotOpcode128 with 0 for each slot whose high nibble is 0x40000000 and whose remaining id equals the argument, then returns void; a zero argument or a nonmatching slot does not call it.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004e5cc0",
+          "detail": "ActionBar_CommitSlotOpcode128(0) runs only when (slot & 0xf0000000) == 0x40000000 and (slot & 0xbfffffff) equals the argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5db0",
+      "size": 33,
+      "name": "ActionBar_ZeroSlotAndCommit128",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores 0 into the action slot at 0x00bc6980 and calls ActionBar_CommitSlotOpcode128 with 0 when the slot is below 0x78, then returns void; a slot outside that range returns before either the store or the call.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e5db0",
+          "detail": "A slot below 0x78 is written as 0 and then passed to ActionBar_CommitSlotOpcode128(0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e6dd0",
+      "size": 53,
+      "name": "ActionBar_MacroIconOrOccupied",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false when the action at 0x00bc6980 is empty or when its high nibble is 0x40000000 and Macro_IconSlotIsValid returns 0, and returns true for any other nonzero action.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004e6dd0",
+          "detail": "Macro_IconSlotIsValid is called only for a nonzero slot whose high nibble is 0x40000000, and a zero result returns false."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f1550",
+      "size": 84,
+      "name": "Binding_CopyWalkUtf8Term164",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source into this+0x164 through SStr_CopyCapped with cap 0x400, walks it with KeyBinding_NextUtf8Codepoint for at most 0x100 steps while the result is not -1, stores a terminating 0, and returns void; a first result of -1 writes that 0 without entering the loop.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004f1550",
+          "detail": "SStr_CopyCapped writes at this+0x164, KeyBinding_NextUtf8Codepoint advances the walk, and the byte at the walked pointer is stored as 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004c06e0",
+      "why": "One-call wrapper of Trade_SetAcceptState that returns 0; the listing has no argument or store that distinguishes it from 0x004c06f0, so thunk_Trade_SetAcceptState would collide."
+    },
+    {
+      "addr": "0x004c06f0",
+      "why": "One-call wrapper of Trade_SetAcceptState that returns 0; the listing has no argument or store that distinguishes it from 0x004c06e0, so thunk_Trade_SetAcceptState would collide."
+    },
+    {
+      "addr": "0x004cb3b0",
+      "why": "Calls FrameScript_SignalEvent only when the second argument is nonzero, but the listing shows no event id or store that separates it from the five identical wrappers."
+    },
+    {
+      "addr": "0x004cba50",
+      "why": "Calls FrameScript_SignalEvent only when the second argument is nonzero, but the listing shows no event id or store that separates it from the five identical wrappers."
+    },
+    {
+      "addr": "0x004ce2f0",
+      "why": "Calls FrameScript_SignalEvent only when the second argument is nonzero, but the listing shows no event id or store that separates it from the five identical wrappers."
+    },
+    {
+      "addr": "0x004cf290",
+      "why": "Calls FrameScript_SignalEvent only when the second argument is nonzero, but the listing shows no event id or store that separates it from the five identical wrappers."
+    },
+    {
+      "addr": "0x004cf2b0",
+      "why": "Calls FrameScript_SignalEvent only when the second argument is nonzero, but the listing shows no event id or store that separates it from the five identical wrappers."
+    },
+    {
+      "addr": "0x004cf2d0",
+      "why": "Calls FrameScript_SignalEvent only when the second argument is nonzero, but the listing shows no event id or store that separates it from the five identical wrappers."
+    }
+  ]
+}

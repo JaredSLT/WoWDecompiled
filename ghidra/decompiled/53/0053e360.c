@@ -1,0 +1,9 @@
+
+void InitThenAtexit_Zero_DAT_00c0d6e0_FiveFields_Sentinel(void)
+
+{
+  Zero_DAT_00c0d6e0_FiveFields_Sentinel();
+  thunk_Crt_AtexitMapOnexitResult_59();
+  return;
+}
+

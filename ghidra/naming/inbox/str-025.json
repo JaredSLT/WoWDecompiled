@@ -1,0 +1,471 @@
+{
+  "batch": "str-025",
+  "functions": [
+    {
+      "addr": "0x005614c0",
+      "size": 236,
+      "name": "GuildCache_CancelCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the guild id and, when the byte at node plus 0x325 is clear, unlinks the DBCACHECALLBACK whose two fields match through FUN_00556df0 and frees it with FUN_00646430; a set byte logs that CancelCallback was ignored and returns, and a missing id or an empty mask returns with no free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "DBCache::CancelCallback ignored for id %016I64X.",
+          "detail": "The set byte at node plus 0x325 takes this log and returns without freeing a callback."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The guild-cache record uses the callback list at plus 0x320 and the dispatching byte at plus 0x325."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00562080",
+      "size": 130,
+      "name": "QuestCache_DestroyHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every DBCACHECALLBACK at the quest hash node plus 0x1904 through FUN_00646430, unlinks the remainder through FUN_00557af0 and FUN_00556690, calls FUN_00562590, then deletes the node with the QuestCache DBCACHEHASH RTTI; an empty list skips both walks and the node is still deleted.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VQuestCache@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_00646430 deletes this with the QuestCache DBCACHEHASH RTTI after the callback list at plus 0x1904 is drained."
+        },
+        {
+          "kind": "wiki",
+          "at": "databases.md",
+          "detail": "questcache.wdb is 6364 bytes, which places the callback list at plus 0x1904."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00562110",
+      "size": 264,
+      "name": "QuestCache_AllocHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a QuestCache DBCACHEHASH of the requested size plus 0x190c through FUN_006462e0, zeroes the record through FUN_00562220, and links it into the caller list; a null allocation still links the sentinel and stores 0, and a preexisting link is unlinked before the insert.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VQuestCache@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_006462e0 allocates with this RTTI and size param_2 plus 0x190c, then the node is linked and stored at param_1 plus 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005622f0",
+      "size": 189,
+      "name": "QuestCache_DestroyHashTable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeroes the quest-cache count at plus 0x10, unlinks the LRU and every bucket chain through FUN_00555ee0, sets the mask at plus 0x24 to -1, unlinks each bucket head through FUN_00562470, and frees the bucket array with the QuestCache TSExplicitList RTTI; a null array skips that free and the three size fields are still cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VQuestCache@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "After the mask is set to -1 and FUN_00562470 runs once per bucket, FUN_00646430 frees the array at plus 0x1c with this RTTI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005623b0",
+      "size": 190,
+      "name": "QuestCache_DeletingDestructor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the quest-cache vtable, frees live LRU and bucket nodes through FUN_00562610 and FUN_00555ee0, destroys the bucket list through FUN_00562500, and when the low flag bit is set deletes this through FUN_00646430; a clear flag returns this without that delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Bit 0 of the flag selects FUN_00646430 with the delete RTTI after FUN_00562500; otherwise this is returned."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The walks use FUN_00562610, the same chain step the quest-cache destructor uses before FUN_00562500."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00562500",
+      "size": 135,
+      "name": "TSExplicitList_QuestCacheHash_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each QuestCache hash bucket, frees chain nodes through FUN_00562610 and unlinks them through FUN_00555ee0, then frees the bucket array with the QuestCache TSExplicitList RTTI and returns; a zero count skips the walk and a null array skips FUN_00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VQuestCache@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "The pointer at plus 8 is freed with this RTTI after each 0xc bucket chain is drained."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00562a40",
+      "size": 534,
+      "name": "QuestCache_GetOrQuery",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the quest record at node plus 0x18 when the valid byte at plus 0x18f8 is set; a miss with a callback inserts the id through FUN_0056dc10, queues a DBCACHECALLBACK, and returns 0 after TheSendFanIn, while a zero id, a null callback, or a duplicate pending callback returns 0 with no send.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "The miss path allocates 0x20 bytes with this RTTI, writes the callback, and calls TheSendFanIn before returning 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x00562a40 is the questcache.wdb miss path, and a miss whose callback is not zero is the only send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00563e40",
+      "size": 130,
+      "name": "PageTextCache_DestroyHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every DBCACHECALLBACK at the page-text hash node plus 0x42c through FUN_00646430, unlinks the remainder through FUN_00557af0 and FUN_00556690, calls FUN_00564280, then deletes the node with the PageTextCache_C DBCACHEHASH RTTI; an empty list skips both walks and the node is still deleted.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VPageTextCache_C@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_00646430 deletes this with the PageTextCache_C DBCACHEHASH RTTI after the list at plus 0x42c is drained."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The page-text callback list is at plus 0x42c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00563ed0",
+      "size": 260,
+      "name": "PageTextCache_AllocHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a PageTextCache_C DBCACHEHASH of the requested size plus 0x434 through FUN_006462e0, zeroes the record and the callback list at plus 0x428, and links it into the caller list; a null allocation still links the sentinel and stores 0, and a preexisting link is unlinked before the insert.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VPageTextCache_C@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_006462e0 allocates with this RTTI and size param_2 plus 0x434, then the node is linked and stored at param_1 plus 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00563fe0",
+      "size": 189,
+      "name": "PageTextCache_DestroyHashTable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeroes the page-text count at plus 0x10, unlinks the LRU and every bucket chain through FUN_00555f20, sets the mask at plus 0x24 to -1, unlinks each bucket head through FUN_00564160, and frees the bucket array with the PageTextCache_C TSExplicitList RTTI; a null array skips that free and the three size fields are still cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VPageTextCache_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "After the mask is set to -1 and FUN_00564160 runs once per bucket, FUN_00646430 frees the array at plus 0x1c with this RTTI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005640a0",
+      "size": 190,
+      "name": "PageTextCache_DeletingDestructor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the page-text vtable, frees live LRU and bucket nodes through FUN_00564300 and FUN_00555f20, destroys the bucket list through FUN_005641f0, and when the low flag bit is set deletes this through FUN_00646430; a clear flag returns this without that delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Bit 0 of the flag selects FUN_00646430 with the delete RTTI after FUN_005641f0; otherwise this is returned."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The walks use FUN_00564300, the page-text chain step, before FUN_005641f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005641f0",
+      "size": 135,
+      "name": "TSExplicitList_PageTextCacheHash_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each PageTextCache_C hash bucket, frees chain nodes through FUN_00564300 and unlinks them through FUN_00555f20, then frees the bucket array with the PageTextCache_C TSExplicitList RTTI and returns; a zero count skips the walk and a null array skips FUN_00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VPageTextCache_C@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "The pointer at plus 8 is freed with this RTTI after each 0xc bucket chain is drained."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00565980",
+      "size": 128,
+      "name": "PetNameCache_DestroyHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every DBCACHECALLBACK at the pet-name hash node plus 0x80 through FUN_00646430, unlinks the remainder through FUN_00557af0 and FUN_00556690, calls FUN_00565da0, then deletes the node with the PetNameCache DBCACHEHASH RTTI; an empty list skips both walks and the node is still deleted.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VPetNameCache@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_00646430 deletes this with the PetNameCache DBCACHEHASH RTTI after the list at plus 0x80 is drained."
+        },
+        {
+          "kind": "wiki",
+          "at": "databases.md",
+          "detail": "The pet-name record places the callback list at plus 0x80."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00565a00",
+      "size": 245,
+      "name": "PetNameCache_AllocHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a PetNameCache DBCACHEHASH of the requested size plus 0x88 through FUN_006462e0, zeroes the record and the callback list at plus 0x7c, links it into the caller list, and returns that pointer; a null allocation still links the sentinel, stores 0, and returns 0, and a preexisting link is unlinked through FUN_00565e20 first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VPetNameCache@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_006462e0 allocates with this RTTI and size param_2 plus 0x88, and that pointer is returned after the list insert."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00565b00",
+      "size": 189,
+      "name": "PetNameCache_DestroyHashTable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeroes the pet-name count at plus 0x10, unlinks the LRU and every bucket chain through FUN_00555f60, sets the mask at plus 0x24 to -1, unlinks each bucket head through FUN_00565c80, and frees the bucket array with the PetNameCache TSExplicitList RTTI; a null array skips that free and the three size fields are still cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VPetNameCache@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "After the mask is set to -1 and FUN_00565c80 runs once per bucket, FUN_00646430 frees the array at plus 0x1c with this RTTI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00565bc0",
+      "size": 190,
+      "name": "PetNameCache_DeletingDestructor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the pet-name vtable, frees live LRU and bucket nodes through FUN_00565e50 and FUN_00555f60, destroys the bucket list through FUN_00565d10, and when the low flag bit is set deletes this through FUN_00646430; a clear flag returns this without that delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Bit 0 of the flag selects FUN_00646430 with the delete RTTI after FUN_00565d10; otherwise this is returned."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The walks use FUN_00565e50, the pet-name chain step, before FUN_00565d10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00565d10",
+      "size": 135,
+      "name": "TSExplicitList_PetNameCacheHash_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each PetNameCache hash bucket, frees chain nodes through FUN_00565e50 and unlinks them through FUN_00555f60, then frees the bucket array with the PetNameCache TSExplicitList RTTI and returns; a zero count skips the walk and a null array skips FUN_00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VPetNameCache@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "The pointer at plus 8 is freed with this RTTI after each 0xc bucket chain is drained."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00566240",
+      "size": 515,
+      "name": "PetNameCache_GetOrQuery",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the pet-name record at node plus 0x18 when the valid byte at plus 0x74 is set; a miss with a callback inserts the id through FUN_0056df10, queues a DBCACHECALLBACK, and returns 0 after TheSendFanIn, while a zero id, a null callback, or a duplicate pending callback returns 0 with no send.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHECALLBACK@@",
+          "detail": "The miss path allocates 0x20 bytes with this RTTI, writes the callback, and calls TheSendFanIn before returning 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-ratings.md",
+          "detail": "0x00566240 is called with the pet-name cache at 0x00c0e138, and a ready return is the record at node plus 0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00566880",
+      "size": 236,
+      "name": "PetNameCache_CancelCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the pet id and, when the byte at node plus 0x85 is clear, unlinks the DBCACHECALLBACK whose two fields match through FUN_00556df0 and frees it with FUN_00646430; a set byte logs that CancelCallback was ignored and returns, and a missing id or an empty mask returns with no free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "DBCache::CancelCallback ignored for id %016I64X.",
+          "detail": "The set byte at node plus 0x85 takes this log and returns without freeing a callback."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The pet-name store uses the callback list at plus 0x80 and the byte at plus 0x85."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00567430",
+      "size": 130,
+      "name": "PetitionCache_DestroyHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every DBCACHECALLBACK at the CGPetition hash node plus 0x13f0 through FUN_00646430, unlinks the remainder through FUN_00557af0 and FUN_00556690, calls FUN_005678b0, then deletes the node with the CGPetition DBCACHEHASH RTTI; an empty list skips both walks and the node is still deleted.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VCGPetition@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_00646430 deletes this with the CGPetition DBCACHEHASH RTTI after the list at plus 0x13f0 is drained."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x01c6 is the petitioncache.wdb query, and the matching callback list sits at plus 0x13f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005674c0",
+      "size": 329,
+      "name": "PetitionCache_AllocHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a CGPetition DBCACHEHASH of the requested size plus 0x13f8 through FUN_006462e0, zeroes the record including ten 0x40 slots and the callback list at plus 0x13ec, and links it into the caller list; a null allocation still links the sentinel through FUN_00567930 and stores 0, and a preexisting link is unlinked first.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VCGPetition@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_006462e0 allocates with this RTTI and size param_2 plus 0x13f8, then the node is linked and stored at param_1 plus 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00567610",
+      "size": 189,
+      "name": "PetitionCache_DestroyHashTable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeroes the petition-cache count at plus 0x10, unlinks the LRU and every bucket chain through FUN_00555fa0, sets the mask at plus 0x24 to -1, unlinks each bucket head through FUN_00567790, and frees the bucket array with the CGPetition TSExplicitList RTTI; a null array skips that free and the three size fields are still cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VCGPetition@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "After the mask is set to -1 and FUN_00567790 runs once per bucket, FUN_00646430 frees the array at plus 0x1c with this RTTI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005676d0",
+      "size": 190,
+      "name": "PetitionCache_DeletingDestructor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the petition-cache vtable, frees live LRU and bucket nodes through FUN_00567960 and FUN_00555fa0, destroys the bucket list through FUN_00567820, and when the low flag bit is set deletes this through FUN_00646430; a clear flag returns this without that delete.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Bit 0 of the flag selects FUN_00646430 with the delete RTTI after FUN_00567820; otherwise this is returned."
+        },
+        {
+          "kind": "call",
+          "at": "delete",
+          "detail": "The walks use FUN_00567960, the petition chain step, before FUN_00567820."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00567820",
+      "size": 135,
+      "name": "TSExplicitList_PetitionCacheHash_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each CGPetition hash bucket, frees chain nodes through FUN_00567960 and unlinks them through FUN_00555fa0, then frees the bucket array with the CGPetition TSExplicitList RTTI and returns; a zero count skips the walk and a null array skips FUN_00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UDBCACHEHASH@?$DBCache@VCGPetition@@HVHASHKEY_INT@@@@$0?CCCCCCCD@@@",
+          "detail": "The pointer at plus 8 is freed with this RTTI after each 0xc bucket chain is drained."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00569090",
+      "size": 130,
+      "name": "ItemTextCache_DestroyHashNode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every DBCACHECALLBACK at the item-text hash node plus 0x1f68 through FUN_00646430, unlinks the remainder through FUN_00557af0 and FUN_00556690, calls FUN_005694d0, then deletes the node with the ItemTextCache_C DBCACHEHASH RTTI; an empty list skips both walks and the node is still deleted.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDBCACHEHASH@?$DBCache@VItemTextCache_C@@HVHASHKEY_INT@@@@",
+          "detail": "FUN_00646430 deletes this with the ItemTextCache_C DBCACHEHASH RTTI after the list at plus 0x1f68 is drained."
+        },
+        {
+          "kind": "wiki",
+          "at": "databases.md",
+          "detail": "Item text is 8000 bytes, which places the callback list at plus 0x1f68."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

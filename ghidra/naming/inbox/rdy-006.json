@@ -1,0 +1,406 @@
+{
+  "batch": "rdy-006",
+  "functions": [
+    {
+      "addr": "0x00591f60",
+      "size": 31,
+      "name": "CGxDevice_FreeTrackedNodePair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CGxDevice_FreeTrackedNode on this+0x26cc and again on this+0x26d0, then returns void; neither call is skipped and there is no failure result.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00591f60",
+          "detail": "The only callee is CGxDevice_FreeTrackedNode, invoked twice at the two adjacent stored offsets."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00595ff0",
+      "size": 161,
+      "name": "C3Vector_ResizeToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the requested count at +4 after growing a 12-byte C3Vector buffer through C3Vector_SetCapacity when the count exceeds capacity, zeroing each new triple; a count that already fits skips that callee and still stores the count.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00595ff0",
+          "detail": "C3Vector_SetCapacity receives the rounded capacity only when the requested count is above *param_1, and new slots are 0xc bytes cleared to three zeros."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005960c0",
+      "size": 142,
+      "name": "CImVector_ResizeToCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the requested count at +4 after CImVector_ResizeStorage grows the dword buffer when the count exceeds capacity, zeroing each new slot; a count that already fits skips that callee and still stores the count.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005960c0",
+          "detail": "CImVector_ResizeStorage is the only callee, and each new element is one dword stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059a440",
+      "size": 63,
+      "name": "CGxDevice_DeviceOverrideAndStore",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the key and value to CGxDevice_DeviceOverride, stores the value at +0x2d4 when the key is 0 and a nonzero flag at +0x298 when the key is 7, and returns void; any other key leaves those fields unchanged.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0059a440",
+          "detail": "After CGxDevice_DeviceOverride, key 0 writes +0x2d4 and key 7 writes +0x298 as 0 or 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059da70",
+      "size": 43,
+      "name": "CGxDeviceOpenGl_CreateWglContext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CGxDeviceOpenGl::SetupPixelFormat when the global selector is 0 and CGxDeviceOpenGl::SetupPixelFormatWGL otherwise, then returns wglCreateContext on the HDC when that setup result is nonzero and returns 0 when setup fails.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0059da70",
+          "detail": "The imported wglCreateContext runs only after SetupPixelFormat or SetupPixelFormatWGL returns nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059f140",
+      "size": 40,
+      "name": "thunk_CGxDevice_CreateTexDupFmt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its seven arguments to CGxDevice::CreateTexDupFmt and returns that callee's result, with no test and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0059f140",
+          "detail": "The body is a single call to CGxDevice::CreateTexDupFmt with the seven incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a07e0",
+      "size": 40,
+      "name": "thunk_CGxDeviceD3d_CreateTexDupFmt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its seven arguments to CGxDevice::CreateTexDupFmt and returns that callee's result, with no test and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005a07e0",
+          "detail": "Same seven-argument forward to CGxDevice::CreateTexDupFmt as the other wrapper, beside the D3d CreateTex and DeleteTex entries."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0810",
+      "size": 52,
+      "name": "thunk_CGxDevice_CreateTex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its ten arguments to CGxDevice::CreateTex and returns that callee's result, with no test and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005a0810",
+          "detail": "The body is a single call to CGxDevice::CreateTex with all ten incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a0850",
+      "size": 44,
+      "name": "CGxDevice_Vfunc8ThenDeleteTex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When byte +1 is clear and the pointer at +0x48 is set, calls that object's virtual +8, then always calls CGxDevice_DeleteTexObj and returns void; a set byte or a null pointer skips only the virtual call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005a0850",
+          "detail": "CGxDevice_DeleteTexObj always runs after the optional virtual +8 on the object at +0x48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a1f30",
+      "size": 429,
+      "name": "CGxDeviceD3d_LookupOrAppendVertexDecl",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns a cached decl id from the slot at +0x39f0 when +0x27e0 is below 13, or from a matching stride-0x78 record, and on a miss CGxDeviceD3d::ResizeGxVertexDecl grows the table before virtual +0x158 stores and returns the new id; an already filled small slot returns without that virtual call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005a1f30",
+          "detail": "CGxDeviceD3d::ResizeGxVertexDecl runs only when the append index exceeds capacity at +0x39e0, and the returned dword is the decl id at record+0x74."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aa370",
+      "size": 95,
+      "name": "NetClient_InitAfterRealmConstruct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls RealmConnection_Construct, stores zeros across the client status fields, sets the vtable and the two flags at +0x1b08 and +0x1b0c to 1, and returns this; the construct callee has no checked failure path here.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005aa370",
+          "detail": "RealmConnection_Construct runs first, then +0x1b00 through +0x1b1d are cleared and two dword flags are stored as 1 before the this pointer is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aa400",
+      "size": 57,
+      "name": "NetClient_StoreStatusAndLog",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the three status arguments at +0x1b20, +0x1b10, and +0x1b14, clears +0x1b08, then NetClient_LogConnectionStatus logs the third argument with 1, and returns void with no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005aa400",
+          "detail": "NetClient_LogConnectionStatus is called with the stored third argument and the constant 1 after the four stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aaef0",
+      "size": 74,
+      "name": "NetClient_SignalEmptyOrFormat180",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent and returns when both arguments are 0; when the first argument is nonzero, Player_C_FormatIndexedMessage runs with 0x180 and byte +0x1b1d is cleared, and a zero first argument with a nonzero second returns without either callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005aaef0",
+          "detail": "FrameScript_SignalEvent is the both-zero path; Player_C_FormatIndexedMessage(0x180) is the nonzero first-argument path and clears +0x1b1d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aaf60",
+      "size": 32,
+      "name": "NetClient_SignalAndClearFlag1b1d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When byte +0x1b1d is nonzero, calls FrameScript_SignalEvent and stores 0 back into that byte, then returns void; a clear byte skips the callee and leaves the flag unchanged.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x005aaf60",
+          "detail": "FrameScript_SignalEvent runs only while +0x1b1d is set, and the same byte is then stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab1a0",
+      "size": 30,
+      "name": "NetClient_ReplaceSocketAndTeardownWarden",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_ReplaceWorldSocket, stores 0 at +0x1b00, calls WardenClient_Teardown, and returns 1; neither callee is checked and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ab1a0",
+          "detail": "NetClient_ReplaceWorldSocket runs before the store of 0 at +0x1b00, and WardenClient_Teardown runs before the constant return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab2f0",
+      "size": 13,
+      "name": "thunk_FrameScript_SignalEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent and returns that callee's result, with no store and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ab2f0",
+          "detail": "The body is a single call to FrameScript_SignalEvent."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005abb00",
+      "size": 7,
+      "name": "thunk_realmList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls realmList and returns that callee's result, with no store and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005abb00",
+          "detail": "The body is a single call to realmList."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b1c70",
+      "size": 125,
+      "name": "Login_SendCdKeyInfoOrReportState",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the byte at +0xc is set, zeroes five dwords and Login_SendCdKeyInfo sends that block; otherwise it stores four input dwords and the callback at +0x1f0 reports a LOGIN_STATE_CHECKSUM or formatted state against LOGIN_OK, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b1c70",
+          "detail": "Login_SendCdKeyInfo is the only packet callee and runs only on the set +0xc path after the five dwords are stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b2050",
+      "size": 30,
+      "name": "thunk_Logon_SendXferReply",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its three arguments to Logon_SendXferReply and returns that callee's result, with no test and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b2050",
+          "detail": "The body is a single call to Logon_SendXferReply with the three incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b55a0",
+      "size": 98,
+      "name": "WDataStore_AllocAndCopyFields",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WDataStore_Alloc and, when that pointer is non-null, copies five header dwords and the byte span whose length is the source field at +0xc into the new block, then returns void; a null allocation skips the copy.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b55a0",
+          "detail": "WDataStore_Alloc supplies the block; header fields +0xc through +0x1c and the payload of length +0xc are copied only when the pointer is non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b5610",
+      "size": 21,
+      "name": "thunk_WDataStore_Free",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WDataStore_Free and returns that callee's result, with no store and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b5610",
+          "detail": "The body is a single call to WDataStore_Free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bca60",
+      "size": 51,
+      "name": "Socket_SetTcpNoDelayAndWake",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 1 and passes that dword with level 6 and option 1 to Ordinal_21 on the socket at +4, then calls TheOneByteWake and returns void; the setsockopt result is not tested.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WSOCK32.md",
+          "detail": "Ordinal_21 is setsockopt. The call uses the socket at +4, level 6, option 1, and a stored 1, then TheOneByteWake runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bcaa0",
+      "size": 8,
+      "name": "thunk_TheOneByteWake",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TheOneByteWake and returns that callee's result, with no store and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005bcaa0",
+          "detail": "The body is a single call to TheOneByteWake."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bcab0",
+      "size": 8,
+      "name": "thunk_TheOneByteWake_Field10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TheOneByteWake and returns that callee's result, with no store and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005bcab0",
+          "detail": "The body is a single call to TheOneByteWake, distinct from the other identical thunk so the sanitized names do not collide."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c6fa0",
+      "size": 99,
+      "name": "Float_ReturnOrTruncateScaled",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the incoming float unchanged when the first argument is nonzero; otherwise both sides of the scaled comparison call TheTruncateItCalls and return that integer as a float, and there is no separate failure result.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005c6fa0",
+          "detail": "TheTruncateItCalls is the only callee and runs only when the first argument is 0; a nonzero first argument returns the second argument."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

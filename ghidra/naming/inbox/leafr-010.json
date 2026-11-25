@@ -1,0 +1,335 @@
+{
+  "batch": "leafr-010",
+  "functions": [
+    {
+      "addr": "0x00453620",
+      "size": 32,
+      "name": "HornerEvalFloatPolynomial",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Horner-evaluates a float coefficient array of degree param_1 at param_3 and returns the accumulated float10, starting from the first coefficient; there is no callee and no error path when the degree is zero.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00453620",
+          "detail": "Returns f = c[0]; then f = f*x + c[i] while the index is within the degree."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00453840",
+      "size": 124,
+      "name": "SampleCumulativeSpanIndexAndFrac",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a span index and fraction for a scaled time against the float table at this+0x20; if the span count is 1 it stores index 0 and the raw time and returns, otherwise it walks cumulative spans and divides the remainder by the current span with no zero-span check and no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00453840",
+          "detail": "Stores *param_5 index and *param_6 fraction; early return when param_4==1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004538c0",
+      "size": 84,
+      "name": "QuantizeScaledFloatToByteAndFrac",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales param_1 by param_2, biases it with a global, shifts right 14, masks 0xff into *param_3, and writes the residual times the scale into *param_4; returns void with no callee and no range-error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004538c0",
+          "detail": "*param_3 = (uint)(param_1*scale+bias)>>14 & 0xff; *param_4 is the leftover times scale."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00453920",
+      "size": 33,
+      "name": "SumFloatTableAtOffset20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the sum of param_2 floats from the array at this+0x20 added to global DAT_007ffd74; if the count is 0 it returns that global unchanged, with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00453920",
+          "detail": "Accumulates *pfVar1 from *(param_1+0x20) param_2 times and returns the float10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00454980",
+      "size": 20,
+      "name": "ReturnVec2SumOfSquares",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns param_1[1] squared plus param_1[0] squared as a float10; there is no store, no callee, and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00454980",
+          "detail": "return y*y + x*x for the two floats at param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00456280",
+      "size": 37,
+      "name": "NormalizeTwoFloatsInPlace",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Divides global DAT_007ff9d8 by the square root of the sum of squares of two floats and stores the scaled values back through both pointers; returns void, has no callee, and does not guard a zero length.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00456280",
+          "detail": "*param_1 and *param_2 are multiplied by DAT_007ff9d8/SQRT(x*x+y*y)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00456fd0",
+      "size": 8,
+      "name": "ZeroTwoLeadingDwords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 into the first and second dwords of param_1 and returns; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00456fd0",
+          "detail": "*param_1 = 0; param_1[1] = 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00458c50",
+      "size": 11,
+      "name": "Zero_DAT_00cf55fc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 into global DAT_00cf55fc and returns; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00458c50",
+          "detail": "DAT_00cf55fc = 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459e30",
+      "size": 41,
+      "name": "ResolveTaggedPtrWithAdjust",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the dword at this+4 is nonzero and its low bit is clear, adds param_2, or when param_2 is negative adds this minus the dword at (*this)+4, and returns that sum; otherwise returns the dword with bit 0 cleared, with no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00459e30",
+          "detail": "Returns (field+4)+adjust when (field+4 & 1)==0 and nonzero, else field+4 & 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a1b0",
+      "size": 33,
+      "name": "InitNodeTagDdddSelfLinkLowBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the link and flag dwords, points the link at itself, stores tag 0xdddddddd, then stores that self link ORed with 1; returns void with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045a1b0",
+          "detail": "param_1[0]=0xdddddddd; param_1[1]=&param_1[1]; param_1[2]=link|1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a290",
+      "size": 12,
+      "name": "RelinkSelfOrLowBit_AtPlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the address of param_1+4 into that slot and stores the same address ORed with 1 at param_1+8; returns void with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045a290",
+          "detail": "*(param_1+4)=param_1+4; *(param_1+8)=(param_1+4)|1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a8e0",
+      "size": 13,
+      "name": "Zero_DAT_00b06028_and_DAT_00b0602c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 into DAT_00b06028 and DAT_00b0602c and returns; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045a8e0",
+          "detail": "DAT_00b06028 = 0; DAT_00b0602c = 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045bd40",
+      "size": 78,
+      "name": "ZeroMatchingSlotOrCopyNextSum88",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each of the count at this+0x94, stores 0 when the index equals param_2 and otherwise copies the next dword, then adds that value into the accumulator at this+0x88; returns void, skips the loop when the count is not positive, and has no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045bd40",
+          "detail": "Stride-3 slots from this+4; matching index becomes 0 else copies +4; sum added at +0x88."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045cb00",
+      "size": 94,
+      "name": "Fill_DAT_00b06bd4_from_DAT_00c0d5c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If DAT_00c0d5cc is 0 it returns without writing; otherwise it walks DAT_00c0d5c8 records and, when the side fields are below 3 and 2, stores a record dword into DAT_00b06bd4 indexed by those fields, with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045cb00",
+          "detail": "Writes (&DAT_00b06bd4)[(flag + field*2)] from the DAT_00c0d5c8 record when the two compares pass."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045cc40",
+      "size": 62,
+      "name": "CopyTenPairsTo_DAT_00b0622c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If DAT_00b06228 is 0 it returns without writing; otherwise it copies ten pairs from the object into DAT_00b0622c using the object's index fields and returns, with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045cc40",
+          "detail": "Ten iterations store puVar4[-10] and *puVar4 into the DAT_00b0622c pair."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045cdc0",
+      "size": 34,
+      "name": "LookupRecordName_DAT_00b061c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the char pointer at record+4 in the DAT_00b061c8 table of stride 0x4c when the index is inside DAT_00b061c4 and the record's first byte is nonzero; otherwise returns NULL, with no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0045cdc0",
+          "detail": "On a valid in-range record with *pc!=0 returns pc+4, else NULL."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e880",
+      "size": 57,
+      "name": "HighestBitBelow8OrStoreCap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If param_2 is below 8, clears low bits until one power-of-two bit remains and returns that bit, or returns 1 when the value collapses to 0; if param_2 is 8 or more it stores 8 at this+0xc and returns 8, with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045e880",
+          "detail": "Else branch stores 8 at param_1+0xc and returns 8; below-8 path returns the remaining bit or 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045f000",
+      "size": 33,
+      "name": "InitNodeTagZeroSelfLinkLowBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the link and flag dwords, points the link at itself, stores tag 0, then stores that self link ORed with 1; returns void with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0045f000",
+          "detail": "param_1[0]=0; param_1[1]=&param_1[1]; param_1[2]=link|1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004602c0",
+      "size": 20,
+      "name": "Select_DAT_00b06c6c_or_DAT_00b06cc0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns DAT_00b06c6c when DAT_00835a48 equals 1 and otherwise returns DAT_00b06cc0; there is no callee and no failure return besides the alternate global.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004602c0",
+          "detail": "If DAT_00835a48!=1 return DAT_00b06cc0 else return DAT_00b06c6c."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0045ebe0",
+      "why": "same 0xdddddddd self-link stores as InitNodeTagDdddSelfLinkLowBit; no named caller, string, or distinct field"
+    },
+    {
+      "addr": "0x0045ecc0",
+      "why": "same self-link and low-bit stores as RelinkSelfOrLowBit_AtPlus4; no named caller, string, or distinct field"
+    },
+    {
+      "addr": "0x0045f030",
+      "why": "same self-link and low-bit stores as RelinkSelfOrLowBit_AtPlus4; no named caller, string, or distinct field"
+    },
+    {
+      "addr": "0x0045f230",
+      "why": "same 0xdddddddd self-link stores as InitNodeTagDdddSelfLinkLowBit; no named caller, string, or distinct field"
+    },
+    {
+      "addr": "0x0045f310",
+      "why": "same self-link and low-bit stores as RelinkSelfOrLowBit_AtPlus4; no named caller, string, or distinct field"
+    },
+    {
+      "addr": "0x0045be00",
+      "why": "name contained an address"
+    }
+  ]
+}

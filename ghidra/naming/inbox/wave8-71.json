@@ -1,0 +1,352 @@
+{
+  "batch": "wave8-71",
+  "functions": [
+    {
+      "addr": "0x0062d180",
+      "size": 83,
+      "name": "UnitCombatLog_C_CritSchoolGlobal",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns SPELLLOGCRITSCHOOLOTHERSELF and stores 1 when the first argument is nonzero and the second is 0, SPELLLOGCRITSCHOOLOTHEROTHER and 3 when both are nonzero, SPELLLOGCRITSCHOOLSELFSELF and 0 when both are 0, and SPELLLOGCRITSCHOOLSELFOTHER and 2 when only the second argument is nonzero.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLLOGCRITSCHOOLSELFSELF",
+          "detail": "The four arms are SPELLLOGCRITSCHOOLOTHERSELF with 1, SPELLLOGCRITSCHOOLOTHEROTHER with 3, SPELLLOGCRITSCHOOLSELFSELF with 0, and SPELLLOGCRITSCHOOLSELFOTHER with 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062d1e0",
+      "size": 83,
+      "name": "UnitCombatLog_C_SchoolGlobal",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns SPELLLOGSCHOOLOTHERSELF and stores 1 when the first argument is nonzero and the second is 0, SPELLLOGSCHOOLOTHEROTHER and 3 when both are nonzero, SPELLLOGSCHOOLSELFSELF and 0 when both are 0, and SPELLLOGSCHOOLSELFOTHER and 2 when only the second argument is nonzero.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLLOGSCHOOLSELFSELF",
+          "detail": "The four arms are SPELLLOGSCHOOLOTHERSELF with 1, SPELLLOGSCHOOLOTHEROTHER with 3, SPELLLOGSCHOOLSELFSELF with 0, and SPELLLOGSCHOOLSELFOTHER with 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062d440",
+      "size": 62,
+      "name": "UnitCombatLog_C_LogPetLoyalty",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Posts message 0x19 through 0x00626850 when 0x00703bf0 returns a nonempty PET_LOYALTY_GAIN or PET_LOYALTY_LOSS string, and otherwise calls 0x006269f0, which posts the missing-string warning when its key is nonempty.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "PET_LOYALTY_GAIN",
+          "detail": "PET_LOYALTY_GAIN and PET_LOYALTY_LOSS are the strings passed through 0x00703bf0 before the 0x19 post."
+        },
+        {
+          "kind": "call",
+          "at": "0x0062d440",
+          "detail": "A null or empty 0x00703bf0 result calls 0x006269f0 instead of 0x00626850."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062d9a0",
+      "size": 65,
+      "name": "UnitCombatLog_C_LogPeriodicSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without calling 0x00628100 when 0x0063de30 finds no CombatLogPeriodicSpells record or the int at record +0x28 is 0, and otherwise forwards the five arguments to 0x00628100.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CombatLogPeriodicSpells",
+          "detail": "0x0063de30 looks up this cvar, and a zero int at the record +0x28 skips the log."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "CombatLogPeriodicSpells is the cvar that gates periodic spell combat-log lines."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062de60",
+      "size": 413,
+      "name": "UnitCombatLog_C_LogSplitDamage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns with no post when the spell row is missing, attribute bits 0x180 are set, the localized name is empty, or 0x00626630 returns 0; 0x0062e000 then selects the split string, an empty string calls 0x006269f0, index 1 or 3 posts through 0x00626be0 and 0x00626850, index 2 posts through 0x00627820, and a null secondary name calls 0x00626960.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0062de60",
+          "detail": "0x0062e000 supplies the string and relation, and a failed spell check or a zero 0x00626630 leaves without a post."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062e000",
+      "size": 80,
+      "name": "UnitCombatLog_C_SplitDamageGlobal",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns SPELLSPLITDAMAGEOTHERSELF and stores 1 when the first argument is nonzero and the second is 0, SPELLSPLITDAMAGEOTHEROTHER and 3 when both are nonzero, a null pointer and 0 when both are 0, and SPELLSPLITDAMAGESELFOTHER and 2 when only the second argument is nonzero.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SPELLSPLITDAMAGESELFOTHER",
+          "detail": "The four arms are SPELLSPLITDAMAGEOTHERSELF with 1, SPELLSPLITDAMAGEOTHEROTHER with 3, null with 0, and SPELLSPLITDAMAGESELFOTHER with 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062faa0",
+      "size": 201,
+      "name": "SpellVisual_PlayAnimEventSound",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Logs NOSPELLIDFOUND|%d through 0x0044cbd0 and returns when the spell id at +0xc8c is missing, logs SPELLVISUALIDNOTFOUND|%d and calls 0x00585480 when 0x0060d450 fails, and when the visual dword at +0x38 is nonzero adds the float at 0x007ff9d8 to Z and calls 0x00458870.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NOSPELLIDFOUND|%d",
+          "detail": "An out-of-range or null spell row for the id at +0xc8c logs this and returns."
+        },
+        {
+          "kind": "string",
+          "at": "SPELLVISUALIDNOTFOUND|%d",
+          "detail": "A failed 0x0060d450 logs the visual id at spell +0x1cc and calls 0x00585480."
+        },
+        {
+          "kind": "wiki",
+          "at": "characters.md",
+          "detail": "SpellVisual field index 14, record +0x38, is the anim-event sound."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00631670",
+      "size": 331,
+      "name": "Movement_C_QueryNinePlaneHit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when 0x006721b0 misses the box at 0x00c4e5a0 expanded from +0x10 by the two extents, and otherwise fills nine planes through 0x00631440 and returns whatever 0x006317c0 returns.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00631670",
+          "detail": "A zero trace returns 1; otherwise nine up-vectors are passed to 0x00631440 and the return is 0x006317c0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-sim.md",
+          "detail": "The swept box is written starting at 0x00c4e5a0, and the contact solid is a nine-plane volume."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006317c0",
+      "size": 168,
+      "name": "Movement_C_TestFacetTriangles",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when no facet is stored at DAT_00c4e534, and otherwise copies nine dwords from each 0x34-byte facet and returns 1 on the first nonzero result from 0x00631870.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006317c0",
+          "detail": "The walk uses DAT_00c4e530 and stride 0x34, copies nine dwords from facet +0x10, and returns 1 on the first hit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006343b0",
+      "size": 655,
+      "name": "Movement_C_SweepTransportPassenger",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sweeps the passenger after TransformOfAPoint using an AABB from +0xb0 and +0xb4; a 0x006721b0 miss stores the step and returns, and a hit runs 0x00632ba0, then adds the step into +0x10, +0x14, and +0x18 when contact is not the facet count and the source is null or has bit 0x4, with 0x007c61c0 optionally calling 0x00619ca0 before 0x00617100.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006343b0",
+          "detail": "The only caller passes the transport matrix; a miss returns after the step store, and a qualifying hit writes live +0x10, +0x14, and +0x18."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-sim.md",
+          "detail": "0x00632ba0 is the earliest-contact finder for the swept box at 0x00c4e5a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00637cd0",
+      "size": 279,
+      "name": "UnitCombatLogXP_C_PostXpGainText",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Posts message 0x2d through 0x00626850 with a COMBATLOG_XPGAIN_FIRSTPERSON string from 0x00703bf0; unit type bit 3 uses the name from 0x00609210, and a gain different from TheTruncateItCalls includes the absolute difference.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "COMBATLOG_XPGAIN_FIRSTPERSON",
+          "detail": "0x00703bf0 loads one of the six FIRSTPERSON keys and 0x00626850 posts it as message 0x2d."
+        },
+        {
+          "kind": "call",
+          "at": "0x00637cd0",
+          "detail": "Type bit 3 selects 0x00609210, and an unequal truncated gain adds the absolute difference."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00637f90",
+      "size": 28,
+      "name": "UnitCombatLogXP_C_LogXpSkipRest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls Player_C_LogRestedXp at 0x00637ac0 with an extra 1.0, which is nonzero, so that function skips the rest-state text and posts the plain gain through 0x00637cd0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00637f90",
+          "detail": "The only call passes 0x3f800000, and that nonzero value takes the 0x00637cd0 path inside 0x00637ac0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00642ec0",
+      "size": 15,
+      "name": "MagicClient_WritePackedQword",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns the same pointer after 0x00642e10 writes a zero byte, each nonzero byte of a 64-bit value, and a presence mask through the buffer writers.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00642ec0",
+          "detail": "0x00642e10 writes the present bytes and the mask, and this function returns its input pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00646600",
+      "size": 46,
+      "name": "Object_IsBadReadOrWritePtr",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source",
+      "confidence": "certain",
+      "summary": "Calls IsBadWritePtr on the pointer and byte count when the third argument is nonzero, and calls IsBadReadPtr otherwise.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00646600",
+          "detail": "A nonzero third argument selects IsBadWritePtr and zero selects IsBadReadPtr."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006704e0",
+      "size": 14,
+      "name": "Object_ResolveWmoAreaName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the object is null or 0x0069d830 finds no interior node, and otherwise returns 1 after storing the WMOAreaTable name at +0x2c, or the AreaTable name for area id +0x28 when that WMO name is empty.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006704e0",
+          "detail": "A null object returns 0; otherwise the result is 0x0069d830."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "WMOAreaTable names are the string slots at +0x2c, and the record is 0x50 bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006704f0",
+      "size": 27,
+      "name": "Object_CacheWmoAreaName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the object is null or 0x0069d8f0 finds no interior node, and otherwise returns 1 after caching the WMOAreaTable name from 0x007ccd30 at node +0x8c and copying node +0x7c when it is nonzero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006704f0",
+          "detail": "A null object returns 0; otherwise 0x0069d8f0 caches the 0x007ccd30 name and copies +0x7c."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "WMOAreaTable carries the localized area name after the area id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006706f0",
+      "size": 84,
+      "name": "Object_IsOutdoors",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the object is null or byte +0x90 bit 0 is clear, returns 0 when 0x0069d4f0 fails, and otherwise returns the dword at the lookup +0x10 shifted right 15 and masked with 0xffffff01; spell attribute 0x8000 fails on 0 and attribute 0x4000 fails on a nonzero value.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x006706f0",
+          "detail": "Null or a clear +0x90 bit returns 1, a failed 0x0069d4f0 returns 0, and success returns the shifted +0x10 mask tested by attributes 0x8000 and 0x4000."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x006301d0",
+      "why": "The listing is only a return, and the REA session call failed, so it shows no object, movement, missile, or spell behavior."
+    },
+    {
+      "addr": "0x006301e0",
+      "why": "The listing is only a return, and the REA session call failed, so it shows no object, movement, missile, or spell behavior."
+    },
+    {
+      "addr": "0x006301f0",
+      "why": "The listing is only a return, and the REA session call failed, so it shows no object, movement, missile, or spell behavior."
+    },
+    {
+      "addr": "0x00630200",
+      "why": "The listing is only a return, and the REA session call failed, so it shows no object, movement, missile, or spell behavior."
+    },
+    {
+      "addr": "0x00630220",
+      "why": "The listing is only a return, and the REA session call failed, so it shows no object, movement, missile, or spell behavior."
+    },
+    {
+      "addr": "0x00630230",
+      "why": "The listing is only a return, and the REA session call failed, so it shows no object, movement, missile, or spell behavior."
+    },
+    {
+      "addr": "0x00670220",
+      "why": "thunk of unnamed 0x00699e70"
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-020",
+  "functions": [
+    {
+      "addr": "0x007ceb70",
+      "size": 172,
+      "name": "Renderer_RenderUnlessBitsTag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the glyph tag at the second argument plus 0x48 is 0x62697473; otherwise it uses the outline node or RendererList_FindFormat18, calls the render method at offset 0x44, retries FindFormat18 on status 0x13, and Renderer_PromoteOutlineNode only after a retry, returning that status or 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007ceb70",
+          "detail": "Tag 0x62697473 skips render; tag 0x6f75746c uses slots +0x50 and +0x58; status 0x13 retries RendererList_FindFormat18 then Renderer_PromoteOutlineNode"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cee10",
+      "size": 157,
+      "name": "Renderer_AddNodeForFaceFormat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FT_Mem_AllocZero creates a node that stores the face and its format, and format 0x6f75746c also runs the module init at offset 4 and stores the glyph class; success then calls DList_AppendAtTail and Renderer_CacheFormat18 and returns 0, while alloc or init failure uses FT_Mem_FreeAndClear and returns that error.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007cee10",
+          "detail": "param[5] and param[6] take the face and format; outline tag stores slots +0x10 and +0x11 before DList_AppendAtTail and Renderer_CacheFormat18"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cf080",
+      "size": 91,
+      "name": "Renderer_UnlinkFoundNodeAndRecache",
+      "module": "",
+      "confidence": "structural",
+      "summary": "List_FindByField8 looks up a node and, only when one is found, optionally calls the callback at renderer plus 0x14 if field 0x3c is set, then DList_UnlinkNode, FT_Mem_FreeAndClear, and Renderer_CacheFormat18; a missed lookup returns without freeing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007cf080",
+          "detail": "Nonzero List_FindByField8 result gates the optional call through field +0x3c, then DList_UnlinkNode, FT_Mem_FreeAndClear, and Renderer_CacheFormat18"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cf330",
+      "size": 38,
+      "name": "FT_Stream_TakeFrameCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Stream_EnterFrame and, only when that returns 0, copies the cursor at stream plus 0x20 into the out pointer and clears the cursor and the length at plus 0x24; a nonzero enter-frame status leaves the out pointer unchanged and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007cf330",
+          "detail": "On enter-frame success, *param_2 stores stream+0x20 and both stream+0x20 and stream+0x24 are cleared"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cf840",
+      "size": 449,
+      "name": "FT_Stream_UnpackFieldsByCodes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks field codes, calling FT_Stream_EnterFrame for code 4 and FT_Stream_ExitFrame if a frame was entered, and stores sign-extended 8-bit, 16-bit, 24-bit, or 32-bit values or a raw copy into the output; it returns 6 for a null list, 0x55 if a copy passes the frame end, the enter-frame error, or 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007cf840",
+          "detail": "Codes 8 through 0x19 store into param_3 at the descriptor offset; code 4 enters a frame; overrun sets 0x55 and a null list returns 6"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d03a0",
+      "size": 39,
+      "name": "Outline_TransformPoints8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the 8-byte vectors whose base is the pointer at offset 4 and whose count is the short at offset 2, calling FT_Vector_Transform on each, and returns nothing; there is no separate failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d03a0",
+          "detail": "Loop bound is field +4 plus the short at +2 times 8, stepping 8 and calling FT_Vector_Transform"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d4830",
+      "size": 303,
+      "name": "FontFace_LoadLocaOffsets280",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After the face method at 0x1f8, a nonzero status returns 0x433; a zero short at 0xd2 stores half-length big-endian offsets shifted left by 1 via Cursor20_ReadBe16OrZero, otherwise Cursor20_ReadBe32OrZero fills 32-bit offsets at 0x284, and FT_Mem_AllocZero or FT_Stream_EnterFrame errors return before FT_Stream_ExitFrame, else 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d4830",
+          "detail": "Count stored at +0x280 is length>>1 or length>>2 from the short at +0xd2; offsets land at +0x284; missing table returns 0x433"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d4960",
+      "size": 166,
+      "name": "FontFace_LoadBe16Array298",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the face method at 0x1f8 fails it clears the count at 0x298 and the pointer at 0x29c and returns 0; otherwise the count is half the length, FT_Mem_AllocZero and FT_Stream_EnterFrame must succeed, Cursor20_ReadBe16OrZero fills the array, FT_Stream_ExitFrame runs, and the alloc or frame error is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d4960",
+          "detail": "Failure of the method at +0x1f8 zeros +0x298 and +0x29c; success stores length>>1 and big-endian shorts from Cursor20_ReadBe16OrZero"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d4ee0",
+      "size": 142,
+      "name": "FontFace_ReleaseTablesAndFrames",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the optional finalizer at 0x2b4 and the method at offset 0xc of the object at 0x210, then FT_Mem_FreeAndClear twice and FT_Stream_ReleaseFrame twice, clears the short at 0x280, the word at 0x298, and the pointers at 0x288 and 0x290, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d4ee0",
+          "detail": "Clears +0x280, +0x298, +0x288, and +0x290 after two FT_Mem_FreeAndClear calls and two FT_Stream_ReleaseFrame calls"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d5000",
+      "size": 240,
+      "name": "BitmapSize_FitScalesOrErr442",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the flag at 0x50 is already set and 0x442 when either ushort at 0xc or 0xe is 0; otherwise FT_MulDivRoundSat scales the smaller side and Fixed16_MulFix writes four 64-aligned metrics at 0x18 through 0x24, the flag is set, and 0 is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d5000",
+          "detail": "Compares ushorts +0xc and +0xe, stores scale 0x10000 and FT_MulDivRoundSat into +0x2c or +0x30, aligns four Fixed16_MulFix results, sets byte +0x50; empty side returns 0x442"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d5260",
+      "size": 63,
+      "name": "Raster_StartCellAtClampedY",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clamps y to one below the limit at offset 0xc, zeros the area and cover at 0x1c and 0x20, stores x, y, and y shifted left by 8, then Raster_SetCellAppendSpan consumes that y and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d5260",
+          "detail": "Zeros +0x1c, +0x20, and +0x24; stores clamped y at +0x28, x at +0x2c, and y<<8 at +0x40 before Raster_SetCellAppendSpan"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d5550",
+      "size": 460,
+      "name": "Raster_LineStepAppendSpans",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Splits one 26.6 line into cell spans, returning the Raster_SetCellAppendSpan result when y matches, adding only area and cover and returning 0 when x matches, and otherwise calling Raster_SetCellAppendSpan once per crossed cell and returning 1 if that call fails or 0 after the remainder is stored.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d5550",
+          "detail": "Adds into area +0x1c and cover +0x20; equal y returns Raster_SetCellAppendSpan, and a failed span returns 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d6c80",
+      "size": 159,
+      "name": "FontRec_LoadBe32QuadsAt9c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the count at the second argument plus 4 into offset 0x98 and, when FT_Mem_AllocZero and FT_Stream_EnterFrame both return 0, Cursor20_ReadBe32OrZero writes four big-endian longs per record into the buffer at 0x9c before FT_Stream_ExitFrame; the first failing alloc or frame status is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d6c80",
+          "detail": "Count from param_2+4 stored at +0x98; each record is four Cursor20_ReadBe32OrZero results at +0x9c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d7170",
+      "size": 440,
+      "name": "FontFace_LoadHorzOrVertMetrics",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads metrics selected by the third argument: the method at 0x1f8 returns 0x436 in the first mode or 0 with a cleared count in the second, a negative bearing span returns 0x440 or 0x443, and otherwise FT_Mem_AllocZero, FT_Stream_EnterFrame, and Cursor20_ReadBe16OrZero fill advance pairs and side bearings, returning that error.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d7170",
+          "detail": "Mode 0 uses counts at +0xfa and buffers +0xfc and +0x100; mode 1 uses +0x14e, +0x150, and +0x154; shortfall returns 0x440 or 0x443 and pads the last bearing"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d7c60",
+      "size": 229,
+      "name": "FontFace_LoadHeaderAndBe16Pairs224",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 if the face method at 0x1f8 fails; otherwise FT_Stream_EnterFrame and Cursor20_ReadBe16OrZero store two header shorts at 0x220 and 0x222, then a second frame fills that many big-endian pairs at 0x224 after FT_Mem_AllocZero, and the first failing frame or alloc status is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d7c60",
+          "detail": "Two Cursor20_ReadBe16OrZero results stored at +0x220 and +0x222; pair array pointer stored at +0x224"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d7d50",
+      "size": 431,
+      "name": "FontFace_LoadFirstFmt1Be16Triples",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 if the face method at 0x1f8 fails; otherwise it scans subtables and, for format 1, FT_Mem_AllocZero plus Cursor20_ReadBe16OrZero stores triples at 0x2a8 with the count at 0x2a0 and the index at 0x2a4 and returns 0, while other formats are skipped with thunk_FT_Stream_Seek and a miss sets the index to -1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d7d50",
+          "detail": "Format short 1 stores triple count at +0x2a0, subtable index at +0x2a4, and the array at +0x2a8; no match stores -1, 0, and 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d7f00",
+      "size": 353,
+      "name": "FontFace_LoadHdmxRecords21c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears fields 0x218, 0x21a, and 0x21c and returns 0 if the method at 0x1f8 fails; otherwise two shorts and a length are read, and when the version short is 0, FT_Mem_AllocZero, Stream_ReadU8OrErr55, and thunk_Stream_CopyFromOffsetOrErr55 fill one 8-byte record per entry, returning the first nonzero read, copy, or thunk_FT_Stream_Seek status.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d7f00",
+          "detail": "Version and count stored at +0x218 and +0x21a; records of two Stream_ReadU8OrErr55 bytes plus a copied block allocated only when the version short is 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d80d0",
+      "size": 1305,
+      "name": "Charmap_LoadByCmapFormat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the charmap byte at offset 10 is set; otherwise FT_Stream_Seek starts cmap format 0, 2, 4, or 6, Cursor20_ReadBe16OrZero or thunk_Stream_CopyFromOffsetOrErr55 fills the buffers and a lookup method is stored, an unknown format returns 0x441, and any failure calls Charmap_FreeByCmapFormat and returns that error.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d80d0",
+          "detail": "Switch on the short at param_2+4 for formats 0, 2, 4, and 6 stores lookup methods and returns 0x441 by default; failure calls Charmap_FreeByCmapFormat"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d8920",
+      "size": 991,
+      "name": "FontFace_FinishSfntLoadAndCharmaps",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Runs the sfnt methods on the object at 0x210 and returns the first nonzero status except an ignored 0x420 when FontFace_FindRec16ById hits, then FontFace_DupNameStringEn fills the two name slots, FT_Mem_AllocZero holds charmap pointers looked up by cinu_LookupMappedValue including tag 0x756e6963, and that error or 0 is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d8920",
+          "detail": "Names stored at +0x14 and +0x18; flags at +8 and +0xc; charmap slot +0x5c set when cinu_LookupMappedValue returns 0x756e6963"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007d9580",
+      "size": 216,
+      "name": "Face18_LoadCountedBe16Rows",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stream_ReadBe32OrErr55 stores the count at 0x18, FT_Mem_AllocZero reserves the short array at 0x20 and, when the flag is set, the offset array at 0x1c, then Cursor20_ReadBe16OrZero fills them inside FT_Stream_EnterFrame; a nonzero read, alloc, or frame status is returned, otherwise FT_Stream_ExitFrame runs and 0 is returned.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007d9580",
+          "detail": "Big-endian count stored at +0x18; shorts at +0x20; optional offsets at +0x1c only when the flag argument is set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007da020",
+      "size": 276,
+      "name": "Bitmap_OrRowsFromFrameByPitch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 6 when the bitmap destination is out of range and 3 for an unsupported image type, then FT_Stream_EnterFrame, Bitmap_OrShiftedBitsIntoRows, and FT_Stream_ExitFrame paint the frame using the pitch and bit order chosen from the type, returning the enter-frame error or 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007da020",
+          "detail": "Types 2, 5, and 7 keep the shift flag 0; types 1 and 6 set it to 1; bounds failure returns 6 and the default type returns 3 before Bitmap_OrShiftedBitsIntoRows"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007da530",
+      "size": 469,
+      "name": "FontFace_LoadPostNamesAbove101",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stream_ReadBe16OrErr55 reads a count and returns 3 if it exceeds the face limit at 0x10; otherwise shorts are loaded, extra slots above 0x101 are filled by Stream_ReadU8OrErr55 and thunk_Stream_CopyFromOffsetOrErr55, results are stored at 0x274 through 0x27c, and failure uses FT_Mem_FreeAndClear and returns that error.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007da530",
+          "detail": "Count and name tables stored at +0x274, +0x276, +0x278, and +0x27c; values above 0x101 size the extra string slots; oversize count returns 3"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007da710",
+      "size": 191,
+      "name": "FontFace_LoadPackedPascalNames274",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stream_ReadBe16OrErr55 reads a count and returns 3 unless it is within the face limit and below 0x103; thunk_Stream_CopyFromOffsetOrErr55 copies the bytes and each byte is checked as a Pascal-string step, storing the count at 0x274 and the blob at 0x278, while a bad step or copy error uses FT_Mem_FreeAndClear and returns 3 or that error.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007da710",
+          "detail": "Count must be below 0x103 and at most field +0x10; validated blob stored at +0x278 with the count at +0x274, else 3"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007db9a0",
+      "size": 391,
+      "name": "Raster_FillProfileLineOrErr62",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clips a raster edge into the profile y range and writes one x per scanline, with FT_MulDivRoundSat adjusting the first partial row; if the profile pointer would pass the limit it stores 0x62 and returns 1, and otherwise returns 0 in the low byte.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007db9a0",
+          "detail": "Writes x positions through the profile cursor at field +0xb; overflow stores 0x62 at field +0xc and returns 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dbb80",
+      "size": 287,
+      "name": "Raster_DecomposeConicStack",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Decomposes one conic on the stack at offset 0xbc: Raster_SplitConic subdivides when the control is outside the y span, otherwise Raster_EndProfile and Raster_NewProfile switch direction and Raster_BezierUp or Raster_BezierDown emit the arc, returning 1 if a profile call fails and 0 when the stack drops below the base.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007dbb80",
+          "detail": "Stack cursor at +0x38 starts at this+0xbc; direction +0x68 selects Raster_BezierUp or Raster_BezierDown; success writes the end point to +0x48 and +0x4c"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

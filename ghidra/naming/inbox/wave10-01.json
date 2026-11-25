@@ -1,0 +1,216 @@
+{
+  "batch": "wave10-01",
+  "functions": [
+    {
+      "addr": "0x004a9c40",
+      "size": 227,
+      "name": "BattlefieldInfo_Init",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Registers the battlefield handlers through 0x005ab650, sets 0x008457cc and 0x008457d0 to -1, zeros three 0x20-byte status slots, and allocates 80 records of 0x40 through 0x006462e0; it returns nothing, and a null allocation is stored with no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004a9c40", "detail": "Repeated 0x005ab650 calls precede the line 0x7b loop that stores 0x40-byte blocks from 0x006462e0 at 0x00b6e880."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcodes 0x23d, 0x2d4, 0x2e0, 0x2e8, 0x2e9, 0x2ec, and 0x2ed are registered from this function."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\BattlefieldInfo.cpp", "detail": "The allocation tag is BattlefieldInfo.cpp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cc0f0",
+      "size": 393,
+      "name": "AuctionHouse_Init",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Registers eight auction handlers through 0x005ab650, allocates fifty 0x48-byte rows for the lists at 0x00b72278, 0x00b72340, and 0x00b72470, grows the pair table to 8 through 0x004d0810, and copies eight filter rows; it returns nothing, and the grow is skipped when the table is already large enough.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004cc0f0", "detail": "Eight 0x005ab650 calls are followed by 0x48-byte allocations at source lines 0x15b, 0x15c, and 0x15d."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcodes 0x255, 0x25b, 0x25c, 0x25d, 0x25e, 0x25f, 0x265, and 0x28d are registered from this function."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\AuctionHouse.cpp", "detail": "The row allocations are tagged with AuctionHouse.cpp."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cced0",
+      "size": 696,
+      "name": "AuctionHouse_OnBidderNotification",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 1 for opcode 0x25e: a 0x0055ba30 miss registers 0x004cd190 and skips 0x00496720, a hit posts 0x17b or 0x17a, a zero status dword removes the auction through 0x004cdfe0, and a nonzero status queues the pair through 0x004cde50 and rewrites bidder and browse rows when the house matches 0x00b72600.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004cced0", "detail": "Status 0 selects message 0x17b and 0x004cdfe0; a nonzero status selects 0x17a, 0x004cde50, and the lists at 0x00b72470 and 0x00b72278."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x004cced0 is the opcode 0x25e handler and posts 0x17b only when the fourth dword is 0."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\AuctionHouse.cpp", "detail": "The pending item callback is allocated with AuctionHouse.cpp line 0x2e1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cd1f0",
+      "size": 653,
+      "name": "AuctionHouse_OnOwnerNotification",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 1 for opcode 0x25f: a zero bidder guid posts 0x17d or 0x17c through 0x00496720 only when 0x0055ba30 hits and then removes the auction through 0x004cdfe0, a miss only registers 0x004cd190, and a nonzero guid updates the owner and browse rows when 0x00b725f8 is set or returns with no store when it is not.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004cd1f0", "detail": "A zero guid selects 0x17d when the next dword is 0 and 0x17c otherwise; a nonzero guid rewrites 0x00b72340 and 0x00b72278."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x004cd1f0 is the opcode 0x25f handler, and a zero auctioneer guid skips the row update."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\AuctionHouse.cpp", "detail": "The cache-miss node is allocated with AuctionHouse.cpp line 0x348."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cd480",
+      "size": 228,
+      "name": "AuctionHouse_OnRemovedNotification",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 1 for opcode 0x28d after three dwords: a 0x0055ba30 miss registers callback 0x004cd190 with id 0x17e, a hit builds the suffix through 0x005d8b00 and posts 0x17e through 0x00496720, and both paths then call 0x004cdfe0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004cd480", "detail": "The second dword is the item id passed to 0x0055ba30 and 0x005d8b00, and 0x17e is the only posted id."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x28d is registered to 0x004cd480 from AuctionHouse_Init."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\AuctionHouse.cpp", "detail": "The miss path allocates the callback with AuctionHouse.cpp line 0x36f."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cde50",
+      "size": 212,
+      "name": "AuctionHouse_AppendOutbidPair",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Appends the house id and auction id as an 8-byte pair at 0x00b72594 and returns; when the count meets capacity it doubles the table through 0x004d07d0, 0x004d0810, and 0x004d0830 and fills new slots with 0x006462e0 before the store, without testing a null allocation.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004cde50", "detail": "A spare slot stores both arguments and increments 0x00b72634; otherwise the capacity is doubled from 0x00b72590."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x25e's nonzero status path calls this with the auction-house dword and the auction id."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\AuctionHouse.cpp", "detail": "New 8-byte slots are allocated with AuctionHouse.cpp line 0x42f."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ce310",
+      "size": 630,
+      "name": "AuctionHouse_SetSellItem",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x00494c80 reads the cursor: 0x005da2c0 posts 0x16c for bonding 4 or 5 and 0x16d otherwise, and 0x00496720 posts 0x16e, 0x16f, 0x170, or 0x171 for the flag, area, map, and container checks; a repeated guid only calls 0x00495190, and a new guid is stored at 0x00b72608 before 0x00494b60 and 0x00703e50.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004ce310", "detail": "Rejected items return 0 before the sell slot is written; an accepted guid replaces 0x00b72608 and passes the previous guid to 0x00494b60."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Item bonding is the dword at the item record plus 0x194, and area and map are plus 0x1c8 and plus 0x1cc."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\AuctionHouse.cpp", "detail": "The assert file is AuctionHouse.cpp, and StartAuction reads the same sell-slot guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e55f0",
+      "size": 250,
+      "name": "ActionBarFrame_SpellActiveIcon",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when slot 0..0x77 maps through 0x004e5a50 to a spell whose dword at plus 0x1d8 is nonzero and that id matches one of 48 view slots at plus 0xa4 with nibble bit 0 set at plus 0x164, using the player for type 0x110 or the pet guid at 0x00b714a0 for type 0x10e; a bad slot, missing row, or clear bit returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e55f0", "detail": "The early return requires spell plus 0x1d8, then the 0x30-slot walk tests the low bit of the nibble at view plus 0x164."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ActionBarFrame.cpp", "detail": "The assert file is ActionBarFrame.cpp, and 0x004e6a50 uses a nonzero return to select the icon at plus 0x1d8."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The aura block is 48 ids and each aura flag is a nibble whose low bit is tested by this shift."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051d500",
+      "size": 123,
+      "name": "AddOn_LoadUrlAfterEquals",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Loads the path with 0x00648620 and, when 0x0064a3f0 finds 0x3d, copies the following bytes with 0x0064a620 and strips a trailing CR, LF, or space into the out pointer; a failed open or a missing match returns without storing, and 0x00648700 frees the loaded file.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0051d500", "detail": "A hit copies from one byte past the match and walks backward clearing CR, LF, and space before the free."},
+        {"kind": "wiki", "at": "re6-addon.md", "detail": "The .url caller keeps the bytes after the first 0x3d and does not require an Internet-shortcut prefix."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\AddOns.cpp", "detail": "The copy is allocated with AddOns.cpp line 0x107."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051da70",
+      "size": 624,
+      "name": "AddOn_ReadAddonInfo",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Walks addons whose byte at plus 0x28 is set and reads the info bytes: value 2 sets plus 0x29, value 0 sets plus 0x24 to 2 and skips the load, and any other value formats the toc and Bindings.xml paths and stores 2 at plus 0x2a or 0 at plus 0x24 from 0x006f10f0; it then sorts enabled rows through 0x0073f727 and returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0051da70", "detail": "State 2 marks plus 0x29, state 0 skips the path format, and 0x006f10f0 returning 2 or 3 changes plus 0x2a or plus 0x24."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x02ef calls this walker for SMSG_ADDON_INFO before the toc and Bindings paths are formatted."},
+        {"kind": "string", "at": "Interface\\AddOns\\%s\\%s.toc", "detail": "The continuing path also formats Interface\\AddOns\\%s\\Bindings.xml from the addon name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051ebe0",
+      "size": 827,
+      "name": "ADDONSTATELIST::LoadAddOnsTxt",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "When the name is null, reloads every ADDONSTATELIST; otherwise it finds or allocates that list, loads the per-character AddOns.txt or falls back to the account file and sets plus 0xc, and stores 0 for disabled or 1 otherwise; both 0x00648620 opens failing returns before the parse.",
+      "evidence": [
+        {"kind": "string", "at": "WTF\\Account\\%s\\%s\\%s\\AddOns.txt", "detail": "The first path uses the account, the realm name, and the argument; the fallback is WTF\\Account\\%s\\AddOns.txt."},
+        {"kind": "string", "at": "disabled", "detail": "A value that compares equal to disabled stores 0, and any other nonempty value stores 1."},
+        {"kind": "string", "at": ".?AUADDONSTATELIST@@", "detail": "A missing list allocates 0x38 bytes with the ADDONSTATELIST type before the file is parsed."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051f0b0",
+      "size": 194,
+      "name": "ADDONSTATELIST::FreeByName",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Frees each ADDONSTATELIST whose name matches, or every node when the name is null, releasing the name string and the node through 0x00646430; a nonzero name returns after the first hit, and an empty or ended list returns without a free.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0051f0b0", "detail": "A null argument keeps walking after each free, while a matching name returns immediately after 0x00646430."},
+        {"kind": "string", "at": ".?AUADDONSTATELIST@@", "detail": "The node is freed with the ADDONSTATELIST type after its name string and member containers are released."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\AddOns.cpp", "detail": "The name string is freed with AddOns.cpp line 0x8f."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051fa40",
+      "size": 257,
+      "name": "AddOn_Shutdown",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "When 0x00be1c08 is set, frees every addon node, the .PBD table, and every ADDONSTATELIST through 0x00646430, then clears the flag and returns; a clear flag returns immediately and frees nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0051fa40", "detail": "The flag gates the addon-list walk, the table free, the ADDONSTATELIST walk, and the final store of 0."},
+        {"kind": "string", "at": ".PBD", "detail": "The pointer table at 0x00be1b94 is freed with the .PBD type before the counts are cleared."},
+        {"kind": "string", "at": ".?AUADDONSTATELIST@@", "detail": "Each remaining state node is freed with the ADDONSTATELIST type."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005200d0",
+      "size": 609,
+      "name": "UIADDON::destroy",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x30, five string arrays, the metadata block through 0x00520340, and the hash and child nodes, then unlinks this and returns; it does not free this, and a null slot skips that 0x00646430 call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005200d0", "detail": "Each counted string array is freed and its count and pointer are cleared before the object is unlinked at plus 4."},
+        {"kind": "string", "at": ".PAUUIADDON@@", "detail": "The pointer block at plus 0x90 is freed with the UIADDON pointer type."},
+        {"kind": "string", "at": ".PAD", "detail": "The four string-pointer blocks are freed with the .PAD type when they are nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00520360",
+      "size": 111,
+      "name": "UIADDON::METADATA::destroy",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x18 when it is set, destroys the owned string and container, unlinks the node, and frees this through 0x00646430 using the METADATA type; a null string or an already unlinked node skips that step and the delete still runs.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00520360", "detail": "The unlink repairs the neighbors at plus 4 and plus 8, then 0x00646430 frees this."},
+        {"kind": "string", "at": ".?AUMETADATA@UIADDON@@", "detail": "The delete uses the UIADDON::METADATA type name."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\AddOns.cpp", "detail": "The string at plus 0x18 is freed with AddOns.cpp line 0x2c."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

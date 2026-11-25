@@ -1,0 +1,630 @@
+{
+  "batch": "wave6-08",
+  "functions": [
+    {
+      "addr": "0x0053f2a0",
+      "size": 101,
+      "name": "ZoneIntroMusicTable_Free",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Frees ZoneIntroMusicTable when the loaded flag at the table plus 0x10 is set: 0x005888a0 runs once per row, 0x00646430 frees the record block with WowClientDB.h line 0x8e and frees a nonzero id index with delete[], and it returns nothing; a clear flag returns without freeing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is freed through 0x00646430 with this file at line 0x8e."
+        },
+        {
+          "kind": "string",
+          "at": "delete[]",
+          "detail": "A nonzero id index is freed through 0x00646430 with this operator string."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "ZoneIntroMusicTable getter 0x00588880 and reader 0x005888b0 bracket the per-row callee 0x005888a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0053f360",
+      "size": 101,
+      "name": "ZoneMusic_Free",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Frees ZoneMusic when the loaded flag at the table plus 0x10 is set: 0x00588a30 runs once per row, 0x00646430 frees the record block with WowClientDB.h line 0x8e and frees a nonzero id index with delete[], and it returns nothing; a clear flag returns without freeing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is freed through 0x00646430 with this file at line 0x8e."
+        },
+        {
+          "kind": "string",
+          "at": "delete[]",
+          "detail": "A nonzero id index is freed through 0x00646430 with this operator string."
+        },
+        {
+          "kind": "wiki",
+          "at": "re5-music.md",
+          "detail": "0x00588a40 reads a ZoneMusic record and plus 4 is the GhostMusic string; this free calls 0x00588a30, the slot before that reader, on the same record block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0053f8b0",
+      "size": 4120,
+      "name": "WowClientDB_LoadCatalog",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads the client DBC catalog and returns nothing: AnimationData, AreaPOI, AreaTable, AreaTrigger, and AttackAnimKits open through 0x006477a0 and are copied inline, then later loaders run through ZoneMusic at 0x00554500; bad magic or a zero count closes that file through 0x00648730 and continues, and open, column, row, or string failure exits through 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "Each inline table allocates its record block at line 0x4c and its id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "Unable to open %s",
+          "detail": "A failed open, wrong column count, or wrong row size is reported through 0x0064cf80, which exits."
+        },
+        {
+          "kind": "wiki",
+          "at": "databases.md",
+          "detail": "This address is the bulk loader; VideoHardware.dbc is not among the inline loads or the later loader calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005408d0",
+      "size": 547,
+      "name": "AttackAnimTypes_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads AttackAnimTypes when this+0x10 is clear: AttackAnimTypes_dbc opens through 0x006477a0, WDBC requires 2 columns and 8-byte rows, 0x00574800 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "Unable to open %s",
+          "detail": "Open failure is reported through 0x0064cf80, which exits the process."
+        },
+        {
+          "kind": "call",
+          "at": "0x005408d0",
+          "detail": "AttackAnimTypes_dbc supplies the path; the header must have 2 columns and 8-byte rows, and 0x00574800 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00540b00",
+      "size": 570,
+      "name": "AuctionHouse_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads AuctionHouse when this+0x10 is clear: AuctionHouse_dbc opens through 0x006477a0, WDBC requires 13 columns and 52-byte rows, 0x00574920 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong number of columns (found %i, expected %i)",
+          "detail": "The column check expects 13 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00540b00",
+          "detail": "AuctionHouse_dbc supplies the path; rows are 52 bytes and 0x00574920 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00540d40",
+      "size": 547,
+      "name": "BankBagSlotPrices_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads BankBagSlotPrices when this+0x10 is clear: BankBagSlotPrices_dbc opens through 0x006477a0, WDBC requires 2 columns and 8-byte rows, 0x00574c00 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong row size (found %i, expected %i)",
+          "detail": "The row-size check expects 8 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00540d40",
+          "detail": "BankBagSlotPrices_dbc supplies the path; the header must have 2 columns, and 0x00574c00 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00540f70",
+      "size": 570,
+      "name": "CameraShakes_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CameraShakes when this+0x10 is clear: CameraShakes_dbc opens through 0x006477a0, WDBC requires 8 columns and 32-byte rows, 0x00574d00 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s: Cannot read string table",
+          "detail": "A failed string-block read exits through 0x0064d0e0."
+        },
+        {
+          "kind": "call",
+          "at": "0x00540f70",
+          "detail": "CameraShakes_dbc supplies the path; the header must have 8 columns and 32-byte rows, and 0x00574d00 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005411b0",
+      "size": 567,
+      "name": "Cfg_Categories_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads Cfg_Categories when this+0x10 is clear: Cfg_Categories_dbc opens through 0x006477a0, WDBC requires 11 columns and 44-byte rows, 0x00574ed0 copies each row and stores the row index at plus 0x2c, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c with stride 0x30, and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong number of columns (found %i, expected %i)",
+          "detail": "The column check expects 11 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x005411b0",
+          "detail": "Cfg_Categories_dbc supplies the path; 0x00574ed0 copies each 44-byte row, then the row index is stored at plus 0x2c and used as the id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005413f0",
+      "size": 555,
+      "name": "Cfg_Configs_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads Cfg_Configs when this+0x10 is clear: Cfg_Configs_dbc opens through 0x006477a0, WDBC requires 4 columns and 16-byte rows, 0x00575170 copies each row and stores the row index at plus 0x10, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c with stride 0x14, and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong row size (found %i, expected %i)",
+          "detail": "The row-size check expects 16 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x005413f0",
+          "detail": "Cfg_Configs_dbc supplies the path; 0x00575170 copies each row, then the row index is stored at plus 0x10 and used as the id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00541620",
+      "size": 535,
+      "name": "CharBaseInfo_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CharBaseInfo when this+0x10 is clear: CharBaseInfo_dbc opens through 0x006477a0, WDBC requires 2 columns and 2-byte rows, 0x005752b0 copies each row and stores the row index at plus 4, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c with an 8-byte stride, and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong row size (found %i, expected %i)",
+          "detail": "The row-size check expects 2 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00541620",
+          "detail": "CharBaseInfo_dbc supplies the path; 0x005752b0 copies each row, then the row index is stored at plus 4 and used as the id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00541840",
+      "size": 554,
+      "name": "CharHairGeosets_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CharHairGeosets when this+0x10 is clear: CharHairGeosets_dbc opens through 0x006477a0, WDBC requires 6 columns and 24-byte rows, 0x005753b0 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "Unable to open %s",
+          "detail": "Open failure is reported through 0x0064cf80, which exits the process."
+        },
+        {
+          "kind": "call",
+          "at": "0x00541840",
+          "detail": "CharHairGeosets_dbc supplies the path; the header must have 6 columns and 24-byte rows, and 0x005753b0 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00541a70",
+      "size": 588,
+      "name": "CharStartOutfit_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CharStartOutfit when this+0x10 is clear: CharStartOutfit_dbc opens through 0x006477a0, WDBC requires 41 columns and 152-byte rows, 0x00575790 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong number of columns (found %i, expected %i)",
+          "detail": "The column check expects 41 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00541a70",
+          "detail": "CharStartOutfit_dbc supplies the path; rows are 152 bytes and 0x00575790 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00541cc0",
+      "size": 551,
+      "name": "CharVariations_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CharVariations when this+0x10 is clear: CharVariations_dbc opens through 0x006477a0, WDBC requires 6 columns and 24-byte rows, 0x00575960 copies each row and stores the row index at plus 0x18, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c with stride 0x1c, and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong row size (found %i, expected %i)",
+          "detail": "The row-size check expects 24 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00541cc0",
+          "detail": "CharVariations_dbc supplies the path; 0x00575960 copies each row, then the row index is stored at plus 0x18 and used as the id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00541ef0",
+      "size": 555,
+      "name": "CharacterFacialHairStyles_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CharacterFacialHairStyles when this+0x10 is clear: CharacterFacialHairStyles_dbc opens through 0x006477a0, WDBC requires 9 columns and 36-byte rows, 0x00575a80 copies each row and stores the row index at plus 0x24, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c with stride 0x28, and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong number of columns (found %i, expected %i)",
+          "detail": "The column check expects 9 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00541ef0",
+          "detail": "CharacterFacialHairStyles_dbc supplies the path; 0x00575a80 copies each row, then the row index is stored at plus 0x24 and used as the id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00542120",
+      "size": 570,
+      "name": "ChatChannels_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads ChatChannels when this+0x10 is clear: ChatChannels_dbc opens through 0x006477a0, WDBC requires 21 columns and 84-byte rows, 0x00575c30 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "Unable to open %s",
+          "detail": "Open failure is reported through 0x0064cf80, which exits the process."
+        },
+        {
+          "kind": "call",
+          "at": "0x00542120",
+          "detail": "ChatChannels_dbc supplies the path; the header must have 21 columns and 84-byte rows, and 0x00575c30 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00542360",
+      "size": 570,
+      "name": "ChrClasses_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads ChrClasses when this+0x10 is clear: ChrClasses_dbc opens through 0x006477a0, WDBC requires 17 columns and 68-byte rows, 0x005761a0 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong row size (found %i, expected %i)",
+          "detail": "The row-size check expects 68 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00542360",
+          "detail": "ChrClasses_dbc supplies the path; the header must have 17 columns, and 0x005761a0 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005425a0",
+      "size": 570,
+      "name": "ChrRaces_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads ChrRaces when this+0x10 is clear: ChrRaces_dbc opens through 0x006477a0, WDBC requires 29 columns and 116-byte rows, 0x00576520 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong number of columns (found %i, expected %i)",
+          "detail": "The column check expects 29 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x005425a0",
+          "detail": "ChrRaces_dbc supplies the path; rows are 116 bytes and 0x00576520 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005427e0",
+      "size": 570,
+      "name": "CinematicCamera_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CinematicCamera when this+0x10 is clear: CinematicCamera_dbc opens through 0x006477a0, WDBC requires 7 columns and 28-byte rows, 0x00576a80 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s: Cannot read string table",
+          "detail": "A failed string-block read exits through 0x0064d0e0."
+        },
+        {
+          "kind": "call",
+          "at": "0x005427e0",
+          "detail": "CinematicCamera_dbc supplies the path; the header must have 7 columns and 28-byte rows, and 0x00576a80 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00542a20",
+      "size": 554,
+      "name": "CinematicSequences_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CinematicSequences when this+0x10 is clear: CinematicSequences_dbc opens through 0x006477a0, WDBC requires 10 columns and 40-byte rows, 0x00576c50 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "Unable to open %s",
+          "detail": "Open failure is reported through 0x0064cf80, which exits the process."
+        },
+        {
+          "kind": "call",
+          "at": "0x00542a20",
+          "detail": "CinematicSequences_dbc supplies the path; the header must have 10 columns and 40-byte rows, and 0x00576c50 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00542c50",
+      "size": 570,
+      "name": "CreatureDisplayInfoExtra_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CreatureDisplayInfoExtra when this+0x10 is clear: CreatureDisplayInfoExtra_dbc opens through 0x006477a0, WDBC requires 19 columns and 76-byte rows, 0x00576d70 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong number of columns (found %i, expected %i)",
+          "detail": "The column check expects 19 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00542c50",
+          "detail": "CreatureDisplayInfoExtra_dbc supplies the path; rows are 76 bytes and 0x00576d70 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00542e90",
+      "size": 570,
+      "name": "CreatureDisplayInfo_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CreatureDisplayInfo when this+0x10 is clear: CreatureDisplayInfo_dbc opens through 0x006477a0, WDBC requires 12 columns and 48-byte rows, 0x00576fa0 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong row size (found %i, expected %i)",
+          "detail": "The row-size check expects 48 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00542e90",
+          "detail": "CreatureDisplayInfo_dbc supplies the path; the header must have 12 columns, and 0x00576fa0 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005430d0",
+      "size": 554,
+      "name": "CreatureFamily_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CreatureFamily when this+0x10 is clear: CreatureFamily_dbc opens through 0x006477a0, WDBC requires 18 columns and 72-byte rows, 0x00577230 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s: Cannot read string table",
+          "detail": "A failed string-block read exits through 0x0064d0e0."
+        },
+        {
+          "kind": "call",
+          "at": "0x005430d0",
+          "detail": "CreatureFamily_dbc supplies the path; the header must have 18 columns and 72-byte rows, and 0x00577230 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00543300",
+      "size": 570,
+      "name": "CreatureModelData_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CreatureModelData when this+0x10 is clear: CreatureModelData_dbc opens through 0x006477a0, WDBC requires 16 columns and 64-byte rows, 0x005775a0 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "Unable to open %s",
+          "detail": "Open failure is reported through 0x0064cf80, which exits the process."
+        },
+        {
+          "kind": "call",
+          "at": "0x00543300",
+          "detail": "CreatureModelData_dbc supplies the path; the header must have 16 columns and 64-byte rows, and 0x005775a0 copies each row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00543540",
+      "size": 570,
+      "name": "CreatureSoundData_Load",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Loads CreatureSoundData when this+0x10 is clear: CreatureSoundData_dbc opens through 0x006477a0, WDBC requires 30 columns and 120-byte rows, 0x005778a0 copies each row, the first dword builds the id index, and it returns after setting the flag; bad magic or a zero count returns after 0x00648730, and open, column, row, or string failure exits via 0x0064cf80 or 0x0064d0e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\DB/WowClientDB.h",
+          "detail": "The record block is allocated at line 0x4c and the id index at line 0x61."
+        },
+        {
+          "kind": "string",
+          "at": "%s has wrong number of columns (found %i, expected %i)",
+          "detail": "The column check expects 30 and exits through 0x0064cf80 on a mismatch."
+        },
+        {
+          "kind": "call",
+          "at": "0x00543540",
+          "detail": "CreatureSoundData_dbc supplies the path; rows are 120 bytes and 0x005778a0 copies each row."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

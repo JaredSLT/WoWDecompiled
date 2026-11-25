@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-012",
+  "functions": [
+    {
+      "addr": "0x0064d870",
+      "size": 175,
+      "name": "SErr_RebuildDottedUSymbol",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 only when SStr_Len finds a string longer than 5 that starts with '.' and has 'U' at index 3, Crt_Strpbrk hits a delimiter, SStr_CopyCapped copies the tail, trailing '_' bytes are cleared, and three SStr_AppendCapped calls finish the buffer; otherwise it returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0064d870",
+          "detail": "Success stores NULs over the delimiter and trailing underscores, then SStr_AppendCapped appends three spans and returns 1; every other path returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064daa0",
+      "size": 214,
+      "name": "SErr_OpenDatedCrashLog",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uses GetLocalTime when the time pointer is null, returns -1 when SErr_CreateDatedLog returns -1, otherwise writes the header through CrashReport_WriteHeaderLines and lines through SErr_WriteCrLfLine, optionally writes a callback buffer, copies the path with SStr_CopyCapped, and returns the create result.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064daa0",
+          "detail": "SErr_CreateDatedLog supplies the returned value and the -1 failure; CrashReport_WriteHeaderLines and SErr_WriteCrLfLine run only after that succeeds."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064dee0",
+      "size": 30,
+      "name": "SErr_AppendHeapCodeThree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SErr_AppendHeapCode three times and returns; there is no other callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064dee0",
+          "detail": "The body is three calls to SErr_AppendHeapCode and a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064e870",
+      "size": 46,
+      "name": "SErr_SetHeaderTitle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Enters through SErr_InitOnceAndEnter, copies the argument into the 0x80-byte header title with SStr_CopyCapped, leaves with Import_LeaveCriticalSection_2, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0064e870",
+          "detail": "SStr_CopyCapped writes the argument into DAT_00c53d48 with cap 0x80 between the enter and leave calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064ead0",
+      "size": 379,
+      "name": "SFile_CopyGlobalByInfoId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) for a null out pointer or size, an unknown id, or a size below 4 or 8, and returns 1 after copying a 4-byte or 8-byte global and clearing the cached error; case 8 also calls SFile_StartThreadCopyIds before writing 8 bytes.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0064ead0",
+          "detail": "SErr_SetCachedError(0x57) precedes the switch and SErr_SetCachedError(0) runs only on the success returns; SFile_StartThreadCopyIds runs only for id 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f270",
+      "size": 138,
+      "name": "SFile_CopyLinkedNameById",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears the destination, walks two linked lists for a node whose id at +0xc matches, copies the string at +0x3c with SStr_CopyCapped when that pointer is nonzero, and returns 1, or returns 0 when the id is missing or after SErr_SetCachedError(0x57) when the buffer or size is null.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "boot.md says 0x0064f270 clears the buffer and copies the value at node +0x3c when the id exists and the pointer is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00650830",
+      "size": 49,
+      "name": "SFile_LockedFlag16c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when SFile_LockFindAddRef yields a record whose dword at +0x16c is nonzero, otherwise 0, and always calls SFile_DecArchiveRef before returning.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00650830",
+          "detail": "The only test after SFile_LockFindAddRef is the dword at +0x16c; SFile_DecArchiveRef runs on both returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00650870",
+      "size": 49,
+      "name": "SFile_LockedFlag174",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when SFile_LockFindAddRef yields a record whose dword at +0x174 is nonzero, otherwise 0, and always calls SFile_DecArchiveRef before returning.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00650870",
+          "detail": "The only test after SFile_LockFindAddRef is the dword at +0x174; SFile_DecArchiveRef runs on both returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006508b0",
+      "size": 49,
+      "name": "SFile_LockedFlag170",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when SFile_LockFindAddRef yields a record whose dword at +0x170 is nonzero, otherwise 0, and always calls SFile_DecArchiveRef before returning.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006508b0",
+          "detail": "The only test after SFile_LockFindAddRef is the dword at +0x170; SFile_DecArchiveRef runs on both returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00654dd0",
+      "size": 168,
+      "name": "SFile_AttributesViaBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the low two flag bits are clear; otherwise SFile_JoinBasePath may prefix the name, SStr_CopyCapped may copy an absolute path, and the return is the Import_GetFileAttributesA result, including an early return when the flag-2 probe already finds the file.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00654dd0",
+          "detail": "Import_GetFileAttributesA is the returned value on every taken path; SFile_JoinBasePath runs for flag bit 2 and for a relative name under flag bit 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00654f20",
+      "size": 54,
+      "name": "SFile_ModuleDirWithSlash",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills the buffer with GetModuleFileNameA of the main module, cuts the filename where SStr_ChrR_KeepLast returns a separator, appends a backslash with SStr_AppendCapped, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00654f20",
+          "detail": "A nonzero SStr_ChrR_KeepLast result is stored as 0, then SStr_AppendCapped writes DAT_00833184 into the same buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00655210",
+      "size": 151,
+      "name": "SFile_CopyFourDwordsAt150",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false after SFile_DecFileRef when SFile_AddRefByHandle fails, the dword at +300 is nonzero, or the out pointer is null; otherwise it copies the four dwords at +0x150 through +0x15c and returns whether any of them is nonzero.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00655210",
+          "detail": "The out pointer receives the dwords at +0x150, +0x154, +0x158, and +0x15c, and the bool is the OR of those four values after SFile_DecFileRef."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006553c0",
+      "size": 141,
+      "name": "SFile_GetFileSize",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores 0 through the optional out pointer, returns -1 after SFile_DecFileRef when SFile_AddRefByHandle fails or StreamCursor_ForwardSlot10 returns 0, returns the dword at +0x13c when the dword at +300 is 0, and otherwise returns the cursor dword.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/Storm_Source.md",
+          "detail": "Storm_Source.md says SFile_LoadFile reads the size from 0x006553c0; the listing returns +0x13c or the StreamCursor_ForwardSlot10 dword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006571d0",
+      "size": 187,
+      "name": "SFile_SetBasePathLocked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) for a null path or SErr_SetCachedError(0xa1) when SStr_Len plus an optional backslash exceeds 0x104; otherwise it clears or copies the path with SStr_CopyCapped, appends a backslash with SStr_AppendCapped when needed, and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006571d0",
+          "detail": "An empty path stores 0 at DAT_00866538; a fitting path is written by SStr_CopyCapped and maybe SStr_AppendCapped before the critical section is left and 1 is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006572d0",
+      "size": 270,
+      "name": "SFile_SetPosByOrigin",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 after SErr_SetCachedError(0x57) when the high-dword pointer is nonzero, or after SFile_DecFileRef when SFile_AddRefByHandle fails; a file with a zero dword at +300 stores the origin-adjusted position at +0x164 and clears +0x180 and +0x184, and a nonzero dword returns SFile_SeekCursor64.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006572d0",
+          "detail": "Origins 0, 1, and 2 write +0x164 and zero +0x180 and +0x184; the other file kind returns SFile_SeekCursor64, and both paths call SFile_DecFileRef."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a300",
+      "size": 109,
+      "name": "SStr_PathPrefixLen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 for a leading slash, 2 or 3 for a drive prefix, the offset after two SStr_Chr scans for a UNC share, the SStr_Len result when that UNC scan fails, or 0 when the path is too short to have a root.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0065a300",
+          "detail": "SStr_Len gates the drive and UNC tests, and SStr_Chr advances the UNC pointer whose distance from the start is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a3b0",
+      "size": 34,
+      "name": "SStr_MapChrToBackslash",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0x5c over every hit from SStr_Chr_EqualsScan until that callee returns null, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0065a3b0",
+          "detail": "Each nonzero SStr_Chr_EqualsScan pointer is written with 0x5c before the next call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a3e0",
+      "size": 202,
+      "name": "SStr_ExpandRelToBaseOrExe",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the original pointer when it is empty, has a colon in the second byte, or SStr_Chr finds a separator; otherwise it copies the cached base or the module directory, appends a backslash and the relative name with SStr_CopyCapped and SStr_AppendCapped, and returns the destination.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0065a3e0",
+          "detail": "SStr_CopyCapped writes DAT_00c5a178 or the module path, SStr_ChrR_KeepLast cuts the filename, and SStr_AppendCapped adds the separator and relative name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065eef0",
+      "size": 483,
+      "name": "RGN_DoubleBucketsIfChainDeep",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the bucket count at +0x24 is at least 0x1fff or the walked chain never passes depth 0xd; otherwise it rebuilds the lists, doubles the count through RGN_ExplicitListSetSize, reinserts nodes with RGN_UnlinkThenRelink, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0065eef0",
+          "detail": "The depth store above 0xd leads to RGN_ExplicitListSetSize of twice the old count and RGN_UnlinkThenRelink, then return 1; the other exit returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00661dd0",
+      "size": 190,
+      "name": "Md5_Update",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Adds the byte length into the bit counters at +0x10 and +0x14, calls Md5_TransformBlock for each full 64-byte block, stores the remainder at +0x18, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "re-data.md identifies 0x00661dd0 as the MD5 update of the file bytes between 0x00661da0 and 0x00661e90, and the listing calls Md5_TransformBlock per 64-byte block."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00662e60",
+      "size": 101,
+      "name": "SStr_DriveOrUncPrefixLen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when SStr_Len is under 2, 2 or 3 for a drive prefix, the offset after two SStr_Chr scans of a UNC path, or that length when the UNC scan does not finish.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00662e60",
+          "detail": "SStr_Len gates the tests and is the fallback UNC return; SStr_Chr advances the share pointer whose distance is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006692d0",
+      "size": 483,
+      "name": "ZipFileDirList_DoubleIfChainDeep",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the count at +0x24 is at least 0x1fff or the chain depth stays at most 0xd; otherwise ZipFileDirList_SetSize doubles the buckets, ZipFileDirList_UnlinkThenInsert reinserts the chain, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006692d0",
+          "detail": "Crossing depth 0xd calls ZipFileDirList_SetSize with twice the old count and ZipFileDirList_UnlinkThenInsert, then returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066b5f0",
+      "size": 80,
+      "name": "CrashReport_SendExeDir",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a 260-byte local with GetModuleFileNameA of a null module, stores 0 at the separator from SStr_ChrR_KeepLast, passes that directory and 1 to the callback at DAT_00c5a414, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0066b5f0",
+          "detail": "SStr_ChrR_KeepLast's pointer is stored as 0, then DAT_00c5a414 is called with the argument, the directory, and 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066ce40",
+      "size": 200,
+      "name": "Sha1_UpdateKeepBlockTail",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns nothing after Sha1_AbsorbLenAndFoldBlocks consumes the span outside the retained tail and Crt_Memmove_Alt slides that tail when the new span is shorter than the window; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re6-sign.md",
+          "detail": "re6-sign.md says 0x0066ce40 appends a span and keeps the last 0x104 bytes out of the SHA-1, and the listing calls Sha1_AbsorbLenAndFoldBlocks plus Crt_Memmove_Alt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0066e0c0",
+      "size": 98,
+      "name": "Sbox258_AfterProviderOk",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the call through the object at +4 returns 0; otherwise Sbox258_CopyThenXorSpan runs on the object at +0xc into a 260-byte local and the nonzero provider result is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0066e0c0",
+          "detail": "Sbox258_CopyThenXorSpan runs only after the virtual call returns nonzero, and that same nonzero value is returned."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

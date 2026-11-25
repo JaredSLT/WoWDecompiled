@@ -1,0 +1,239 @@
+{
+  "batch": "rem-029",
+  "functions": [
+    {
+      "addr": "0x0044da50",
+      "size": 244,
+      "name": "HTEXTFONT_SnapFlagsDrawStoreScaledXY",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If both objects exist and the font field at 0x20 is set, remaps draw flags, snaps three coordinates with ThePixelSnap, divides one with HTEXTFONT_DivByScaleY, returns FUN_005c2320, and stores the first out-float through CSimpleTop_StoreScaledXY; otherwise SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0044da50", "detail": "flag remap then ThePixelSnap, HTEXTFONT_DivByScaleY, FUN_005c2320, CSimpleTop_StoreScaledXY(*param_6, 0); miss path SErr_SetCachedError(0x57) returns 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0044db50",
+      "size": 231,
+      "name": "HTEXTFONT_SnapFlagsDrawByStrLen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If both objects exist and the font field at 0x20 is set, remaps the same draw flags, snaps coordinates with ThePixelSnap, divides one with HTEXTFONT_DivByScaleY, passes SStr_Len of the second object into FUN_005c2430, and returns that result; otherwise SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0044db50", "detail": "same flag and snap path as 0x0044da50 but SStr_Len then FUN_005c2430 and no CSimpleTop_StoreScaledXY; error 0x57 returns 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00453b10",
+      "size": 52,
+      "name": "QuantizeFloat_Div3_EvalDefaultBlend",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls QuantizeFloat_CountDiv3 to split the input into an index and a span, passes both plus the out pointer to FUN_00453cd0 which evaluates the default blend, and returns void with no separate error path.",
+      "evidence": [{"kind": "callee", "at": "0x00453b10", "detail": "QuantizeFloat_CountDiv3 writes local index and overwrites param_1, then FUN_00453cd0(local, param_1, param_2)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00453b50",
+      "size": 52,
+      "name": "SampleSpan_B05e58_EvalDefaultBlend",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SampleSpan_B05e58_CountDiv3 to split the input into an index and a span, passes both plus the out pointer to FUN_00453cd0 which evaluates the default blend, and returns void with no separate error path.",
+      "evidence": [{"kind": "callee", "at": "0x00453b50", "detail": "SampleSpan_B05e58_CountDiv3 then FUN_00453cd0(local, param_1, param_2)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00453b90",
+      "size": 306,
+      "name": "SampleSpan_B05e58_OrthoFrameFromBlend",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Samples a B05e58 span, stores HornerBlend4Vec3_EvalIndexTimes3_b05e58 at out+0xc, evaluates FUN_00453cd0 into a local vec3, normalizes it into out[0..2] when the length is above the epsilon, then stores an XY-perpendicular and a cross-product row, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00453b90", "detail": "writes normalized blend to out[0..2], zero at [6], perpendicular at [4] and [5], cross at [8..10] after SampleSpan_B05e58_CountDiv3 and FUN_00453cd0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00453cd0",
+      "size": 333,
+      "name": "HornerBlend4Vec3_EvalDefaultCtrl_b05d80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On the first call stores the b05d80 control constants and registers an atexit via FUN_00409aef, copies that basis with a 1.0 weight into locals, calls HornerBlend4Vec3_EvalThenLoad with index times 3 so the blend is written to the out pointer, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00453cd0", "detail": "one-time stores into DAT_00b05d80 through DAT_00b05dac then HornerBlend4Vec3_EvalThenLoad(param_1*3, param_2, locals, param_3)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00453ee0",
+      "size": 168,
+      "name": "C3Vector_GrowDiv3_Step40_AssignPlus1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Divides the count by 3, grows the pointer buffer through FUN_004548a0 in steps of 0x40 when both count fields are smaller, stores the divided count at +0x1c, then C3Vector_AssignCount with length n*3+1 when n is nonzero, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00453ee0", "detail": "stores param_3/3 at +0x1c, may store 0x40 at +0x24, FUN_004548a0 then C3Vector_AssignCount(param_2, n*3-3+4)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00454580",
+      "size": 488,
+      "name": "CMissile_FrameFromB05e10_OrB05dd8Dot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Samples B05e10, stores HornerBlend4Vec3_LerpOrLoad_b05e10 at out+0xc, forms the key delta with C3Vector_StoreXYZ, scales it with CMissile_ScaleVec3ByGlobalOverT when long enough, keeps that delta unless +0x28 is set and HornerBlend4Vec3_EvalKeys_b05dd8 has the larger dot, then normalizes the XY perpendicular with ReturnVec2SumOfSquares and stores the cross row, returning void.",
+      "evidence": [{"kind": "callee", "at": "0x00454580", "detail": "SampleSpan_B05e10_CountMinus3, HornerBlend4Vec3_LerpOrLoad_b05e10, C3Vector_StoreXYZ, CMissile_ScaleVec3ByGlobalOverT, optional HornerBlend4Vec3_EvalKeys_b05dd8, ReturnVec2SumOfSquares"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00454770",
+      "size": 175,
+      "name": "C3Vector_GrowMinus3_Step40_AssignRaw",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the count is nonzero, grows through FUN_004548a0 using count-3 rounded to the +0x24 step or 0x40, stores count-3 at +0x1c, and calls C3Vector_AssignCount with the original count; a zero count stores 0 and assigns length 0, and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x00454770", "detail": "stores param_3-3 or 0 at +0x1c, optional 0x40 at +0x24, FUN_004548a0 then C3Vector_AssignCount(param_2, param_3)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004548a0",
+      "size": 133,
+      "name": "DwordPtr_Realloc4x_TagM_CopyOnMiss",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the new count, reallocates count*4 bytes through FUN_00646320 with the M tag, and on a null result allocates with FUN_006462e0, copies the overlapping dword prefix, frees the old block with SMem3_FreeLockedAlways1, stores the new pointer at +8, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x004548a0", "detail": "*param_1 = param_2 and param_1[2] = FUN_00646320 or FUN_006462e0; copy then SMem3_FreeLockedAlways1 on the fallback path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00457040",
+      "size": 363,
+      "name": "FOOTSTEPSNDCACHE_IngestC0dd10_GrowD674",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ResolveTaggedPtr_ClearCountAndDrain(0), walks the c0dd10 rows, finds each key with FOOTSTEPSNDCACHE_NodeAtOffsetOrSentinel or inserts it with FOOTSTEPSNDCACHE_HashInsertPast13, grows two arrays to DAT_00c0d674+1 through FUN_004291f0 and zeros them, then stores the row's two values at the column index, and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00457040", "detail": "hash walk uses FOOTSTEPSNDCACHE_NodeAtOffsetOrSentinel and FOOTSTEPSNDCACHE_HashInsertPast13; stores row +0xc and +0x10 into the two grown arrays"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004576c0",
+      "size": 162,
+      "name": "Sound_ShutdownDefsFootstepThenFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 at DAT_00b061bc and 1 at DAT_00835a4c, calls Zero_DAT_00b06028_and_DAT_00b0602c, FUN_0045ad90, and SOUNDDEFINITION_FreeAll, unlinks live FOOTSTEPSNDCACHE nodes, runs the bucket callback, stores -1 at DAT_00835a48 and DAT_00835a44, then Sound_ShutdownAndFreeSounds, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x004576c0", "detail": "stores 0, 1, then -1 into the sound globals around FOOTSTEPSNDCACHE_UnlinkNode, SOUNDDEFINITION_FreeAll, and Sound_ShutdownAndFreeSounds"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004584e0",
+      "size": 79,
+      "name": "SoundDef_PlayC0da94Slot8_Vol1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the index is inside 0..DAT_00c0da98 and the DAT_00c0da94 slot and its field at +8 are nonzero, calls FUN_00458870 with -1 and 1.0, and otherwise returns without that call.",
+      "evidence": [{"kind": "callee", "at": "0x004584e0", "detail": "only call is FUN_00458870(0xffffffff, 0x3f800000) when DAT_00c0da94[index]->+8 is set"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004588d0",
+      "size": 23,
+      "name": "Sound_Invoke5cfe0_Neg1_ScaleOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the second argument to FUN_0045cfe0 together with the constants -1 and 1.0, which performs the call, and returns void with no other store or error path.",
+      "evidence": [{"kind": "callee", "at": "0x004588d0", "detail": "sole call is FUN_0045cfe0(param_2, 0xffffffff, 0x3f800000)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045ad90",
+      "size": 22,
+      "name": "FmodSound_Adb0ThenFadeB06038_ClearA0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0045adb0, then FmodSound_FadeB06038IfSetThenClear(0), stores 0 at DAT_00b060a0, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x0045ad90", "detail": "DAT_00b060a0 = 0 after FUN_0045adb0 and FmodSound_FadeB06038IfSetThenClear(0)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045adb0",
+      "size": 77,
+      "name": "FmodSound_StopOrFadeB06098ThenFd80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when DAT_00b06098 is 0; a nonzero argument stops the freelist with FmodSound_StopFreelistIfNonzero then calls FUN_0041fd80, and a zero argument fades with FmodSound_FadeFlagOrStopFreelist(1.0), stores 0 at DAT_00b06098, then calls FUN_0041fd80.",
+      "evidence": [{"kind": "store", "at": "0x0045adb0", "detail": "nonzero path FmodSound_StopFreelistIfNonzero; zero path FmodSound_FadeFlagOrStopFreelist(0x3f800000) then DAT_00b06098 = 0; both end in FUN_0041fd80"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045ae00",
+      "size": 72,
+      "name": "FmodSound_EnsureB06098PlayingOrFd80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00b06098 is set and FmodSound_IsChannelPlaying is false, stops the freelist and calls FmodSound_OpenB06098Mod7Vol1, returns 1 if the global is still set, and otherwise calls FUN_0041fd80 and still returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0045ae00", "detail": "FmodSound_IsChannelPlaying false leads to FmodSound_StopFreelistIfNonzero and FmodSound_OpenB06098Mod7Vol1; idle path is FUN_0041fd80; both return 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045c060",
+      "size": 20,
+      "name": "SOUNDDEFINITION_RebuildSheathReverbImpact",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SOUNDDEFINITION_FreeAll, then SOUNDDEFINITION_BuildFromEntries, then FUN_0045c2b0, then IMPACTSOUNDARRAY_FillBd4ThenSync, and returns void with no explicit error path.",
+      "evidence": [{"kind": "callee", "at": "0x0045c060", "detail": "order is SOUNDDEFINITION_FreeAll, SOUNDDEFINITION_BuildFromEntries, FUN_0045c2b0, IMPACTSOUNDARRAY_FillBd4ThenSync"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045c2b0",
+      "size": 15,
+      "name": "SoundPref_Type2Insert_SheathFill_ReverbGrow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Type2_string_insert, then FUN_0045c490 to fill the sheath-sound rows, then REVERBINFO_GrowAndCopySamplePrefs, and returns void with no explicit error path.",
+      "evidence": [{"kind": "callee", "at": "0x0045c2b0", "detail": "Type2_string_insert then FUN_0045c490 then REVERBINFO_GrowAndCopySamplePrefs"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045c490",
+      "size": 439,
+      "name": "SHEATHSOUNDHASH_FillRowsFromC0d978",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the c0d978 rows, finds each key with SHEATHSOUNDHASH_NodeAtOffsetOrSentinel or inserts it with FUN_0045dfd0, resizes two buffers to DAT_00c0da98+1 through FUN_00429340 or clears them with I_Buffer_DeletingDtor, zeros them, then stores one column or every slot from the row, and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0045c490", "detail": "SHEATHSOUNDHASH_NodeAtOffsetOrSentinel or FUN_0045dfd0; I_Buffer_DeletingDtor when the new count is 0 else FUN_00429340; stores +0x14 and +0x18"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045dc90",
+      "size": 216,
+      "name": "ByteSpan_GrowToSum_TagD_Step100",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If capacity is below count plus the added length, optionally rounds up using the step at +0xc or 0x100, stores the new capacity, reallocates with FUN_00646320 under the D tag, and on failure allocates with FUN_006462e0, copies the old bytes, frees them with SMem3_FreeLockedAlways1, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x0045dc90", "detail": "*param_1 = grown size and param_1[2] = FUN_00646320 or FUN_006462e0; byte copy then SMem3_FreeLockedAlways1; count field is not updated"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045dfd0",
+      "size": 372,
+      "name": "SHEATHSOUNDHASH_InsertOrRehashPast13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the mask is -1, stores 3 and calls TSExplicitList_SHEATHSOUNDHASH_SetCount(4) to init buckets, probes with SHEATHSOUNDHASH_NodeAtOffsetOrSentinel, and when the chain passes 13 calls FUN_0045e9f0 to double it, then allocates through the vfunc, unlinks a previous node with SheatheSound_PrevFromLink, links the new node, and returns it.",
+      "evidence": [{"kind": "callee", "at": "0x0045dfd0", "detail": "TSExplicitList_SHEATHSOUNDHASH_SetCount, SHEATHSOUNDHASH_NodeAtOffsetOrSentinel, SHEATHSOUNDHASH_UnlinkNode, FUN_0045e9f0 past 13, SheatheSound_PrevFromLink; returns the vfunc node"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0045e570",
+      "size": 372,
+      "name": "FileNameBufferIndex_STRINGENTRY_InsertOrRehashPast13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the mask is -1, stores 3 and calls TSExplicitList_FileNameBufferIndex_STRINGENTRY_SetCount(4), probes with FileNameBufferIndex_STRINGENTRY_NodeFromOffset, and when the chain passes 13 calls FUN_0045f040 to double it, then allocates through the vfunc, unlinks a previous node with FileNameBufferIndex_STRINGENTRY_PrevFromLink, links the new node, and returns it.",
+      "evidence": [{"kind": "callee", "at": "0x0045e570", "detail": "TSExplicitList_FileNameBufferIndex_STRINGENTRY_SetCount, FileNameBufferIndex_STRINGENTRY_NodeFromOffset, FileNameBufferIndex_STRINGENTRY_UnlinkNode, FUN_0045f040 past 13, FileNameBufferIndex_STRINGENTRY_PrevFromLink; returns the vfunc node"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0044dc40", "why": "thunk of unnamed 0x005c27f0"},
+    {"addr": "0x00458870", "why": "thunk of unnamed 0x00458890"}
+  ]
+}

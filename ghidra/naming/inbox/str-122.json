@@ -1,0 +1,221 @@
+{
+  "batch": "str-122",
+  "functions": [
+    {
+      "addr": "0x007a1390",
+      "size": 205,
+      "name": "FrameScript_GetName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the framescript this, calls virtual +4, and returns 1 after pushing that string through 0x006f3890 when it is non-empty, or nil through 0x006f37f0 otherwise; a bad this is reported through 0x006f4940 and the call then uses a null object.",
+      "evidence": [{"kind": "wiki", "at": "ui-script.md", "detail": "UIObject:GetName returns the object name; this pushes the virtual +4 string the sibling methods use as the name."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a1460",
+      "size": 225,
+      "name": "FrameScript_GetParent",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the framescript this and returns 1, pushing nil through 0x006f37f0 when the parent at dword 0x27 is null, otherwise ensuring the parent script object through 0x00701bd0 and pushing it through 0x006f3bc0; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "wiki", "at": "ui-script.md", "detail": "Region:GetParent returns the parent object; SetParent walks the same dword 0x27 chain."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a1550",
+      "size": 669,
+      "name": "FrameScript_SetParent",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this and a parent frame or region name, rejects a parent loop along dword 0x27, and on success calls virtual +0x14 and returns 0; missing this, a missing or non-frame parent, or a loop is reported through 0x006f4940 with the SetParent strings, using <unnamed> when GetName is empty.",
+      "evidence": [{"kind": "string", "at": "%s:SetParent(): Would create a loop parenting to %s", "detail": "Also reports couldn't find this, wrong parent type, and couldn't find region named '%s'."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a1810",
+      "size": 364,
+      "name": "FrameScript_GetCenter",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves this, refreshes layout through 0x007680e0 when 0x00768310 says so, copies the rect through 0x00768320, and returns 2 after two ThePixelSnap pushes through 0x006f3810, or two nils through 0x006f37f0 when the rect copy fails; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "wiki", "at": "ui-script.md", "detail": "The cached rect is four floats; this is the only getter here that returns two snapped values."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a1e00",
+      "size": 286,
+      "name": "FrameScript_GetWidth",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this, and when layout virtual +0x1c equals the unset sentinel refreshes through 0x007680e0 and 0x00768320, then returns 1 after ThePixelSnap and 0x006f3810; a bad this is reported through 0x006f4940 and the read then uses a null object.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetWidth(width)", "detail": "The following SetWidth writes virtual +0x14; this reads the paired getter at +0x1c on the same layout object."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a1f20",
+      "size": 264,
+      "name": "FrameScript_SetWidth",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this, scales the number argument by the 0x0041ad70 value and 0x0041ae60, calls layout virtual +0x14, and returns 0; a missing argument reports Usage: %s:SetWidth(width) through 0x006f4940, using <unnamed> when GetName is empty, and a bad this is reported first.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetWidth(width)", "detail": "Success path calls virtual +0x14 on the layout object at dword 9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2030",
+      "size": 286,
+      "name": "FrameScript_GetHeight",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this, and when layout virtual +0x20 equals the unset sentinel refreshes through 0x007680e0 and 0x00768320, then returns 1 after ThePixelSnap and 0x006f3810; a bad this is reported through 0x006f4940 and the read then uses a null object.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetHeight(height)", "detail": "The following SetHeight writes virtual +0x18; this reads the paired getter at +0x20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2150",
+      "size": 264,
+      "name": "FrameScript_SetHeight",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this, scales the number argument by the 0x0041ad70 value and 0x0041ae60, calls layout virtual +0x18, and returns 0; a missing argument reports Usage: %s:SetHeight(height) through 0x006f4940, using <unnamed> when GetName is empty, and a bad this is reported first.",
+      "evidence": [{"kind": "string", "at": "Usage: %s:SetHeight(height)", "detail": "Success path calls virtual +0x18 on the layout object at dword 9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2260",
+      "size": 219,
+      "name": "FrameScript_GetNumPoints",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this, counts how many of the nine anchor slots from dword 10 are non-null, pushes that count through 0x006f3810, and returns 1; a bad this is reported through 0x006f4940 and the count then uses a null object.",
+      "evidence": [{"kind": "string", "at": "Wrong object type for member function", "detail": "Walks nine pointers, the same anchor count GetPoint and the clearer at 0x00767620 use."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2340",
+      "size": 507,
+      "name": "FrameScript_GetPoint",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this and an optional point index, walks the nine anchors, and returns 3 for an unnamed relative (point name, x, y) or 5 including the relative object and relative point, or 0 when the index is past the set anchors; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "wiki", "at": "ui-script.md", "detail": "0x006f1890 maps the nine point ids, including BOTTOM, and offsets are pixel-snapped."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2540",
+      "size": 1022,
+      "name": "FrameScript_SetPoint",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this, a point name, an optional region, a relative point, and offsets, and on success calls CLayoutFrame_SetPoint and returns 0; an unknown point, a missing region, a self anchor, or a dependent region is reported through 0x006f4940, and a bad argument list reports the SetPoint usage string.",
+      "evidence": [{"kind": "string", "at": "%s:SetPoint(): trying to anchor to itself", "detail": "Also reports unknown region point, couldn't find region, dependent region, and the SetPoint usage string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2940",
+      "size": 553,
+      "name": "FrameScript_SetAllPoints",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves this and a region argument or name, defaulting a nil argument to the screen object, and on success calls SetAllPoints and returns 0; a missing region, a self anchor, or a dependent region is reported through 0x006f4940 with the SetAllPoints strings.",
+      "evidence": [{"kind": "string", "at": "%s:SetAllPoints(): trying to anchor to itself", "detail": "Success calls the already-named SetAllPoints; errors also cover a missing region and a dependent region."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2b70",
+      "size": 147,
+      "name": "FrameScript_ClearAllPoints",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the framescript this, calls 0x00767ed0 which clears the nine anchor slots in 0x00767620, and returns 0; a bad this is reported through 0x006f4940 before that call.",
+      "evidence": [{"kind": "wiki", "at": "ui-script.md", "detail": "Region:ClearAllPoints takes no arguments; the callee walks and zeroes the same nine anchors GetNumPoints counts."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a2cf0",
+      "size": 375,
+      "name": "TSExplicitList_FrameScriptObject_Variable_DestroyOnce",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs once when bit 0 of DAT_00cf54ec is clear, unlinks every FrameScriptObject_Variable node, frees the node array through 0x00646430 with the TSExplicitList RTTI, and returns; a second call returns immediately.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UFrameScriptObject_Variable@@$0?CCCCCCCD@@@", "detail": "0x00646430 frees DAT_00cf54d0 with that RTTI after 0x004c3750 and the unlink loop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a47f0",
+      "size": 25,
+      "name": "FMod_Alloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates the requested byte count through 0x006462e0 with the FMod tag and zero flags, and returns that pointer, with no separate error path in this wrapper.",
+      "evidence": [{"kind": "string", "at": "FMod", "detail": "Passes the FMod tag to 0x006462e0, the allocator used by the matching realloc and free wrappers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a4810",
+      "size": 29,
+      "name": "FMod_Realloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resizes the given block to the requested size through 0x00646320 with the FMod tag and zero flags, and returns that pointer; a null block or a zero size is handled inside 0x00646320.",
+      "evidence": [{"kind": "string", "at": "FMod", "detail": "Passes the FMod tag to 0x00646320, which frees on a zero size and otherwise grows the block."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a4830",
+      "size": 25,
+      "name": "FMod_Free",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the given block through 0x00646430 with the FMod tag and returns, with no separate failure path in this wrapper.",
+      "evidence": [{"kind": "string", "at": "FMod", "detail": "Passes the FMod tag to 0x00646430, the free used beside the FMod alloc and realloc wrappers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a6b20",
+      "size": 313,
+      "name": "Wininet_StatusCallback",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Handles wininet status codes by storing created handles and signaling events, and on handle close clears the status callback, sets option 0x2d, frees the context with the delete tag, and calls the user routine; request-complete starts 0x007a69a0 unless the state is already 2.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "Imports SetEvent, CreateThread, InternetSetStatusCallback, and InternetSetOptionA; status 0x46 frees the context with the delete tag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a6f80",
+      "size": 92,
+      "name": "Win32_FormatLastError",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the buffer size is nonzero, copies <null> if GetLastError is 0, otherwise fills the buffer with FormatMessageA and returns, or writes <unknown %08X> through 0x0064a7f0 when FormatMessageA fails; a zero size returns without writing.",
+      "evidence": [{"kind": "string", "at": "<unknown %08X>", "detail": "Also copies <null> when GetLastError is 0; success is FormatMessageA into the caller buffer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a7090",
+      "size": 25,
+      "name": "W32Joystick_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If DAT_00cf5634 is nonzero, frees that block through 0x00646430 with the W32Joystick RTTI and returns; a null global returns without freeing.",
+      "evidence": [{"kind": "string", "at": ".?AUW32Joystick@@", "detail": "0x00646430 is called on DAT_00cf5634 with the W32Joystick RTTI and flags 0xfffffffe."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a74b0",
+      "size": 157,
+      "name": "W32Joystick_ResizeArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new count and resizes the W32Joystick array to count times 0x1c8 through 0x00646320, and when that returns null allocates with 0x006462e0, copies the overlapping records, and frees the old block through 0x00646430.",
+      "evidence": [{"kind": "string", "at": ".?AUW32Joystick@@", "detail": "0x00646320, 0x006462e0, and 0x00646430 all take the W32Joystick RTTI; each record is 0x1c8 bytes."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x007a1980", "why": "Same rect copy and one-number push as 0x007a1aa0, 0x007a1bc0, and 0x007a1ce0; the listing does not show which edge."},
+    {"addr": "0x007a1aa0", "why": "Same rect copy and one-number push as 0x007a1980, 0x007a1bc0, and 0x007a1ce0; the listing does not show which edge."},
+    {"addr": "0x007a1bc0", "why": "Same rect copy and one-number push as 0x007a1980, 0x007a1aa0, and 0x007a1ce0; the listing does not show which edge."},
+    {"addr": "0x007a1ce0", "why": "Same rect copy and one-number push as 0x007a1980, 0x007a1aa0, and 0x007a1bc0; the listing does not show which edge."}
+  ]
+}

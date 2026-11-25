@@ -1,0 +1,305 @@
+{
+  "batch": "wave8-64",
+  "functions": [
+    {
+      "addr": "0x006176a0",
+      "size": 135,
+      "name": "CPlayerMoveEvent_QueueAt38",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Queues a CPlayerMoveEvent from 0x006175d0, stores the scalar at +0x38, the byte at +0x4d, and the dword at +0x48, and copies the block through 0x00617730 only when the last argument is nonzero before 0x00615820 and 0x00619ca0; it returns nothing, and calls 0x00619030 and 0x00619090 with the active +0x128 time only when that block is set and 0x006158f0 saw an empty list.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006176a0", "detail": "Stores the fifth argument at event +0x38, the byte at +0x4d, and the dword at +0x48, and calls 0x00617730 only when the last argument is nonzero."},
+        {"kind": "callee", "at": "0x006176a0", "detail": "0x006175d0 allocates the 0x50-byte .?AUCPlayerMoveEvent@@ node that this function fills and 0x00615820 links."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617730",
+      "size": 106,
+      "name": "CPlayerMoveEvent_CopyMaskedInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Copies the source guid to +0x28, the flags masked with 0x75a07dff to +0x30, a four-float position to +0x10, +0x34 to +0x20, and +0x38 to +0x34, then sets byte +0x4c; it returns nothing, makes no call that can fail, and takes the position from +0x14 when the guid is nonzero and from +0x24 when it is zero.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617730", "detail": "The flags store is the source dword at +0x10 masked with 0x75a07dff, and byte +0x4c is set to 1."},
+        {"kind": "wiki", "at": "movement.md", "detail": "0x00618c30 uses the same 0x75a07dff mask when copying movement flags from the record dword at +0x10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006177a0",
+      "size": 153,
+      "name": "CPlayerMoveEvent_QueueVec38",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Queues a CPlayerMoveEvent from 0x006175d0, stores four dwords at +0x38, the byte at +0x4d, and the dword at +0x48, and copies the block through 0x00617730 only when the last argument is nonzero before 0x00615820 and 0x00619ca0; it returns nothing, and calls 0x00619030 and 0x00619090 only when that block is set and 0x006158f0 saw an empty list.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006177a0", "detail": "Writes param_5[0], param_5[1], param_6, and param_7 at event +0x38 through +0x44, then the byte at +0x4d and the dword at +0x48."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006178e0",
+      "size": 79,
+      "name": "Movement_C_StartStrafeB8",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Starts a strafe for opcodes 0xb8 and 0xb9: 0x00618f20 uses type 3 when the flag is nonzero and type 4 when it is zero, then 0x007c6c50 sets bit 0x4 or bit 0x8 and 0x00619ca0 runs; it returns 1 only when both succeed and returns 0 when the move is deferred or 0x007c6c50 rejects the strafe.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006178e0", "detail": "The type passed to 0x00618f20 is 4 minus 1 when the third argument is nonzero, and 0x007c6c50 receives that same flag."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Strafe left is flag 0x4 and strafe right is flag 0x8; 0x00601580 sends opcode 0xb8 with flag 1 and opcode 0xb9 with flag 0 into this function."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617930",
+      "size": 56,
+      "name": "Movement_C_QueueJumpZero",
+      "module": "WoW\\Source\\UIUtil+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues move-event type 7, the jump type used by opcode 0xbb, through 0x00617570 with byte 1 and a zero position, and returns nothing; 0x0060dea0 calls it from click-move, and this function neither sets bit 0x2000 nor has a failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617930", "detail": "Passes type 7, byte 1, and a three-float zero local to 0x00617570, then returns."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Opcode 0xbb is the jump message, and the sibling apply path uses the same type 7 before 0x007c6230 sets bit 0x2000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617970",
+      "size": 66,
+      "name": "Movement_C_OpcodeBB_Jump",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Handles opcode 0xbb by matching or queueing type 7 in 0x00618f20, then 0x007c6230 sets jump bit 0x2000 unless hover, an active spline, or root blocks it and 0x00619ca0 runs; it returns 1 only when both calls succeed and returns 0 when the move is deferred or 0x007c6230 returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617970", "detail": "Calls 0x00618f20 with type 7 and, only on a nonzero return, calls 0x007c6230 with 1 before 0x00619ca0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "0x007c6230 returns 0 when hover bit 0x40000000 is set and otherwise reaches 0x007c61f0, which sets jump bit 0x2000; 0x00601580 dispatches opcode 0xbb here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617a30",
+      "size": 38,
+      "name": "Movement_C_QueueKnockback1C",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues move-event type 0x1c through 0x006177a0 with byte 1 and the cosine, sine, horizontal speed, and vertical speed from opcode 0xef, and returns nothing; the last argument is 0 so the movement-block copy is skipped and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617a30", "detail": "Calls 0x006177a0 with type 0x1c, byte 1, and the four caller values, and passes 0 as the movement-block pointer."},
+        {"kind": "wiki", "at": "movement.md", "detail": "SMSG_MOVE_KNOCK_BACK is opcode 0xef and carries cosine, sine, horizontal speed, and vertical speed, which 0x00602780 reads before this queue."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617a60",
+      "size": 82,
+      "name": "Movement_C_ApplyKnockback1C",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Applies a type 0x1c knockback for opcode 0xf1: 0x00618eb0 matches or queues the cosine, sine, and speeds, and on a match 0x006179c0 stores the direction, starts the jump from the vertical speed, forces flags 0x8001, and 0x00619ca0 runs; it returns 1 on a match and returns 0 when the event is queued.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617a60", "detail": "Passes type 0x1c and the three vector arguments to 0x00618eb0, and calls 0x006179c0 and 0x00619ca0 only when that returns nonzero."},
+        {"kind": "callee", "at": "0x00617a60", "detail": "0x006179c0 calls 0x007c61f0 with the vertical speed, copies the cosine and sine to +0x5c and +0x68, stores the horizontal speed at +0x84, and sets flags to (flags & ~2) | 0x8001."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617b60",
+      "size": 102,
+      "name": "Movement_C_OpcodeB7_Stop",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Handles opcode 0xb7: 0x00618f20 matches or queues type 2, and on a match 0x007c6b70 clears forward and back bits 0x1, 0x2, and 0x8000 when those bits were set and bit 0x2000 is clear; it returns 1 only if strafe bits 0xc are also clear, may call 0x00619e80 when mask 0x20ff is empty, and returns 0 when deferred, jumping, not moving, or still strafing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617b60", "detail": "Calls 0x00618f20 with type 2, then 0x007c6b70 with the saved flags at +0x40, and returns 1 only when that succeeds and bits 0xc are clear."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Forward is 0x1, back is 0x2, and jumping is 0x2000; 0x00601580 dispatches opcode 0xb7 to this stop path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617c10",
+      "size": 102,
+      "name": "Movement_C_OpcodeBA_StopStrafe",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Handles opcode 0xba: 0x00618f20 matches or queues type 5, and on a match 0x007c6d00 clears strafe bits 0x4 and 0x8 when they are set and bit 0x2000 is clear; it returns 1 only when forward and back are also clear, may call 0x00619e80 when mask 0x20ff is empty, and returns 0 when deferred, jumping, not strafing, or still moving forward or back.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617c10", "detail": "Calls 0x00618f20 with type 5, then 0x007c6d00 with the flags at +0x40, and returns 1 only when that succeeds and bits 0x3 are clear."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "0x007c6ce0, reached from 0x007c6d00, clears bits 0x4, 0x8, and 0x10000; 0x00601580 dispatches opcode 0xba here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617cf0",
+      "size": 75,
+      "name": "Movement_C_StartTurnBC",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Starts a turn for opcodes 0xbc and 0xbd: 0x00618f20 uses type 8 when the flag is nonzero and type 9 when it is zero, then 0x00617c80 sets bit 0x10 or bit 0x20 and clears +0x148 before 0x00619ca0; it returns 1 on a match and returns 0 when 0x00618f20 defers the event.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617cf0", "detail": "The type is 9 minus 1 when the third argument is nonzero, and a nonzero 0x00618f20 return calls 0x00617c80 then 0x00619ca0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Turn left is flag 0x10 and turn right is flag 0x20; 0x00601580 sends opcode 0xbc with flag 1 and opcode 0xbd with flag 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617d80",
+      "size": 85,
+      "name": "Movement_C_OpcodeBE_StopTurn",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Handles opcode 0xbe: 0x00618f20 matches or queues type 10, and on a match 0x007c6dd0 clears turn bits 0x10 and 0x20 when either is set and that result is returned; a deferred move returns 0 without calling it, and when mask 0x20ff is empty and 0x006158f0 is clear it also calls 0x00619e80.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617d80", "detail": "Returns 0 when 0x00618f20 with type 10 returns 0; otherwise returns the result of 0x007c6dd0 after the optional 0x00619e80 call."},
+        {"kind": "callee", "at": "0x00617d80", "detail": "0x007c6dd0 returns 0 when bits 0x30 are clear and otherwise clears those bits with mask 0xffffffcf."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617e30",
+      "size": 68,
+      "name": "Movement_C_SetWalkBit100",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets the walk bit for opcodes 0xc2 and 0xc3: 0x00618f20 uses type 0xe when the flag is nonzero and type 0xf when it is zero, then 0x007c71c0 clears bit 0x100 for run or sets it for walk; it returns 1 on a match and returns 0 when the move is deferred, and it does not call 0x00619ca0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00617e30", "detail": "The type is 0xf minus 1 when the third argument is nonzero, and a match calls 0x007c71c0 with that flag and returns 1."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Walk mode is flag 0x100, set run mode is opcode 0xc2, and set walk mode is opcode 0xc3; 0x00601580 passes flag 1 for 0xc2 and flag 0 for 0xc3."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006186b0",
+      "size": 108,
+      "name": "Movement_C_ApplyTeleport26",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Applies move-event type 0x26 for opcode 0xc5: 0x00618f20 matches or queues it, and on a match 0x00617e90 receives the transport position at +0x14 and facing at +0x20 when the guid is set, otherwise the world position at +0x24 and facing at +0x30; it returns 1 after that call and returns 0 when the event is deferred.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006186b0", "detail": "Calls 0x00618f20 with type 0x26 and, on success, 0x00617e90 with the guid pair and +0x14 or with zeros and +0x24."},
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "Move-event value 0x26 calls 0x00617e90 with the position and facing, then the ack path uses opcode 0xc7."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00618720",
+      "size": 34,
+      "name": "Movement_C_QueueTeleport26",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues move-event type 0x26 through 0x00617570 with byte 1 and the passed position and facing, and returns nothing; opcode 0xc7 reaches it from 0x00602fb0 only for a non-local unit, and this function does not call 0x00617e90 or return an error.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00618720", "detail": "The only call is 0x00617570 with type 0x26, byte 1, and the three remaining arguments, then a void return."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Teleport ack is opcode 0xc7, and 0x00602fb0 queues this event when the unit is not the active player."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00618750",
+      "size": 75,
+      "name": "Movement_C_FinishNearSpline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Finishes a monster-move that is already at the unit: 0x006185f0 drains events, 0x0061aa70 clears locomotion, 0x00619300 builds the spline, 0x007c6a20 stores the move dword at spline +0x28, 0x00616d30 sets spline flag 1, and 0x00619de0 emits the local spline-done; it returns nothing and has no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00618750", "detail": "Calls 0x006185f0, 0x0061aa70, 0x00619300, 0x007c6a20, 0x00616d30, and 0x00619de0 in that order with no test between them."},
+        {"kind": "wiki", "at": "movement.md", "detail": "CMSG_MOVE_SPLINE_DONE writes the dword at spline +0x28, and 0x006018f0 calls this when the monster-move point is already on the unit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00618840",
+      "size": 48,
+      "name": "Movement_C_SplineFinalPoint",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "ORs 0x10000 into the flags at the spline stored at movement +0xa4 and copies three floats to spline +8, +0xc, and +0x10 for the monster-move final point; it returns nothing, and a null spline is not tested so there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00618840", "detail": "ORs 0x10000 into the dword at (this+0xa4)+0x18 and stores the three argument floats at +8, +0xc, and +0x10."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "Monster-move facing group 0x10000 is the three-float final point, and 0x006018f0 calls this for type byte 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00618870",
+      "size": 39,
+      "name": "Movement_C_SplineFinalTarget",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "ORs 0x20000 into the flags at the spline stored at movement +0xa4 and copies the two guid dwords to spline +0 and +4 for the monster-move final target; it returns nothing, and a null spline is not tested so there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00618870", "detail": "ORs 0x20000 into the dword at (this+0xa4)+0x18 and stores the two argument dwords at spline +0 and +4."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "Monster-move facing group 0x20000 is the target guid, and 0x006018f0 calls this for type byte 3."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006188a0",
+      "size": 32,
+      "name": "Movement_C_SplineFinalAngle",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "ORs 0x40000 into the flags at the spline stored at movement +0xa4 and stores the angle at spline +0x14 for the monster-move final angle; it returns nothing, and a null spline is not tested so there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006188a0", "detail": "ORs 0x40000 into the dword at (this+0xa4)+0x18 and stores the argument at spline +0x14."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "Monster-move facing group 0x40000 is the final angle, and 0x006018f0 calls this for type byte 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00618eb0",
+      "size": 102,
+      "name": "Movement_C_MatchOrQueueVec",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when 0x00618c30 accepts the movement time, after 0x007c6310 clears the spline and 0x00618940 updates input; otherwise 0x006177a0 queues a four-float CPlayerMoveEvent and it returns 0, which is the deferred knockback path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00618eb0", "detail": "A nonzero 0x00618c30 return calls 0x007c6310 and 0x00618940 and returns 1; the other path calls 0x006177a0 and returns 0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "The flags dword at +0x40 is updated in 0x00618c30 from the record dword at +0x10 through mask 0x75a07dff or 0x75a01dff."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00618f20",
+      "size": 94,
+      "name": "Movement_C_MatchOrQueueMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when 0x00618c30 accepts the movement time, after 0x007c6310 clears the spline and 0x00618940 updates input; otherwise 0x006176a0 queues a CPlayerMoveEvent of the given type with the extra dword at +0x38 and it returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00618f20", "detail": "A nonzero 0x00618c30 return calls 0x007c6310 and 0x00618940 and returns 1; the other path calls 0x006176a0 with the type and the extra dword and returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619280",
+      "size": 114,
+      "name": "Movement_C_MatchOrQueueFacing10",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Matches or queues facing event type 0x10 for opcode 0xda: acceptance makes 0x00618c30 apply the block, 0x007c6310 clear the spline, and 0x00618940 run before returning 1; otherwise 0x006176a0 queues the facing from info +0x20 when the transport guid is set and from +0x30 when it is zero, and it returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619280", "detail": "On the queue path the stored scalar is info +0x20 when the guid at +8 is nonzero and info +0x30 otherwise, and the type passed to 0x006176a0 is 0x10."},
+        {"kind": "wiki", "at": "movement.md", "detail": "0x00601580 dispatches opcode 0xda through 0x00619910 into this function, and the selected slot is the facing float beside the position."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619500",
+      "size": 30,
+      "name": "Movement_C_OpcodeE2_RunSpeed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Queues move-event type 0x14 through 0x006176a0 with byte 1, the counter, and the run-speed float from opcode 0xe2, and returns nothing; the later ack is opcode 0xe3, and this direct queue has no match against 0x00618c30 and no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00619500", "detail": "The only call is 0x006176a0 with type 0x14, byte 1, the counter, the speed, and a null movement block."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Run-speed force is opcode 0xe2 and its ack is 0xe3; 0x00602780 reads the speed float and calls this function for 0xe2."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00617e80", "why": "thunk of unnamed 0x007c71c0"}
+  ]
+}

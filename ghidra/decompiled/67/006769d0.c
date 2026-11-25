@@ -1,0 +1,182 @@
+
+/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
+
+void __fastcall RainPatter_DrawQuads(int param_1)
+
+{
+  uint uVar1;
+  uint uVar2;
+  float10 fVar3;
+  undefined1 *puVar4;
+  undefined4 *puVar5;
+  float *pfVar6;
+  float fVar7;
+  undefined1 local_fc [64];
+  undefined4 local_bc;
+  undefined4 local_b8;
+  undefined4 local_b4;
+  undefined4 local_b0;
+  undefined4 local_ac;
+  undefined4 local_a8;
+  undefined4 local_a4;
+  undefined4 local_a0;
+  undefined4 local_9c;
+  undefined4 local_98;
+  undefined4 local_94;
+  undefined4 local_90;
+  undefined4 local_8c;
+  undefined4 local_88;
+  undefined4 local_84;
+  undefined4 local_80;
+  undefined4 local_7c;
+  undefined4 local_78;
+  undefined4 local_74;
+  undefined4 local_70;
+  float local_6c;
+  float local_68;
+  float local_64;
+  float local_60;
+  float local_5c;
+  undefined4 local_58;
+  undefined4 local_54;
+  float local_50;
+  float local_4c;
+  undefined4 local_48;
+  undefined4 local_44;
+  float local_40;
+  float local_3c;
+  undefined4 local_38;
+  undefined4 local_34;
+  undefined4 local_30;
+  undefined4 local_2c;
+  undefined4 local_28;
+  undefined4 local_24;
+  float local_20;
+  float local_1c;
+  float local_18;
+  undefined4 local_14;
+  float local_10;
+  float local_c;
+  float local_8;
+  
+  if (((*(uint *)(param_1 + 0xac) & 1) == 0) && (*(uint *)(param_1 + 0xac) != 0)) {
+    thunk_DwordStack18_PushStored8();
+    EGxRenderState_RecordDwordSlot8OrErr57();
+    EGxRenderState_RecordDwordSlot8OrErr57();
+    EGxRenderState_RecordDwordSlot8OrErr57();
+    EGxRenderState_RecordDwordSlot8OrErr57();
+    EGxRenderState_RecordDwordSlot8OrErr57();
+    puVar5 = &local_7c;
+    local_7c = 0xbe4ccccd;
+    local_78 = 0x41700000;
+    local_74 = 0;
+    local_70 = 0;
+    FindLink_Match44_48_IfIdxLt41_OrError57(0);
+    GxTerrain_SetFlagIfDeviceAndLayer(puVar5);
+    EGxRenderState_RecordIntOrErr57(0x80808080);
+    Texture_WaitField140OrError57(0);
+    thunk_EGxRenderState_RecordPtrCallIfNeg();
+    thunk_EGxRenderState_RecordPtrCallIfNeg();
+    local_60 = 1.0;
+    local_5c = 0.0;
+    local_58 = 0;
+    local_54 = 0;
+    local_50 = 0.0;
+    local_4c = 1.0;
+    local_48 = 0;
+    local_44 = 0;
+    local_40 = 0.0;
+    local_3c = 0.0;
+    local_38 = 0x3f800000;
+    local_34 = 0;
+    local_30 = 0;
+    local_2c = 0;
+    local_28 = 0;
+    local_24 = 0x3f800000;
+    thunk_CGxDevice_CopyMatrixAtIndex1ac0();
+    local_bc = 0x3f800000;
+    local_b8 = 0;
+    local_b4 = 0;
+    local_b0 = 0;
+    local_ac = 0;
+    local_a8 = 0x3f800000;
+    local_a4 = 0;
+    local_a0 = 0;
+    local_9c = 0;
+    local_98 = 0;
+    local_94 = 0x3f800000;
+    local_90 = 0;
+    local_8c = 0;
+    local_88 = 0;
+    local_84 = 0;
+    local_80 = 0x3f800000;
+    thunk_GxMatrix_Copy16FromF90Scale20IfNoDword1fc();
+    TheProduct(&local_bc);
+    puVar4 = local_fc;
+    FindLink_Match44_48_IfIdxLt41_OrError57(0);
+    GuardBoth_Flag30_StoreMat44At54(puVar4);
+    puVar5 = &DAT_00c7cf20;
+    FindLink_Match44_48_IfIdxLt41_OrError57(0);
+    GuardBoth_Flag30_StoreDwords54_5c(puVar5);
+    pfVar6 = &local_10;
+    local_20 = local_60 * _DAT_0080e004;
+    local_1c = local_50 * _DAT_0080e004;
+    local_18 = local_40 * _DAT_0080e004;
+    local_6c = local_5c * _DAT_00803568;
+    local_68 = local_4c * _DAT_00803568;
+    local_64 = local_3c * _DAT_00803568;
+    local_10 = -local_20;
+    local_c = -local_1c;
+    local_8 = -local_18;
+    GxList_FindByNameAt44OrZero(pfVar6);
+    GuardBoth_Flag30_StoreDwords54_5c(pfVar6);
+    pfVar6 = &local_6c;
+    GxList_FindByNameAt44OrZero();
+    GuardBoth_Flag30_StoreDwords54_5c(pfVar6);
+    pfVar6 = &local_20;
+    GxList_FindByNameAt44OrZero();
+    GuardBoth_Flag30_StoreDwords54_5c(pfVar6);
+    pfVar6 = &local_c;
+    local_c = 0.0;
+    local_8 = 0.25;
+    GxList_FindByNameAt44OrZero();
+    GuardBoth_Flag30_StoreDwords54_58(pfVar6);
+    pfVar6 = &local_c;
+    local_c = 0.125;
+    local_8 = 0.04296875;
+    GxList_FindByNameAt44OrZero();
+    GuardBoth_Flag30_StoreDwords54_58(pfVar6);
+    pfVar6 = &local_c;
+    local_c = 0.25;
+    local_8 = 0.25;
+    GxList_FindByNameAt44OrZero();
+    GuardBoth_Flag30_StoreDwords54_58(pfVar6);
+    pfVar6 = &local_c;
+    local_c = 0.25;
+    local_8 = 0.25;
+    GxList_FindByNameAt44OrZero();
+    GuardBoth_Flag30_StoreDwords54_58(pfVar6);
+    uVar1 = DAT_00c62970;
+    uVar2 = *(uint *)(param_1 + 0xac);
+    if (((uVar2 & 1) != 0) || (uVar2 == 0)) {
+      uVar2 = 0;
+    }
+    for (; ((uVar2 & 1) == 0 && (uVar2 != 0)); uVar2 = *(uint *)(uVar2 + 4)) {
+      if (*(uint *)(uVar2 + 0x24010) <= uVar1) {
+        fVar3 = (float10)Weather_ScaleBitsToFloat();
+        fVar7 = (float)fVar3;
+        GxList_FindByNameAt44OrZero(fVar7);
+        GuardBoth_Flag30_StoreDword54(fVar7);
+        CGxDevice_LoadDeclRow10();
+        local_14 = 3;
+        local_10 = 0.0;
+        local_c = (float)(uint)(ushort)(*(short *)(uVar2 + 0x2400c) * 3);
+        local_8 = (float)((uint)local_8 & 0xffff0000);
+        thunk_CEffect_FillCch65_Forward3();
+      }
+    }
+    thunk_CGxDevice_PopStateIdStack18();
+  }
+  return;
+}
+

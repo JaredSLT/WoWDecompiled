@@ -1,0 +1,256 @@
+{
+  "batch": "str-082",
+  "functions": [
+    {
+      "addr": "0x00504cd0",
+      "size": 184,
+      "name": "DressUpModelFrame_RefreshUnit",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Checks the dress-up script type at DAT_00be0920 and on a bad this reports the non-table, non-framescript, or wrong-type string through FUN_006f4940, then still calls CharacterModelBase_SetUnit with the guid stored at this+0x3e0 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Wrong object type for member function", "detail": "Same type id DAT_00be0920 as DressUpModelFrame_TryOn; success and error paths both call CharacterModelBase_SetUnit with fields +0x3e0 and +0x3e4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00504d90",
+      "size": 164,
+      "name": "DressUpModelFrame_ScriptTryOn",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the dress-up script type at DAT_00be0920 and reports a bad this through FUN_006f4940, then still truncates the lua string with TheTruncateItCalls and passes it to DressUpModelFrame_TryOn, returning 0.",
+      "evidence": [{"kind": "string", "at": "Attempt to find 'this' in non-framescript object", "detail": "The error path does not return; both paths call DressUpModelFrame_TryOn with the truncated argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00505d70",
+      "size": 206,
+      "name": "PlayerModel_SetUnit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks the player-model script type at DAT_00be0a24, prints a this error through FUN_006f4940 when that fails, prints Usage: SetUnit(\"unit\") and returns 0 when FUN_006f3510 sees no argument, and otherwise resolves the token with ScriptEvents_ResolveUnitToken and calls CharacterModelBase_SetUnit only when this is valid, returning 0.",
+      "evidence": [{"kind": "string", "at": "Usage: SetUnit(\"unit\")", "detail": "Missing-argument path prints that usage; a valid this is passed to CharacterModelBase_SetUnit with the resolved unit token."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00505e40",
+      "size": 190,
+      "name": "PlayerModel_RefreshUnit",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Checks the player-model script type at DAT_00be0a24 and returns 0 after FUN_006f4940 on a non-table, missing framescript, or wrong type; on success it calls CharacterModelBase_SetUnit with the guid already stored at this+0x3e0 and returns 0.",
+      "evidence": [{"kind": "string", "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)", "detail": "Same type id DAT_00be0a24 as PlayerModel_SetUnit; the success path reloads the stored guid and returns 0 without reading a new argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005060b0",
+      "size": 375,
+      "name": "FrameScriptObject_Variable_ListFree",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, walks the FrameScriptObject_Variable explicit list and its hash chains, unlinks each node through FUN_004c3c80 and FUN_004c3c10, frees buckets with FUN_004c3750, frees the node block through FUN_00646430, and clears the list head.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UFrameScriptObject_Variable@@$0?CCCCCCCD@@@", "detail": "FUN_00646430 is called with that RTTI after the hash buckets are released and the intrusive links are cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005067f0",
+      "size": 25,
+      "name": "TAXIROUTELINE_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If DAT_00be0aa4 is nonzero, frees that allocation through FUN_00646430 tagged as TAXIROUTELINE and returns; a null pointer returns without the call.",
+      "evidence": [{"kind": "string", "at": ".?AUTAXIROUTELINE@@", "detail": "The only callee is FUN_00646430 on DAT_00be0aa4 with that RTTI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00508fb0",
+      "size": 47,
+      "name": "NTempest_CRect_FreePair",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks two consecutive pointers ending at DAT_00be0bb4 and, for each nonzero pointer, frees it through FUN_00646430 as NTempest::CRect, then returns.",
+      "evidence": [{"kind": "string", "at": ".?AVCRect@NTempest@@", "detail": "The loop count is 2 and each live pointer is passed to FUN_00646430 with that RTTI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00509b00",
+      "size": 230,
+      "name": "BFSNODE_AllocLinked",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reuses the live node at DAT_00be0c3c when that pointer is set, otherwise allocates 0x1c bytes as BFSNODE through FUN_006462e0, links the node into the list at DAT_00be0bf8, stores -1 at slot 6, and returns the node; a failed allocation still links a null payload.",
+      "evidence": [{"kind": "string", "at": ".?AUBFSNODE@@", "detail": "FUN_006462e0 allocates 0x1c bytes with that RTTI, and the node is inserted before the function returns it."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0050a160",
+      "size": 150,
+      "name": "NTempest_CRect_ResizeArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new count and grows the NTempest::CRect array through FUN_00646320; when that returns null it allocates with FUN_006462e0, copies the overlapping 0x10-byte rects, frees the old block with FUN_00646430, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AVCRect@NTempest@@", "detail": "Both the realloc and the allocate-copy-free paths pass that RTTI and a stride of 0x10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0050e530",
+      "size": 49,
+      "name": "NTempest_CFacet_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees DAT_00be0f6c through FUN_00646430 when it is nonzero, then frees DAT_00be0f5c as NTempest::CFacet when that pointer is nonzero, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AUCFacet@NTempest@@", "detail": "The second free passes DAT_00be0f5c to FUN_00646430 with that RTTI."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00515f50",
+      "size": 17,
+      "name": "Script_DenyAccess",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Passes Access Denied to FUN_006f4940 and returns 0, with no other callee or success path.",
+      "evidence": [{"kind": "string", "at": "Access Denied", "detail": "The function is only the FUN_006f4940 call and a return of 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00515f70",
+      "size": 17,
+      "name": "Script_DenyAccess_Second",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Passes Access Denied to FUN_006f4940 and returns 0, as a second entry with the same body and no other callee.",
+      "evidence": [{"kind": "string", "at": "Access Denied", "detail": "The function is only the FUN_006f4940 call and a return of 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00515f90",
+      "size": 17,
+      "name": "Script_DenyAccess_Third",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Passes Access Denied to FUN_006f4940 and returns 0, as a third entry with the same body and no other callee.",
+      "evidence": [{"kind": "string", "at": "Access Denied", "detail": "The function is only the FUN_006f4940 call and a return of 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00515fb0",
+      "size": 122,
+      "name": "ScriptEvents_Mask1b1_VirtOrGroup",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the unit token, looks it up with mask 0x1b1, and pushes 1.0 when that object's virtual +0x58 is nonzero or FUN_00491900 is nonzero; otherwise FUN_006f37f0 pushes nil, and the function returns 1.",
+      "evidence": [{"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\ScriptEvents.cpp", "detail": "ScriptEvents.cpp path; TheTypedLookup uses mask 0x1b1 and the true path is virtual +0x58 or FUN_00491900."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00516150",
+      "size": 111,
+      "name": "ScriptEvents_Mask1d4_OrPartyRaid",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the unit token and pushes 1.0 when TheTypedLookup with mask 0x1d4 hits or FUN_004918e0 reports a party or raid match; otherwise FUN_006f37f0 pushes nil, and the function returns 1.",
+      "evidence": [{"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\ScriptEvents.cpp", "detail": "The true path is a mask 0x1d4 lookup or FUN_004918e0, which the unit-friend check uses as the party or raid test."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005161c0",
+      "size": 79,
+      "name": "ScriptEvents_Mask1dd_PushPresent",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the unit token and pushes 1.0 when TheTypedLookup with mask 0x1dd returns an object; otherwise FUN_006f37f0 pushes nil, and the function returns 1.",
+      "evidence": [{"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\ScriptEvents.cpp", "detail": "The only object test is TheTypedLookup with mask 0x1dd before the 1.0 or nil push."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00516210",
+      "size": 123,
+      "name": "ScriptEvents_Mask1e6_OrSavedGuid",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the unit token and pushes nil through FUN_006f37f0 when the mask 0x1e6 lookup misses or the byte at the player field block +8 has bit 0 clear and the guid is not the pair at DAT_00bc75f8; otherwise it pushes 1.0 and returns 1.",
+      "evidence": [{"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\ScriptEvents.cpp", "detail": "TheTypedLookup uses mask 0x1e6, then the player block at +0xe68 byte +8 bit 0 or the saved guid selects 1.0 versus nil."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00518f80",
+      "size": 308,
+      "name": "UnitAttackPower",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If FUN_006f3510 sees no argument it prints Usage: UnitAttackPower(\"unit\") through FUN_006f4940 and returns 0; otherwise a unit lookup pushes the scaled UNIT_FIELD_ATTACK_POWER base and the two mods at view +0x27c through +0x284, or three zeros when the unit bit is clear, and returns 3.",
+      "evidence": [{"kind": "string", "at": "Usage: UnitAttackPower(\"unit\")", "detail": "The missing-argument path prints that usage; the three pushes read view +0x27c, +0x280, and +0x282 scaled by the float at +0x284."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005190c0",
+      "size": 308,
+      "name": "UnitRangedAttackPower",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If FUN_006f3510 sees no argument it prints Usage: UnitAttackPower(\"unit\") through FUN_006f4940 and returns 0; otherwise a unit lookup pushes the scaled ranged attack power at view +0x288 and the mods at +0x28c and +0x28e, or three zeros when the unit bit is clear, and returns 3.",
+      "evidence": [{"kind": "wiki", "at": "update-fields.md", "detail": "View +0x288 is UNIT_FIELD_RANGED_ATTACK_POWER, +0x28c the two-short mods, and +0x290 the multiplier, while the printed usage string is still UnitAttackPower."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051c430",
+      "size": 359,
+      "name": "UIADDON_ExplicitList_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the UIADDON list vtable, unlinks every addon node through FUN_005219d0 and FUN_00520a60, frees the hash buckets with FUN_00521190, frees the node block through FUN_00646430, and clears the list head.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UUIADDON@@$0?CCCCCCCD@@@", "detail": "FUN_00646430 receives that RTTI after the hash chains and the intrusive UIADDON links are cleared."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051c5e0",
+      "size": 25,
+      "name": "PBD_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If DAT_00be1b94 is nonzero, frees that allocation through FUN_00646430 with the .PBD tag and returns; a null pointer returns without the call.",
+      "evidence": [{"kind": "string", "at": ".PBD", "detail": "The only callee is FUN_00646430 on DAT_00be1b94 with the .PBD tag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051c760",
+      "size": 432,
+      "name": "AddOn_ScanAndLinkDependents",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Registers the toc walker FUN_0051c910 and FUN_0051d7b0, then for each loaded addon dependency hashes the name with FUN_0064b3f0, finds the matching addon, and appends this addon through FUN_005213c0, returning when the addon list ends.",
+      "evidence": [{"kind": "string", "at": "Interface\\AddOns\\", "detail": "The scan starts by registering FUN_0051c910, and each dependency slot is appended to the matched addon's pointer list."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051c910",
+      "size": 157,
+      "name": "AddOn_ParseTocInAddOns",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the directory name matches the .toc filter, builds the leaf path under Interface\\AddOns\\ and calls ParseAddOnToc, then returns 1; a failed match returns 1 without that call.",
+      "evidence": [{"kind": "string", "at": ".toc", "detail": "A matching directory is copied under Interface\\AddOns\\ and passed to ParseAddOnToc before the return of 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051d410",
+      "size": 71,
+      "name": "AddOn_LoadPubFile",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Formats Interface\\AddOns\\%s\\%s.pub from the addon name at +0x14 through FUN_0064a7f0 and passes the addon record at +0xc2 to FUN_0051d460, which reads that file into the record, then returns.",
+      "evidence": [{"kind": "string", "at": "Interface\\AddOns\\%s\\%s.pub", "detail": "FUN_0064a7f0 formats that path and FUN_0051d460 reads the file into the buffer at the addon plus 0xc2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051d4c0",
+      "size": 61,
+      "name": "AddOn_LoadUrlFile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats Interface\\AddOns\\%s\\%s.url from the addon name at +0x14 through FUN_0064a7f0 and calls AddOn_LoadUrlAfterEquals to read the text after the equals sign, then returns.",
+      "evidence": [{"kind": "string", "at": "Interface\\AddOns\\%s\\%s.url", "detail": "FUN_0064a7f0 formats that path and the only other callee is AddOn_LoadUrlAfterEquals."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

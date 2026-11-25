@@ -1,0 +1,258 @@
+{
+  "batch": "wave3-gxu",
+  "functions": [
+    {
+      "addr": "0x005c6f80",
+      "size": 32,
+      "name": "GxuFontUtil_Realloc",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Returns the block from 0x00646320, passing the first argument as the new byte count and the second as the old pointer with GxuFontUtil.cpp line 0x1f6 and flags 0; that callee frees the old block and returns 0 when the count is 0, and returns 0 when the replacement allocation fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\Gxu\\GxuFontUtil.cpp",
+          "detail": "The only call passes this path and line 0x1f6 to 0x00646320."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005c6f80",
+          "detail": "0x00646320 copies the old block to the new count, frees it when the count is 0, and returns 0 if no block is obtained."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c7f30",
+      "size": 32,
+      "name": "GxuFontMisc_FreeGlyphBitmap",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Frees the glyph-bitmap pointer at this through 0x00646430 with GxuFontMiscClasses.cpp line 0x1a when it is nonzero, stores 0 there, and returns nothing; a null pointer skips the free and there is no other error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\Gxu\\GxuFontMiscClasses.cpp",
+          "detail": "0x00646430 is called with this path and line 0x1a."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005c7f30",
+          "detail": "0x005c7f50 calls this on the destination before copying the 0x38-byte descriptor whose first dword is the bitmap from 0x005d1120."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c7f50",
+      "size": 42,
+      "name": "FontGlyphDesc_Move",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Moves the 0x38-byte glyph descriptor onto this by freeing its bitmap through 0x005c7f30, copying fourteen dwords, and clearing the source pointer, and returns nothing; equal pointers skip the move and there is no other error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005c7f50",
+          "detail": "The only callee is 0x005c7f30, invoked on the destination before the fourteen-dword copy."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005c7f50",
+          "detail": "0x005c81b0 calls this with ecx at the new cell plus 0x38 and the glyph descriptor as the source."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c7f80",
+      "size": 134,
+      "name": "FontCell_WriteUv",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "certain",
+      "summary": "Writes the atlas UV rectangle at this plus 0x60 as row times cell size, the x start at plus 0x30, that product plus the cell size, and the x start plus the width at plus 0x48, each multiplied by 1/256, and returns nothing; it calls no callee and has no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005c7f80",
+          "detail": "The four floats at plus 0x60, plus 0x64, plus 0x68, and plus 0x6c are those products times the 1/256 scale."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005c7f80",
+          "detail": "0x005c81b0 passes the row index and the cell size after storing the x start at plus 0x30 and moving the descriptor that holds the width at plus 0x48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c81b0",
+      "size": 802,
+      "name": "FontAtlasRow_InsertCell",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the row free width is below the dword at the glyph descriptor plus 0x10; otherwise allocates a 0x70-byte cell through 0x006462e0, links it, sets the x span, moves the descriptor through 0x005c7f50, writes UVs through 0x005c7f80, and returns the cell, and a null allocation is still stored at plus 0x34.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\Gxu\\GxuFontMiscClasses.cpp",
+          "detail": "0x006462e0 allocates 0x70 bytes with this path at lines 0xb3, 0xc5, and 0xe8."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005c81b0",
+          "detail": "0x005c7f50 moves the descriptor to the cell plus 0x38 and 0x005c7f80 writes the UV rectangle."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005c8630",
+      "size": 152,
+      "name": "FontPageNode_Acquire",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Returns the live node at 0x00c2b9bc after unlinking it and subtracting the size from 0x005c8560 from 0x00c2b9c8, or a zeroed 0x28-byte node from 0x006462e0 with plus 0x14 and plus 0x24 set to 0x80; a failed allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\Gxu\\GxuFontMiscClasses.cpp",
+          "detail": "0x006462e0 allocates 0x28 bytes with this path at line 0x121."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005c8630",
+          "detail": "0x005ccbe0 stores the result at the string plus 0xa0 plus the atlas page index when that slot is empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005cd6d0",
+      "size": 344,
+      "name": "CGxString_Setup",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Copies the text into this plus 0x48, growing it through 0x00646430 and 0x006462e0 when 0x0064a6f0's length plus one exceeds the capacity, stores position, color, flags, and font, relinks the string, sets the size from the argument or from 0x005c2540, clamps it to at least 2.0 over the global at 0x00c2b9a0, and returns 1; a null allocation is still passed to 0x0064a5a0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\Gxu\\GxuFontString.cpp",
+          "detail": "The old text is freed at line 0x1bd and the new buffer is allocated at line 0x1bf."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005cd6d0",
+          "detail": "0x0064a6f0 measures the text, 0x0064a5a0 copies it, and 0x005c2540 supplies the size when flag bit 2 is set and the flag byte is non-negative."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005cdae0",
+      "size": 274,
+      "name": "CGxString_destroy",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Releases each nonzero page at plus 0xa0 through 0x005c84e0, frees the text at plus 0x48 and the GRADIENTINFO buffer at plus 0x94 through 0x00646430, frees the hyperlink buffer through 0x005ce150, and unlinks the lists at plus 0, plus 8, and plus 0x10, returning nothing; null text and gradient pointers skip those frees.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUGRADIENTINFO@@",
+          "detail": "The pointer at plus 0x94 is passed to 0x00646430 with this type tag and line 0xfffffffe."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005cdae0",
+          "detail": "0x005c19e0 and 0x005c1a0e call this and then free the same node with the CGxString type tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ce150",
+      "size": 23,
+      "name": "GXUFONTHYPERLINKINFO::FreeBuffer",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "certain",
+      "summary": "Frees the buffer at this plus 8 through 0x00646430 with the GXUFONTHYPERLINKINFO tag and line 0xfffffffe when that pointer is nonzero, and returns without clearing it; a null pointer skips the free and there is no other error path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUGXUFONTHYPERLINKINFO@@",
+          "detail": "0x00646430 receives this type tag, the pointer at plus 8, and line 0xfffffffe."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005ce150",
+          "detail": "0x005cdae0 calls this on the hyperlink array at the string plus 0x7c before clearing that array."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1120",
+      "size": 475,
+      "name": "IGxuFontGlyph_Rasterize",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x0064e850 records 0x57 when the face, height, or output is 0, and returns 0 when 0x007ce960 or 0x005d1300 fails; otherwise it allocates the glyph bitmap through 0x006462e0, copies it, stores width, rows, pitch, advance plus 1, and bearing over 64, fills vertical placement through 0x005d1360, and returns 1, still copying when a null allocation has a source bitmap.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\engine\\Source\\Gxu\\IGxuFontGlyph.cpp",
+          "detail": "0x006462e0 allocates the bitmap with this path at line 0x93."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005d1120",
+          "detail": "0x007ce960 resolves the character, 0x005d1300 loads and renders it, and 0x005d1360 writes the vertical offsets for a real bitmap."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1300",
+      "size": 88,
+      "name": "FontGlyph_LoadRender",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Returns false when 0x007ce960 returns 0, loads the glyph through 0x007cdb40 with flags 0x208a or 0x20c2 when the argument is nonzero and returns false if that load is nonzero, then returns true only when 0x007cec20 renders the slot at the face plus 0x54 as 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005d1300",
+          "detail": "0x007ce960 supplies the glyph index, 0x007cdb40 loads it, and 0x007cec20 renders the slot at plus 0x54."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005d1300",
+          "detail": "0x005d1120 passes a nonzero argument when the font flag bit 1 is set and treats a zero return as failure."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1360",
+      "size": 111,
+      "name": "FontGlyph_PlaceVertical",
+      "module": "engine\\Source\\Gxu",
+      "confidence": "evidenced",
+      "summary": "Writes the two vertical glyph offsets from the dword at the slot plus 0x68 compared with the supplied span and the leftover row count, and returns nothing; it calls no callee and has no error path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005d1360",
+          "detail": "The compared height is the dword at the face slot plus 0x54, plus 0x68, and the two results are stored through the two output pointers."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005d1360",
+          "detail": "0x005d1120 calls this only for a real bitmap and passes the outputs at the descriptor plus 0x20 and plus 0x24."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

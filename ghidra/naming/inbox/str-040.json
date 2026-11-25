@@ -1,0 +1,406 @@
+{
+  "batch": "str-040",
+  "functions": [
+    {
+      "addr": "0x00648a60",
+      "size": 359,
+      "name": "SFile2_SetFilePointer",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Seeks an SFile2 object by its kind dword and returns the position or count from the matching callee; kind 0 calls 0x00740dae then 0x00740e67, kind 1 returns the memory cursor after 0x006476e0 or 0 when that read fails, kinds 2 and 3 return 0x006572d0, and kind 4 returns 0x00668650, with 0x006579c0 on every path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/ENGINE_Source_Images.md",
+          "detail": "Tga_ReadRle seeks with 0x00648a60 before reading, and the body switches on the SFile2 kind, using origins 0, 1, and 2 for kind 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648c70",
+      "size": 50,
+      "name": "SFile2_CloseEvent",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Closes the handle stored at plus 4 through 0x006599a0 and frees that pointer with the delete tag, then stores 0 and returns nothing; a null pointer returns without either call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The pointer at plus 4 is passed to 0x00646430 with the delete tag and line 0xffffffff after 0x006599a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648d10",
+      "size": 187,
+      "name": "SFile2_StopReadThread",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the stop flag, signals 0x00659aa0, and if 0x006599c0 is still nonzero after 5000 ms calls 0x00667440 with the SFile read-thread message, then drains the global FILEMAP links through 0x00649380 and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "SFile read thread did not exit",
+          "detail": "That string is passed to 0x00667440 only when the wait at 0x006599c0 returns nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648ef0",
+      "size": 57,
+      "name": "SFile2_CloseOpened",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Closes an SFile2 handle by calling 0x00668440 when the type dword is 1 and 0x00653780 otherwise, frees the handle with the delete tag, and returns the callee result.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "After the type-1 branch to 0x00668440 or the other branch to 0x00653780, the handle is freed with the delete tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00649140",
+      "size": 185,
+      "name": "FILEMAP_AllocLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a FILEMAP of the requested size plus 0x20 through 0x006462e0, zeroes six dwords, splices it into the intrusive list, and returns nothing; a null allocation still unlinks the previous node and stores 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUFILEMAP@@",
+          "detail": "0x006462e0 is called with the FILEMAP tag, line 0xfffffffe, and the caller flags or 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00649200",
+      "size": 189,
+      "name": "TSExplicitList_FILEMAP_Reset",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees live FILEMAP links through 0x00649380, unlinks each bucket through 0x00649510, frees the bucket array with the TSExplicitList FILEMAP tag, zeroes the counts, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFILEMAP@@$0?CCCCCCCD@@@",
+          "detail": "The bucket array at plus 0x1c is freed through 0x00646430 with that tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006492c0",
+      "size": 190,
+      "name": "TSExplicitList_FILEMAP_Dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs PTR_FUN_0080e4c8, frees live FILEMAP links through 0x00649380, calls 0x006495a0, and returns this; when the flag low bit is set, 0x00646430 frees this with the delete tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit of the flag frees this through 0x00646430 with the delete tag and line 0xffffffff after 0x006495a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006495a0",
+      "size": 135,
+      "name": "TSExplicitList_FILEMAP_FreeNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees every live link in each FILEMAP bucket through 0x00649380 and frees the bucket array with the TSExplicitList FILEMAP tag, returning nothing; a null array skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFILEMAP@@$0?CCCCCCCD@@@",
+          "detail": "The array at plus 8 is passed to 0x00646430 with that tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00649ae0",
+      "size": 176,
+      "name": "TSExplicitList_FILEMAP_UnlinkBucket",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every live node on this FILEMAP bucket and returns this; when the flag low bit is set and this is non-null, 0x00646430 frees this with the delete tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The optional free uses the delete tag and line 0xffffffff after both intrusive links are cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a110",
+      "size": 319,
+      "name": "TSExplicitList_FILEMAP_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the FILEMAP explicit-list capacity by the added count, rounding up when requested, and returns nothing; 0x00646320 reallocates count times 0xc, and a zero result uses 0x006462e0, copies rows, and frees the old array with the TSExplicitList FILEMAP tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFILEMAP@@$0?CCCCCCCD@@@",
+          "detail": "Both the realloc and the fallback allocation pass that tag with line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064a2b0",
+      "size": 264,
+      "name": "TSExplicitList_FILEMAP_SetCount",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the FILEMAP list capacity to the argument, destroying extra buckets through 0x00649900, and returns nothing; 0x00646320 reallocates and a zero result allocates with 0x006462e0, moves the kept rows, and frees the old block with the TSExplicitList FILEMAP tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFILEMAP@@$0?CCCCCCCD@@@",
+          "detail": "The new 0xc-byte rows and the freed old block both use that tag and line 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064c300",
+      "size": 77,
+      "name": "SReg_AppendCompanyPath",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Appends Software\\Battle.net\\ when flag bit 1 is set, otherwise Software\\Blizzard Entertainment\\, through 0x0064a5a0 and returns 1; a null buffer or suffix calls 0x0064e850 with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Software\\Blizzard Entertainment\\",
+          "detail": "Bit 1 of the flag selects Software\\Battle.net\\ and the clear bit selects Software\\Blizzard Entertainment\\."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064cda0",
+      "size": 33,
+      "name": "SErr_SetNoMinidumps",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets DAT_00c53ef8 to 1, registers the No Minidumps option under Internal through 0x0064c650, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "No Minidumps",
+          "detail": "0x0064c650 is called with Internal, No Minidumps, and the option slot DAT_00c53ed4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064d960",
+      "size": 234,
+      "name": "SErr_CreateDatedLog",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds an Errors\\ path and a dated file name with the format string, then calls CreateFileA and returns nothing; a null module name uses the default string, and a zero result from 0x0064da50 truncates the directory prefix.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Errors\\",
+          "detail": "The path is appended with Errors\\ and formatted as %04d-%02d-%02d %02d.%02d.%02d %s.%s before CreateFileA."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064dcd0",
+      "size": 105,
+      "name": "SErr_CodeString",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the fixed string for a 0x851000xx code, including Assertion Failure, Not Archive, Version Mismatch, and Fatal Condition, and returns the default string at DAT_00882748 for any other code, with no callee.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Assertion Failure",
+          "detail": "The switch maps 0x85100000 to Assertion Failure, 0x8510006c to Not Archive, and 0x85100086 to Fatal Condition."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064e760",
+      "size": 227,
+      "name": "SErr_DebugUnreleasedHandle",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call registers Debug Memory under Internal through 0x0064c650; when that option is set, formats %s (%s) and either calls 0x0064d100 with 0x8510007f or OutputDebugStringA, and returns nothing when the option is clear.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Debug Memory",
+          "detail": "0x0064c650 registers Internal and Debug Memory into DAT_00c53ee4, and a set option reports code 0x8510007f."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f4b0",
+      "size": 284,
+      "name": "SCmd_ReportSyntaxError",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads a command-error string for 0x6e, 0x85100065, or 0x8510006d, using The syntax of the command is incorrect. when LoadStringA is empty, formats it, calls 0x0064e850 with the code, and invokes the callback; any other code returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "The syntax of the command is incorrect.",
+          "detail": "An empty LoadStringA result copies the fallback for resource 0x5201, 0x5202, or 0x5203 before the callback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006507e0",
+      "size": 67,
+      "name": "SFile_DecArchiveRef",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the archive critical section, decrements the count at plus 0x38 and, when it reaches 0, calls SFile_ReleaseArchive and frees the record with the delete tag, then returns 1; a null pointer returns 0 without the lock.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A zero count at plus 0x38 calls SFile_ReleaseArchive and then 0x00646430 with the delete tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00650b60",
+      "size": 124,
+      "name": "SFile_DecFileRef",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Under the file critical section, decrements the count at plus 0x20 and, when it reaches 0, unlinks the record, calls SFile_ReleaseFileRec, and frees it with the delete tag, then returns 1; a null pointer returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A zero count at plus 0x20 calls SFile_ReleaseFileRec and 0x00646430 with the delete tag before leaving the section."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00651e90",
+      "size": 43,
+      "name": "SFile_FileRecDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls SFile_ReleaseFileRec and returns this; when the flag low bit is set and this is non-null, 0x00646430 frees this with the delete tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit frees this through 0x00646430 with the delete tag and line 0xffffffff after SFile_ReleaseFileRec."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00652620",
+      "size": 340,
+      "name": "REQUEST_Alloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a 0x44-byte REQUEST through 0x006462e0, fills the argument fields, links it on the global list, signals the event when asked, and returns the pointer; both source pointers null calls 0x0064e850 with 0x57 and returns 0, and a null allocation skips 0x006575c0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREQUEST@@",
+          "detail": "0x006462e0 allocates 0x44 bytes with the REQUEST tag, line 0xfffffffe, and flags 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00653660",
+      "size": 230,
+      "name": "REQUEST_ReleaseHeld",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the file at plus 0xc and the object at plus 0x30, calling SFile_ReleaseFileRec or 0x00651e90 when a count hits 0 and freeing those blocks with the delete tag, then unlinks this and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Both the file at plus 0xc and the object at plus 0x30 are freed with the delete tag when their counts reach 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00653780",
+      "size": 276,
+      "name": "SFile_CloseArchive",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Closes an archive from 0x00650780, closing the file at plus 0x16c through 0x00653900 or releasing a paired archive through SFile_ReleaseArchive, then unlinks this record, decrements its count, and returns 1; a failed lookup returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A zero count at plus 0x38 calls SFile_ReleaseArchive and 0x00646430 with the delete tag before the final 0x006507e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00653900",
+      "size": 134,
+      "name": "SFile_CloseFile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up a file through 0x00650b00, decrements the count at plus 0x20, and when it hits 0 unlinks the record, calls SFile_ReleaseFileRec, and frees it with the delete tag, then calls 0x00650b60 and returns 1; a failed lookup still calls 0x00650b60 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A zero count calls SFile_ReleaseFileRec and 0x00646430 with the delete tag inside the file critical section."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00653ec0",
+      "size": 269,
+      "name": "SFile_DrainRequests",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Waits on the worker event, then under the lock deletes each live request through 0x00646430 after 0x00653fd0 and 0x00657510 when its count hits 0, clears DAT_00c53f48, and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Each request whose count at plus 0x4c reaches 0 is freed with the delete tag after 0x00657510."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

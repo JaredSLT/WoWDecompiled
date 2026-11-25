@@ -1,0 +1,302 @@
+{
+  "batch": "wave11-06",
+  "functions": [
+    {
+      "addr": "0x004e3170",
+      "size": 118,
+      "name": "ItemText_InitPageSlots",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Clears the readable guid, the item-text record pointer, and the page index, grows the page-id array through 0x00471f00 and 0x004368c0 when both counts are below 2, then sets the count to 2, zeroes the first two page ids, and zeroes the first dword of the 8000-byte text buffer; those stores run even if the resize returns null.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e3170", "detail": "The grow runs only while both counts are below 2, then the count is forced to 2 and the first two ids plus the text dword are cleared."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "The page-text record ends in a next-id after the text, and the item-text body is the 8000-byte buffer this session clears."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e40c0",
+      "size": 48,
+      "name": "PlayerBuff_ClearTimes",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the 48 buff-time dwords at 0x00bc5f68 and calls 0x004e44b0 forty-eight times with spell id 0xffffffff and a null unit, which stores that id and clears the next field of the slot; there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e40c0", "detail": "The loop count is 0x30, each pass calls 0x004e44b0 with 0xffffffff and 0, then stores 0 into the next dword at 0x00bc5f68."},
+        {"kind": "wiki", "at": "appendix-script-api.md", "detail": "GetPlayerBuffTimeLeft reads the remaining time from this same 48-slot table."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4f50",
+      "size": 58,
+      "name": "ActionBarFrame_ClearAllSlots",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Zeroes all 120 entries of the action-id table at 0x00bc6980 and the paired tables at 0x00bc6390, 0x00bc6b60, and 0x00bc67a0, then clears the attack-icon dword at 0x00bc6e88; it has no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e4f50", "detail": "Four loops each store 0 into 0x78 dwords, and the last store clears 0x00bc6e88."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "An action index at or above 0x78, or a zero dword at 0x00bc6980 plus the index times 4, is an empty action slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ed810",
+      "size": 434,
+      "name": "Minimap_InitMaskAndIcons",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Initializes a temporary list, loads Textures\\MinimapMask, Interface\\Minimap\\POIIcons, and Interface\\Minimap\\ObjectIcons through 0x0058a980 and 0x00449d90, writes 64 grid UVs divided by the value at 0x00bc7644 and a second UV run scaled by the float at 0x008029b0, then 0x00419e30 frees the list; an empty path makes 0x00449d90 return 0.",
+      "evidence": [
+        {"kind": "string", "at": "Textures\\MinimapMask", "detail": "The first 0x00449d90 result is stored at 0x00bc7968, the handle the minimap render tests."},
+        {"kind": "string", "at": "Interface\\Minimap\\POIIcons", "detail": "The second load is stored at 0x00bc827c after the same 0x0058a980 and 0x00449d90 pair."},
+        {"kind": "string", "at": "Interface\\Minimap\\ObjectIcons", "detail": "The third load is stored at 0x00bc822c, and the UV loops then fill 64 cells and the 4-column run."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005094e0",
+      "size": 29,
+      "name": "ScreenRect_ClearTwoCounts",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the count field of the first two 16-byte screen-rect records at 0x00be0b90 and returns; it does not free the stored rectangles and has no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005094e0", "detail": "The loop runs twice, storing 0 and advancing 4 dwords, so only the two counts are cleared."},
+        {"kind": "wiki", "at": "re4-plate.md", "detail": "0x006c7cc0 passes four corner floats to 0x00509520, which appends a rectangle onto these lists."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00555740",
+      "size": 248,
+      "name": "DBCache_ClearIfFlag0",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Calls each cache record clear only when that object's byte at +0x39 is 0, in order creature, game object, item, item name, NPC, name, guild, quest, page text, pet name, petition, item text, and wowcache; a nonzero byte skips that cache and there is no other result.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00555740", "detail": "Thirteen compares test the +0x39 byte of the 0x3c cache objects from 0x00c0e354 down to 0x00c0e084 and call that object's clear only when the byte is 0."},
+        {"kind": "wiki", "at": "databases.md", "detail": "Each cache object is 0x3c bytes and the enable byte sits at +0x39."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00557b70",
+      "size": 93,
+      "name": "CreatureCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the creaturecache load count at +0x10, unlinks every real LRU node through 0x00555d20 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00557b70", "detail": "The caller invokes this when the byte at 0x00c0e38d is 0, which is creature cache 0x00c0e354 plus 0x39."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Object 0x00c0e354 is creaturecache.wdb, and its load count, LRU head, and hash buckets are the fields this clears."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00559660",
+      "size": 93,
+      "name": "GameObjectCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the gameobjectcache load count at +0x10, unlinks every real LRU node through 0x00555d60 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00559660", "detail": "The caller invokes this when the byte at 0x00c0e351 is 0, which is game-object cache 0x00c0e318 plus 0x39."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Object 0x00c0e318 is gameobjectcache.wdb."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055b040",
+      "size": 93,
+      "name": "ItemNameCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the itemnamecache load count at +0x10, unlinks every real LRU node through 0x00555da0 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0055b040", "detail": "The caller invokes this when the byte at 0x00c0e315 is 0, which is object 0x00c0e2dc plus 0x39."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Object 0x00c0e2dc receives opcode 0x2c5 and its decoder stores one item-name string."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055cb40",
+      "size": 93,
+      "name": "ItemCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the itemcache load count at +0x10, unlinks every real LRU node through 0x00555de0 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0055cb40", "detail": "The caller invokes this when the byte at 0x00c0e2d9 is 0, which is item cache 0x00c0e2a0 plus 0x39."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Object 0x00c0e2a0 is itemcache.wdb."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0055e640",
+      "size": 93,
+      "name": "NPCCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the npccache load count at +0x10, unlinks every real LRU node through 0x00555e20 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0055e640", "detail": "The caller invokes this when the byte at 0x00c0e29d is 0, which is NPC cache 0x00c0e264 plus 0x39."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Object 0x00c0e264 is npccache.wdb."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00560400",
+      "size": 93,
+      "name": "NameCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the namecache load count at +0x10, unlinks every real LRU node through 0x00555e60 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00560400", "detail": "The caller invokes this when the byte at 0x00c0e261 is 0, which is name cache 0x00c0e228 plus 0x39."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Object 0x00c0e228 is namecache.wdb."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00561f40",
+      "size": 93,
+      "name": "GuildCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the guildcache load count at +0x10, unlinks every real LRU node through 0x00555ea0 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00561f40", "detail": "The caller invokes this when the byte at 0x00c0e225 is 0, which is guild cache 0x00c0e1ec plus 0x39."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Object 0x00c0e1ec is guildcache.wdb."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00563d00",
+      "size": 93,
+      "name": "QuestCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the questcache load count at +0x10, unlinks every real LRU node through 0x00555ee0 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00563d00", "detail": "The caller invokes this when the byte at 0x00c0e1e9 is 0, which is object 0x00c0e1b0 plus 0x39."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Object 0x00c0e1b0 receives opcode 0x5d and calls the quest decoder 0x006dbf60."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00565840",
+      "size": 93,
+      "name": "PageTextCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the pagetextcache load count at +0x10, unlinks every real LRU node through 0x00555f20 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00565840", "detail": "The caller invokes this when the byte at 0x00c0e1ad is 0, which is object 0x00c0e174 plus 0x39."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Object 0x00c0e174 receives opcode 0x5b and its record is the page-text body plus the next page id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005672f0",
+      "size": 93,
+      "name": "PetNameCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the petnamecache load count at +0x10, unlinks every real LRU node through 0x00555f60 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005672f0", "detail": "The caller invokes this when the byte at 0x00c0e171 is 0, which is object 0x00c0e138 plus 0x39."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Object 0x00c0e138 receives opcode 0x53 and the pet-name decoder stores the inline name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00568f50",
+      "size": 93,
+      "name": "PetitionCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the petitioncache load count at +0x10, unlinks every real LRU node through 0x00555fa0 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00568f50", "detail": "The caller invokes this when the byte at 0x00c0e135 is 0, which is petition cache 0x00c0e0fc plus 0x39."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Object 0x00c0e0fc is petitioncache.wdb."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056aa90",
+      "size": 93,
+      "name": "ItemTextCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the itemtextcache load count at +0x10, unlinks every real LRU node through 0x00555fe0 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0056aa90", "detail": "The caller invokes this when the byte at 0x00c0e0f9 is 0, which is object 0x00c0e0c0 plus 0x39."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Object 0x00c0e0c0 receives opcode 0x244, the item-text response, and its body is the 8000-byte text."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0056c890",
+      "size": 93,
+      "name": "WowCache_ClearRecords",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the wowcache load count at +0x10, unlinks every real LRU node through 0x00556020 while +0xc is an even nonzero pointer, and calls the first virtual on each live 12-byte hash-bucket head until the head is empty; an empty or sentinel list skips that loop and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0056c890", "detail": "The caller invokes this when the byte at 0x00c0e0bd is 0, which is object 0x00c0e084 plus 0x39."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "0x00554f00 constructs the cache at 0x00c0e084 and stores the name wowcache.wdb; this clear only drops that cache's nodes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005a4b80",
+      "size": 46,
+      "name": "MipChain_BlockSize",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Returns the mip-chain allocation size, the sum of per-level sizes from 0x005a4a80 plus four times the level count from 0x005a4ac0; there is no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005a4b80", "detail": "The return is the 0x005a4a80 sum plus the 0x005a4ac0 count multiplied by 4."},
+        {"kind": "wiki", "at": "graphics.md", "detail": "Texture.cpp allocates this many bytes for the mip pointer table followed by the level pixels."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005af840",
+      "size": 58,
+      "name": "CacheMd5_InitSlots",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Sets byte 1 at stride 0x2c across the eight account-cache rows, reads their digests through 0x005af880, and registers handler 0x005af8e0 for opcode 0x209 and handler 0x005afc60 for opcode 0x20c through 0x005ab650; a failed digest open leaves those 16-byte slots unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005af840", "detail": "The byte loop starts at 0x0085dcfc and stops before 0x0085de5c, then 0x005af880 runs and 0x005ab650 is called twice."},
+        {"kind": "wiki", "at": "re7-saved.md", "detail": "The two registrations are opcode 0x209 with handler 0x005af8e0 and opcode 0x20c with handler 0x005afc60."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005af880",
+      "size": 86,
+      "name": "CacheMd5_ReadDigests",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Opens cache.md5 through 0x005af6b0 and, when that open is not -1, zeroes four dwords and reads 16 bytes with 0x0042a520 for each of eight stride-0x2c rows, then closes the file with 0x005af830; an open of -1 returns without writing digests.",
+      "evidence": [
+        {"kind": "string", "at": "cache.md5", "detail": "The open is 0x005af6b0, and a result other than -1 is required before the eight 16-byte reads."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "cache.md5 is 128 bytes, eight raw 16-byte digests and no header, and this function reads those eight digests."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004e1ef0",
+      "why": "The listing only calls the opcode registrar 0x005ab650 three times with a zero stack argument, and the opcode and handler are not shown, so the three registrations cannot be named."
+    },
+    {
+      "addr": "0x00524b60",
+      "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."
+    }
+  ]
+}

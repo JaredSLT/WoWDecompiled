@@ -1,0 +1,363 @@
+{
+  "batch": "str-009",
+  "functions": [
+    {
+      "addr": "0x0043d180",
+      "size": 217,
+      "name": "OsNet::LOOPCONN::FreeInputNodes",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the peer at +0x68 exists, clears both ends' peer slots, frees every OsNet::LOOPCONN::INPUT node through 0x00646430 after 0x0043d260, and calls 0x004400e0 when the byte at +0x10 is clear; then leaves the critical section at the owner +0x20, signals the event at owner +0x544, and calls 0x0043cb40 twice, or only leaves the section when the peer is null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUINPUT@LOOPCONN@OsNet@@",
+          "detail": "Each unlinked node is freed through 0x00646430 with the OsNet::LOOPCONN::INPUT type tag."
+        },
+        {
+          "kind": "import",
+          "at": ".?AUINPUT@LOOPCONN@OsNet@@",
+          "detail": "LeaveCriticalSection and SetEvent run on the owner stored at this+0x60."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043d4f0",
+      "size": 141,
+      "name": "OsNet::UdpRecvFromOrError10",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When param_3 is nonzero, logs Internal error through 0x00438eb0 with the '%s 10' format and returns; otherwise builds a 0x10-byte address, calls Ordinal_17 on the socket at this+4 into a 0x5b4 buffer, and on a positive length other than -1 passes the datagram and address to 0x0043ca60.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s 10",
+          "detail": "A nonzero third argument is reported with Internal error and this format, then the function returns."
+        },
+        {
+          "kind": "import",
+          "at": "Internal error",
+          "detail": "Ordinal_17 is called with the socket, a 0x5b4 buffer, and a sockaddr length of 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043da40",
+      "size": 216,
+      "name": "OsNet::TcpSendOrQueue",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under the critical section at this+0x44, returns immediately when the socket is -1; if no output node is queued, Ordinal_19 sends the buffer, a short or would-block result is queued through OsNet_AppendTcpOutput, and a new head calls virtual +0x3c without leaving the section; other errors except 0x2745 and 0x2746 log Send failed and call virtual +0x24.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Send failed",
+          "detail": "0x00438eb0 logs Send failed unless Ordinal_111 returns 0x2733, 0x2745, or 0x2746."
+        },
+        {
+          "kind": "import",
+          "at": "Send failed",
+          "detail": "Ordinal_19 sends on the socket at this+4 and Ordinal_111 classifies a -1 result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043db20",
+      "size": 578,
+      "name": "OsNet::TcpSendBlocking",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Writes zero to the byte-count out parameter and returns 1 when the socket is -1; waits out the output list through 0x006599c0 and returns 2 if that wait ends or the timeout expires, sends with Ordinal_19 and Ordinal_18 on error 0x2733 until the buffer is done and returns 0, and on any other error except 0x2745 and 0x2746 logs Send failed, calls virtual +0x24, and returns 3.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Send failed",
+          "detail": "The hard-error path logs Send failed unless Ordinal_111 returns 0x2745 or 0x2746, then returns 3."
+        },
+        {
+          "kind": "import",
+          "at": "Send failed",
+          "detail": "Ordinal_19 sends, Ordinal_18 waits on error 0x2733, and thunk___WSAFDIsSet tests the socket."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e110",
+      "size": 22,
+      "name": "OsNet::LogInternalError11",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00438eb0 with the '%s 11' format and the Internal error text, then returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s 11",
+          "detail": "The only call passes this format and Internal error to 0x00438eb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e130",
+      "size": 22,
+      "name": "OsNet::LogInternalError12",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00438eb0 with the '%s 12' format and the Internal error text, then returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s 12",
+          "detail": "The only call passes this format and Internal error to 0x00438eb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e210",
+      "size": 240,
+      "name": "OsNet::TcpFlushQueuedSend",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under the critical section at this+0x44, returns when the socket is -1 or the output node is missing; otherwise Ordinal_19 sends that node, a short send is shifted by 0x004100f0 and the section is left, a full send calls virtual +0x1c, error 0x2733 only leaves the section, and any other error except 0x2745 and 0x2746 logs Send failed before virtual +0x24.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s 2",
+          "detail": "Send failed is logged through 0x00438eb0 on this function's send-failed site."
+        },
+        {
+          "kind": "import",
+          "at": "Send failed",
+          "detail": "Ordinal_19 sends the queued node buffer and Ordinal_111 classifies a -1 result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e3a0",
+      "size": 56,
+      "name": "OsNet::TcpIoDispatchOrError13",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x0043e300 when the mode is 0 and 0x0043e210 when the mode is 1; any other mode is logged through 0x00438eb0 as Internal error with the '%s 13' format.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s 13",
+          "detail": "Modes other than 0 and 1 are reported with Internal error and this format."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e490",
+      "size": 319,
+      "name": "OsNet::DestroyOutputInputLists",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the output list at +0x78 through OsNet_OUTPUT_Clear and the input list at +0x84 through 0x0043f6e0, freeing nodes with the OsNet::OUTPUT and OsNet::INPUT type tags, calls 0x0043c490 with code 4, unlinks both list heads, switches to the base vtable, deletes the critical section at +0x44, and unlinks the node at +8.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUOUTPUT@OsNet@@",
+          "detail": "Output nodes are freed through 0x00646430 with the OsNet::OUTPUT type tag."
+        },
+        {
+          "kind": "string",
+          "at": ".?AUINPUT@OsNet@@",
+          "detail": "Input nodes are freed through 0x00646430 with the OsNet::INPUT type tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e640",
+      "size": 22,
+      "name": "OsNet::LogInternalError14",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00438eb0 with the '%s 14' format and the Internal error text, then returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s 14",
+          "detail": "The only call passes this format and Internal error to 0x00438eb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e660",
+      "size": 22,
+      "name": "OsNet::LogInternalError15",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls 0x00438eb0 with the '%s 15' format and the Internal error text, then returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s 15",
+          "detail": "The only call passes this format and Internal error to 0x00438eb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043e810",
+      "size": 221,
+      "name": "OsNet::UnlinkRepostDeleteNode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under the critical section at this+0x44 unlinks the node at param_2-8, calls 0x0043cab0 with that node's fields and literal 5, unlinks it again if it is still linked, frees it through 0x00646430 with the delete tag, and calls virtual +0x24 when 0x0043cab0 returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "After the repost call the node is passed to 0x00646430 with the delete tag."
+        },
+        {
+          "kind": "import",
+          "at": "delete",
+          "detail": "EnterCriticalSection and LeaveCriticalSection guard the unlink at this+0x44."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f4f0",
+      "size": 65,
+      "name": "OsNet::FormatSockAddr",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Passes the address at this+4 through Ordinal_11 and the port at this+2 through Ordinal_15 into 0x0064a7f0 with the '%s:%u' format, and returns the caller buffer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s:%u",
+          "detail": "0x0064a7f0 writes the address and port with this format into the caller buffer."
+        },
+        {
+          "kind": "import",
+          "at": "%s:%u",
+          "detail": "Ordinal_15 converts the 16-bit port and Ordinal_11 converts the 32-bit address."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f7f0",
+      "size": 263,
+      "name": "OsNet::NETSELSOCKPTR::TakeOrAlloc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When this+0x30 is not a live node, allocates 0x1c bytes through 0x006462e0 with the OsNet::NETSELSOCKPTR tag and zeroes its link fields; either that block or the existing node is spliced onto param_2's list through 0x00441740 and returned.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETSELSOCKPTR@OsNet@@",
+          "detail": "0x006462e0 allocates 0x1c bytes with the OsNet::NETSELSOCKPTR type tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043fb00",
+      "size": 181,
+      "name": "OsNet::NETSELSOCKPTR::ClearSelector",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeroes the count at +0x10, drains the list at +0xc through 0x004417b0 and 0x00441770, walks the bucket array calling the virtual destructor on each live node, then frees every OsNet::NETSELSOCKPTR still linked at +0x30 after 0x00441770 and 0x00441740.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETSELSOCKPTR@OsNet@@",
+          "detail": "Nodes removed from the list at +0x30 are freed through 0x00646430 with the OsNet::NETSELSOCKPTR type tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043fbc0",
+      "size": 117,
+      "name": "OsNet_NETSELSOCKPTR_FreeObject",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks the intrusive lists at +0xc and +4 through 0x00441740, then frees the object through 0x00646430 with the OsNet::NETSELSOCKPTR type tag.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETSELSOCKPTR@OsNet@@",
+          "detail": "The object is freed through 0x00646430 with the OsNet::NETSELSOCKPTR type tag after both lists are unlinked."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043fc40",
+      "size": 179,
+      "name": "OsNet::NETSELSOCKPTR::AllocLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates param_2 plus 0x1c bytes through 0x006462e0 with the OsNet::NETSELSOCKPTR tag, zeroes the new node's four link fields when allocation succeeds, unlinks the previous head, and stores the new node as the list link at the head.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETSELSOCKPTR@OsNet@@",
+          "detail": "0x006462e0 allocates the node with the OsNet::NETSELSOCKPTR type tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043fe50",
+      "size": 189,
+      "name": "OsNet::ClearNetSelSockExplicitList",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Zeroes the count at +0x10, drains the live list and every bucket through 0x00441770, sets +0x24 to -1, calls 0x00440d80 once per bucket, frees the bucket array through 0x00646430 with the TSExplicitList NETSELSOCKPTR type tag, and zeroes the array pointer and both counts.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UNETSELSOCKPTR@OsNet@@$0?CCCCCCCD@@@",
+          "detail": "The bucket array at +0x1c is freed through 0x00646430 with this type tag."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0043d390",
+      "why": "Scalar deleting destructor; the only string is delete and the real destructor 0x0043d3c0 has no class string."
+    },
+    {
+      "addr": "0x0043d600",
+      "why": "Scalar deleting destructor of an unnamed subclass; it only calls OsNet_NETCONN_DestroyTcp and the delete string is shared with 0x0043df10 and 0x0043e1c0."
+    },
+    {
+      "addr": "0x0043df10",
+      "why": "Scalar deleting destructor identical in shape to 0x0043d600 and 0x0043e1c0; the only string is delete."
+    },
+    {
+      "addr": "0x0043e1c0",
+      "why": "Scalar deleting destructor identical in shape to 0x0043d600 and 0x0043df10; the only string is delete."
+    },
+    {
+      "addr": "0x0043e460",
+      "why": "Scalar deleting destructor of 0x0043e490; the only string is delete and 0x0043ebe0 has the same body."
+    },
+    {
+      "addr": "0x0043ebe0",
+      "why": "Scalar deleting destructor of 0x0043e490; the only string is delete and 0x0043e460 has the same body."
+    },
+    {
+      "addr": "0x0043ef20",
+      "why": "Scalar deleting destructor whose real destructor 0x0043ef50 is unnamed; the only string is delete."
+    }
+  ]
+}

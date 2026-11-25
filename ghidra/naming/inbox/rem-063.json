@@ -1,0 +1,256 @@
+{
+  "batch": "rem-063",
+  "functions": [
+    {
+      "addr": "0x00745def",
+      "size": 223,
+      "name": "Crt_wcsicmp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two wide strings case-insensitively, folding A-Z inline when the locale flag is clear or else calling Crt_towlower under lock 0x13, and returns the unsigned difference of the first mismatched characters.",
+      "evidence": [{"kind": "store", "at": "0x00745def", "detail": "Walks both ushort pointers, calls Crt_towlower, returns (uint)uVar1-(uint)uVar2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745f0e",
+      "size": 173,
+      "name": "Crt_wfullpath",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a wide full path, calling FUN_00747c9e when the source is empty or else delayload_GetFullPathNameW into the caller buffer or a 0x208 _malloc block, and returns that pointer or NULL after errno 12 or 34 or FUN_00410473 of GetLastError.",
+      "evidence": [{"kind": "callee", "at": "0x00745f0e", "detail": "Empty source returns FUN_00747c9e; otherwise PTR_FUN_00882490 is GetFullPathNameW, malloc 0x208, errno 0xc or 0x22."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00745fbb",
+      "size": 122,
+      "name": "Crt_towlower_OrFFFF",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0xffff when the wide character is 0xffff; otherwise adds 0x20 for A-Z when the locale flag is clear, or returns Crt_towlower under lock 0x13 via FUN_0040be60 and Crt_SetLocale_LeaveLock.",
+      "evidence": [{"kind": "store", "at": "0x00745fbb", "detail": "WEOF stays 0xffff; ASCII A-Z plus 0x20; else Crt_towlower under DAT_00cf7290 and lock 0x13."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007460e8",
+      "size": 101,
+      "name": "Crt_read",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the fd is in range and the ioinfo flag byte has bit 0 set, locks with FUN_0074687b, returns FUN_0074614d, then CRT_unlock_fhandle; otherwise FUN_004104e6 stores 9, FUN_004104ef stores 0, and it returns -1.",
+      "evidence": [{"kind": "callee", "at": "0x007460e8", "detail": "Guards DAT_00cf7600 and ioinfo bit 0, calls FUN_0074614d between FUN_0074687b and CRT_unlock_fhandle, errno 9."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074614d",
+      "size": 473,
+      "name": "Crt_read_TextMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads an open CRT fd with ReadFile, prepends a pushed-back byte, translates CR/LF and Ctrl-Z when the text bit is set, seeks back one byte through FUN_0074638b on a dangling CR, and returns the count, 0 on error 0x6d, or -1 after errno 9 or FUN_00410473.",
+      "evidence": [{"kind": "import", "at": "0x0074614d", "detail": "ReadFile on the ioinfo HANDLE, CR/LF and 0x1a text translation, FUN_0074638b(fd,-1,1) to unread a non-LF byte."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746326",
+      "size": 101,
+      "name": "Crt_lseek",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the fd is open, locks with FUN_0074687b, returns FUN_0074638b, and CRT_unlock_fhandle; otherwise FUN_004104e6 stores 9, FUN_004104ef stores 0, and it returns -1.",
+      "evidence": [{"kind": "callee", "at": "0x00746326", "detail": "Same ioinfo bit-0 guard as Crt_read but the inner call is FUN_0074638b(fd, offset, origin)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074638b",
+      "size": 115,
+      "name": "Crt_lseek_SetFilePointer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves the fd with FUN_00746792, calls SetFilePointer, clears ioinfo flag bit 1 on success and returns the new offset, or returns -1 after errno 9 or FUN_00410473 of GetLastError.",
+      "evidence": [{"kind": "import", "at": "0x0074638b", "detail": "SetFilePointer(handle, offset, NULL, origin); success clears byte flag bit 1 and returns the pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007463fe",
+      "size": 374,
+      "name": "Crt_wopenfile",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a wide fopen mode (a/r/w plus + b c n t D R S T) into an oflag and stream flags, calls FUN_0074801d, and returns NULL when that fd is negative; otherwise fills the FILE fields and returns the stream.",
+      "evidence": [{"kind": "store", "at": "0x007463fe", "detail": "Mode 'a' stores oflag 0x109, 'r' stores read, 'w' stores 0x301, then FUN_0074801d; FILE slot 4 gets the fd."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746574",
+      "size": 291,
+      "name": "Crt_alloc_osfhnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under lock 0x12 scans the ioinfo tables for a free slot and initializes its critical section, or _mallocs a 0x480 block, marks handles -1, and calls FUN_0074687b on the new base, returning the fd index or -1.",
+      "evidence": [{"kind": "store", "at": "0x00746574", "detail": "Free slot stores handle 0xffffffff; new table is malloc(0x480), DAT_00cf7600 += 0x20, text byte 10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746697",
+      "size": 124,
+      "name": "Crt_set_osfhnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the ioinfo handle is -1, stores the new HANDLE and for fds 0-2 when the stdio flag is set calls SetStdHandle, returning 0; otherwise FUN_004104e6 stores 9, FUN_004104ef stores 0, and it returns -1.",
+      "evidence": [{"kind": "import", "at": "0x00746697", "detail": "SetStdHandle uses STD_INPUT/OUTPUT/ERROR for fd 0/1/2, then stores the HANDLE in the 0x24-byte slot."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746713",
+      "size": 127,
+      "name": "Crt_free_osfhnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the slot is open and its handle is not -1, stores -1 and for fds 0-2 calls SetStdHandle with a null handle, returning 0; otherwise stores errno 9 and doserrno 0 and returns -1.",
+      "evidence": [{"kind": "store", "at": "0x00746713", "detail": "SetStdHandle(nStdHandle, NULL) then the ioinfo HANDLE field is written 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00746792",
+      "size": 66,
+      "name": "Crt_get_osfhandle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the OS handle stored in the ioinfo slot when the fd is in range and flag bit 0 is set; otherwise FUN_004104e6 stores 9, FUN_004104ef stores 0, and it returns -1.",
+      "evidence": [{"kind": "store", "at": "0x00746792", "detail": "Returns the dword at ioinfo base for (fd&0x1f)*0x24, or errno 9 and 0xffffffff."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074687b",
+      "size": 95,
+      "name": "Crt_lock_fhandle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the ioinfo critical section is not yet created, takes lock 0x11 with FUN_0040be60, calls InitializeCriticalSection, and Crt_SetLocale_LeaveLock, then EnterCriticalSection and returns.",
+      "evidence": [{"kind": "import", "at": "0x0074687b", "detail": "InitializeCriticalSection at ioinfo+0xc when the init count at +8 is 0, then EnterCriticalSection."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007468fc",
+      "size": 39,
+      "name": "Crt_getcwd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 0xc with FUN_0040be60, returns FUN_0074694c with drive 0 and the caller buffer and length, then Crt_SetLocale_LeaveLock.",
+      "evidence": [{"kind": "callee", "at": "0x007468fc", "detail": "FUN_0040be60(0xc); result is FUN_0074694c(0, buf, len); FUN_0040bec1(0xc)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074694c",
+      "size": 213,
+      "name": "Crt_getdcwd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For drive 0 calls GetCurrentDirectoryA, otherwise CRT_validdrive and GetFullPathNameA of an X:. path, then Crt_strcpy into the buffer or a _malloc copy, returning that pointer or 0 after errno 13, 22, or 12.",
+      "evidence": [{"kind": "import", "at": "0x0074694c", "detail": "GetCurrentDirectoryA or GetFullPathNameA into a 260-byte buffer, then Crt_strcpy; invalid drive stores doserrno 15 and errno 13."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007476ee",
+      "size": 719,
+      "name": "Crt_sopen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates an fd with FUN_00746574, CreateFileA from the oflag, stores the handle with FUN_00746697, strips a trailing Ctrl-Z via FUN_0074614d and FUN_00748411, and returns the fd or -1 after errno 22 or 24 or FUN_00410473, then CRT_unlock_fhandle.",
+      "evidence": [{"kind": "import", "at": "0x007476ee", "detail": "CreateFileA plus GetFileType; bad oflag stores errno 0x16, no fd stores 0x18, text append checks byte 0x1a."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007479e6",
+      "size": 89,
+      "name": "Crt_wctomb_Lock13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the locale lock, returns FUN_00747a3f, taking FUN_0040be60(0x13) and Crt_SetLocale_LeaveLock when DAT_00cf728c is set and otherwise only adjusting DAT_00cf7290.",
+      "evidence": [{"kind": "callee", "at": "0x007479e6", "detail": "InterlockedIncrement DAT_00cf7290, lock 0x13, result is FUN_00747a3f."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747a3f",
+      "size": 105,
+      "name": "Crt_wctomb_WideChar",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts one wide character to multibyte bytes, storing the low byte when the locale is off or else calling delayload_WideCharToMultiByte, and returns the length, 0 if the destination is null, or -1 after errno 42.",
+      "evidence": [{"kind": "callee", "at": "0x00747a3f", "detail": "PTR_FUN_008824c0 is WideCharToMultiByte with code page DAT_00883b18; failure stores errno 0x2a."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747aa8",
+      "size": 208,
+      "name": "Crt_87except",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps an x87 exception kind to a status code, calls FUN_0040cc4b and on zero Crt_RaiseFloatException, then Crt_ReturnFpuControlWord, and either returns after Crt_ReturnZero_Alt or calls FUN_0040ceea.",
+      "evidence": [{"kind": "callee", "at": "0x00747aa8", "detail": "Kinds 1 and 5 store status 8, 2 stores 4, 3 stores 0x11, 4 stores 0x12, 8 stores 0x10, then Crt_RaiseFloatException."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747b78",
+      "size": 93,
+      "name": "Crt_mbtowc_Lock13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under the locale lock, returns FUN_00747bd5, taking FUN_0040be60(0x13) and Crt_SetLocale_LeaveLock when DAT_00cf728c is set and otherwise only adjusting DAT_00cf7290.",
+      "evidence": [{"kind": "callee", "at": "0x00747b78", "detail": "Same lock-13 wrapper as Crt_wctomb_Lock13 but the inner result is FUN_00747bd5."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747bd5",
+      "size": 201,
+      "name": "Crt_mbtowc_MultiByte",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts a multibyte character to one wide character via kernel32_MultiByteToWideChar when the lead-byte class bit is set, otherwise stores the single byte, and returns the consumed length, 0 for a null, or -1 after errno 42.",
+      "evidence": [{"kind": "callee", "at": "0x00747bd5", "detail": "PTR_FUN_008824b0 is MultiByteToWideChar; lead bytes use DAT_00831710; failure stores errno 0x2a."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747c9e",
+      "size": 39,
+      "name": "Crt_wgetcwd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 0xc with FUN_0040be60, returns FUN_00747cee with drive 0 and the caller buffer and length, then Crt_SetLocale_LeaveLock.",
+      "evidence": [{"kind": "callee", "at": "0x00747c9e", "detail": "FUN_0040be60(0xc); result is FUN_00747cee(0, buf, len); FUN_0040bec1(0xc)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00747cee",
+      "size": 223,
+      "name": "Crt_wgetdcwd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For drive 0 calls delayload_GetCurrentDirectoryW, otherwise CRT_validdrive and delayload_GetFullPathNameW of a wide X:. path, then CRT_wcscpy into the buffer or a _malloc of twice the length, returning that pointer or 0 after errno 13, 22, or 12.",
+      "evidence": [{"kind": "callee", "at": "0x00747cee", "detail": "PTR_FUN_0088247c is GetCurrentDirectoryW and PTR_FUN_00882490 is GetFullPathNameW; copy is CRT_wcscpy; malloc uses uVar4*2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074801d",
+      "size": 720,
+      "name": "Crt_wsopen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates an fd with FUN_00746574, opens it with delayload_kernel32_CreateFileW from the oflag, stores the handle with FUN_00746697, strips a trailing wide Ctrl-Z via FUN_0074614d and FUN_00748411, and returns the fd or -1 after errno 22 or 24 or FUN_00410473, then CRT_unlock_fhandle.",
+      "evidence": [{"kind": "callee", "at": "0x0074801d", "detail": "Same oflag decode as Crt_sopen but the create call is PTR_FUN_00882460 CreateFileW; text check compares a short to 0x1a."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00748411",
+      "size": 293,
+      "name": "Crt_chsize",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Seeks with FUN_0074638b to the current and requested ends; if shrinking, SetEndOfFile through FUN_00746792 returns 0 or -1 with errno 13, and if growing, FUN_00742596 and FUN_0074352c write zeros until the gap is filled or an error returns -1.",
+      "evidence": [{"kind": "import", "at": "0x00748411", "detail": "SetEndOfFile on the osf handle when the gap is negative; positive gap is memset 0x1000 and FUN_0074352c."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

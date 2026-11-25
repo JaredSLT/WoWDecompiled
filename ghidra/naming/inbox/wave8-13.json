@@ -1,0 +1,318 @@
+{
+  "batch": "wave8-13",
+  "functions": [
+    {
+      "addr": "0x0048f690",
+      "size": 1097,
+      "name": "Player_C_WorldPacketSwitch",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Dispatches the world packet by opcode and returns 1 on every path, including the default. Opcode 0x2f4 calls SetWeather, 0x216 stores a corpse query through 0x00492010, and 0x2c2 and 0x2c3 pass world-state rows to 0x004a67a0. A missing player on opcode 0x28c returns 1 without calling 0x00625270.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0048f690", "detail": "Opcode 0x2f4 calls SetWeather and opcode 0x216 calls 0x00492010; other opcodes return 1."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x0216 stores the corpse map and floats through 0x00492010, and 0x02c2 and 0x02c3 call 0x004a67a0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004908c0",
+      "size": 441,
+      "name": "Player_C_EnterWorldOnce",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Performs the one-shot world-enter setup and returns, setting the byte at 0x00b4b424 so a later call returns immediately. It looks up the active player, calls 0x00491f50, and calls 0x005e0ae0 only when health at the unit view plus 0x40 is below 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The active-player lookup asserts through Player_C.h before the one-shot calls."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit view plus 0x40 is UNIT_FIELD_HEALTH at index 0x16."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00490bd0",
+      "size": 270,
+      "name": "Player_C_LeaveWorld",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Tears down the world session and returns, clearing the selection through igCharacterSelect and flushing saved variables through SavedVariables_bak_flush. When the object at 0x00b4e240 is non-null it calls that object's virtual plus 4 with 1 and then clears the pointer. There is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before 0x0060fb60."},
+        {"kind": "assert", "at": "0x00490bd0", "detail": "Calls SavedVariables_bak_flush and igCharacterSelect, then releases 0x00b4e240."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00491f50",
+      "size": 187,
+      "name": "Player_C_SendCorpseQuery",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears the stored corpse query through 0x00492010 and 0x004920f0, then returns. It writes opcode 0x216 and sends it through TheSendFanIn only when the active player exists and bit 4 of PLAYER_FLAGS is set, freeing the buffer when the slot is not -1. A missing player or a clear bit sends nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "combat.md", "detail": "MSG_CORPSE_QUERY is opcode 0x0216 and is empty from the client."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FLAGS is index 0x0BE, the dword at the player field block plus 8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492010",
+      "size": 124,
+      "name": "Player_C_SetCorpseQuery",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the corpse map, three position floats, and the following dword, then returns. When the active player exists and the map equals the value from thunk_FUN_00468580 it calls CORPSE_RED with that position. Otherwise, including a missing player, it calls CORPSE_RED with zeros.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x00492010 stores the map at 0x00b4e31c, the three floats, and the last uint32 at 0x00b4e320."},
+        {"kind": "assert", "at": "0x00492010", "detail": "CORPSE_RED receives the stored position only when the map matches thunk_FUN_00468580."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492130",
+      "size": 138,
+      "name": "Player_C_UpdateCorpseRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Samples the active player's position through virtual plus 0x14 when the stored corpse map is not negative and the player exists, then always calls 0x004920f0 and returns. A negative map or a missing player skips the position call and still calls 0x004920f0.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the position virtual."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x004920f0 fires event 0x018d, 0x018e, or 0x018f from the stored corpse map."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004923b0",
+      "size": 260,
+      "name": "Player_C_CorpseRangeCheck",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Tests corpse range and returns. A missing player or a clear PLAYER_FLAGS bit 4 calls 0x004921c0 with zeros and returns. A missing corpse object or a distance at or beyond the squared product of the two globals also calls 0x004921c0, and a zero corpse guid then calls 0x00468380.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x004923b0 compares a squared distance and calls 0x004921c0, which sends opcode 0x02e2 and the corpse guid."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The player lookup asserts through GameUI.cpp before the distance test."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492580",
+      "size": 76,
+      "name": "Player_C_WorldMouseClick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active player is missing. When the dword at the click record plus 0xc is 1 and 0x006e60f0 returns nonzero, it returns 1 without calling 0x005e0320. Every other case returns the result of 0x005e0320.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and a miss returns 0."},
+        {"kind": "assert", "at": "0x00492580", "detail": "Button field plus 0xc equal to 1 returns 1 only when 0x006e60f0 is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004925d0",
+      "size": 591,
+      "name": "Player_C_ObjectClickPrimary",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active player or the target object is missing. On a player-typed target that is not in targeting mode it calls 0x00496720 with 0x7e, 0x2b, 0xe, or 0xc4, or starts a trade through 0x005d3fb0, then selects the guid through igCharacterSelect and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The player lookup asserts through GameUI.cpp before the click tests."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "InitiateTrade calls 0x005d3fb0, and 0x7e is an error id passed to 0x00496720."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492820",
+      "size": 112,
+      "name": "Player_C_ObjectClickAlternate",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the active player is missing, and returns 0 when the player exists but the guid does not resolve. Otherwise it selects the guid through igCharacterSelect, passes the result of 0x0041f8f0 to virtual plus 0x60, and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The player lookup asserts through GameUI.cpp before igCharacterSelect."},
+        {"kind": "assert", "at": "0x00492820", "detail": "A resolved object receives virtual plus 0x60 with the 0x0041f8f0 result."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492890",
+      "size": 552,
+      "name": "GameUI_MouseoverObject",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns immediately when the active player is missing. It stores the mouseover guid and, for object type 0x9 or 0x19, calls 0x00529fe0 and plays a GAMEHIGHLIGHT sound through 0x00458030, for type 0x21 calls 0x0052aa20, and for type 0x81 calls CORPSE_TOOLTIP. A failed lookup returns without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "GAMEHIGHLIGHTHOSTILEUNIT", "detail": "The unit and player arms play GAMEHIGHLIGHTHOSTILEUNIT, GAMEHIGHLIGHTFRIENDLYUNIT, or GAMEHIGHLIGHTNEUTRALUNIT."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "A player OBJECT_FIELD_TYPE is 0x19 and a creature stores 0x09. The mask bits are unit 0x8, player 0x10, game object 0x20, and corpse 0x80."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493aa0",
+      "size": 443,
+      "name": "Player_C_FindGroupMemberByName",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active player is missing or no group guid matches. It walks four party guids from 0x004e81a0 and then the raid pointers, and returns that guid when 0x00493c60 returns 0. Mode 1 skips the walk, calls 0x00468380, and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The player lookup asserts through GameUI.cpp before the party walk."},
+        {"kind": "assert", "at": "0x00493aa0", "detail": "TargetByName, AssistByName, FollowByName, and PromoteByName use the returned guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493f60",
+      "size": 671,
+      "name": "Player_C_CycleNearestTarget",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns with no selection when the active player is missing or 0x00494a50 returns 0. It rebuilds the candidate list after 3000 ms, sorts it through 0x0073f727, and selects a guid through igCharacterSelect when 0x00493e40 accepts it. A full lap or a 1000 ms wrap with no hit clears the list and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The player lookup asserts through GameUI.cpp before the 3000 ms rebuild."},
+        {"kind": "assert", "at": "0x00493f60", "detail": "A nonzero first argument walks the sorted guid list backward."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004944a0",
+      "size": 168,
+      "name": "Player_C_CanInspectUnit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 in the low byte when the argument is the active player, or is a player that 0x00606ba0 accepts and whose squared distance is not above the float at 0x00b4d918. A missing player, a non-player, a rejected 0x00606ba0 result, or a greater distance returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "CanInspect pushes 1.0 when 0x004944a0 returns nonzero and nil otherwise."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The player bit of OBJECT_FIELD_TYPE is mask 0x0010."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004949f0",
+      "size": 83,
+      "name": "Player_C_DispatchObjectClick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns without a further call when the active player is missing or the first argument is neither 1 nor 4. Argument 1 calls 0x004925d0 with the guid and returns. Argument 4 calls 0x00492820 with the guid and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the 1 and 4 tests."},
+        {"kind": "assert", "at": "0x004949f0", "detail": "Value 1 calls 0x004925d0 and value 4 calls 0x00492820."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00494a50",
+      "size": 247,
+      "name": "Player_C_CheckActionMode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 unless the mode is blocked. While 0x00ceeac0 is set, modes 0 and 0xb return 0 after one call to 0x00703e50 or 0x00703f50, and modes 2, 4, and 10 return 0 when 0x0077e430, 0x00779890, and the dword at 0x00b71290 plus 0xd8 are all zero. Modes 0 and 0xb also return 0 on that zero test when 0x00ceeac0 is clear.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h on the 0x00ceeac0 path."},
+        {"kind": "assert", "at": "0x00494a50", "detail": "Modes 0 and 0xb return 0, and the other modes return 1 unless the three checks are zero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00494b60",
+      "size": 256,
+      "name": "Player_C_SetCursorObject",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the active player is missing, or when 0x00b4b3e4 is clear and bit 0x100000 of UNIT_FIELD_FLAGS is clear. Otherwise it plays INTERFACESOUND_CURSORDROPOBJECT, and a nonzero guid is stored as the cursor object, passed to 0x00523a70, and announced through 0x00703e50. A zero guid returns after the sound without storing.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The player lookup asserts through GameUI.cpp before the cursor store."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit view plus 0xa0 is UNIT_FIELD_FLAGS at index 0x02E."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00495460",
+      "size": 297,
+      "name": "Player_C_ClearBagItemBit0",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears bit 0 at object plus 0x314 on each of the active player's containers and on each contained item, then calls 0x00703e50 and returns. A missing player, or a null result from virtual plus 0x10, returns before that event. An empty container list still calls 0x00703e50.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The player lookup asserts through GameUI.cpp before the container walk."},
+        {"kind": "assert", "at": "0x00495460", "detail": "Container type bit 2 selects the inner items whose plus 0x314 low bit is cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00495850",
+      "size": 72,
+      "name": "Player_C_SignalAliveOrDead",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Signals PLAYER_DEAD through 0x00703e50 and then calls INTERFACESOUND_CURSORDROPOBJECT when health at the unit view plus 0x40 is below 1. When that health is at least 1 it signals PLAYER_ALIVE through 0x00703e50 and does not play the sound. The player lookup is not tested for null.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x0252 calls 0x00495850. A signed dword above 0 sets ecx to 0x112. The other path sets ecx to 0x113 and jumps to 0x00495190."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x112 is PLAYER_ALIVE and event 0x113 is PLAYER_DEAD."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496720",
+      "size": 357,
+      "name": "Player_C_FormatIndexedMessage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns without output when the index is not below 0x1d1 or the format is null or empty. It formats the trailing arguments into a 2048-byte buffer. A record whose sound field is 0x44 and whose sound name is not NONE plays that name through 0x00458030. Kind 0 passes the line to 0x0049a870, kinds 1 and 2 call 0x004945b0, and kind 3 calls 0x0063cd00.",
+      "evidence": [
+        {"kind": "assert", "at": "NONE", "detail": "Sound field 0x44 plays the name through 0x00458030 only when it differs from NONE."},
+        {"kind": "assert", "at": "0x00496720", "detail": "The 0x14-byte records start at 0x00b4b498 and the format buffer is 2048 bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004989c0",
+      "size": 72,
+      "name": "Player_C_SyncAfkFlag",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies bit 1 of PLAYER_FLAGS into the AFK byte at 0x00b6e5cc when the active player exists, and stores 0 when the player is missing or that bit is clear. It then clears 0x008435fc, calls 0x0049d230, and returns. There is no separate failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h before the flag mask of 2."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FLAGS is index 0x0BE, the dword at the player field block plus 8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049a870",
+      "size": 1904,
+      "name": "ChatFrame_DisplayChatLine",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns after storing error 0x57 when the text is null. Language -1 formats a PARTY, RAID, GUILD, BATTLEGROUND, or UNKNOWN list line through 0x00703f50 and returns. Otherwise 0x0049b560 may filter the text, a ChatFrame_CachedPatternMatch hit on type 6 with a nonzero guid sends opcode 0x331 and returns, and other lines are written with CHAT_%s_GET or CHAT_%s_NOTICE.",
+      "evidence": [
+        {"kind": "assert", "at": "CHAT_%s_GET", "detail": "The default arm formats CHAT_%s_GET, and types 0x12 and 0x13 use CHAT_%s_NOTICE."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Opcode 0x0331 is sent from 0x0049a870 when 0x004a1ca0 is nonzero, the tested value is 6, and the guid pair is not zero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b200",
+      "size": 761,
+      "name": "Player_C_EmotesTextLine",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns after storing error 0x57 when the name is null, and returns with no line when the player, the name-cache row, or the EmotesText id is missing. It selects one of the sixteen text ids at the record plus 0xc and, when that locstring is nonempty, formats it and passes it to 0x0049b0b0. A resolved speaker is then passed to 0x00623c80.",
+      "evidence": [
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "EmotesText is an id, a name, an emote id, and sixteen text ids, so the text ids begin at plus 0xc."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ChatFrame.cpp", "detail": "A null name stores error 0x57 through 0x0064e850 and returns."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b560",
+      "size": 837,
+      "name": "Player_C_FilterChatLanguage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies the source into the output and returns when the language is 0, the active player is missing, or the language is not below 300. Otherwise it keeps text inside angle brackets and appends a word whose hash modulo 300 is below the skill, or replaces it through 0x0049b8b0 when a learned-word record matches. A word with no record is shortened until a match or length 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The player lookup asserts through Player_C.h and a miss takes the plain copy."},
+        {"kind": "assert", "at": "0x0049b560", "detail": "A language below 300 compares the word hash modulo 300 with the skill argument."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

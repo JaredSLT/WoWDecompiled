@@ -1,0 +1,256 @@
+{
+  "batch": "rem-017",
+  "functions": [
+    {
+      "addr": "0x00754227",
+      "size": 102,
+      "name": "Vec4Array_MulMat4_Splat16_TailVec4Mul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a strided vec4 array by a 4x4 matrix, using Splat16_FourLanes_Idx0_4_8_C for groups of four when the count exceeds 10 and Vec4MulMat4_Align16OrPacked for the remainder, and returns the destination pointer with both loops skipped when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x00754227", "detail": "Splat16_FourLanes_Idx0_4_8_C then tail Vec4MulMat4_Align16OrPacked; stores four dot products per vertex and returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007543f7",
+      "size": 48,
+      "name": "StrideLoop_Vec4MulMat4_Ebx10_ReturnEbp8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a count at EBP-0xc, calling Vec4MulMat4_Align16OrPacked on the source at EBX+0x10 advanced by EBX+0x14 and the dest advanced by EBX+0xc, and returns the dword at EBP-8, leaving that value unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x007543f7", "detail": "only callee Vec4MulMat4_Align16OrPacked; strides EBX+0x14 and EBX+0xc; return *(EBP-8)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754427",
+      "size": 102,
+      "name": "Vec3Array_MulMat3_Splat16_TailVec3Mul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies a strided vec3 array by a 3x3 matrix, using Splat16_FourLanes_Idx0_4_8_C for groups of four when the count exceeds 10 and Vec3MulMat3_Align16OrPacked for the tail, and returns the destination, unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x00754427", "detail": "three-term dots stored as xyz; tail callee Vec3MulMat3_Align16OrPacked; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007545ab",
+      "size": 48,
+      "name": "StrideLoop_Vec3MulMat3_Ebx10_ReturnEbp8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a count at EBP-0xc, calling Vec3MulMat3_Align16OrPacked on the source at EBX+0x10 advanced by EBX+0x14 and the dest advanced by EBX+0xc, and returns the dword at EBP-8, leaving it unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x007545ab", "detail": "only callee Vec3MulMat3_Align16OrPacked; return *(EBP-8)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007545db",
+      "size": 102,
+      "name": "Vec3Array_TransformCoord_Splat16_RcpW",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Projects a strided vec3 array by a 4x4 matrix, dividing xyz by w with rcpps after Splat16_FourLanes_Idx0_4_8_C when the count exceeds 10 and calling D3DXVec3TransformCoord for the tail, and returns the destination, unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x007545db", "detail": "rcpps of the fourth-row dot scales xyz stores; tail D3DXVec3TransformCoord; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007547af",
+      "size": 48,
+      "name": "StrideLoop_D3DXVec3TransformCoord_ReturnEbp8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a count at EBP-0xc, calling D3DXVec3TransformCoord on the source at EBX+0x10 advanced by EBX+0x14 and the dest advanced by EBX+0xc, and returns the dword at EBP-8, leaving it unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x007547af", "detail": "only callee D3DXVec3TransformCoord; return *(EBP-8)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007548d2",
+      "size": 212,
+      "name": "Half16ToFloat32_WordEqMask8_ReturnDest",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts a count of 16-bit floats to float32, using SseWordEqZeroMask_DAT_008779f0 for multiples of eight and a scalar 0x7c00 exponent path that forces a zero exponent to 0x400 for the remainder, and returns the original destination even when the count is zero.",
+      "evidence": [{"kind": "store", "at": "0x007548d2", "detail": "stores (mant|0x400 bias) times exponent bias 0x19800; SSE path calls SseWordEqZeroMask_DAT_008779f0; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007559d2",
+      "size": 191,
+      "name": "QuatFromEuler_OddEvenPoly_00818d80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales three angles by the 00818d80 constants, lets Vec4OddEvenPoly_DAT_00878180 write the sin and cos factors, then stores the four signed quaternion products and returns without an early-out.",
+      "evidence": [{"kind": "callee", "at": "0x007559d2", "detail": "Vec4OddEvenPoly_DAT_00878180 on scaled param_2/3/4; four stores to param_1 with sign xors at 00818d70"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00755ec0",
+      "size": 607,
+      "name": "Vec2Array_AffineMat44_Store4_TailStore2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms a strided vec2 array by rows 0, 1, and the translation row of a 4x4, storing four floats per vertex when the count is at least four and calling SseVec2_AffineMat_Store2 otherwise, and returns the destination, unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x00755ec0", "detail": "count<4 calls SseVec2_AffineMat_Store2; bulk stores x*row0+y*row1+row3 into four lanes; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00756120",
+      "size": 581,
+      "name": "Vec2Array_ProjectiveDivW_Rcpps_TailStore1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Projects a strided vec2 array by dividing the xy dots by the w row with rcpps when the count is at least four, and calls SseVec2_ProjectiveDivW_Store1 for a short count, returning the destination unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x00756120", "detail": "rcpps of m03/m13/m33 dot; tail SseVec2_ProjectiveDivW_Store1; stores two scaled components; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00756380",
+      "size": 438,
+      "name": "Vec2Array_Linear22_Store2_TailLinearMat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies a strided vec2 array by the upper 2x2 of a matrix, storing two components per vertex when the count is at least four and calling SseVec2_LinearMat_Store1 otherwise, and returns the destination, unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x00756380", "detail": "uses param_5[0,1,4,5] only; tail SseVec2_LinearMat_Store1; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00756900",
+      "size": 636,
+      "name": "Vec3Array_LinearMat34_StoreXYZ_TailLowZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies a strided vec3 array by a 3x3 linear matrix and stores xyz, using the unrolled path when the count is at least four and SseVec3_LinearMat34_StoreLowZ otherwise, and returns the destination, unchanged when the count is zero.",
+      "evidence": [{"kind": "callee", "at": "0x00756900", "detail": "three-term dots into xy and low z; tail SseVec3_LinearMat34_StoreLowZ; returns param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00756c72",
+      "size": 68,
+      "name": "CopyVec3_OrPackedReduceMul_00818940",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies three floats from the source into param_2 when it is non-null, and when param_3 is non-null stores PackedReduce_DAT_008782b8_Add_DAT_008782b4 scaled by 00818940 there, returning void and skipping either store when its pointer is null.",
+      "evidence": [{"kind": "callee", "at": "0x00756c72", "detail": "optional copy of param_1[0..2]; param_3 gets PackedReduce result times _DAT_00818940"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007570e7",
+      "size": 197,
+      "name": "Quat4_FromTwoScaledAngles_Poly_Sign_008189b8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales two angles by DAT_008189c8, takes three results from PackedPoly_DAT_00878310_SignClearAbs, combines them with the 008189b8 sign xor into four floats, and stores those with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x007570e7", "detail": "three PackedPoly_DAT_00878310_SignClearAbs calls; stores two qwords using DAT_008189b8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007571ac",
+      "size": 108,
+      "name": "Quat_AxisAngle_NormalizeRsqrt_PolyScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes an axis with SseVec3_NormalizeRsqrt_008189a8, scales the angle by DAT_008189c8 through PackedPoly_DAT_00878310_SignClearAbs, multiplies the unit axis by that sine factor, and stores xyz plus the poly lane with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x007571ac", "detail": "SseVec3_NormalizeRsqrt_008189a8 then PackedPoly_DAT_00878310_SignClearAbs; stores scaled axis and poly low"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00757579",
+      "size": 165,
+      "name": "Vec3_RsqrtLen_ScaleIfPolyGe_00818970",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a reciprocal length with a Newton rsqrt, lets PackedPoly_DAT_00878310_SignClearAbs set the compare input, and scales the source vec3 only when that result masked by 00818970 is greater than or equal to DAT_00818980, otherwise storing the original xyz plus the poly lane.",
+      "evidence": [{"kind": "store", "at": "0x00757579", "detail": "compare uses _DAT_00818970 and bit 0x100000000; scale only inside that branch; callee PackedPoly_DAT_00878310_SignClearAbs"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075761e",
+      "size": 162,
+      "name": "Vec3_RsqrtLen_ScaleIfPolyGe_00818968",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a reciprocal length with a Newton rsqrt, lets PackedPoly_DAT_00878310_SignClearAbs set the compare input, and scales the source vec3 only when that result masked by 00818968 has bit 0x27 set against DAT_00818980, otherwise storing the original xyz plus the poly lane.",
+      "evidence": [{"kind": "store", "at": "0x0075761e", "detail": "compare uses _DAT_00818968 and (mask>>0x27)&1; callee PackedPoly_DAT_00878310_SignClearAbs"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075844c",
+      "size": 235,
+      "name": "Mat44_OuterNormalized_AddDot_Xor_00818a08",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes param_3 with Vec3Normalize_mask_DAT_00818988, xors that unit vector with 00818a08, and stores eight qwords of splatted outer products of param_2 plus the accumulated dot, returning void with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0075844c", "detail": "Vec3Normalize_mask_DAT_00818988; uStack xor _DAT_00818a08; eight param_1 stores"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00758537",
+      "size": 220,
+      "name": "Mat44_FromUnitVec_Mul_00818a10_Add_00818a00",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes param_2 with Vec3Normalize_mask_DAT_00818988, multiplies the unit vector by 00818a10 and 00818a18, and stores eight qwords adding DAT_00818a00 or DAT_008189f8 on alternating lanes, returning void with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00758537", "detail": "Vec3Normalize_mask_DAT_00818988; PackedFloatingMUL by _DAT_00818a10 and _DAT_00818a18; adds DAT_00818a00 and DAT_008189f8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00758613",
+      "size": 101,
+      "name": "Mat44_SinCosPoly_PlaceRow14_Xor_008189b0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes one PackedPoly_DAT_00878310_SignClearAbs pair and writes a 4x4 with DAT_00818a00 at lane 0, the poly lanes at rows 1 and 4, the high lane xored by 008189b0 at offset 0x24, and DAT_008189f8 at lane 7, returning void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00758613", "detail": "param_1[0]=DAT_00818a00, [7]=DAT_008189f8, offset 0x24 xors _DAT_008189b0; callee PackedPoly_DAT_00878310_SignClearAbs"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00758678",
+      "size": 96,
+      "name": "Mat44_SinCosPoly_Mask00818988_XorLane1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes one PackedPoly_DAT_00878310_SignClearAbs pair, masks it with 00818988 into lanes 0 and 5, xors the high lane by 008189b0 into lane 1, and fills lanes 2 and 7 with DAT_008189f8, returning void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00758678", "detail": "uVar1 & _DAT_00818988 stored at [0] and [5]; lane 1 is high xor _DAT_008189b0; callee PackedPoly_DAT_00878310_SignClearAbs"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007586d8",
+      "size": 91,
+      "name": "Mat44_SinCosPoly_Lane0_XorLane2_008189b0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes one PackedPoly_DAT_00878310_SignClearAbs pair, stores it at lane 0 and its 008189b0 xor at lane 2, and fills lane 5 with DAT_00818a00 and lane 7 with DAT_008189f8, returning void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x007586d8", "detail": "param_1[0]=poly, [2]=poly xor _DAT_008189b0, [5]=DAT_00818a00, [7]=DAT_008189f8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00759ba5",
+      "size": 421,
+      "name": "Mat44_TwoAngles_Poly_DoubleSub1_Sign00818958",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales two angles by DAT_008189c8, combines three PackedPoly_DAT_00878310_SignClearAbs results with the 00818958 sign xor, doubles those products, subtracts them from DAT_00818938, and stores the eight-qword matrix with lane 6 cleared and no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00759ba5", "detail": "three PackedPoly_DAT_00878310_SignClearAbs calls; sign xor DAT_00818958; param_1[6]=0 and [7]=DAT_00818938<<32"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075a27e",
+      "size": 283,
+      "name": "Mat44_UnitAxis_Poly_Sub1_00818938",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes a vec3 with SseVec3_NormalizeRsqrt_008189a8, takes one PackedPoly_DAT_00878310_SignClearAbs factor, and stores the eight-qword axis matrix with one-minus terms from DAT_00818938, lane 6 cleared, and no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0075a27e", "detail": "SseVec3_NormalizeRsqrt_008189a8 then PackedPoly_DAT_00878310_SignClearAbs; SUBR against DAT_00818938; param_1[6]=0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075c33f",
+      "size": 30,
+      "name": "Mat44_InvertOrZero_ExitMedia_ReturnDest",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Brackets SseMat44_InvertOrZero_DAT_00818928 with FastExitMediaState and returns the destination pointer, so a non-invertible matrix is zeroed by that callee rather than by this wrapper.",
+      "evidence": [{"kind": "callee", "at": "0x0075c33f", "detail": "calls SseMat44_InvertOrZero_DAT_00818928(param_1,param_2,param_3) and returns param_1"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

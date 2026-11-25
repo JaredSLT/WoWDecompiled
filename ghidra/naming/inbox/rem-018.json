@@ -1,0 +1,256 @@
+{
+  "batch": "rem-018",
+  "functions": [
+    {
+      "addr": "0x0075ceaa",
+      "size": 11,
+      "name": "thunk_SseVec3_ProjectiveDivW_StoreLowZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "One-call thunk of SseVec3_ProjectiveDivW_StoreLowZ, which performs the projective divide and store; this wrapper adds no other result and has no error path.",
+      "evidence": [{"kind": "callee", "at": "0x0075ceaa", "detail": "sole call is SseVec3_ProjectiveDivW_StoreLowZ then return"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075ceb5",
+      "size": 364,
+      "name": "SseVec3_ProjectMulMats_ThenViewportMap",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Selects an identity matrix or multiplies up to three optional matrices with SseMat44_MulRows4_Store8, projects the point with SseVec3_ProjectiveDivW_StoreLowZ, then if param_3 is set scales and offsets the result by that viewport triple and returns param_1; a null matrix set stays identity.",
+      "evidence": [{"kind": "callee", "at": "0x0075ceb5", "detail": "SseMat44_MulRows4_Store8 then SseVec3_ProjectiveDivW_StoreLowZ; stores 0x3f800000 diagonal and DAT_008189b8 xor before viewport mul"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d041",
+      "size": 509,
+      "name": "SseVec3_UnprojectViewport_InvertOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds an identity or the product of up to three matrices then replaces it via SseMat44_InvertOrZero_DAT_00818928, optionally unmaps a viewport triple with reciprocals and DAT_008189b8, projects with SseVec3_ProjectiveDivW_StoreLowZ, and returns param_1; a null matrix pointer keeps the identity diagonal.",
+      "evidence": [{"kind": "callee", "at": "0x0075d041", "detail": "SseMat44_InvertOrZero_DAT_00818928 after optional SseMat44_MulRows4_Store8; final SseVec3_ProjectiveDivW_StoreLowZ"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d25e",
+      "size": 387,
+      "name": "SseVec3_UnprojectViewport_InvertOrSkip",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies optional matrices with SseMat44_MulRows4_Store8 or stores an identity, inverts with SseMat44_InvertOrSkip_DAT_00818928, optionally unmaps the viewport triple, then SseVec3_ProjectiveDivW_StoreLowZ writes the point and the function returns param_1; all-null matrices skip the multiply.",
+      "evidence": [{"kind": "callee", "at": "0x0075d25e", "detail": "SseMat44_InvertOrSkip_DAT_00818928 then SseVec3_ProjectiveDivW_StoreLowZ; identity stores 0x3f800000"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d440",
+      "size": 298,
+      "name": "UnpackHalf4_ToFloat32_Bias70Tail",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unpacks groups of four half-words into float pairs with packed subtract and sign masks, and for a leftover count under four calls UnpackHalfToFloat32_ReturnDest_Bias70; returns the destination pointer, and a zero count skips the tail call.",
+      "evidence": [{"kind": "callee", "at": "0x0075d440", "detail": "UnpackHalfToFloat32_ReturnDest_Bias70 only when param_3 is 1..3; SIMD path stores two ulonglongs per four halves"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075d580",
+      "size": 379,
+      "name": "PackFloat32x4_ToHalf_SaturateTail",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Packs four float32 values at a time into half-words with compare-add saturation and packssdw, and for a leftover count under four calls PackFloat32ToHalf_SaturateSignOr7fff; returns the destination, and a zero count writes nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0075d580", "detail": "PackFloat32ToHalf_SaturateSignOr7fff is the short-count path; bulk path stores one packed ulonglong per four floats"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075f529",
+      "size": 40,
+      "name": "PackedLog_MulScaleGlobal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the packed log at the listed callee, multiplies that result by the global scale, and returns the product; there is no separate failure return.",
+      "evidence": [{"kind": "callee", "at": "0x0075f529", "detail": "PackedLog_DAT_008782dc_ZeroTo_DAT_008782ec result is PackedFloatingMUL by _DAT_0087830c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00760cc0",
+      "size": 58,
+      "name": "SoftF32_DivViaMantissaTable_OrOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the two packed inputs differ, SoftF32_StoreMantissaTable_DAT_00819128 feeds SoftF32_MulPacked into the out pointer; if they match it stores 0x3f800000 and returns param_1 without the multiply.",
+      "evidence": [{"kind": "store", "at": "0x00760cc0", "detail": "equal inputs store 0x3f800000; otherwise mantissa table then SoftF32_MulPacked"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00761100",
+      "size": 88,
+      "name": "SoftF32_Frac_ClearMantissaThenSub",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Extracts a packed fraction: magnitude below 1 is copied, an exponent under 23 has fraction bits cleared then SoftF32_SubNegateSecondIntoOut subtracts that integer part, and a larger exponent stores 0; returns param_1.",
+      "evidence": [{"kind": "callee", "at": "0x00761100", "detail": "SoftF32_SubNegateSecondIntoOut only on the masked mid-range path; else store input or 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00761830",
+      "size": 282,
+      "name": "SoftF32_Horner5_ThenIpow_cf0a40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Bias-adjusts the packed exponent, clears the fraction with StoreMaskedFloatBits_ClearFrac, subtracts via SoftF32_SubNegateSecondIntoOut, evaluates a five-step mul-add horner on cf09b4 through cf0a40, then SoftF32_IpowPacked and a final SoftF32_MulPacked store local_18 into param_1 and return it.",
+      "evidence": [{"kind": "callee", "at": "0x00761830", "detail": "horner uses SoftF32_MulPacked and SoftF32_AddPacked on DAT_00cf09b4, DAT_00cf0998, DAT_00cf09b0, DAT_00cf0a40; SoftF32_IpowPacked changes the power"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00761b20",
+      "size": 31,
+      "name": "SoftF32_SqrtMul_ThenStoreMantissa",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SoftF32_SqrtMulPacked then SoftF32_StoreMantissaTable_DAT_00819128 and returns the incoming param_1; neither call is skipped.",
+      "evidence": [{"kind": "callee", "at": "0x00761b20", "detail": "two calls SoftF32_SqrtMulPacked and SoftF32_StoreMantissaTable_DAT_00819128 then return param_1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00761e60",
+      "size": 403,
+      "name": "SoftF32_OddReduceBelow1_SubIfNeg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reduces a packed value whose magnitude is under about 1: the small path adds 0xf000000 then FormatFloatFixedOrInf_TruncFloatBits and SoftF32_FromSint adjust by 0xe800000, otherwise it clamps, forms 1-abs, and adjusts by 0x11000000, and a negative input is negated with SoftF32_SubNegateSecondIntoOut; returns param_1.",
+      "evidence": [{"kind": "store", "at": "0x00761e60", "detail": "threshold 0x3f7e8001 and clamp 0x3f800000; negative path calls SoftF32_SubNegateSecondIntoOut"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00762000",
+      "size": 424,
+      "name": "SoftF32_SignSplitReduceBelow1_AddIfNeg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Same below-one reduction as the odd variant, using FormatFloatFixedOrInf_TruncFloatBits and SoftF32_FromSint, but a negative input is combined with SoftF32_AddPacked and a non-negative input with SoftF32_SubNegateSecondIntoOut; returns param_1, and values above 1 are clamped to 0x3f800000 before the complement.",
+      "evidence": [{"kind": "callee", "at": "0x00762000", "detail": "negative sign uses SoftF32_AddPacked; positive uses SoftF32_SubNegateSecondIntoOut after 0x3f800000 complement"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00765a90",
+      "size": 339,
+      "name": "CLayoutFrame_AnyLaterRectPositive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks layout nodes from the argument field 0xc4, copies two cached rects with CLayoutFrame_CopyCachedRect, merges them with WriteFloat4_Max01_Min23, and returns 1 when the merged width and height are positive; otherwise it returns 0 after the list ends.",
+      "evidence": [{"kind": "callee", "at": "0x00765a90", "detail": "WriteFloat4_Max01_Min23 result compared as x0<x2 and y1<y3; return 1 or 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a5c0",
+      "size": 13,
+      "name": "thunk_ReturnZero_Size5_lf2_374",
+      "module": "",
+      "confidence": "structural",
+      "summary": "One-call thunk of ReturnZero_Size5_lf2_374, which supplies the zero result; this wrapper has no other store or error path.",
+      "evidence": [{"kind": "callee", "at": "0x0076a5c0", "detail": "sole call ReturnZero_Size5_lf2_374 then return"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076f9f0",
+      "size": 21,
+      "name": "InitObj_Min300_Default873",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls InitObj_Field0Min4_Field1Default1_Clear234 with minimum 300 and default 0x369 and returns void; no other branch.",
+      "evidence": [{"kind": "callee", "at": "0x0076f9f0", "detail": "InitObj_Field0Min4_Field1Default1_Clear234(300, 0x369)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076fa50",
+      "size": 21,
+      "name": "InitObj_Min304_Default862",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls InitObj_Field0Min4_Field1Default1_Clear234 with minimum 0x130 and default 0x35e and returns void; no other branch.",
+      "evidence": [{"kind": "callee", "at": "0x0076fa50", "detail": "InitObj_Field0Min4_Field1Default1_Clear234(0x130, 0x35e)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00787220",
+      "size": 868,
+      "name": "CSimpleTop_ClipViewportToQuad_OrthoFlipZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If CopyThisPlusD8QuadIfByte60Bit0 and the object at field 0x318 are live, copies device matrices and viewport, intersects scaled corners, calls CGxDevice_StoreOrthoFlipZThenOffset, clamps the quad, and CGxDevice_StoreViewportIfChangedClamped applies it before a virtual call at offset 0x40, then forwards the saved viewport back; a failed quad copy returns without drawing.",
+      "evidence": [{"kind": "callee", "at": "0x00787220", "detail": "CGxDevice_StoreOrthoFlipZThenOffset then CGxDevice_StoreViewportIfChangedClamped; early out when CopyThisPlusD8QuadIfByte60Bit0 is 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a4100",
+      "size": 18,
+      "name": "InitObj_Min144_Default40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls InitObj_Field0Min4_Field1Default1_Clear234 with minimum 0x90 and default 0x28 and returns void; no other branch.",
+      "evidence": [{"kind": "callee", "at": "0x007a4100", "detail": "InitObj_Field0Min4_Field1Default1_Clear234(0x90, 0x28)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a739f",
+      "size": 22,
+      "name": "W32Joystick_ButtonBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls W32Joystick_ReadButtons and returns that mask shifted by the byte argument so only one button bit remains; no separate error value.",
+      "evidence": [{"kind": "callee", "at": "0x007a739f", "detail": "return W32Joystick_ReadButtons() & (1 << param_2)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a8370",
+      "size": 232,
+      "name": "SoundFileObjectCache_InitGlobals_Vtable81d780",
+      "module": "",
+      "confidence": "structural",
+      "summary": "InitNodeZeroBase starts the cache, stores sentinel 0xdddddddd and vtable PTR_FUN_0081d790, TSExplicitList_ResetIfOffsetChanges resets offset 0xc, then SoundFileObjectCacheNode_ResolveLink drains links and the list head is restored under vtable PTR_FUN_0081d780; returns void.",
+      "evidence": [{"kind": "store", "at": "0x007a8370", "detail": "DAT_00cf569c set to PTR_FUN_0081d780 after TSExplicitList_ResetIfOffsetChanges(0xc) and SoundFileObjectCacheNode_ResolveLink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a8e70",
+      "size": 107,
+      "name": "SoundFileObject_SetSlotField120_Mode0to2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SoundFileObject_SlotFromPackedIndex selects the slot, then mode 0 stores param_2 at field 0x120 plus index times 8, mode 1 adds it, and mode 2 adds field 0x110 before storing; other modes return -1 and the successful modes return the stored value.",
+      "evidence": [{"kind": "store", "at": "0x007a8e70", "detail": "writes iVar1+0x120+param_1*8; returns -1 when param_3 is not 0, 1, or 2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a8ee0",
+      "size": 28,
+      "name": "SoundFileObject_ReadSlotField120",
+      "module": "",
+      "confidence": "structural",
+      "summary": "SoundFileObject_SlotFromPackedIndex selects the slot and the function returns the dword at field 0x120 plus the index times 8; there is no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x007a8ee0", "detail": "return *(slot+0x120+param_1*8) after SoundFileObject_SlotFromPackedIndex"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007a8f00",
+      "size": 165,
+      "name": "SoundFileObject_ReleaseSlot_CloseSFileIfZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the global release counter, clears the slot byte at 0x11c plus index times 8, and decrements the count at 0x114; if that count hits zero, SFile_CloseAndFreeFile closes field 0x108 and the node is moved onto the free list, otherwise it returns without closing.",
+      "evidence": [{"kind": "callee", "at": "0x007a8f00", "detail": "SFile_CloseAndFreeFile only when field 0x114 reaches 0 and field 0x108 is nonzero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007aaeb0",
+      "size": 483,
+      "name": "SoundFileDataCache_DoubleBucketsIfDepthOver13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If field 0x24 is below 0x1fff and a bucket chain drives field 0x10 past 13, doubles the bucket count through TSExplicitList_SoundFileDataCacheBlock_SetUsed, unlinks and reinserts nodes, and returns 1; otherwise it returns 0 without growing.",
+      "evidence": [{"kind": "callee", "at": "0x007aaeb0", "detail": "grow path when chain count exceeds 0xd calls TSExplicitList_SoundFileDataCacheBlock_SetUsed(iVar2) and returns 1 else 0"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

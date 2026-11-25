@@ -1,0 +1,511 @@
+{
+  "batch": "str-031",
+  "functions": [
+    {
+      "addr": "0x005b2920",
+      "size": 734,
+      "name": "Login_NotifyStateAndResult",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies a LOGIN_STATE or REALM_LIST name and a LOGIN result name into two 32-byte buffers, using FUN_0064a7f0 when either code is outside the tables, then passes both names to the virtual method at +0x10 and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOGIN_STATE_FAILED",
+          "detail": "switch on the state argument selects LOGIN_STATE and REALM_LIST names; the result switch selects LOGIN_OK through LOGIN_DBBUSY"
+        },
+        {
+          "kind": "listing",
+          "at": "LOGIN_STATE_INITIALIZED",
+          "detail": "unknown codes fall through to FUN_0064a7f0 before the virtual call"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3340",
+      "size": 23,
+      "name": "RealmInfoVec_FreeBuffer",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the REALM_INFO pointer at +8 is set, frees it through FUN_00646430 and returns; a null buffer is left unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "FUN_00646430 is called with the REALM_INFO type string on the pointer at +8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3360",
+      "size": 213,
+      "name": "RealmInfoVec_Resize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resizes a REALM_INFO vector to the requested count, reallocating 0x134-byte records through FUN_00646320 or FUN_006462e0, copying the overlapping prefix, freeing the old buffer, and storing the new count; a zero count frees the buffer and clears the vector.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "allocation and free use the REALM_INFO type string and a stride of 0x134"
+        },
+        {
+          "kind": "listing",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "equal counts return immediately; a failed realloc falls back to FUN_006462e0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3440",
+      "size": 157,
+      "name": "RealmInfoVec_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the REALM_INFO capacity and reallocates the 0x134-byte record buffer through FUN_00646320, or FUN_006462e0 if that returns null, copying the existing prefix and freeing the old buffer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "realloc size is count times 0x134 with the REALM_INFO type string"
+        },
+        {
+          "kind": "listing",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "unlike RealmInfoVec_Resize this stores the new value only in the capacity field"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b34e0",
+      "size": 56,
+      "name": "RealmInfoVec_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the REALM_INFO buffer at +8 through FUN_00646430 when it is set, and if the low flag bit is set also operator-deletes this, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREALM_INFO@@",
+          "detail": "buffer free uses the REALM_INFO type string"
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "flag bit 0 selects operator delete of this"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3a80",
+      "size": 357,
+      "name": "RealmConnection_Construct",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds a RealmConnection by calling FUN_00537410 and Initialize, registers ten opcode handlers through HandlerRegistration, and inserts a REALMCONNECTIONNODE for this into the global list, returning this or a null node if FUN_006462e0 fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREALMCONNECTIONNODE@RealmConnection@@",
+          "detail": "FUN_006462e0 allocates the 12-byte node with that type string and stores this at node+8"
+        },
+        {
+          "kind": "wiki",
+          "at": "re-world.md",
+          "detail": "re-world.md identifies 0x005b3a80 as the connection constructor that calls Initialize and HandlerRegistration"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3bf0",
+      "size": 43,
+      "name": "RealmConnection_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls RealmConnection_Destroy at 0x005b3c20 and, when the low flag bit is set and this is non-null, operator-deletes this through FUN_00646430, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "flag bit 0 selects operator delete after the destructor call"
+        },
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "the only other call is FUN_005b3c20"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3c20",
+      "size": 342,
+      "name": "RealmConnection_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks this RealmConnection from the global REALMCONNECTIONNODE list, unregisters its opcodes through FUN_00537a80, destroys each character slot and frees the CHARACTER_INFO block, then calls FUN_005376f0 and FUN_00537590.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREALMCONNECTIONNODE@RealmConnection@@",
+          "detail": "the matching global node is unlinked and freed with that type string"
+        },
+        {
+          "kind": "string",
+          "at": ".?AUCHARACTER_INFO@@",
+          "detail": "the character array at +0x1ae8 is freed with the CHARACTER_INFO type string"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3e00",
+      "size": 55,
+      "name": "RealmConnection_OnConnected",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the callback at +0x1adc is set, reports Connected through virtual +0x14, clears the byte at +0x1aec, calls virtual +0x28, and then FUN_00537ce0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Connected",
+          "detail": "virtual +0x14 is invoked with the Connected string before FUN_00537ce0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3e40",
+      "size": 48,
+      "name": "RealmConnection_OnDisconnected",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the callback at +0x1adc is set, reports Disconnected through virtual +0x14, calls virtual +0x2c, and then FUN_00537d00.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Disconnected",
+          "detail": "virtual +0x14 receives the Disconnected string before FUN_00537d00"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b3e70",
+      "size": 48,
+      "name": "RealmConnection_OnCantConnect",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the callback at +0x1adc is set, reports Can't Connect through virtual +0x14, calls virtual +0x30, and then FUN_00537d40.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Can't Connect",
+          "detail": "virtual +0x14 receives that string before FUN_00537d40"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4780",
+      "size": 38,
+      "name": "CharacterInfo_ScalarDeletingDtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns this immediately unless the low flag bit is set and this is non-null, in which case it operator-deletes this through FUN_00646430; RealmConnection_Destroy calls it once per character before freeing the CHARACTER_INFO block.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "the body is only the scalar-deleting operator delete"
+        },
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "no field teardown is present; the delete flag selects FUN_00646430"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b5200",
+      "size": 67,
+      "name": "WowConnection_Release",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Atomically decrements the connection count through FUN_0065ad40 and returns that count; when the count is below one it either hands the object to FUN_005be000 if the listener global is set, or calls WowConnection_Close and operator-deletes it.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "the zero-listener path closes through WowConnection_Close and then operator-deletes this"
+        },
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "FUN_0065ad40 is an interlocked decrement and a negative-or-zero result takes the teardown path"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7140",
+      "size": 86,
+      "name": "WowConnection_ShutdownNet",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sets the net-started flag that WowConnection startup clears, and if the listener global is set runs FUN_005bda30 and FUN_005bca30, destroys and operator-deletes that listener, then frees the global data-store pools through FUN_005b7550.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "the listener at DAT_00c2a3b4 is destroyed and operator-deleted, then the pool globals are released"
+        },
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "a null listener returns after setting the flag, which startup at 0x005b7080 clears"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7550",
+      "size": 56,
+      "name": "WDataStore_FreeGlobalPools",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Operator-deletes the two global pool objects at DAT_00c2a3d4 and DAT_00c2a3d8 when they are set and clears the init flag at DAT_00c2a3dc; those objects are the WDataStore small and large buffer holders created at startup.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "both globals are passed to FUN_00646430 with the delete type string"
+        },
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "null globals are skipped and the init flag is cleared afterward"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8650",
+      "size": 332,
+      "name": "Grunt_ReapPendingData",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the Grunt::Pending::Data list and unlinks nodes that are expired against the tick from thunk_FUN_0042b790, or every node when the flag is set, then operator-deletes the reaped nodes with FUN_00646430 and returns.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUData@Pending@Grunt@@",
+          "detail": "reaped nodes are freed with the Grunt::Pending::Data type string"
+        },
+        {
+          "kind": "listing",
+          "at": ".?AUData@Pending@Grunt@@",
+          "detail": "a zero flag keeps nodes whose deadline has not passed; a nonzero flag unlinks every node"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8ac0",
+      "size": 43,
+      "name": "Grunt_DeleteServerLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls Grunt_DestroyServerLink and, when the low flag bit is set and this is non-null, operator-deletes this through FUN_00646430, then returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "flag bit 0 selects operator delete after Grunt_DestroyServerLink"
+        },
+        {
+          "kind": "listing",
+          "at": "delete",
+          "detail": "the callee is the already-named Grunt_DestroyServerLink at 0x005b8af0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b99a0",
+      "size": 107,
+      "name": "Grunt_PollServerPing",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Closes the Grunt link through FUN_005b9d10 when the tick is more than 15000 past the ping deadline, and otherwise sends a ping through FUN_005b96e0 and logs Sending PING once 5000 has elapsed.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Closing connection - PING TIMEOUT",
+          "detail": "the timeout path logs that string and calls FUN_005b9d10"
+        },
+        {
+          "kind": "string",
+          "at": "Sending PING",
+          "detail": "the five-second path calls FUN_005b96e0 and logs Sending PING"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9a10",
+      "size": 74,
+      "name": "Grunt_ExpireProveSession",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Cancels the request id through FUN_005ba500, and when the node field at +8 is zero logs the prove-session timeout and reports result 8 through virtual +0x14.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Prove sesion timed out, expiring",
+          "detail": "that log is emitted only when the node at +8 is zero, after FUN_005ba500"
+        },
+        {
+          "kind": "listing",
+          "at": "Prove sesion timed out, expiring",
+          "detail": "the virtual call passes the id from +0x14 and the result code 8"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9a60",
+      "size": 154,
+      "name": "Grunt_PollHandshake",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reaps pending Grunt data, connects the next address through Grunt_ConnectNextAddress while the link state is 0, closes through FUN_005b9d10 on a 15000 handshake timeout in state 2, and in state 3 polls the ping and closes if the link check returns zero.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Closing connection - HANDSHAKE timeout",
+          "detail": "state 2 past 14999 ms logs that string and calls FUN_005b9d10"
+        },
+        {
+          "kind": "listing",
+          "at": "Closing connection - HANDSHAKE timeout",
+          "detail": "state 0 calls Grunt_ConnectNextAddress; state 3 calls Grunt_PollServerPing"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9b50",
+      "size": 336,
+      "name": "Grunt_DispatchServerLink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads a Grunt server-link command byte and calls the matching handler from the ServerLink table, logging Bad command received and closing through FUN_005b9d10 when the byte is unknown or the handler returns 1; a short read is pushed back through FUN_00418c10.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Bad command received [%02X]",
+          "detail": "unknown commands and handler result 1 log that string and call FUN_005b9d10"
+        },
+        {
+          "kind": "listing",
+          "at": "Bad command received [%02X]",
+          "detail": "the table at 0x0085e2e8 is the ServerLink command table filled with CMD_GRUNT names"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9ca0",
+      "size": 110,
+      "name": "Grunt_OnServerConnected",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Logs Connected to Grunt server, stores link state 2 and two ticks from FUN_0043f4d0, then invokes the virtual method on the object at +0x108.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Connected to Grunt server",
+          "detail": "FUN_006dd240 logs that string before state 2 is stored"
+        },
+        {
+          "kind": "listing",
+          "at": "Connected to Grunt server",
+          "detail": "both +0x7c and +0x80 receive FUN_0043f4d0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b9df0",
+      "size": 87,
+      "name": "Grunt_OnServerDisconnected",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Logs Disconnected from Grunt server, reaps pending data with the force flag, runs FUN_005b9d90, clears link state, and calls virtual +8 on the object at +0x108.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Disconnected from Grunt server",
+          "detail": "that string is logged before Grunt_ReapPendingData(1) and the state clear"
+        },
+        {
+          "kind": "listing",
+          "at": "Disconnected from Grunt server",
+          "detail": "state at +0x90 is set to 0 inside the lock"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ba500",
+      "size": 280,
+      "name": "Grunt_SendCancelRequest",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Logs Cancel request with the id, writes opcode 0x26 and that id into a store, hands the store to FUN_005b9b00, and frees the buffer if the store was allocated.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Cancel request %08x",
+          "detail": "the id is logged and then written after opcode 0x26"
+        },
+        {
+          "kind": "listing",
+          "at": "Cancel request %08x",
+          "detail": "FUN_005b9b00 sends the store and CDataStore_FreeNonInline releases it"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb0e0",
+      "size": 336,
+      "name": "Grunt_DispatchClientLink",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads a Grunt client-link command byte and calls the matching handler from the ClientLink table, logging Bad command received and closing through FUN_005bb290 when the byte is unknown or the handler returns 1; a short read is pushed back through FUN_00418c10.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Bad command received [%02X]",
+          "detail": "unknown commands and handler result 1 log that string and call FUN_005bb290"
+        },
+        {
+          "kind": "listing",
+          "at": "Bad command received [%02X]",
+          "detail": "the table at 0x0085e278 is the ClientLink command table, distinct from the server-link dispatcher"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

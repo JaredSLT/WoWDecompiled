@@ -1,0 +1,323 @@
+{
+  "batch": "str-109",
+  "functions": [
+    {
+      "addr": "0x00780180",
+      "size": 188,
+      "name": "Button_GetButtonState",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and reports a non-table, missing, or wrong-type object, then always maps the state through Button_ButtonStateName, pushes that string with FUN_006f3890, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "Calls 0x00780240, which returns DISABLED, NORMAL, PUSHED, or UNKNOWN, then pushes that string with FUN_006f3890."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780240",
+      "size": 35,
+      "name": "Button_ButtonStateName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns DISABLED for state 0, NORMAL for state 1, PUSHED for state 2, and UNKNOWN for every other code.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "DISABLED",
+          "detail": "The four returns are DISABLED, NORMAL, PUSHED, and UNKNOWN."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780270",
+      "size": 273,
+      "name": "Button_SetButtonState",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the button this, and when Button_ParseButtonState accepts the state string calls virtual +0x9c with the lock from FUN_006f1c10 and returns 0; otherwise FUN_006f4940 prints the SetButtonState usage, using <unnamed> when GetName is empty, and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: %s:SetButtonState(\"state\", lock)",
+          "detail": "Usage path after a failed state parse."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780390",
+      "size": 106,
+      "name": "Button_ParseButtonState",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the state string with FUN_0064a4c0 against DISABLED, NORMAL, and PUSHED, writes 0, 1, or 2 through the out pointer and returns 1 on a match, and returns 0 when none match.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "PUSHED",
+          "detail": "The match table is DISABLED=0, NORMAL=1, PUSHED=2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780880",
+      "size": 274,
+      "name": "Button_SetFont",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the button this and reports a bad this, then calls FUN_0079f210 three times and returns 0 on every path, including when GetName is empty.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "That page names 0x00780880 as the button SetFont function, which returns 0 on both paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007809a0",
+      "size": 191,
+      "name": "Button_GetFont",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this, reports a bad this, and calls FUN_0079f3b0, which pushes the font name, height, and flags and returns 3.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "The only post-check callee is FUN_0079f3b0, whose return value is 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780a60",
+      "size": 449,
+      "name": "Button_SetFontString",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the button this, requires a fontstring argument of the fontstring type id, and on success calls FUN_00778d20 and returns 0; a missing or wrong-type argument is reported with the SetFontString usage or the could-not-find or wrong-type strings, using <unnamed> when GetName is empty, and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: %s:SetFontString(fontstring)",
+          "detail": "Printed when the argument is not a table."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780c30",
+      "size": 225,
+      "name": "Button_GetFontString",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and reports a bad this, then reads the font string at field 0x338; a null pointer pushes nil through FUN_006f37f0 and returns 1, and a live object is ensured with FUN_00701bd0 and pushed with FUN_006f3bc0 before returning 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-xml.md",
+          "detail": "ButtonText is the font string stored at plus 0x338, which this function reads as field 0xce."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780d20",
+      "size": 238,
+      "name": "Button_SetText",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Resolves the button this, and when a string argument is present passes it to FUN_00778dc0 and returns 0; otherwise FUN_006f4940 prints the SetText usage with the object name or <unnamed> and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: %s:SetText(\"text\")",
+          "detail": "Usage path when FUN_006f3510 reports no string argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780e10",
+      "size": 204,
+      "name": "Button_GetText",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this, reports a non-table, missing, or wrong-type object, then pushes one string with FUN_006f3890 and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Wrong object type for member function",
+          "detail": "Sits between SetText and SetTextColor and pushes a single string, the GetText result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00780ee0",
+      "size": 537,
+      "name": "Button_SetTextColor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this, clamps three color channels to 0 through 1, reads an optional alpha, packs the bytes with TheTruncateItCalls, stores them through FUN_00778e20 at plus 0x394, and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_00778e20 writes the packed color at button plus 0x394, the normal text color beside the font at plus 0x33c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00781100",
+      "size": 345,
+      "name": "Button_GetTextColor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and reports a bad this, then unpacks the color dword at field 0xe5 (plus 0x394) into four channel numbers with FUN_006f3810 and returns 4.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "Reads the same plus 0x394 dword that Button_SetTextColor writes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00781260",
+      "size": 537,
+      "name": "Button_SetDisabledTextColor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this, clamps three color channels and an optional alpha, packs them with TheTruncateItCalls, stores them through FUN_00778e70 at plus 0x48c, and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_00778e70 writes plus 0x48c and notifies the font object at plus 0x434, the disabled font."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00781480",
+      "size": 345,
+      "name": "Button_GetDisabledTextColor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and reports a bad this, then unpacks the color dword at field 0x123 (plus 0x48c) into four channel numbers with FUN_006f3810 and returns 4.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "Reads the plus 0x48c dword written by Button_SetDisabledTextColor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007815e0",
+      "size": 537,
+      "name": "Button_SetHighlightTextColor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this, clamps three color channels and an optional alpha, packs them with TheTruncateItCalls, stores them through FUN_00778ec0 at plus 0x410, and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "FUN_00778ec0 writes plus 0x410 and notifies the font object at plus 0x3b8, the highlight font."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00781800",
+      "size": 345,
+      "name": "Button_GetHighlightTextColor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and reports a bad this, then unpacks the color dword at field 0x104 (plus 0x410) into four channel numbers with FUN_006f3810 and returns 4.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "Attempt to find 'this' in non-table object (used '.' instead of ':' ?)",
+          "detail": "Reads the plus 0x410 dword written by Button_SetHighlightTextColor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00781970",
+      "size": 564,
+      "name": "Button_SetNamedTexture",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this, then sets the texture named by the caller: a string goes through FUN_00778f10, nil through FUN_00778fd0, and a texture object through FUN_00778fd0, returning 0; a bad argument is reported with the texture usage, could-not-find, or wrong-type string and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Usage: %s:%s(texture or \"texture\" or nil)",
+          "detail": "Shared setter; 0x00781960 passes the name SetNormalTexture into this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00781bc0",
+      "size": 242,
+      "name": "Button_GetTextureByIndex",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and reports a bad this, then reads the texture at plus 0x4b8 plus the index argument times 4; a null texture pushes nil through FUN_006f37f0 and returns 1, otherwise the object is ensured and pushed with FUN_006f3bc0 and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-xml.md",
+          "detail": "Disabled, normal, and pushed textures are the pointers at plus 0x4b8, plus 0x4bc, and plus 0x4c0, the base this function indexes."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00780400",
+      "why": "Button SetFontObject wrapper calling FUN_0079ef10; the listing matches 0x00780580 and 0x00780700 and does not show which font slot is passed."
+    },
+    {
+      "addr": "0x007804c0",
+      "why": "Button GetFontObject wrapper calling FUN_0079f090; the listing matches 0x00780640 and 0x007807c0 and does not show which font slot is passed."
+    },
+    {
+      "addr": "0x00780580",
+      "why": "Button SetFontObject wrapper calling FUN_0079ef10; the listing matches 0x00780400 and 0x00780700 and does not show which font slot is passed."
+    },
+    {
+      "addr": "0x00780640",
+      "why": "Button GetFontObject wrapper calling FUN_0079f090; the listing matches 0x007804c0 and 0x007807c0 and does not show which font slot is passed."
+    },
+    {
+      "addr": "0x00780700",
+      "why": "Button SetFontObject wrapper calling FUN_0079ef10; the listing matches 0x00780400 and 0x00780580 and does not show which font slot is passed."
+    },
+    {
+      "addr": "0x007807c0",
+      "why": "Button GetFontObject wrapper calling FUN_0079f090; the listing matches 0x007804c0 and 0x00780640 and does not show which font slot is passed."
+    },
+    {
+      "addr": "0x00781960",
+      "why": "thunk of unnamed 0x00781970"
+    }
+  ]
+}

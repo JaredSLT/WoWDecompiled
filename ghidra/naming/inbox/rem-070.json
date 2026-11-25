@@ -1,0 +1,212 @@
+{
+  "batch": "rem-070",
+  "functions": [
+    {
+      "addr": "0x007863b0",
+      "size": 214,
+      "name": "CSimpleMessageFrame_PushWrappedText",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null text calls SErr_SetCachedError and returns; otherwise, when the line count at +0x318 is nonzero, CSimpleMessageFrame_ShiftLinesAndDrop makes room, CSimpleFontString_SetText and GfxColorTex_ApplyRgbaIfChanged write the line, CSimpleMessageFrame_ShowLineWithDurations shows it, and TheTruncateItCalls of the width over FontString_ReturnE4OrStoreLineH shifts extra wrapped lines, returning void.",
+      "evidence": [{"kind": "callee", "at": "0x007863b0", "detail": "Null text takes SErr_SetCachedError; a live +0x318 path calls FUN_00786490, CSimpleFontString_SetText, FUN_007865b0, and TheTruncateItCalls."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00786490",
+      "size": 212,
+      "name": "CSimpleMessageFrame_ShiftLinesAndDrop",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rotates stride-0xc slots in the array at +0x370 down to the requested index, and CLayoutFrame_SetPoint anchors each moved line using the negated height at that slot; CSimpleMessageFrame_HideLiveLine then drops the displaced line and the function returns void, stopping the loop once the index is reached.",
+      "evidence": [{"kind": "callee", "at": "0x00786490", "detail": "Each rotated slot is passed to CLayoutFrame_SetPoint, then FUN_00786570 receives the saved first-slot pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00786570",
+      "size": 56,
+      "name": "CSimpleMessageFrame_HideLiveLine",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the line byte at +0x18 is set, clears the font shown flag at +0xc4, calls FUN_0077fc60 to detach it, zeroes +0x10, +0x14, and +0x18, and decrements the live count at +0x31c; a clear byte returns without that callee, and the function returns void.",
+      "evidence": [{"kind": "callee", "at": "unassigned.md", "detail": "CSimpleMessageFrame_UpdateFade drops an expired line through 00786570, which clears +0xc4 and calls FUN_0077fc60."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007865b0",
+      "size": 56,
+      "name": "CSimpleMessageFrame_ShowLineWithDurations",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the font shown flag at +0xc4, calls FUN_0077fcb0 to attach the region, stores the two duration arguments at +0x10 and +0x14, sets byte +0x18, and increments the live count at +0x31c, returning void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x007865b0", "detail": "Stores 1 at font +0xc4, the two arguments at +0x10 and +0x14, and 1 at byte +0x18 before incrementing +0x31c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00786ce0",
+      "size": 69,
+      "name": "CSimpleScrollFrame_SetScrollChild",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If a scroll child is already at +0x318, CSimpleFrame_PropagateMask2000 clears it with 0,0; the new child is stored at +0x318 and, when nonzero, propagated with 1,1, then CLayoutFrame_RepointWhen318 runs and +0x314 is set to 1, returning void.",
+      "evidence": [{"kind": "callee", "at": "unassigned.md", "detail": "ScrollFrame_SetScrollChild and CSimpleScrollFrame_LoadXML pass the child to 00786ce0, which stores it at +0x318."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00786f80",
+      "size": 381,
+      "name": "CSimpleScrollFrame_UnionShownChildRects",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CLayoutFrame_CopyCachedRect expands the out rect by this frame, then by each shown region on the +0x1b8 list, and recurses into children on +0x300 whose +0xd0 is set; a failed copy leaves that edge unchanged and the function returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00786f80", "detail": "CLayoutFrame_CopyCachedRect feeds the min and max stores, and the same function is called on children with +0xd0 set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007882f0",
+      "size": 28,
+      "name": "CSimpleMessageScrollFrame_WriteEdgesAndRebuild",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the rect argument to CLayoutFrame_WriteScaledEdges and then calls CSimpleMessageScrollFrame_RebuildDisplayIfRectChanged, returning void with no failure branch of its own.",
+      "evidence": [{"kind": "callee", "at": "0x007882f0", "detail": "The only two calls are FUN_0076b580 and CSimpleMessageScrollFrame_RebuildDisplayIfRectChanged."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00788440",
+      "size": 24,
+      "name": "CSimpleMessageScrollFrame_OnUpdateRefresh",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_PushHandlerIf114Clear and then CSimpleMessageScrollFrame_RefreshVisibleLines with the scroll index at +0x348, returning void with no other store or failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00788440", "detail": "FrameScript_PushHandlerIf114Clear runs, then FUN_00788750 is called with the dword at +0x348."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00788460",
+      "size": 328,
+      "name": "CSimpleMessageScrollFrame_TickLineFade",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FrameScript_CallField128FormattedFloat takes the elapsed time, then each live display node subtracts it from the floats at +0xc and +0x10, TheTruncateItCalls and GfxColorTex_ApplyRgbaIfChanged update alpha, and an exhausted pair is hidden through FUN_0077fc60 with +0x3b8 set; that flag then calls CSimpleMessageScrollFrame_PlaceLineHyperlinks and is cleared, returning void.",
+      "evidence": [{"kind": "store", "at": "0x00788460", "detail": "Elapsed is subtracted from node +0xc and +0x10; a finished node stores 0 at +8 and font +0xc4 and sets +0x3b8 before FUN_00788c00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00788750",
+      "size": 874,
+      "name": "CSimpleMessageScrollFrame_RefreshVisibleLines",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the ring index at +0x344 is not -1 and the frame is shown, grows display nodes, binds each visible line through CSimpleMessageScrollFrame_BindLineText, anchors new font strings with CLayoutFrame_SetPoint, and shows or hides them with FUN_0077fcb0 or FUN_0077fc60 until the height is filled; it stores the visible count at +0x34c and bottom flag at +0x350, sets +0x3b8, and pushes +0x3bc when the index changed, returning void if +0x344 is -1.",
+      "evidence": [{"kind": "callee", "at": "ENGINE_Source_Frame.md", "detail": "CSimpleMessageScrollFrame_AddMessage calls 00788750 when +0x354 is set after storing a ring line."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00788af0",
+      "size": 138,
+      "name": "CSimpleMessageScrollFrame_BindLineText",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When forced or +0x354 is clear, stores 0xff, shown 1, and the frame durations into the display node; a non-null line text is written with CSimpleFontString_SetText and GfxColorTex_ApplyRgbaIfChanged, otherwise the empty global is set, and FUN_007680e0(1) runs on both paths before returning void.",
+      "evidence": [{"kind": "callee", "at": "0x00788af0", "detail": "CSimpleFontString_SetText receives either the line pointer or DAT_00882748, then FUN_007680e0(1) always runs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00788c00",
+      "size": 394,
+      "name": "CSimpleMessageScrollFrame_PlaceLineHyperlinks",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every live hyperlink on the list at +0x3b4 through CSimpleHTML_RecycleContentNode, then for each visible display node whose content flag is set calls GetField08OrError57 when +0xf8 is set, acquires a CSimpleHyperlinkedFrame per FUN_005c27e0 count, and places it with CSimpleHyperlinkedFrame_Place, returning void when the visible count is 0.",
+      "evidence": [{"kind": "callee", "at": "unassigned.md", "detail": "CSimpleMessageScrollFrame_Destroy frees layout through 00788c00, which recycles +0x3b4 nodes and calls CSimpleHyperlinkedFrame_Place."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00789550",
+      "size": 47,
+      "name": "Slider_DestroyClearThumb328",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs the two Slider vtables, releases the thumb at +0x328 through Slider_ReplaceThumbTexture328 with a null pointer and layer 3, clears the script slot at +0x330 through FrameScript_RawsetiTwiceIfArgNonzero, then calls CSimpleFrame_DestroyMembers and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00789550", "detail": "FUN_00789860 is called with 0 and 3, then FrameScript_RawsetiTwiceIfArgNonzero on this+0x330 and CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00789860",
+      "size": 83,
+      "name": "Slider_ReplaceThumbTexture328",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the argument differs from the thumb at +0x328, the old object is released through its virtual, a non-null replacement is parented by FUN_0077fd10 with the layer argument and adopted, the pointer is stored at +0x328, and bit 0 of +0x314 is set; an equal pointer returns without those calls.",
+      "evidence": [{"kind": "callee", "at": "unassigned.md", "detail": "Slider_SetThumbTexture installs a texture through FUN_00789860, which stores the pointer at +0x328."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00789c70",
+      "size": 27,
+      "name": "Slider_OnScaledEdgesOr2f0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the rect to CLayoutFrame_WriteScaledEdges, ORs 1 into the flags at +0x2f0, and returns void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00789c70", "detail": "After FUN_0076b580 the only store is +0x2f0 OR 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0078a2f0",
+      "size": 47,
+      "name": "CSimpleHTML_OnUpdateIf370",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the elapsed argument to FrameScript_CallField128FormattedFloat and, when the loaded flag at +0x370 is set, calls CSimpleHTML_PlaceContentHyperlinks and stores 0 there; a clear flag returns after the elapsed call only.",
+      "evidence": [{"kind": "store", "at": "0x0078a2f0", "detail": "FUN_0076b2c0 always runs; +0x370 gates FUN_0078af70 and is then stored as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0078a320",
+      "size": 89,
+      "name": "CSimpleHTML_Mark34cIfEdgesDiffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CLayoutFrame_WriteScaledEdges applies the rect, and when its height or width differs from the cached edges at +0x40 through +0x4c by at least the epsilon, stores 1 at +0x34c; a smaller delta returns without that store.",
+      "evidence": [{"kind": "store", "at": "0x0078a320", "detail": "The only conditional store writes 1 at +0x34c after FUN_0076b580 when either edge delta exceeds the epsilon."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0078af70",
+      "size": 384,
+      "name": "CSimpleHTML_PlaceContentHyperlinks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bit 0 of +0x60 is set, recycles the hyperlink list at +0x36c through CSimpleHTML_RecycleContentNode after CSimpleHTML_ResolveRelativeLink, then for each content node of type 1 acquires and CSimpleHyperlinkedFrame_Place places one frame per FUN_005c27e0 count; a clear bit returns without those calls.",
+      "evidence": [{"kind": "callee", "at": "0x0078af70", "detail": "Bit 0 of +0x60 gates CSimpleHTML_RecycleContentNode, CSimpleHTML_ResolveRelativeLink, and CSimpleHyperlinkedFrame_Place."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0078b850",
+      "size": 73,
+      "name": "ColorSelect_ReplaceWheelThumb31c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument differs from the wheel thumb at +0x31c, the old texture is released through its virtual, a non-null replacement is parented by FUN_0077fd10 with layer 3, the pointer is stored at +0x31c, and ColorSelect_AnchorWheelFromAngle runs; an equal pointer returns without those calls.",
+      "evidence": [{"kind": "store", "at": "0x0078b850", "detail": "Stores the texture at +0x31c, the ColorWheelThumbTexture slot, then calls ColorSelect_AnchorWheelFromAngle."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0078ba90",
+      "size": 73,
+      "name": "ColorSelect_ReplaceValueThumb324",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the argument differs from the value thumb at +0x324, the old texture is released through its virtual, a non-null replacement is parented by FUN_0077fd10 with layer 3, the pointer is stored at +0x324, and ColorSelect_AnchorThumbFromValue runs; an equal pointer returns without those calls.",
+      "evidence": [{"kind": "store", "at": "0x0078ba90", "detail": "Stores the texture at +0x324, the ColorValueThumbTexture slot, then calls ColorSelect_AnchorThumbFromValue."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x007869d0", "why": "thunk of unnamed 0x00785800"},
+    {"addr": "0x007875e0", "why": "thunk of unnamed 0x00786b50"},
+    {"addr": "0x007893d0", "why": "thunk of unnamed 0x00789320"},
+    {"addr": "0x007893e0", "why": "thunk of unnamed 0x00789320"},
+    {"addr": "0x00789d40", "why": "thunk of unnamed 0x00789520"}
+  ]
+}

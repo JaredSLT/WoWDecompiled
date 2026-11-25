@@ -1,0 +1,246 @@
+{
+  "batch": "str-001",
+  "functions": [
+    {
+      "addr": "0x0050b6f0",
+      "size": 2245,
+      "name": "Camera_RegisterCvars",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Registers the camera, cameraSmooth, and cameraTerrainTilt cvars, including cameraBobbing and the clip and smooth-speed defaults, through CVar_find_or_insert and returns without a failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "cameraBobbing",
+          "detail": "Repeated CVar_find_or_insert calls use camera, cameraSmooth, and cameraTerrainTilt name pieces, and re7-cvars.md records the cameraBobbing globals this function stores."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050ca90",
+      "size": 1593,
+      "name": "CameraClip_ApplyAttachScale",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Scales three camera attach floats from the target model and clamps them, then calls the follow helpers and returns 1; a zero scale or a failed model lookup returns 0 before those writes.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_UIUtil.md",
+          "detail": "CameraClip_FollowTarget returns immediately when the value-4 flag is clear and this function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051ab30",
+      "size": 4072,
+      "name": "FrameScript_InitEventNames",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes the FrameScript event-name pointers, starting at UNIT_PET and UNIT_DAMAGE and ending at LOTTERY_ITEM_UPDATE, into the global slot table and returns; it has no callees and no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "That page names this address as the only writer of the event-name slots, and the listing stores UNIT_DAMAGE and the later event strings."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00530640",
+      "size": 1054,
+      "name": "LayoutFrame_ReflowTextColumns",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Measures each visible font-string row, sets the second column with CLayoutFrame_SetPoint, then writes the parent width and height and returns; a zero child-list flag skips the layout.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "fffC",
+          "detail": "Calls CLayoutFrame_SetPoint after measuring wrapped text widths, and returns immediately when the frame flag at +0x314 is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059aff0",
+      "size": 1951,
+      "name": "GL_LoadExtensionProcs",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses the GL version with glGetString and loads present extension entry points through wglGetProcAddress, clearing a feature flag when the version is too old and the matching extension probe fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GL_ARB_vertex_buffer_object",
+          "detail": "The body probes GL_EXT_compiled_vertex_array, GL_ARB_multitexture, GL_ARB_vertex_buffer_object, and later extensions, then stores wglGetProcAddress results."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aa440",
+      "size": 1042,
+      "name": "NetClient_LogConnectionStatus",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Maps a client operation such as COP_AUTHENTICATE and a response such as AUTH_OK or RESPONSE_FAILURE to text, logs the Completed or Initiating ClientConnection line, and returns; unknown codes are printed numerically.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "COP_AUTHENTICATE",
+          "detail": "The switches copy COP_ and AUTH_ or RESPONSE_ strings, then log them with the result TRUE or FALSE text."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bbad0",
+      "size": 1099,
+      "name": "Login_SendCdKeyInfo",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sends the logon CdKey info record for the active mode and then frees the Grunt CdKey Info buffer; it does not return a status.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUInfo@CdKey@Grunt@@",
+          "detail": "re6-hash.md records that Login_SubmitFileDigest calls this address, and the function frees the buffer with the Grunt CdKey Info type name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064d100",
+      "size": 1777,
+      "name": "Error_ShowCrashDialog",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats an error line, shows a MessageBoxA titled Crash or Error, and returns 1 when the chosen button continues; a nested call returns 0, and the other button terminates the process and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Crash",
+          "detail": "Uses the strings Crash, Error, and ' : error %u: ', then MessageBoxA, and TerminateProcess on the non-continue result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00656b40",
+      "size": 1524,
+      "name": "SFile_ReadFile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies the requested byte count from the open archive file into the caller buffer and returns true when the count matches; a null file or a short read returns false, and a zero count signals the event and returns true.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/Storm_Source.md",
+          "detail": "SFile_LoadFile reads the file size through this address, and the listing waits on the read event before copying bytes and freeing the request with delete."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0065bee0",
+      "size": 1373,
+      "name": "Source_InsertClippedRect",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Inserts a _SOURCE rectangle, splitting overlaps into clipped pieces and recurring on those pieces, and grows the array or returns after marking a fully covered source; allocation uses the _SOURCE type name.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AU_SOURCE@@",
+          "detail": "Overlapping bounds are split and this function calls itself, then allocates or frees 0x1c-byte records with the _SOURCE type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ede10",
+      "size": 1095,
+      "name": "FrameXML_LoadDocument",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads a UI XML file, recursively loads Include nodes, runs Script and Font nodes, and inserts named virtual frames, returning 1 after freeing the document; a missing Include file or unnamed node records a status error and a failed open returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Element 'Include' without file attribute",
+          "detail": "Compares Include, Script, Font, and virtual, logs '++ Loading file %s', and calls itself for nested includes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f8720",
+      "size": 4432,
+      "name": "luaV_execute",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Dispatches Lua opcodes on the current call frame and returns 0 when the call yields or the instruction limit trips a hook; a numeric for whose initial, limit, or step is not a number raises that for-loop error.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "`for' initial value must be a number",
+          "detail": "Opcode 0x1c checks the three for operands and calls the error path with the for initial, limit, and step strings; luaF_findupval builds closures."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00704480",
+      "size": 1470,
+      "name": "FrameScript_FormatLuaValue",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Writes the current Lua value as text, recursing through tables, and returns after flushing the buffer; nan, inf, functions, and recursive or unnamed values are written as the matching nil skip comment instead.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "nil --[[ skipped recursive table ]]",
+          "detail": "Formats true, false, %.16g, and the nil skip comments, and calls itself for nested table keys and values."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070e170",
+      "size": 1570,
+      "name": "M2Model_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks an M2 model, releases its scene arrays with delete and delete[], and returns after clearing the instance slots; destroying a model before its shared image is logged and still continues the release.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete[]",
+          "detail": "Engine_Source_Model2.md says failed M2Scene_CreateModel init destroys the object through this address, and the listing frees arrays with delete[]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072a8d0",
+      "size": 2008,
+      "name": "Battlefield_UpdateScoreFrame",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Fills the battlefield status strings, including the QUEUE_TIME_LEFT countdown from SECONDS_ABBR and MINUTES_ABBR, then refreshes the score and returns; a missing battlefield, status, or frame node returns before the refresh.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "QUEUE_TIME_LEFT",
+          "detail": "Formats %d %s and %d %s %d %s with SECONDS_ABBR and MINUTES_ABBR, then calls Player_C_RefreshBattlefieldScore."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

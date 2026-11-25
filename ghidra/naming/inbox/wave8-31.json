@@ -1,0 +1,309 @@
+{
+  "batch": "wave8-31",
+  "functions": [
+    {
+      "addr": "0x00606e20",
+      "size": 247,
+      "name": "Unit_C_RefreshCharmSummon",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Refreshes the nameplate through 0x00607080 and the UI pass through 0x00515e50 for this unit and, when those guids are nonzero, for UNIT_FIELD_SUMMON at view +8 and UNIT_FIELD_CHARM at view +0; 0x005fa6d0 then calls 0x005eb3c0 and 0x00468380 for the active player and 0x00607380 otherwise, and the function returns nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Field 0x006 is UNIT_FIELD_CHARM and field 0x008 is UNIT_FIELD_SUMMON, which are view +0 and view +8 when the view starts at OBJECT_END."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses lines 0x1db8 and 0x1dbf on the guids at view +8 and view +0, and a miss still calls 0x00515e50."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00606f20",
+      "size": 178,
+      "name": "Unit_C_RefreshIfNotControlled",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after looking the guid up at line 0x1da8, and when that unit is not the active player and UNIT_FIELD_CHARMEDBY, or UNIT_FIELD_SUMMONEDBY if the charm guid is zero, is also not the active player, calls 0x00607080 and 0x00515e50; a missed lookup or a player-controlled unit skips both calls.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x1da8, and TheActivePlayerGetter is compared with the unit guid and with the guid at view +0x10 or view +0x18."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00607840",
+      "size": 136,
+      "name": "Unit_C_DispatchAnimEvent",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x214 and, on a hit, tests the three position floats with 0x0040a1b8 and then calls 0x005ffbd0 with the animation arguments; a missed lookup returns without that call, and a non-finite component does not skip it either.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x214, and a zero result skips 0x005ffbd0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006078d0",
+      "size": 68,
+      "name": "Unit_C_OnAnimFinished",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0xba9 and, on a hit, calls 0x005fc920, which clears unit +0xd68 when it equals the finished AnimationData id and may call CommandOpcode; a missed lookup returns without that call.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "0x005fc920 is the finished-id prologue: it sets unit +0xd68 to -1 when that field equals the finished id."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0xba9, and a zero result skips 0x005fc920."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006087f0",
+      "size": 127,
+      "name": "Unit_C_AllocNameplate518",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the live nameplate at DAT_00c4d920 after unlinking the child at +0x4dc, and otherwise allocates 0x518 bytes at line 0x2078 and returns the CGNamePlateFrame built by 0x007cb250; a null allocation returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re4-plate.md", "detail": "0x007cb250 is the NamePlateFrame constructor, and the plate list walked for .?AVCGNamePlateFrame@@ is DAT_00c4d920."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The allocation is 0x518 bytes at line 0x2078, and a null result returns 0 without calling 0x007cb250."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006094f0",
+      "size": 2908,
+      "name": "Unit_C_GateSpellCast",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the spell row passes the unit power, effect, flag, stealth, and mount checks, and returns 0 after 0x0064e850(0x57) for a null row or after 0x006e1a00 or 0x00496720 with UNKNOWN or the spell name on every other failure, including the path that first sends opcode 0x12f through 0x00418190 and TheSendFanIn.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x006094f0 returns with ret 8 and its only send is opcode 0x12f followed by the dword from 0x006e9fd0 and TheSendFanIn."},
+        {"kind": "assert", "at": "UNKNOWN", "detail": "Effect 0x24 posts 0x00496720 with 0x32 and the triggered spell name, or the string UNKNOWN when that row is missing, and returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a3d0",
+      "size": 827,
+      "name": "Unit_C_LaunchSpellMissile",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns immediately when the spell id is outside Spell.dbc or the row is null, and otherwise 0x00707350 loads the model with a Spells\\ErrorCube.mdx fallback, 0x0061cc70 supplies the record filled with the spell id, speed, guids, and a MISS_REASON array from 0x00646320, and 0x0061ce40 stores the timestamp at unit +0xa8.",
+      "evidence": [
+        {"kind": "assert", "at": "Spells\\ErrorCube.mdx", "detail": "When the effect path and the caller path both fail, 0x00707350 is called with Spells\\ErrorCube.mdx."},
+        {"kind": "assert", "at": ".?AW4MISS_REASON@@", "detail": "0x00646320 grows the miss-reason array under the name .?AW4MISS_REASON@@ when the target guid is zero and the count is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060a7f0",
+      "size": 807,
+      "name": "Unit_C_TickUnitFrame",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Ticks one unit: a record at +0xac older than 2000 ms calls 0x0060c9b0, attack-sound handles call 0x007a5700, a zero 0x006704c0 detaches the nameplate through 0x00608a10, and the guid at DAT_00c4da98 either follows the live interaction through 0x006106b0 or updates facing through 0x0060de30; a missing model or a failed 0x007103d0 returns immediately.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The active-player guid is compared with DAT_00c4da98 before 0x006106b0, and a mismatch returns after the shared tick."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060c270",
+      "size": 308,
+      "name": "Unit_C_StartAttackSound",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For a non-player with an empty slot at +0xb1c and positive health, looks up DAT_00c4da98 and the active player, and when both 0x006061e0 results exceed 2 and 0x00605f30 returns 0, stores the sound handle from 0x00458f90 at +0xb1c; a failed lookup, a low reaction, or a -1 from 0x00623910 returns without that store.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup of DAT_00c4da98 uses line 0x2720, and TheActivePlayerGetter is required before 0x00605f30."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "TheActivePlayerGetter references Player_C.h, and a zero lookup skips the sound store."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060cdd0",
+      "size": 153,
+      "name": "Unit_C_PlayVisualKind5",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x90 bytes at line 0x28a5, constructs that object with 0x0061f490 when the allocation hits, starts visual index 5 through 0x0061fae0 with callback 0x005fbf50, and drops the local ref through 0x006210e0; a player also calls 0x005edb60 and a nameplate at +0xe60 calls 0x007cbb40, and a null allocation still reaches 0x0061fae0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The 0x90 allocation uses line 0x28a5, and a null result skips 0x0061f490 only."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060d1c0",
+      "size": 270,
+      "name": "Unit_C_OnChannelSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On a nonzero spell id, looks up UNIT_FIELD_CHANNEL_OBJECT and calls 0x00614210 twice, releases matching visuals through 0x0060d150, 0x005ff320, and 0x00612630, and clears the 0x30 slots at +0xb58, then either ends the interaction through 0x0060fb60 and calls 0x005fd9e0(-1) when UNIT_CHANNEL_SPELL at view +0x228 is 0 or calls 0x00612a30, while a zero id skips the first block and returns nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re2-fields.md", "detail": "Opcode 0x330 calls 0x0060d1c0 with the spell id after it may store UNIT_FIELD_CHANNEL_OBJECT at view +0x38."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup of the channel guid uses line 0x2959, and a miss skips both 0x00614210 calls."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060d2f0",
+      "size": 350,
+      "name": "Unit_C_UpdateChannelCast",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Drops the model at +0xb4c through 0x00612630, then calls 0x0060fed0 with mode 1 for an active-player AttributesEx 0x4000 spell when the channel object or UNIT_CHANNEL_SPELL is missing or the target channel-object high dword is not 0x11, and otherwise calls 0x00611cf0 or 0x00612650, or-ing 0x10000 into +0xd58 on every path except that early 0x00611cf0 return.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup of the channel guid uses lines 0x2989 and 0x2999, and a miss takes the 0x0060fed0 arm only when the spell row has bit 0x4000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060d7c0",
+      "size": 1083,
+      "name": "Unit_C_ApplySpellKitProcs",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the four SpellVisualKit proc dwords at kit +0x3c through +0x48, allocates 0x90 bytes and constructs them with 0x0061f490 for procs 0, 1, 11, and 14 before 0x006210e0 drops the local ref, does nothing for a proc above 15, skips procs 1 and 13 when 0x006ea280 returns 2, and returns nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x0060d7c0 walks kit +0x3c, +0x40, +0x44, and +0x48, and procs above 15 continue with no extra branch."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The 0x90 allocations use lines 0x2a86, 0x2a3b, 0x2aaf, and 0x2a5c, and a null result stores 0 before the following call."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ed40",
+      "size": 171,
+      "name": "Unit_C_PlayKitAttachment",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x90 bytes at line 0x2d42, stores the attachment id at +0x58, calls 0x0061fdd0, and has 0x006210e0 drop the local ref, then clears bits 0 and 4 of the caller's flags and sets bit 0x400, and a null allocation still writes +0x58 and calls 0x0061fdd0 before returning nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "0x0060edf0 calls 0x0060ed40 once for each populated SpellVisualKit effect-name slot."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The 0x90 allocation uses line 0x2d42, and a null result still stores the id at +0x58."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060edf0",
+      "size": 1798,
+      "name": "Unit_C_PlaySpellVisualKit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Plays a SpellVisualKit for switch values 0 through 4 by calling 0x0060ed40 for each populated effect-name slot and 0x0060d7c0 for the proc block, stores the visual flags at unit +0xd58, skips the switch above 4, changes only the state-0 and effect-0x1a paths when the spell pointer is null, and returns nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "0x0060edf0 returns with ret 0x10, switches on values 0 through 4, and calls 0x0060ed40 and 0x0060d7c0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The kit effect path allocates 0x90 bytes at line 0x2da0 and a null result still stores the sum at +0x58."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060f600",
+      "size": 487,
+      "name": "Unit_C_UpdateNameplate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Shows the nameplate through 0x006086e0 when health is positive, bit 0x2000000 of UNIT_FIELD_FLAGS is clear, the friend and enemy bits at DAT_00c4da34 match, and the squared distance is below the 20-yard square at 0x00c4d988, and calls 0x00608a10 without showing the plate for a dead enemy or any other reject.",
+      "evidence": [
+        {"kind": "wiki", "at": "presentation.md", "detail": "0x0060f600 compares the squared distance with the square of 20.0 stored at 0x00c4d988 and drops a farther plate."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup of the other unit uses line 0x2e4a, and the reject label calls 0x00608a10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060f890",
+      "size": 81,
+      "name": "Unit_C_DetachListedPlates",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the list at DAT_00c4d92c and calls 0x00608a10 to detach the nameplate of each unit whose guid at +0x4e8 and +0x4ec TheTypedLookup finds, skips a missed lookup, and returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x2e9a, and a zero result skips 0x00608a10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060fa20",
+      "size": 318,
+      "name": "Unit_C_FlushPendingGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Drains the first nonempty pending guid by calling 0x005df2a0 for DAT_00c4da78 only when 0x005fa6d0 passes, else 0x005f86b0, 0x005f05e0, or 0x005f0130, then clears that guid, and a failed lookup still clears it and skips the callee before returning nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The four lookups use lines 0x2ecb, 0x2ed0, 0x2ed5, and 0x2eda, and each arm clears its guid before returning."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060fb60",
+      "size": 226,
+      "name": "Unit_C_EndInteraction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When 0x006103a0 reports a live interaction, mode 3 fires 0x00703e50, a set second argument stores the distance through 0x0060e8f0, a set third argument calls 0x0060e920 and 0x0060e880, and the target guids are cleared as the mode becomes 0xc, while a false 0x006103a0 returns without those stores.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The target lookup uses line 0x2eec only when the second argument is nonzero, and a miss skips 0x0060e8f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060fed0",
+      "size": 436,
+      "name": "Unit_C_BeginInteraction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when this unit is the controlled guid, the target lookup hits, the mode is 0, 1, 3, 5, 6, or 9, the type and health checks pass, and 0x00611130 accepts the move, with mode 3 also firing event 0x16f through 0x00703f50, and returns 0 for modes 2, 4, 7, and 8, a dead caster, or a failed mode-3 check that first posts 0x00496720.",
+      "evidence": [
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "0x0060fed0 returns 0 or 1, rejects modes above 9, and mode 3 calls 0x00703f50 with 0x16f after 0x00611130."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x16f is AUTOFOLLOW_BEGIN."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "FollowUnit and FollowByName pass mode 3 to 0x0060fed0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00610300",
+      "size": 153,
+      "name": "Unit_C_BeginMode7Range",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when 0x0060f900 passes, health is positive, the target lookup hits, and 0x00611130 accepts mode 7, storing the scaled range at DAT_00c4d998, and returns 0 without that store when the gate fails, the lookup misses, or 0x00611130 returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses line 0x2fcd, and a zero result returns 0 before 0x00611130."},
+        {"kind": "assert", "at": "fff?", "detail": "This function references fff? and, on success, stores the scaled argument at DAT_00c4d998 before returning 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00610e40",
+      "size": 593,
+      "name": "Unit_C_TestInteractionRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 for interaction modes 2 and 8 and when the target point from virtual +0x14 or 0x007c4930 is inside the squared limit selected by 0x007c4c90, and returns 0 for a missing target, a dead unit on a mode other than 6 or 9, or a distance past the mode table.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup of the interaction guid uses line 0x3103, and a zero result returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00611240",
+      "size": 407,
+      "name": "Unit_C_WriteInteractRangeSq",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes the mode's squared range and returns 1, adding both units' UNIT_FIELD_COMBATREACH for modes 6 and 10, squaring DAT_00c4d998 for mode 7, and calling 0x006e3480 for mode 9, while an unknown mode or a mode-9 lookup miss returns 0 and a disabled mode byte returns 1 without writing the float.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "TheTypedLookup uses lines 0x2f41 and 0x2f4f, and a mode-9 miss returns 0."},
+        {"kind": "assert", "at": "fff?", "detail": "This function references fff? and writes one squared-range float for modes 3 through 7, 9, and 10."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612650",
+      "size": 93,
+      "name": "Unit_C_AttachChannelModel90",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When 0x00712f00(1) is nonzero and the slot at +0xb4c is empty, allocates 0x90 bytes at line 0x33b2, stores 0 or the object from 0x0061f490, and calls 0x00620300 with the guid, while a zero from 0x00712f00 or an existing pointer returns without allocating.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Unit_C.cpp", "detail": "The 0x90 allocation uses line 0x33b2, and a null result stores 0 at +0xb4c before 0x00620300."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

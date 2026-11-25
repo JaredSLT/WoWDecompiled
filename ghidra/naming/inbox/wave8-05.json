@@ -1,0 +1,366 @@
+{
+  "batch": "wave8-05",
+  "functions": [
+    {
+      "addr": "0x004c1cb0",
+      "size": 580,
+      "name": "LootFrame_SetLoot",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Closes the loot guid at 0x00b71b48, calling 0x00600680 for an empty unit, 0x005f8bd0 for a game object, or 0x00495420 for an item, then copies up to 16 slots from 0x00c4d4e8 into 0x00b71968 and calls 0x004c1fa0 when none are cache-pending and player +0x1d30 is set, otherwise 0x00703e50.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\LootFrame.cpp",
+          "detail": "Clears the previous loot source, then fills sixteen 0x1c-byte slots and marks a slot pending when 0x0055ba30 returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ec950",
+      "size": 3755,
+      "name": "MinimapFrame_Render",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Draws the minimap when frame +0x60 bit 0 is set and the tracked-object lookup hits: 0x0058af60 sets the ortho, ThePerFrameDriver updates the map, and four edge pieces or 0x004ec440 draw the tracking quad. A failed rect from 0x00768320 or a missed lookup returns without drawing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MinimapFrame.cpp",
+          "detail": "The frame draw requires +0x60 bit 0, looks up the tracked guid, and calls ThePerFrameDriver."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-world.md",
+          "detail": "The minimap per-frame driver call site 0x004ecc14 sits inside 0x004ec950."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8300",
+      "size": 138,
+      "name": "Item_C_RequestCache",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Requests the item-cache row for OBJECT_FIELD_ENTRY through 0x0055ba30 with callback 0x005d8390. A hit applies the row through 0x005d8440 and returns; a miss increments the ITEM_FIELD_OWNER object's count at +0x1d20.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Passes descriptor +0xc and the item guid to 0x0055ba30, and on a zero return bumps the owner at +0x114, field +0x1d20."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Descriptor +0xc is OBJECT_FIELD_ENTRY, and +0x114 points at ITEM_FIELD_OWNER."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8390",
+      "size": 99,
+      "name": "Item_C_OnCacheReady",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Cache callback for an item guid: when the lookup hits and the ready flag is nonzero, applies the row through 0x005d8440 and decrements the owner's +0x1d20. A miss or a clear flag returns without either call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "0x005d8300 registers this as the 0x0055ba30 callback; a nonzero fourth argument applies the cache and drops the pending count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8660",
+      "size": 367,
+      "name": "Item_C_OnRemove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Detaches an item that is leaving: releases loot through 0x0048f200, aborts a cast on this guid with reason 0x1c, plays the cursor-drop sound, and closes item text. If bit 2 of +0x314 is clear it drops the cache wait and the owner count; an active-player owner then refreshes bags, trade, and paper-doll slots.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Matches the item guid against the loot source, the cast block, the cursor guid, and the item-text guid before the owner refresh."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8950",
+      "size": 308,
+      "name": "Item_C_StoreInventoryArt",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Inserts an inventory-art node keyed by the display id in the table at 0x00c4c210, freeing a previous path at node +0x18 through 0x00646430 and copying a nonempty path through 0x0064a620. An empty mask grows to 4 buckets. Returns the new path, or 0 when the path is null or empty.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Assert lines 0x47 and 0x4e free and copy the path stored at the node sixth dword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8d00",
+      "size": 1410,
+      "name": "Item_C_Use",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Uses an item on a target guid and returns 0 for a container, bit 0 of +0x314, a missing cache row, or a missing player. Cache flag 0x200 opens the item, a lock or item-text id goes to 0x005eab80 or 0x004e32e0, failures call 0x00496720, and the success path returns the cast from 0x006e5a90.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Branches on cache +0x20 bit 0x200, +0x1a8, +0x19c, ITEM_FIELD_ITEM_TEXT_ID, and ends at 0x006e5a90."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The dword at the owner pointer +0x9c is ITEM_FIELD_ITEM_TEXT_ID."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9290",
+      "size": 68,
+      "name": "Item_C_ConfirmUse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the pending use guid at 0x00c4c240 and, on a hit, calls 0x005d8d00 with the saved target at 0x00c4c1d0 and confirm flag 1, then clears that guid. A missed lookup only clears the guid.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "0x005d8d00 stores this guid when the confirm flag is 0; this call passes flag 1 and then zeroes both dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9400",
+      "size": 319,
+      "name": "Item_C_RefreshOwnedItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the item owner is the active player, a missing cache row or row +0x60 below 2 clears +0x314 bit 0 through 0x00495420; any other row calls 0x006221e0 with the entry and 8, then 0x00703e50. It refreshes bags, the action bar, trade, and paper doll, and calls 0x004c7ee0 when 0x005d9ff0 returns 0x18. Returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Compares ITEM_FIELD_OWNER with the active player, then refreshes inventory and the ammo-type result 0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9540",
+      "size": 88,
+      "name": "Item_C_RefreshOwnerActionBar",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the item and, when ITEM_FIELD_OWNER is the active player, refreshes action buttons through 0x004e5c70 and fires a UI event through 0x004f93d0. Returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "The owner-guid compare gates 0x004e5c70 and 0x004f93d0, and the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d95a0",
+      "size": 51,
+      "name": "Item_C_RefreshEquippedVisual",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the item guid and, on a hit, calls 0x005d9a90 to refresh that item's equipped visual. A miss skips the call. Returns 1 either way.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "The only work after a successful typed lookup is the call to 0x005d9a90, then return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d95e0",
+      "size": 201,
+      "name": "Item_C_RefreshContainerSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the looked-up item's owner is the active player, refreshes action buttons through 0x004e5c70 and, if 0x0055ba30 returns a cache row, refreshes the containing bag through 0x004f9480 and the paper-doll slot through 0x004c7180. A miss or another owner returns 1 without those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "The owner compare gates the cache query, and a nonzero 0x0055ba30 result calls 0x004f9480 and 0x004c7180 with the item guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d96e0",
+      "size": 219,
+      "name": "Item_C_OnFlagBit0x10",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When bit 0x10 of the incoming byte differs from ITEM_FIELD_FLAGS bit 0x10 and the owner is the active player, searches the owner's slot list and calls 0x004c7ee0 if the item index is below 19. Every other case returns 1 without that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Compares the argument byte with the dword at the owner pointer +0x3c, then requires a slot index below 0x13."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Owner pointer +0x3c is ITEM_FIELD_FLAGS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d97c0",
+      "size": 373,
+      "name": "Item_C_OnDurabilityFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "For a resolved item and owner, a clear ITEM_FIELD_FLAGS bit 8 with nonzero ITEM_FIELD_DURABILITY updates the visible slot through 0x005ed8d0; otherwise the sheath and inventory-type bytes go to 0x0047a310. It then calls 0x004c7ee0 and returns 1, including when either lookup misses.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Tests flags at owner pointer +0x3c bit 8 and the durability dword at +0xa0 before 0x005ed8d0 or 0x0047a310."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Owner pointer +0xa0 is ITEM_FIELD_DURABILITY and +0x3c is ITEM_FIELD_FLAGS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9a90",
+      "size": 216,
+      "name": "Item_C_UpdateEquippedModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when virtual slot 0 has bit 0x2000 or the owner lookup misses. An active-player owner refreshes the action bar, trade, bag, paper doll, and alerts, and a slot from 0x005e13b0 below 19 is pushed through 0x005f0d60 into 0x005eedc0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "The equipped-slot test is an unsigned compare of 0x005e13b0 with 0x13 before 0x005eedc0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005da5e0",
+      "size": 456,
+      "name": "Item_C_EvalOpenLock",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Scans eight typed slots for the active player and returns 0 when no player exists. A type-2 slot searches the effect-0x21 list at 0x00b700b8 and returns 0 when 0x006e3760 covers the required count; a type-1 slot returns 0 when 0x00622270 is nonzero. Otherwise the low byte is 1 if any slot was type 1 or 2.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Item_C.cpp",
+          "detail": "Type 2 matches spell effect 0x21 at record +0xf4 against the slot id and compares 0x006e3760 with the required count."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "Effect 0x21 appends spell ids to the count at 0x00b700b4 and the pointer at 0x00b700b8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005da7b0",
+      "size": 110,
+      "name": "INVENTORYART::destroy",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Frees the path at +0x18 through 0x00646430, unlinks the node at +4 through 0x005dad20, and deletes the record with the INVENTORYART allocator. A null path or an empty link skips that step.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUINVENTORYART@@",
+          "detail": "The delete call passes the INVENTORYART type string after the path free and the list unlink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b500",
+      "size": 236,
+      "name": "LootRoll_SMSG_LOOT_ALL_PASSED",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x29e by reading the looted guid, slot, item, and two property ids into a 0x48-byte roll record from 0x0061b5f0 or 0x006462e0, calls LOOT_ROLL_ALL_PASSED when 0x0055ba30 hits, then 0x005ebcf0, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\LootRoll.cpp",
+          "detail": "Opcode 0x29e in 0x005e6010 reads one guid and four uint32s, matching SMSG_LOOT_ALL_PASSED, and a cache hit calls LOOT_ROLL_ALL_PASSED."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x005e6010 compares the opcode with 0x29e before the loot-roll arms."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061b870",
+      "size": 294,
+      "name": "LootRoll_SMSG_LOOT_ROLL_WON",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x29f by reading the looted guid, slot, item, suffix, property, winner guid, roll byte, and vote into a 0x48-byte record, calls 0x0061b9a0 when 0x0055ba30 hits, then 0x005ebcf0, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\LootRoll.cpp",
+          "detail": "Opcode 0x29f in 0x005e6010 reads two guids, four uint32s, and two bytes, matching SMSG_LOOT_ROLL_WON, and stores the winner at record +0x30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061bfa0",
+      "size": 197,
+      "name": "LootRoll_SMSG_LOOT_ROLL",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles opcode 0x2a2 by allocating a 0x48-byte LootRoll record, reading the creature guid, slot, player guid, item, suffix, property, roll byte, and vote, and passing the record to 0x0061c070 when 0x0055ba30 hits. Returns 1 even when that call is skipped.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\LootRoll.cpp",
+          "detail": "Reads the 0x2a2 body into record +0x10, +0x18, +0x30, +0x1c, +0x24, +0x20, +0x38, and +0x40."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "The 0x02a2 arm calls 0x0061bfa0, which asks for 0x48 bytes and returns 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

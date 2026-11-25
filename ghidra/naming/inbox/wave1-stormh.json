@@ -1,0 +1,768 @@
+{
+  "batch": "wave1-stormh",
+  "functions": [
+    {
+      "addr": "0x0041bc60",
+      "size": 383,
+      "name": "CheckedString_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Inserts a string into the global hash when the key is not already present and returns nothing, calling 0x006579b0 before the search and 0x006579c0 before leaving; a zero key calls 0x0064e850 with 0x57 and returns without inserting.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The copied key is freed at stpl.h line 0x8c2 and allocated at line 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x0041bc60",
+          "detail": "A zero key is rejected with 0x57; the node stores the hash at offset 0 and the string at offset 0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041c050",
+      "size": 64,
+      "name": "StringPtr_assign",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Returns this pointer after replacing the stored pointer when it differs from the argument, freeing the old block through 0x00646430 at stpl.h line 0x8c2 and storing the result of 0x0064a620 at line 0x8c3; equal pointers skip both calls and the copy result is not tested.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The free and the replacement use stpl.h lines 0x8c2 and 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x0041c050",
+          "detail": "The stored pointer is compared with the new pointer and replaced only when they differ."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041c120",
+      "size": 25,
+      "name": "StringPtr_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Frees the pointer through 0x00646430 at stpl.h line 0x8b3 when it is nonzero and returns nothing; it does not clear the pointer and has no other branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The only call passes stpl.h line 0x8b3."
+        },
+        {
+          "kind": "field",
+          "at": "0x0041c120",
+          "detail": "The freed value is the single dereferenced argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041c370",
+      "size": 106,
+      "name": "UncachableNode::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x0041ca00, unlinks the list at plus 4 through 0x0041cf30, frees this with the UncachableNode RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUUncachableNode@@",
+          "detail": "The final free passes the UncachableNode RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041dc90",
+      "size": 203,
+      "name": "HashNode_static_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "On the first call sets the global object's vtable, frees its buffer through 0x00646430 at stpl.h line 0x8b3, unlinks its two lists, and returns nothing; a later call returns immediately and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The buffer free passes stpl.h line 0x8b3."
+        },
+        {
+          "kind": "field",
+          "at": "0x0041dc90",
+          "detail": "Bit 0 of the guard is set before the vtable store and the two list unlinks, and later calls skip that body."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041e030",
+      "size": 325,
+      "name": "ZeroKey_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Returns the global object when the key is 0; otherwise returns the node found by 0x0064a480 or a newly inserted node whose string is copied through 0x0064a620, and it has no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "A replaced key is freed at stpl.h line 0x8c2 and copied at line 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x0041e030",
+          "detail": "A zero key returns the global object; a stored node keeps the hash at plus 8 and the string at plus 0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041f430",
+      "size": 180,
+      "name": "HashNode_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Sets the vtable, frees the string at plus 0x1c, unlinks the lists at plus 0x14 and plus 0xc, frees this with delete when the low flag bit is set, and returns this pointer, with no other failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit of the flag frees this through the delete string."
+        },
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The string at plus 0x1c is freed at stpl.h line 0x8b3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044d040",
+      "size": 632,
+      "name": "HTEXTFONT_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Builds a %s-%d-%f key and returns the result of 0x0041af10 for an existing HTEXTFONT node, or inserts the node and returns 0x0041af10 after 0x005c1ae0; a null or empty name calls 0x0064e850 and returns 0, and a zero from 0x005c1ae0 unlinks the new node and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "HTEXTFONT",
+          "detail": "The function references HTEXTFONT while creating the hashed font node."
+        },
+        {
+          "kind": "string",
+          "at": "%s-%d-%f",
+          "detail": "The hash key is formatted with %s-%d-%f from the name, the flag dword, and the clamped size."
+        },
+        {
+          "kind": "page",
+          "at": "re7-world.md",
+          "detail": "The page describes 0x0044d040 as font create, including the empty-name reject and the %s-%d-%f key."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044dd60",
+      "size": 201,
+      "name": "Field20_hash_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Calls 0x005c1c00 when the pointer at plus 0x20 is nonzero, frees the string at plus 0x1c, unlinks the lists at plus 0x14 and plus 0xc, frees this with delete when the low flag bit is set, and returns this pointer, with no other failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit of the flag frees this through the delete string."
+        },
+        {
+          "kind": "field",
+          "at": "0x0044dd60",
+          "detail": "Plus 0x20 is released through 0x005c1c00 before the string at plus 0x1c and the two list unlinks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045be10",
+      "size": 590,
+      "name": "TripleString_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Finds or inserts up to ten %s%s%s keys and returns nothing, growing the backing buffer through 0x0045dc90 and copying through 0x0064a5a0 only when the key is new; an empty source component returns immediately and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s%s%s",
+          "detail": "Each inserted key is formatted with %s%s%s."
+        },
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "A replaced key is freed at stpl.h line 0x8c2 and copied at line 0x8c3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045c2c0",
+      "size": 454,
+      "name": "Type2_string_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "For each record whose second dword is 2, finds or inserts the string at the record plus 8 and stores the record's first dword at the node plus 0x18, and returns nothing; other records are skipped and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0045c2c0",
+          "detail": "Only a record whose dword at plus 4 equals 2 is hashed, and the node's dword at plus 0x18 receives the record's first dword."
+        },
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "A new key is copied at stpl.h line 0x8c3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d020",
+      "size": 106,
+      "name": "FileNameBufferIndex::STRINGENTRY::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x0045e530, unlinks the list at plus 4 through 0x0045e990, frees this with the STRINGENTRY RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUSTRINGENTRY@FileNameBufferIndex@@",
+          "detail": "The final free passes the FileNameBufferIndex::STRINGENTRY RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045d530",
+      "size": 106,
+      "name": "UISOUNDLOOKUP::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x0045e4f0, unlinks the list at plus 4 through 0x0045e960, frees this with the UISOUNDLOOKUP RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUUISOUNDLOOKUP@@",
+          "detail": "The final free passes the UISOUNDLOOKUP RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004915d0",
+      "size": 343,
+      "name": "AbsentString_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Inserts a string into the global hash when 0x0064a480 does not find it and returns nothing; an existing key returns before the insert, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "A new key is freed at stpl.h line 0x8c2 and copied at line 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x004915d0",
+          "detail": "The node stores only the hash at offset 0 and the string at offset 0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00491730",
+      "size": 411,
+      "name": "SavedVariables_bak_flush",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Writes the saved-variable list after SavedVariables_lua returns nonzero, appending .bak and calling 0x0042a820 when 0x0042a4e0 is nonzero, duplicating each key for 0x007043f0, then destroys the list and buckets and returns nothing; a zero path only destroys, and 0x0042a460 returning -1 returns before the destroy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".bak",
+          "detail": "A nonzero 0x0042a4e0 copies the path, appends .bak, and calls 0x0042a820."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00491730",
+          "detail": "The packet callee 0x00491580 is SavedVariables_lua, and a zero return skips the write and only destroys the table."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004968b0",
+      "size": 106,
+      "name": "SAVEDVARIABLE::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x00496e60, unlinks the list at plus 4 through 0x00497210, frees this with the SAVEDVARIABLE RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUSAVEDVARIABLE@@",
+          "detail": "The final free passes the SAVEDVARIABLE RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8350",
+      "size": 118,
+      "name": "KEYCOMMAND::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Calls 0x00704cb0 when plus 0x1c is nonzero, frees the string at plus 0x14, calls 0x004b8900, unlinks the list at plus 4 through 0x004b9230, frees this with the KEYCOMMAND RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUKEYCOMMAND@@",
+          "detail": "The final free passes the KEYCOMMAND RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c34a0",
+      "size": 106,
+      "name": "FrameScriptObject_Variable::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x004c3c10, unlinks the list at plus 4 through 0x004c3c50, frees this with the FrameScriptObject_Variable RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUFrameScriptObject_Variable@@",
+          "detail": "The final free passes the FrameScriptObject_Variable RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051ea20",
+      "size": 448,
+      "name": "FilteredFlag_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Walks the outer list and, when the name matches or the filter is 0, finds or inserts the key and sets the node flag and the byte at plus 0xc if the flag differs, then returns nothing; a nonzero filter returns after one node and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0051ea20",
+          "detail": "The outer name at plus 8 is the filter, and the inserted node's byte at plus 0x18 stores whether the third argument is nonzero."
+        },
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "A new key is copied at stpl.h line 0x8c3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051fca0",
+      "size": 106,
+      "name": "ADDONSTATE::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x00521580, unlinks the list at plus 4 through 0x00521ec0, frees this with the ADDONSTATE RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUADDONSTATE@@",
+          "detail": "The final free passes the ADDONSTATE RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00520be0",
+      "size": 333,
+      "name": "Chain13_string_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Inserts a new string-key node and returns it, initializing four buckets when the mask is -1 and growing through 0x00522600 when the mask is below 0x1fff and the bucket chain is longer than 13; the allocation is not tested and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "The key is replaced at stpl.h lines 0x8c2 and 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x00520be0",
+          "detail": "The chain walk stops past length 13, then 0x00522600 receives mask times 2 plus 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00526480",
+      "size": 88,
+      "name": "ITEMPORTRAIT::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Calls 0x0041aed0 when plus 0x18 is nonzero, calls 0x005260c0, frees the string at plus 0x14, calls 0x005273d0 twice, frees this with the ITEMPORTRAIT RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUITEMPORTRAIT@@",
+          "detail": "The final free passes the ITEMPORTRAIT RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00595240",
+      "size": 572,
+      "name": "ColonIndex_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "When the count is 1, finds or inserts that name, increments plus 0x1c, and stores the index at plus 0x24, skipping 0x00595130 only when the name already existed; any other count inserts one %s:%d key per index, then 0x00595130 runs, and the function returns nothing with no failure branch.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s:%d",
+          "detail": "A count other than 1 formats each key with %s:%d before the insert."
+        },
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The count-1 path copies the key at stpl.h lines 0x8c2 and 0x8c3, and the other path assigns it through 0x0041c050."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00598410",
+      "size": 301,
+      "name": "CGxShaderParam_list_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Destroys both CGxShaderParam lists by calling 0x00598540 and freeing each node with the CGxShaderParam RTTI string, frees the pointer at plus 0x5c, unlinks those lists and the link at plus 8 after 0x005968f0, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AVCGxShaderParam@@",
+          "detail": "Each node still linked at plus 0x40 or plus 0x4c is freed with the CGxShaderParam RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d0060",
+      "size": 552,
+      "name": "HFACE_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Returns the result of 0x0041af50 for an existing HFACE node, or loads the path through 0x00648620, builds it through 0x007cdde0 and 0x007ce8d0, inserts the node, and returns 0x0041af50; a null or empty path, a failed load, or a failed build returns 0, and a leftover buffer is freed through 0x00648700.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "HFACE",
+          "detail": "The new node is allocated with the HFACE tag and stores the loaded buffer at plus 0x20."
+        },
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The inserted name is copied at stpl.h lines 0x8c2 and 0x8c3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d0290",
+      "size": 211,
+      "name": "Field24_hash_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Calls 0x007ce2f0 when plus 0x24 is nonzero and 0x00648700 when plus 0x20 is nonzero, frees the string at plus 0x1c, unlinks the lists at plus 0x14 and plus 0xc, frees this with delete when the low flag bit is set, and returns this pointer, with no other failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low bit of the flag frees this through the delete string."
+        },
+        {
+          "kind": "field",
+          "at": "0x005d0290",
+          "detail": "Plus 0x24 is released through 0x007ce2f0 and plus 0x20 through 0x00648700 before the hash-node teardown."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063db90",
+      "size": 585,
+      "name": "CVar_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Finds or inserts a cvar by name and returns the node, ORing the flag and calling the callback and 0x0063df50 when the name exists, or storing the description, category, and callback and calling 0x0063df50 and 0x0063f9e0 when it inserts; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "page",
+          "at": "boot.md",
+          "detail": "boot.md calls 0x0063db90 the cvar registrar and describes the flag word at the node plus 0x1c."
+        },
+        {
+          "kind": "page",
+          "at": "re7-cvar.md",
+          "detail": "re7-cvar.md records the name, description, flag, value text, callback, and category arguments of 0x0063db90."
+        },
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "A new name is copied at stpl.h lines 0x8c2 and 0x8c3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006493c0",
+      "size": 333,
+      "name": "StplH_chain13_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Inserts a new string-key node and returns it, initializing four buckets when the mask is -1 and growing through 0x00649dc0 when the mask is below 0x1fff and the bucket chain is longer than 13; the allocation is not tested and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\h\\stpl.h",
+          "detail": "This insert is the chain-13 grow path whose assert file is ..\\h\\stpl.h, at lines 0x8c2 and 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x006493c0",
+          "detail": "The new node stores the hash at offset 0 and the string at offset 0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d4640",
+      "size": 421,
+      "name": "Nonempty_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Returns 0 when the name is null or empty; otherwise returns the existing node or a new node whose dword at plus 0x18 is the result of 0x00707350, initializing 0x00706e10 and the thunk at 0x0042b790 on the first insert, with no other failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\..\\..\\..\\storm\\h\\stpl.h",
+          "detail": "A new name is copied at stpl.h lines 0x8c2 and 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x006d4640",
+          "detail": "A null or empty name returns 0 before the hash search, and a new node's plus 0x18 comes from 0x00707350."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006d4da0",
+      "size": 106,
+      "name": "DNOverrideSky::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x006d5450, unlinks the list at plus 4 through 0x006d5570, frees this with the DNOverrideSky RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUDNOverrideSky@@",
+          "detail": "The final free passes the DNOverrideSky RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dafd0",
+      "size": 106,
+      "name": "MINIMAPMD5NAME::destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "certain",
+      "summary": "Frees the string at plus 0x14, calls 0x006db5d0, unlinks the list at plus 4 through 0x006db7f0, frees this with the MINIMAPMD5NAME RTTI string, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUMINIMAPMD5NAME@@",
+          "detail": "The final free passes the MINIMAPMD5NAME RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ee500",
+      "size": 492,
+      "name": "VirtualFrame_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "evidenced",
+      "summary": "Inserts or replaces a virtual frame and returns nothing; an existing name whose field at plus 0x1c is 0, or whose third argument is nonzero, reports that the virtual object already exists and returns, an existing object is freed with delete when that argument is 0, and a positive 0x006edb40 logs that the virtual frame was added.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Virtual object named %s already exists",
+          "detail": "That string is reported through the caller's virtual when the name cannot be replaced."
+        },
+        {
+          "kind": "string",
+          "at": "-- Added virtual frame %s",
+          "detail": "A positive result from 0x006edb40 logs this string with the frame name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ee880",
+      "size": 376,
+      "name": "NewOnly_string_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Returns 0 when the string is already in the hash; otherwise inserts it, stores the second argument at plus 0x18 and the third as a byte at plus 0x1c, and returns 1, with no other failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "A new key is copied at stpl.h lines 0x8c2 and 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x006ee880",
+          "detail": "A found key returns 0 without writing; a new node stores a dword at plus 0x18 and a byte at plus 0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ef280",
+      "size": 225,
+      "name": "ChildDelete_link_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "When plus 0x18 is nonzero, calls 0x006f2b70 and frees that pointer with delete, then frees the string at plus 0x14, unlinks the lists at plus 0xc and plus 4, and returns nothing, with no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The object at plus 0x18 is freed through the delete string after 0x006f2b70."
+        },
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The string at plus 0x14 is freed at stpl.h line 0x8b3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ef370",
+      "size": 148,
+      "name": "TwoLink_string_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Frees the string at plus 0x14 when it is nonzero, unlinks the lists at plus 0xc and plus 4, and returns nothing; it does not free this object and has no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The string free passes stpl.h line 0x8b3."
+        },
+        {
+          "kind": "field",
+          "at": "0x006ef370",
+          "detail": "The two unlinked lists are at plus 0xc and plus 4, and the string is at plus 0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00701d80",
+      "size": 409,
+      "name": "Stride8_string_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Calls 0x007040d0, then inserts one new string-key node for each of the count entries spaced 8 bytes apart, stores the result of 0x006f5310 at the node plus 0x18 after 0x006f3920, and returns nothing; a matching node is not reused and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "Each new key is copied at stpl.h lines 0x8c2 and 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x00701d80",
+          "detail": "The walk uses a stride of 8 and the inserted node's plus 0x18 receives 0x006f5310."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00783560",
+      "size": 161,
+      "name": "ChildVirtual_link_destroy",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Calls the virtual destructor with 1 on the object at plus 0x18 when it is nonzero, frees the string at plus 0x14, unlinks the lists at plus 0xc and plus 4, and returns nothing, with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "The string at plus 0x14 is freed at stpl.h line 0x8b3."
+        },
+        {
+          "kind": "field",
+          "at": "0x00783560",
+          "detail": "Plus 0x18 is destroyed by its virtual with argument 1 before the two list unlinks."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00783870",
+      "size": 325,
+      "name": "GatedString_find_or_insert",
+      "module": "..\\..\\..\\Storm\\h",
+      "confidence": "structural",
+      "summary": "Returns the dword at the found node's plus 0x18, or 0 when the key is missing and the second argument is 0; when that argument is nonzero it inserts the key, calls 0x00784150 with the copied string, and returns plus 0x18, with no other failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "../../../Storm/h\\stpl.h",
+          "detail": "A new key is copied at stpl.h lines 0x8c2 and 0x8c3."
+        },
+        {
+          "kind": "field",
+          "at": "0x00783870",
+          "detail": "The second argument gates the insert, and the return is the dword at the node plus 0x18."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00527010",
+      "why": "The body is the same string-key hash insert as 0x00520be0: mask 3, buckets of stride 0xc, grow when the chain passes 13 and the mask is below 0x1fff, and assert ..\\..\\..\\storm\\h\\stpl.h. The listing has no element string or field that distinguishes it."
+    },
+    {
+      "addr": "0x006efce0",
+      "why": "The body matches 0x006ef370: free the string at plus 0x14 at stpl.h line 0x8b3, unlink the lists at plus 0xc and plus 4, and return. It has no RTTI, vtable, delete string, or other field that names a distinct element."
+    }
+  ]
+}

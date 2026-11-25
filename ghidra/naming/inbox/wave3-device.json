@@ -1,0 +1,709 @@
+{
+  "batch": "wave3-device",
+  "functions": [
+    {
+      "addr": "0x0058ba70",
+      "size": 36,
+      "name": "CGxDeviceD3d::New",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "certain",
+      "summary": "Returns the object from FUN_00598ce0 after FUN_006462e0 allocates 0x3c04 bytes at CGxDeviceD3d.cpp line 0x8d, and returns 0 when that allocation fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDeviceD3d\\CGxDeviceD3d.cpp",
+          "detail": "Allocation size 0x3c04 is requested at line 0x8d with flags 0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0058ba70",
+          "detail": "On a non-null block the result is whatever FUN_00598ce0 returns; the device factory calls this for selector 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058da50",
+      "size": 9,
+      "name": "VboBroker_BaseConstruct",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceOpenGL",
+      "confidence": "evidenced",
+      "summary": "Sets the object vtable to the table at 0x00809ad0 and returns; there is no failure path, and the only caller FUN_0058dab0 replaces that vtable before filling broker rows.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0058da50",
+          "detail": "The only store is the vtable pointer whose first slot is the broker deleting destructor."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0058da50",
+          "detail": "FUN_0058dab0 calls this first, then installs the derived table at 0x00809ae4 and logs the VBO broker rows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058dab0",
+      "size": 356,
+      "name": "VboBroker_Construct",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceOpenGL",
+      "confidence": "certain",
+      "summary": "Returns the broker after FUN_0058da50, building slot rows from size 0xc through the caller maximum, logging each row and the KB total through FUN_004420b0, and clearing the bound target; it has no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "0x0058dab0",
+          "detail": "FUN_004420b0 logs VBO broker created %d slots and VBO KB total = %d."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0058dab0",
+          "detail": "CGxDeviceOpenGl::CreatePoolAPI calls this when the broker flag at device+0x3a58 is set, passing the target, 0x14 or 0x11, and the device."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058dd70",
+      "size": 563,
+      "name": "CGxDeviceOpenGl::New",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceOpenGL",
+      "confidence": "certain",
+      "summary": "Returns the OpenGL device after FUN_006462e0 allocates 0x3ab4 bytes at CGxDeviceOpenGl.cpp line 0x494, FUN_005916e0 builds the base, and FUN_00594730 plus FUN_00591f20 create the streams, or returns 0 when the allocation fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDeviceOpenGL\\CGxDeviceOpenGl.cpp",
+          "detail": "The 0x3ab4-byte block is allocated at line 0x494 with flags 0."
+        },
+        {
+          "kind": "field",
+          "at": "0x0058dd70",
+          "detail": "After the base constructor the vtable at offset 0 is replaced with 0x00809af8 and six API-pool flags at +0x3a70 are set to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058e7e0",
+      "size": 287,
+      "name": "CGxDeviceOpenGl::CreatePoolAPI",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceOpenGL",
+      "confidence": "certain",
+      "summary": "Stores a broker from FUN_0058dab0, an API buffer name, or a FUN_006462e0 block at pool+0x14, stores 0 when the broker allocation fails, and logs the CreatePoolAPI glGenBuffersARB failure and returns when the generated name is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "0x0058e7e0",
+          "detail": "A zero name logs CGxDeviceOpenGl::CreatePoolAPI(): glGenBuffersARB() failed!"
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDeviceOpenGL\\CGxDeviceOpenGl.cpp",
+          "detail": "The broker block of 0x1d604 bytes is allocated at line 0x764, and the system-memory fallback uses the pool size at line 0x78d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058e900",
+      "size": 204,
+      "name": "CGxDeviceOpenGl::PoolFree",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceOpenGL",
+      "confidence": "evidenced",
+      "summary": "Clears lock bytes through FUN_00594440, then destroys the broker, deletes the API name, or frees the system block with FUN_00646430 at CGxDeviceOpenGl.cpp line 0x7ac, and sets pool+0x14 to 0; a null pool or null backing returns without a free.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDeviceOpenGL\\CGxDeviceOpenGl.cpp",
+          "detail": "The system-memory backing is freed at line 0x7ac."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0058e900",
+          "detail": "The pool walk and the OpenGL pool-delete slot both call this before the pool record itself is released."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058ea30",
+      "size": 203,
+      "name": "CGxDeviceOpenGl::PoolSizeSet",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceOpenGL",
+      "confidence": "certain",
+      "summary": "On the broker flag it only clears locks and stores the new size; the API flag reuploads that size, and otherwise it logs PoolSizeSet Tried to free NULL or frees the old block at line 0x7eb, replaces it with FUN_006462e0, and stores the new size even when that allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "0x0058ea30",
+          "detail": "A null system block logs CGxDeviceOpenGl::PoolSizeSet Tried to free NULL."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDeviceOpenGL\\CGxDeviceOpenGl.cpp",
+          "detail": "The old block is freed at line 0x7eb and the replacement is allocated at line 0x7ef."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005912f0",
+      "size": 107,
+      "name": "GxMatrixRecord_InitIdentity",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "certain",
+      "summary": "Writes four identity 4x4 matrices of 0x3f800000 into the 0x118-byte record, sets the trailing flag to 1, and returns nothing; FUN_005916e0 applies it to eleven records and then eight more, with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005912f0",
+          "detail": "Each of the four 16-float blocks stores 0x3f800000 on the diagonal and 0 elsewhere, and the dword at +0x108 is then set to 1."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005912f0",
+          "detail": "The base device constructor calls this in an 11-count loop and then an 8-count loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00591460",
+      "size": 61,
+      "name": "CGxBuf_Init",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Fills the 0x20-byte buffer with the pool, the two counts, a byte size of their product, and the usage argument, sets the byte at +0x1d, clears the link and the other flag bytes, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00591460",
+          "detail": "Dword +0x14 becomes count times count, dword +0x18 is the last argument, and byte +0x1d is set to 1."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00591460",
+          "detail": "FUN_005944a0 allocates 0x20 bytes and passes the pool from FUN_00594710 into this initializer before linking the buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00591540",
+      "size": 87,
+      "name": "GxTex_InitDupFmt",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Returns the texture after clearing the header, calling FUN_0058a980 on +0x3c, and then FUN_00591600, which replaces +0x3c and stores one caller value at both +0x34 and +0x38; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00591540",
+          "detail": "FUN_00591600 receives a leading 0, the two dimensions, another 0, and the same fourth caller value twice."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00591540",
+          "detail": "FUN_00594980 is the only caller and uses this for the 0x54-byte texture allocated at CGxDevice.cpp line 0x851."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005915a0",
+      "size": 96,
+      "name": "GxTex_InitFull",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Returns the texture after the same header clear and FUN_0058a980 write at +0x3c as the short initializer, then passes all nine caller dwords through FUN_00591600, which overwrites +0x3c; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x005915a0",
+          "detail": "FUN_00591600 receives the nine caller arguments in order, unlike the duplicated-format initializer."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005915a0",
+          "detail": "FUN_00594a80 is the only caller and uses this for the 0x54-byte texture allocated at CGxDevice.cpp line 0x86b."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00591600",
+      "size": 113,
+      "name": "GxTex_FillDesc",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Writes the texture flag bytes, the two 0xffff words, the duplicated dimension fields, and the remaining descriptor dwords through +0x48, then returns nothing; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00591600",
+          "detail": "Bytes +0, +1, and +2 are set to 1, words +0x1a and +0x1c become 0xffff, and +0x24 and +0x28 receive the dimension arguments."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00591600",
+          "detail": "Both texture initializers call this after FUN_0058a980, and the full initializer passes nine independent fields."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005916e0",
+      "size": 1456,
+      "name": "CGxDevice::Construct",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "evidenced",
+      "summary": "Returns the device after installing the base vtable, writing the identity matrix records, clearing four texture slots, constructing two shaders, and calling FUN_00593bf0 for the default render state; the caller supplies the memory, so there is no allocation failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005916e0",
+          "detail": "The vtable stored at offset 0 is 0x00809da0, and the dword at +0x1fc is left as 2 before a subclass replaces the table."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005916e0",
+          "detail": "FUN_00593bf0 runs after the matrix, texture-slot, shader, pool-list, and texture-list setup."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00591cc0",
+      "size": 61,
+      "name": "GxTexSlot_Clear",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "structural",
+      "summary": "Stores zero in the first 0x13 dwords and returns nothing; FUN_005916e0 calls it four times on the embedded texture slots and this function does not clear the last two dwords or take a failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00591cc0",
+          "detail": "Nineteen consecutive dwords, through offset 0x48, are set to 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00591cc0",
+          "detail": "The base constructor calls this four times just before constructing the two shader objects."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00591f20",
+      "size": 61,
+      "name": "CGxDevice::CreateStreamBufs",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "evidenced",
+      "summary": "Reads pools 0 and 1 with FUN_00594710 and stores two zero-sized buffers from FUN_005944a0 at device+0x26cc and device+0x26d0, so a failed buffer allocation is stored as 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00591f20",
+          "detail": "Each FUN_005944a0 result is stored, including 0 when that helper's allocation fails."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00591f20",
+          "detail": "Both device constructors call this immediately after FUN_00594730 creates Stream_vtx and Stream_idx."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00593bf0",
+      "size": 621,
+      "name": "CGxDevice::InitRenderState",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "evidenced",
+      "summary": "Reserves 0x46 records through FUN_00596b90 and FUN_00596c30 when the counts differ, clears both arrays, writes the default state including color 0xffff0080 at the slot from FUN_00596560, and does not test a null reserve before that clear.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00593bf0",
+          "detail": "FUN_00596b90 grows the CGxAppRenderState array and FUN_00596c30 grows the CGxStateBom array, each to 0x46."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00593bf0",
+          "detail": "FUN_005916e0 calls this once the base vtable is installed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594320",
+      "size": 72,
+      "name": "CGxPool_Init",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Fills the 0x34-byte pool with the caller fields, an empty link sentinel at +0x24, and the name pointer, and returns that pool to FUN_005947a0 with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00594320",
+          "detail": "The link node at +0x24 points at itself with the low bit set in the next link, and +0x30 receives the name pointer."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00594320",
+          "detail": "FUN_005947a0 passes the pool arguments, including Stream_vtx or Stream_idx, into this initializer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594370",
+      "size": 98,
+      "name": "CGxPool_LinkBuf",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Unlinks the buffer node when it is already linked, inserts it at the pool list head at +0x24, stores the pool at buffer+8, and uses the sentinel itself when the buffer pointer is 0, with no separate failure return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00594370",
+          "detail": "The inserted node's third dword is set to the pool, and a null buffer selects the sentinel at pool+0x24."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00594370",
+          "detail": "FUN_005944a0 links the new buffer on success and still calls this with 0 when the 0x20-byte allocation fails."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005944a0",
+      "size": 87,
+      "name": "CGxDevice::CreateBuf",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "certain",
+      "summary": "Returns the buffer from FUN_00591460 after a 0x20-byte allocation at CGxDevice.cpp line 0x7bb and links it with FUN_00594370, and on allocation failure links a null buffer and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDevice\\CGxDevice.cpp",
+          "detail": "FUN_006462e0 is called for 0x20 bytes at line 0x7bb with flags 0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x005944a0",
+          "detail": "The allocated pointer is initialized by FUN_00591460 and then passed to FUN_00594370."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594710",
+      "size": 17,
+      "name": "CGxDevice::GetStreamPool",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "evidenced",
+      "summary": "Returns the pool pointer at device+0x26c4 plus the index times 4, which FUN_00594730 fills for Stream_vtx and Stream_idx, and it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00594710",
+          "detail": "The returned dword is the indexed slot at offset 0x26c4."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00594710",
+          "detail": "FUN_00591f20 reads index 0 and index 1 and passes each pointer to FUN_005944a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594730",
+      "size": 64,
+      "name": "CGxDevice::CreateStreamPools",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "certain",
+      "summary": "Stores the pool FUN_005947a0 returns for Stream_vtx at device+0x26c4 and the pool it returns for Stream_idx at device+0x26c8, including a null pointer when that allocation fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Stream_vtx",
+          "detail": "The first FUN_005947a0 call is made with the name Stream_vtx and index 0."
+        },
+        {
+          "kind": "string",
+          "at": "Stream_idx",
+          "detail": "The second FUN_005947a0 call is made with the name Stream_idx and index 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005947a0",
+      "size": 157,
+      "name": "CGxDevice::CreatePool",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "certain",
+      "summary": "Returns the pool after allocating 0x34 bytes at CGxDevice.cpp line 0x82d, initializing it with FUN_00594320, and linking it at device+0x26a8, or links and returns 0 when the allocation fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDevice\\CGxDevice.cpp",
+          "detail": "The pool block is 0x34 bytes allocated at line 0x82d with flags 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x005947a0",
+          "detail": "FUN_00594730 stores the two returned pointers as the vertex and index stream pools."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594980",
+      "size": 254,
+      "name": "CGxDevice::CreateTexDupFmt",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after allocating 0x54 bytes at CGxDevice.cpp line 0x851, initializing the texture with FUN_00591540, linking it, and adding the byte size from FUN_00594ce0, and still returns 1 when the allocation is 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDevice\\CGxDevice.cpp",
+          "detail": "The texture block is 0x54 bytes allocated at line 0x851."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00594980",
+          "detail": "FUN_00591540 duplicates one caller field into the format slots, and FUN_00594ce0 supplies the size added at device+0x88."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594a80",
+      "size": 266,
+      "name": "CGxDevice::CreateTex",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after allocating 0x54 bytes at CGxDevice.cpp line 0x86b, initializing the texture with FUN_005915a0, linking it on the same list as the short create, and adding the FUN_00594ce0 size, including when the allocation is 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDevice\\CGxDevice.cpp",
+          "detail": "The texture block is 0x54 bytes allocated at line 0x86b."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00594a80",
+          "detail": "FUN_005915a0 copies all nine descriptor fields, and the link offset at device+0x2834 is the same list used by the duplicated-format create."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00594fd0",
+      "size": 154,
+      "name": "CGxDevice::CreateQuery",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Stores a 0x10-byte record from FUN_00595110, allocated at CGxDevice.cpp line 0x948, through the out pointer and links it on the query list, and stores 0 when the allocation fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDevice\\CGxDevice.cpp",
+          "detail": "The record is 0x10 bytes allocated at line 0x948."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00594fd0",
+          "detail": "The OpenGL override calls this and then generates a name through the glGenQueriesARB pointer when the first dword is still 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00595110",
+      "size": 25,
+      "name": "GxQuery_Init",
+      "module": "ENGINE\\Source\\gx\\CGxDevice",
+      "confidence": "evidenced",
+      "summary": "Sets the record's first, third, and fourth dwords to 0, stores the caller type in the second dword, and returns nothing; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00595110",
+          "detail": "Only four dwords are written: 0, the argument, 0, and 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00595110",
+          "detail": "FUN_00594fd0 uses this on the 0x10-byte query record before linking it at the offset stored at device+0x2858."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596170",
+      "size": 180,
+      "name": "CGxShader_Construct",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "evidenced",
+      "summary": "Installs the vtable at 0x00809e98, resets the explicit list to element stride 0x10, stores -1 in the last dword, and returns nothing; FUN_005916e0 constructs two of these and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00596170",
+          "detail": "The object vtable is 0x00809e98, the list sentinel is rebuilt, and the stride dword is set from 0xdddddddd to 0x10."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00596170",
+          "detail": "The base constructor calls this twice on adjacent 0x28-byte objects, and the vtable's first slot frees a CGxShader."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596b90",
+      "size": 154,
+      "name": "CGxAppRenderState::Reserve",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "certain",
+      "summary": "Sets the array capacity to the requested count and tries FUN_00646320, and when that returns 0 allocates with FUN_006462e0, copies the smaller count of 0x18-byte records, and frees the old block even if the new allocation is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCGxAppRenderState@@",
+          "detail": "Both the grow attempt and the fresh allocation pass the CGxAppRenderState type string, with 0x18 bytes per record."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00596b90",
+          "detail": "FUN_00593bf0 requests 0x46 records when the stored count is not already 0x46."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00596c30",
+      "size": 150,
+      "name": "CGxStateBom::Reserve",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "certain",
+      "summary": "Sets the CGxStateBom array capacity to the requested count and tries FUN_00646320, and when that returns 0 allocates with FUN_006462e0, copies 0x10-byte records, and frees the old block even if the new allocation is 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCGxStateBom@@",
+          "detail": "The grow and the fresh allocation both pass the CGxStateBom type string, with 0x10 bytes per record."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00596c30",
+          "detail": "FUN_00593bf0 requests 0x46 records when the stored state-bom count is not already 0x46."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00597340",
+      "size": 12,
+      "name": "GxTexList_InitSentinel",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "structural",
+      "summary": "Points the link sentinel at +4 at itself and stores that address with the low bit set at +8, then returns nothing; FUN_005916e0 then stores link offset 0x4c in this texture-list header, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00597340",
+          "detail": "The dword at +4 becomes the address of that same dword, and +8 becomes that address with bit 0 set."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00597340",
+          "detail": "FUN_005916e0 calls this on the header at +0x2834 and then writes 0x4c, the link offset later used by the texture creates."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00597350",
+      "size": 12,
+      "name": "GxQueryList_InitSentinel",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "structural",
+      "summary": "Points the link sentinel at +4 at itself and stores that address with the low bit set at +8, then returns nothing; FUN_005916e0 then stores link offset 8 in this query-list header, and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00597350",
+          "detail": "The body matches the texture-list sentinel: self-pointer at +4 and that pointer with bit 0 set at +8."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00597350",
+          "detail": "FUN_005916e0 calls this on the header at +0x2858 and then writes 8, the link offset FUN_00594fd0 uses for query records."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00598ce0",
+      "size": 241,
+      "name": "CGxDeviceD3d::Construct",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "certain",
+      "summary": "Returns the device after FUN_005916e0, installing the D3D vtable, clearing the declaration and shader fields, and calling FUN_00594730 and FUN_00591f20; the caller allocated the memory, so there is no failure return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00598ce0",
+          "detail": "Offset 0 is set to the vtable at 0x00809ef8 after the base constructor, and one hundred dwords from +0x3a6c are set to -1."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00598ce0",
+          "detail": "CGxDeviceD3d::New calls this only after the 0x3c04-byte allocation succeeds."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0059a5fc",
+      "size": 148,
+      "name": "CGxDeviceD3d::IBufLockBadPointer",
+      "module": "ENGINE\\Source\\gx\\CGxDeviceD3d",
+      "confidence": "certain",
+      "summary": "Logs that the IBufLock pointer is invalid, sets eax to 0x80004005 so the saved-pointer return and the driver-internal AGP assert are both skipped, then returns the pointer from FUN_005914a0 after FUN_0059a6b0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Driver internal error on resource lock.  Check AGP aperture.",
+          "detail": "That text is pushed only when eax equals 0x88760827, which is not taken after eax is set to 0x80004005."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\gx\\CGxDeviceD3d\\CGxD3dDevice.cpp",
+          "detail": "The skipped assert passes this file, line 0x63e, and the AGP string to FUN_0064d100."
+        },
+        {
+          "kind": "string",
+          "at": "0x0059a5fc",
+          "detail": "The path that does run logs IBufLock(): Lock succeeded but pointer is invalid!  Check AGP aperture."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005912e0",
+      "why": "Listing only stores 0 through its pointer; both calls in FUN_005916e0 are later overwritten with 0x3ff, so no distinct role is shown."
+    }
+  ]
+}

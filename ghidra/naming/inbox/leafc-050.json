@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-050",
+  "functions": [
+    {
+      "addr": "0x007669d0",
+      "size": 60,
+      "name": "CFrameStrataSlot_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the link head is nonzero, splices this node out of the CFrameStrataSlot or CSimpleFrame_DestroyMembers chain and stores 0 in both link words; a null head returns without writing.",
+      "evidence": [{"kind": "store", "at": "0x007669d0", "detail": "Splices *this and this[1], then zeroes both; callers CFrameStrataSlot_DeletingDtor and CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00766a60",
+      "size": 41,
+      "name": "FrameStrataMgr_NextLinkedObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next strata-link object as this[1] plus the offset, or the offset recovered from the previous node when the argument is negative, and returns this[1] with bit 0 cleared when the link is null or a sentinel.",
+      "evidence": [{"kind": "return", "at": "0x00766a60", "detail": "Even nonzero this[1] plus offset, else this[1] masked by ~1; callers FrameStrataMgr_DestroyNodes and CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00766aa0",
+      "size": 25,
+      "name": "CFrameStrataSlot_LinkPlusOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at this plus the argument when the argument is nonzero, and otherwise returns this+1; there is no store and no failure branch.",
+      "evidence": [{"kind": "return", "at": "0x00766aa0", "detail": "Nonzero argument added to *this, else this+1; callers CFrameStrataSlot_DeletingDtor and CSimpleTop_LinkStrataFrame."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00766e80",
+      "size": 57,
+      "name": "CSimpleTop_HighestPriorityBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the highest set bit of a priority mask below 0x40, returns 1 when that mask is 0, and when the mask is at least 0x40 stores 0x40 at this+0xc and returns 0x40.",
+      "evidence": [{"kind": "store", "at": "0x00766e80", "detail": "Isolates the top bit under 0x40; else stores 0x40 at this+0xc. Caller CSimpleTop_RemovePriorityFrame."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00766ec0",
+      "size": 31,
+      "name": "CSimpleTop_RoundUpToMultiple",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first argument unchanged when it is already a multiple of the second, and otherwise returns it rounded up by the remainder; there is no store.",
+      "evidence": [{"kind": "return", "at": "0x00766ec0", "detail": "Adds (param2 - param1 % param2) when the remainder is nonzero. Caller CSimpleTop_RemovePriorityFrame."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00767680",
+      "size": 100,
+      "name": "CLayoutFrame_Construct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes the layout object for CSimpleTop_Construct, installs the vtable, makes the link at +0x30 a self-sentinel with bit 0 set, stores 1.0 at +0x58, zeroes the other written fields, and returns the object.",
+      "evidence": [{"kind": "store", "at": "0x00767680", "detail": "Sentinel at +0x30/+0x34, 0x3f800000 at +0x58, vtable stored, nine dwords at +4 cleared. Caller CSimpleTop_Construct."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768310",
+      "size": 7,
+      "name": "CLayoutFrame_TestFlag4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the layout flags at this+0x3c masked with 4 for FrameScript_GetCenter, GetWidth, and GetHeight; it stores nothing and has no error path.",
+      "evidence": [{"kind": "return", "at": "0x00768310", "detail": "Returns *(uint*)(this+0x3c) & 4. Callers FrameScript_GetCenter, FrameScript_GetWidth, and FrameScript_GetHeight."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768320",
+      "size": 55,
+      "name": "CLayoutFrame_CopyCachedRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 without writing when bit 0 of the byte at this+0x3c is clear, and otherwise copies the four cached-rect dwords at +0x40 through +0x4c into the out pointer and returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00768320", "detail": "Bit 0 of +0x3c gates four stores from +0x40..+0x4c. Callers include FrameScript_GetCenter, GetWidth, GetHeight, and MinimapFrame_Render."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00768ff0",
+      "size": 60,
+      "name": "CLayoutFrame_UnlinkFrameNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the frame-node head is nonzero, splices the node out for CLayoutFrame_ClearFrameNodeFlags and CLayoutFrame_DetachFrameNodes and stores 0 in both link words; a null head returns without writing.",
+      "evidence": [{"kind": "store", "at": "0x00768ff0", "detail": "Splices *this and this[1], then zeroes both; callers CLayoutFrame_ClearFrameNodeFlags and CLayoutFrame_DetachFrameNodes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a3c0",
+      "size": 54,
+      "name": "CSimpleFrame_SetFlagMaskB4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs the mask into the dword at this+0xb4 when the flag argument is nonzero, and otherwise ANDs that dword with the complement of the mask; used by SetToplevel, SetMovable, SetResizable, SetUserPlaced, and LoadXML, and returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x0076a3c0", "detail": "Nonzero third argument ORs param_2 into +0xb4; zero clears those bits. Callers FrameScript_SetToplevel, SetMovable, SetResizable, SetUserPlaced, and CSimpleFrame_LoadXML."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076ac10",
+      "size": 62,
+      "name": "CSimpleFrame_SetScale",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the force byte is 0 and the absolute change from the float at this+0xb8 is below the epsilon global, returns the compare flags and does not store; otherwise stores the new scale and returns the result of the virtual at +0x8c.",
+      "evidence": [{"kind": "store", "at": "0x0076ac10", "detail": "Writes the float at this+0xb8 unless the unforced delta is under _DAT_008029d4, then calls vfunc +0x8c. Callers FrameScript_SetScale, SetupFullscreenScale, and GlueParent_RefreshAspect."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076b1b0",
+      "size": 43,
+      "name": "CSimpleFrame_SetHitRectInsets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the four inset arguments at this+0xec, +0xf4, +0xf0, and +0xe8 for CSimpleFrame_LoadXML and FrameScript_SetHitRectInsets, and returns without a failure path.",
+      "evidence": [{"kind": "store", "at": "0x0076b1b0", "detail": "Four dwords written at +0xec, +0xf4, +0xf0, and +0xe8. Callers CSimpleFrame_LoadXML and FrameScript_SetHitRectInsets."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c320",
+      "size": 60,
+      "name": "CSimpleFrame_UnlinkRegionLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the region-link head is nonzero, splices the node out for CScriptRegion_UnlinkRegionNode, CSimpleFrame_UnlinkRegionNode, and DestroyMembers, then stores 0 in both link words; a null head returns without writing.",
+      "evidence": [{"kind": "store", "at": "0x0076c320", "detail": "Splices *this and this[1], then zeroes both; callers CSimpleFrame_DestroyMembers, CScriptRegion_UnlinkRegionNode, and CSimpleFrame_UnlinkRegionNode."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c360",
+      "size": 60,
+      "name": "CSimpleFrame_UnlinkChildFrameLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the child-frame link head is nonzero, splices the node out for CSimpleFrame_UnlinkSimpleFrameNode and DestroyMembers and stores 0 in both link words; a null head returns without writing.",
+      "evidence": [{"kind": "store", "at": "0x0076c360", "detail": "Splices *this and this[1], then zeroes both; callers CSimpleFrame_DestroyMembers and CSimpleFrame_UnlinkSimpleFrameNode."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c3a0",
+      "size": 17,
+      "name": "CSimpleFrame_ArgOrLinkField",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the argument when it is nonzero and otherwise returns this+4 for CSimpleFrame_DestroyMembers; it stores nothing and has no error path.",
+      "evidence": [{"kind": "return", "at": "0x0076c3a0", "detail": "Zero argument becomes this+4; otherwise the argument is returned. Caller CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c3c0",
+      "size": 25,
+      "name": "CSimpleFrame_MemberLinkPlusOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword at this plus the argument when the argument is nonzero, and otherwise returns this+1, for CSimpleFrame_DestroyMembers; there is no store.",
+      "evidence": [{"kind": "return", "at": "0x0076c3c0", "detail": "Nonzero argument added to *this, else this+1. Caller CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c3e0",
+      "size": 41,
+      "name": "CSimpleFrame_NextMemberObject",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next member as this[1] plus the offset, recovering the offset from the previous node when the argument is negative, and returns this[1] with bit 0 cleared when the link is null or a sentinel.",
+      "evidence": [{"kind": "return", "at": "0x0076c3e0", "detail": "Even nonzero this[1] plus offset, else this[1] masked by ~1. Caller CSimpleFrame_DestroyMembers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00770c60",
+      "size": 193,
+      "name": "CSimpleFontString_BindFontParent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the font pointer equals this+4; otherwise unlinks the old and new parent slots at parent+0x70, stores the new pointer at +4, links the slot onto parent+0x74, sets bits 0 through 4 of parent+0x38, calls virtual +4, and clears those bits.",
+      "evidence": [{"kind": "store", "at": "0x00770c60", "detail": "Writes this+4, splices the slot at parent+0x70, links parent+0x74, and ORs then clears 0x1f at parent+0x38. Callers include CSimpleFontString_Destroy, CSimpleFontString_LoadXML, and CSimpleEditBox_LoadXML."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00773240",
+      "size": 60,
+      "name": "CSimpleBatchedTexture_UnlinkRenderNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the render-callback head is nonzero, splices the node out for CSimpleBatchedTexture_ClearRenderCallbacks and stores 0 in both link words; a null head returns without writing.",
+      "evidence": [{"kind": "store", "at": "0x00773240", "detail": "Splices *this and this[1], then zeroes both. Caller CSimpleBatchedTexture_ClearRenderCallbacks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00773370",
+      "size": 41,
+      "name": "CSimpleBatchedTexture_NextRenderNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next render-callback object as this[1] plus the offset, or the offset recovered from the previous node when the argument is negative, and returns this[1] with bit 0 cleared when the link is null or a sentinel.",
+      "evidence": [{"kind": "return", "at": "0x00773370", "detail": "Even nonzero this[1] plus offset, else this[1] masked by ~1. Callers CSimpleBatchedTexture_Destroy and CSimpleBatchedTexture_ClearRenderCallbacks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00778e20",
+      "size": 69,
+      "name": "CSimpleButton_StoreTextColor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the color dword at this+0x394 and ORs 0x404 into +0x374 when the color differs or bit 0x400 is clear, always clears bit 2 of +0x368, and returns the result of the virtual at the object stored at +0x33c.",
+      "evidence": [{"kind": "store", "at": "0x00778e20", "detail": "Writes +0x394 and ORs 0x404 into +0x374, then clears bit 2 of +0x368 and calls vfunc +0x14 on +0x33c. Callers Button_SetTextColor and CSimpleButton_LoadXML."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00779730",
+      "size": 16,
+      "name": "CSimpleButton_SetClickMask",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the argument at this+0x330 for Button_RegisterForClicks, CSimpleHyperlinkButton_Construct, and NamePlateFrame_Construct, and returns without a failure path.",
+      "evidence": [{"kind": "store", "at": "0x00779730", "detail": "Writes the argument at this+0x330. Callers Button_RegisterForClicks, CSimpleHyperlinkButton_Construct, and NamePlateFrame_Construct."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00779890",
+      "size": 6,
+      "name": "Player_C_ReadActionModeGate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the dword global DAT_00cf4da0 that Player_C_CheckActionMode tests; it stores nothing and has no error path.",
+      "evidence": [{"kind": "return", "at": "0x00779890", "detail": "Returns DAT_00cf4da0. Caller Player_C_CheckActionMode."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077a470",
+      "size": 42,
+      "name": "CSimpleEditBox_SetAutoFocusBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs bit 0 into the dword at this+0x318 when the argument is nonzero, and otherwise clears that bit, for EditBox_Script_SetAutoFocus and CSimpleEditBox_LoadXML; it returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x0077a470", "detail": "Nonzero argument ORs 1 into +0x318; zero ANDs with 0xfffffffe. Callers CSimpleEditBox_LoadXML and EditBox_Script_SetAutoFocus."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077a650",
+      "size": 42,
+      "name": "CSimpleEditBox_SetNumericBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs bit 2 into the dword at this+0x318 when the argument is nonzero, and otherwise clears that bit, for EditBox_SetNumeric and CSimpleEditBox_LoadXML; it returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x0077a650", "detail": "Nonzero argument ORs 4 into +0x318; zero ANDs with 0xfffffffb. Callers CSimpleEditBox_LoadXML and EditBox_SetNumeric."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

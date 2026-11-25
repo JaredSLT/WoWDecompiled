@@ -1,0 +1,72 @@
+{
+  "batch": "wave9-06",
+  "functions": [
+    {
+      "addr": "0x006c86d0",
+      "size": 10,
+      "name": "WorldText_SubmitIconIfSet",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Returns nothing: a null child returns before the only call, and a non-null child is passed to 0x006c7f10, which appends one raid-icon record when the value at +0x7c is from 5 through 19 and otherwise leaves the icon ring unchanged.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006c86d0", "detail": "A null argument returns immediately; the only call is 0x006c7f10, and there is no failure code."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "0x006c7f10 is the icon quad, and its texture table is indexed by type minus 5."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c8eb0",
+      "size": 57,
+      "name": "SWorldTextIcon_GrowthStep",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "When the count is below 10, returns the highest power of two at most that count, or 1 when the count is 0; otherwise stores 10 at +0xc and returns 10, with no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006c8eb0", "detail": "Below 10 the loop keeps clearing the low bit until one power of two remains, and 0 returns 1; 10 or more is stored at +0xc and returned. The sole caller rounds the icon-ring count with that return."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "The icon ring is capacity 0x00ce87f0, count 0x00ce87f4, and base 0x00ce87f8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c8ef0",
+      "size": 202,
+      "name": "SWorldTextIcon::Reserve",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Stores the requested count as SWorldTextIcon capacity and asks 0x00646320 for that many 0x18-byte rows; a null result allocates with 0x006462e0, copies the lesser of the old count and the new count, and 0x00646430 frees the old block even when the fresh pointer is null, then returns.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUSWorldTextIcon@@", "detail": "The realloc, the fresh allocation, and the free all pass this type name, and each copied row is six dwords."},
+        {"kind": "wiki", "at": "ui.md", "detail": "A raid icon record is stride 0x18, the same element size reserved here."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00734810",
+      "size": 152,
+      "name": "Zlib122_Uncompress",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "certain",
+      "summary": "Uncompresses a zlib 1.2.2 stream and returns the 0x00730e80 result when init fails; when 0x00730ea0 returns 1 it stores one dword through the caller pointer and returns the 0x00732320 result, and any other status is ended with 0x00732320 and becomes -3 when it is 2 or is -5 with a zero trailing argument, otherwise that status.",
+      "evidence": [
+        {"kind": "string", "at": "1.2.2", "detail": "Init is 0x00730e80 with stream size 0x38, and that init rejects a null version or a first byte other than this string's first byte."},
+        {"kind": "assert", "at": "0x00734810", "detail": "A nonzero init result is returned as-is. Status 1 stores through the caller pointer and returns the 0x00732320 result; status 2, or status -5 with a zero trailing argument, returns -3 after 0x00732320, and every other inflate status is returned as-is."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007a79d0",
+      "size": 882,
+      "name": "WardenClient_MapModuleImage",
+      "module": "WoW\\Source\\Game\\GameClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the leading size is below 0x80000000 and the allocation finishes, and returns 0 after 0x007a7d80 when it does not; a size at or above 0x80000000 is formatted with %02X onto Improper header received and handed to 0x0064d0e0 before that same failure return.",
+      "evidence": [
+        {"kind": "string", "at": "Improper header received: [ ", "detail": "A leading size at or above 0x80000000 is appended, through 0x0073fec4 and %02X, onto this text and handed to 0x0064d0e0."},
+        {"kind": "assert", "at": "0x007a79d0", "detail": "A smaller size is given to VirtualAlloc, a failed LoadLibraryA or a failed allocation leaves the failure flag set, and 0x007a7d80 then runs before the function returns 0."},
+        {"kind": "wiki", "at": "re6-warden.md", "detail": "This address accepts the inflated image after 0x00734810."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

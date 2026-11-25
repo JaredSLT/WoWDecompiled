@@ -1,0 +1,525 @@
+{
+  "batch": "wave8-06",
+  "functions": [
+    {
+      "addr": "0x00463840",
+      "size": 66,
+      "name": "ObjectAlloc_ReleaseIndex",
+      "module": "WoW\\Source\\ObjectAlloc",
+      "confidence": "certain",
+      "summary": "Decrements the live index count, writes the released index into the free-index array at that slot, and when the count reaches 0 frees the slab through FUN_00646430 at ObjectAlloc.cpp line 0xdd and clears the base pointer; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\ObjectAlloc\\ObjectAlloc.cpp",
+          "detail": "The slab free passes this file and line 0xdd to FUN_00646430 only after the count stored at this+8 becomes 0."
+        },
+        {
+          "kind": "call",
+          "at": "0x00463840",
+          "detail": "The count is decremented first and the argument is stored at the new count in the index array at this+4, which is the slot the allocator pops."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00466e00",
+      "size": 430,
+      "name": "ObjectMgr_AllocSelfPlayer",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "When the guid equals TheActivePlayerGetter, returns the FUN_006462e0 block sized FUN_00467040 plus 0x3178 plus FUN_0047d540 times 4, which is 0x6818, at line 0x3d8; otherwise it destroys the type-slot node through its virtual and FUN_00646430 at line 0x30d or FUN_00463b00, and if FUN_00463a60 is nonzero writes a dword at the FUN_00463b30 pointer plus 0x10.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-formats.md",
+          "detail": "0x00466e00 pushes FUN_00467040 plus 0x3178 plus FUN_0047d540 times 4 to FUN_006462e0, and those returns make 0x6818."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\ObjectMgrClient\\ObjectMgrClient.cpp",
+          "detail": "The self allocation uses line 0x3d8 and the active-player free uses line 0x30d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004672f0",
+      "size": 314,
+      "name": "SMSG_COMPRESSED_UPDATE_OBJECT",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Reads the uncompressed size through FUN_00418eb0, heap-allocates it with FUN_006462e0 at line 0x5de when it exceeds 899999 and otherwise uses FUN_0040a280, fills that buffer with FUN_00660740 while ignoring its return, and returns the result of FUN_004651a0; the large buffer is freed with FUN_00646430 at line 0x5ee and the reader vtable is cleared.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "Opcode 0x01f6 is handled by 0x004672f0, which compares the size dword with 0x000dbba0 and then calls 0x004651a0."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_COMPRESSED_UPDATE_OBJECT is 0x01F6: an uncompressed size followed by a stream parsed as an SMSG_UPDATE_OBJECT body."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\ObjectMgrClient\\ObjectMgrClient.cpp",
+          "detail": "The size above 899999 is allocated at line 0x5de and freed at line 0x5ee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004674a0",
+      "size": 464,
+      "name": "SMSG_DESTROY_OBJECT",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Reads one guid through GetInt64, passes it to FUN_00464920, and when the hash mask at manager +0x4c is not 0xffffffff unlinks the matching node, calls its virtual with 0, and frees it through FUN_00646430 at line 0x30d if it is the active player or through FUN_00463b00 otherwise; a missing node or an unset mask still returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0xaa is registered to 0x004674a0."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Destroy opcode 0x00AA removes the object from the staging table so it leaves the player."
+        },
+        {
+          "kind": "call",
+          "at": "0x004674a0",
+          "detail": "GetInt64 supplies the guid, and the active-player arm frees the node at ObjectMgrClient.cpp line 0x30d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00467800",
+      "size": 710,
+      "name": "ObjectMgr_DestroyAllObjects",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Destroys the manager +0xc list, skipping guid high nibbles 0x6 and 0x8 on the first pass and then destroying those too, calling each virtual with 0 before FUN_00646430 at line 0x30d or FUN_00463b00, releases the +0x34 list through FUN_00467bf0, and FUN_00537a80 clears opcode slots 0xa9, 0x1f6, and 0xaa; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "The object-manager destructor is 0x00467700, and that destructor calls 0x00467800 before freeing the manager."
+        },
+        {
+          "kind": "call",
+          "at": "0x00467800",
+          "detail": "The tail calls FUN_00537a80 with 0xa9, 0x1f6, and 0xaa, the update, compressed-update, and destroy opcodes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00467bf0",
+      "size": 128,
+      "name": "ObjectMgr_FreeObjectNode",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Calls the node virtual with 0 when the type mask at descriptor +8 is 1, 3, 7, 9, 0x19, 0x21, 0x41, or 0x81, then frees the node through FUN_00646430 at line 0x30d when its guid equals TheActivePlayerGetter and otherwise passes it to FUN_00463b00; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\ObjectMgrClient\\ObjectMgrClient.cpp",
+          "detail": "The active-player arm passes this file and line 0x30d to FUN_00646430."
+        },
+        {
+          "kind": "call",
+          "at": "0x00467bf0",
+          "detail": "A guid that is not the active player is released through FUN_00463b00 instead of the heap free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00614a00",
+      "size": 57,
+      "name": "Object_C_StoreTimedField",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up through TheTypedLookup at Object_C.cpp line 0x2c3 and, on a hit, FUN_00615100 stores the tick at object +0xa0 and the new value at +0xa4, then calls FUN_0048ec90 when that guid is the world-frame selection at +0x65b8; a miss skips the store, and either path returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Object_C.cpp",
+          "detail": "TheTypedLookup is called with line 0x2c3 from this file, and a miss still returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "The world frame whose +0x65b8 selection is compared is the object at 0x00b4b2bc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615030",
+      "size": 53,
+      "name": "Object_C_UpdateModelMatrix",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up through TheTypedLookup at Object_C.cpp line 0x3d6 and, on a hit, calls FUN_00613ef0 with 1, which rebuilds the model matrix from virtual +0x14 and the facing from virtual +0x18; a miss skips that call, and either path returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Object_C.cpp",
+          "detail": "TheTypedLookup is called with line 0x3d6 from this file, and the only success callee is FUN_00613ef0(1)."
+        },
+        {
+          "kind": "call",
+          "at": "0x00615030",
+          "detail": "The function returns 1 whether or not the lookup hits."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00616860",
+      "size": 162,
+      "name": "Movement_AllocCollision138",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x138 bytes through FUN_006462e0 at Movement.cpp line 0x2b0, and when that pointer is nonzero zeros the links and makes +0x11c circular; it then publishes through the manager +0xd4 setter, copies the name into the pointer read back from +0xd4 with cap 0x104, stores the tick at +0x128 and +300, and sets bit 0 of +0x124, returning nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement.cpp",
+          "detail": "FUN_006462e0 is called with size 0x138, this file, and line 0x2b0."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Manager +0xd4 is the collision slot written by the setter called after the 0x138 allocation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a820",
+      "size": 585,
+      "name": "Movement_ApplyFlagChanges",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On a spline record, takes facing from flag 0x40000, a looked-up target, or FUN_0047f220 and calls FUN_0060e0a0 with 0xb7; a new 0x2000 bit calls FUN_00602d00, otherwise a local unit sends 0xee or the opcode from FUN_00619f00 through FUN_00600a30, clearing 0x2000 or 0x4000 calls FUN_00602c40, and a new 0x200000 bit calls FUN_0060e0a0 with 0xcb, returning nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement.cpp",
+          "detail": "The flag tests and the sends of 0xb7, 0xee, and 0xcb are in this Movement.cpp function."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "Spline target bits 0x40000, 0x20000, and 0x10000 select an angle, a guid, or three floats, matching the three facing arms."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061cbf0",
+      "size": 69,
+      "name": "CMissile_AllocHolder8",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Allocates 8 bytes through FUN_006462e0 at Missile_C.cpp line 0x1d, registers the pool named CMissile through FUN_00463920, stores that pointer and a 0 byte, and saves the record at the missile global; a null allocation stores 0 instead, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CMissile",
+          "detail": "FUN_00463920 receives the pool name CMissile and the resulting pointer is stored in the 8-byte record."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Missile_C.cpp",
+          "detail": "FUN_006462e0 is called with size 8, this file, and line 0x1d, and failure stores a null global."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061ceb0",
+      "size": 819,
+      "name": "CMissile_BeginFlight",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Copies the start vec3 to missile +0x20, links the missile, resolves the attachment, aims through FUN_0061d230, and returns 0 when FUN_0061e2a0 with a zero elapsed argument returns 0; a positive speed then adjusts +0x1c from distance over the tick and CommandOpcode starts the travel animation, while a null missile pointer after the step returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "0x0061ceb0 calls 0x0061e2a0 with zero, which does not advance the position, then divides the +0x20 to +0x2c distance by the speed for the animation."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Missile_C.cpp",
+          "detail": "The aim, the zero-elapsed step, and CommandOpcode are the Missile_C.cpp body, and a failed step returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061d230",
+      "size": 1255,
+      "name": "CMissile_ComputeImpact",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid at missile +0x10 and writes the impact vec3 at +0x2c, leading a unit with FUN_0061eec0 and the speed at +0x1c, or scattering the point through CRandom_uint32 when bit 8 of +0x38 is set; a missed lookup or a failed scatter normalize returns without writing +0x2c.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Missile_C.cpp",
+          "detail": "The destination stores are missile +0x2c, +0x30, and +0x34, and the scatter arm calls CRandom_uint32."
+        },
+        {
+          "kind": "call",
+          "at": "0x0061d230",
+          "detail": "Bit 8 of +0x38 selects the random offset; a clear bit stores either the intercept or the raw target position."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061d870",
+      "size": 936,
+      "name": "CMissile_ApplyImpactKits",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Plays SpellVisualKit ids from the record at +0xc, +0x10, and +0x34 through FUN_0060edf0 while walking the hit guids at missile +0x5c, and when the SpellVisualEffectName id at record +0x30 has a nonempty name spawns that model, sets flag 2, and returns 1; if no model is spawned it calls FUN_0061ccd0 and returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "SpellVisualKit ids are indexed at 0x00c0d74c with max id 0x00c0d750, which is the table this function reads for the kit ids."
+        },
+        {
+          "kind": "call",
+          "at": "0x0061d870",
+          "detail": "Record +0x30 indexes 0x00c0d760, the SpellVisualEffectName id index, and an empty name falls through to FUN_0061ccd0 and return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0061e2a0",
+      "size": 1300,
+      "name": "CMissile_StepBySpeedDt",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Multiplies the elapsed argument by the speed at missile +0x1c and, while the squared distance from +0x20 to +0x2c is at least that product squared and bit 2 of +0x38 is clear, adds the step to +0x20 and updates the scene matrix; a shorter remainder returns FUN_0061e1d0, and a zero speed skips the step and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "0x0061e2a0 multiplies elapsed time by the speed at missile +0x1c and steps +0x20 toward +0x2c, calling 0x0061e1d0 on a shorter remainder unless bit 2 of +0x38 is set."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Missile_C.cpp",
+          "detail": "A zero speed skips the body and the function returns 1; the short-distance arm returns FUN_0061e1d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062fa30",
+      "size": 98,
+      "name": "PlayerSound_PlayMaterial",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a guid from virtual +0xb8 when its count is at least 5, looks the object up, and on a hit queries its position and passes the cache dword at +0x1b0 from FUN_005da110 to FUN_004584e0, which plays the Material.dbc row only when that row's +8 is nonzero; a short count or a missed lookup plays nothing and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\PlayerSound_C.cpp",
+          "detail": "The guid is taken only when the virtual +0xb8 count is at least 5, and a missed TheTypedLookup skips both callees."
+        },
+        {
+          "kind": "call",
+          "at": "0x0062fa30",
+          "detail": "FUN_004584e0 indexes the Material id table at 0x00c0da94 and calls FUN_00458870 only when the row dword at +8 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062fb70",
+      "size": 123,
+      "name": "PlayerSound_MaterialRowBits",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Uses the same virtual +0xb8 guid, and when the object byte at +0x318 is 4 and the byte at +0x31a indexes a Material.dbc row returns 2 if bit 1 of the dword at row +4 is set, otherwise 1 if bit 2 of that low byte is set, and otherwise 0; a short count, a missed lookup, or a bad index returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\PlayerSound_C.cpp",
+          "detail": "The byte at object +0x318 must be 4 and +0x31a must index the row before the flag dword at +4 is tested."
+        },
+        {
+          "kind": "call",
+          "at": "0x0062fb70",
+          "detail": "The row pointer is the Material id index at 0x00c0da94, and every failed gate returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006309b0",
+      "size": 62,
+      "name": "Movement_C_NotifyTransport",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up through TheTypedLookup at Movement_C.cpp line 0x27 and returns 0 on a miss; on a hit it calls virtual +0x4c of the strategy at object +0x210 with the first argument and returns 1, and the boarding caller keeps the guid only when that return is nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement_C.cpp",
+          "detail": "TheTypedLookup uses line 0x27 from this file, and a null object returns 0 before the virtual call."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Object +0x210 is the transport strategy whose virtual is called here at slot +0x4c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00630a50",
+      "size": 46,
+      "name": "Movement_C_InvokeSlot7c",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Looks the guid up through TheTypedLookup at Movement_C.cpp line 0x42 with no miss test, calls virtual +0x7c with the first argument, and returns that same argument; a missed lookup has no separate error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement_C.cpp",
+          "detail": "TheTypedLookup is called with line 0x42 from this file and the result is used immediately."
+        },
+        {
+          "kind": "call",
+          "at": "0x00630a50",
+          "detail": "Virtual +0x7c receives the first argument, and that argument is what the function returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00630a80",
+      "size": 55,
+      "name": "Movement_C_HasTransportFlag",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when TheTypedLookup at Movement_C.cpp line 0x49 misses; otherwise returns bit 3 of the dword at field view +0xc, which is update index 9, GAMEOBJECT_FLAGS, and the transport callers reject the guid when this bit is clear.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_FLAGS is update index 0x009, the dword tested after the view base."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "The pointer at object +0x110 is the live field array plus 0x18, so view +0xc is absolute index 9."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement_C.cpp",
+          "detail": "A missed lookup at line 0x49 returns 0; a hit returns that dword shifted right by 3 and masked with 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00630ac0",
+      "size": 163,
+      "name": "Movement_C_MatrixAtObject",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes a 4x4 identity into this, looks the guid up at Movement_C.cpp line 0x52, copies virtual +0x14 into the translation through FUN_007bdc40, and applies the facing from virtual +0x18 through FUN_007bdd60; there is no miss test and it returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement_C.cpp",
+          "detail": "TheTypedLookup uses line 0x52, and the four diagonal floats stored first are 0x3f800000."
+        },
+        {
+          "kind": "call",
+          "at": "0x00630ac0",
+          "detail": "Virtual +0x14 feeds FUN_007bdc40 and virtual +0x18 feeds FUN_007bdd60 after the identity fill."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00630b70",
+      "size": 39,
+      "name": "Movement_C_GetObjectFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up through TheTypedLookup at Movement_C.cpp line 0x5b and returns the float from virtual +0x18, which callers add to another angle and wrap; a missed lookup has no separate error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement_C.cpp",
+          "detail": "TheTypedLookup uses line 0x5b and the only other operation is virtual +0x18."
+        },
+        {
+          "kind": "call",
+          "at": "0x00630b70",
+          "detail": "Callers subtract or add this float return and wrap it by the full-turn constant, so the virtual result is the facing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00630ba0",
+      "size": 47,
+      "name": "Movement_C_QuerySlot84",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Looks the guid up through TheTypedLookup at Movement_C.cpp line 0x62 and calls virtual +0x84 with the first argument, whose result the movement caller treats as nonzero to skip the local send; a missed lookup has no separate error return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement_C.cpp",
+          "detail": "TheTypedLookup uses line 0x62 and the looked-up object is called at virtual +0x84."
+        },
+        {
+          "kind": "call",
+          "at": "0x00630ba0",
+          "detail": "The caller returns 0, skipping the local movement send, when this virtual result is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00630c40",
+      "size": 93,
+      "name": "Movement_C_AllocInfo70",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Allocates 0x70 bytes through FUN_006462e0 at Movement_C.cpp line 0x79, zeros the position and link fields, stores the vtable at +0x2c and 1 at +0x54, and returns that pointer; a null allocation returns 0 without those stores.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Movement_C.cpp",
+          "detail": "FUN_006462e0 is called with size 0x70, this file, and line 0x79, and a null result returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-flags.md",
+          "detail": "0x00630c40 is the movement record stored at object +0xa4: 0x70 bytes, vtable 0x007ffd84 at +0x2c, and 1 at +0x54."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,271 @@
+{
+  "batch": "rdy-018",
+  "functions": [
+    {
+      "addr": "0x00450090",
+      "size": 63,
+      "name": "InDIt_StoreVec3s",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each remaining count, InDIt supplies three dwords that are stored and the destination advances by three, then returns; a zero count does not call InDIt.",
+      "evidence": [{"kind": "callee", "at": "0x00450090", "detail": "The loop calls InDIt and copies three dwords per iteration until the count hits zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00450710",
+      "size": 275,
+      "name": "CRndSeed_XorAlignedSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "CRndSeed::SetSeed consumes the seed, then each byte of the dword-aligned prefix is XORed with the low byte of a table mix and the function returns; a zero aligned length skips the writes.",
+      "evidence": [{"kind": "callee", "at": "0x00450710", "detail": "CRndSeed::SetSeed runs first, then the loop XORs bytes at the aligned pointer and stops when the index reaches the aligned length."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00452190",
+      "size": 491,
+      "name": "Trunc_ValueNoise1D",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls supplies the lattice index, which decreases by one when the x87 value is negative, and the function returns the cubic fade of two table hashes of that index and the next index.",
+      "evidence": [{"kind": "callee", "at": "0x00452190", "detail": "TheTruncateItCalls sets the integer lattice; a negative extraout_ST0 subtracts one before the 0x00802700 hashes and the fade product is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00455970",
+      "size": 216,
+      "name": "Trunc_CubicInterpDoubles",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls picks a knot that is clamped to count minus three, and the function returns the cubic blend of the four doubles at that stride-8 sample; the clamp is the only bounds path.",
+      "evidence": [{"kind": "callee", "at": "0x00455970", "detail": "TheTruncateItCalls is clamped with param_2-3, then four doubles at stride 8 form the returned cubic."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00455a50",
+      "size": 217,
+      "name": "Trunc_CubicInterpFloats",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls picks a knot that is clamped to count minus three, and the function returns the cubic blend of the four floats at that stride-4 sample; the clamp is the only bounds path.",
+      "evidence": [{"kind": "callee", "at": "0x00455a50", "detail": "TheTruncateItCalls is clamped with param_2-3, then four floats at stride 4 form the returned cubic."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004563e0",
+      "size": 57,
+      "name": "Trunc_FloorSplitDoubleToInt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls yields the integer, which decreases by one when the x87 value is negative, then the int is stored and the double fractional part is stored and the function returns.",
+      "evidence": [{"kind": "callee", "at": "0x004563e0", "detail": "TheTruncateItCalls fills the int out-parameter, subtracts one if extraout_ST0 is below the constant, and the double out-parameter receives value minus that int."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00456420",
+      "size": 71,
+      "name": "Trunc_FloorSplitFloatToInt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls yields the integer, which decreases by one when the float argument is below the constant, then that int and the float fractional part are stored and the function returns.",
+      "evidence": [{"kind": "callee", "at": "0x00456420", "detail": "TheTruncateItCalls result is stored, decremented when param_3 is below DAT_007ffd74, and the float out-parameter is param_3 minus that int."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00456470",
+      "size": 67,
+      "name": "Trunc_FloorSplitDoublePair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls yields the integer as a double, which decreases by one when the argument is negative, then that double and the fractional double are stored and the function returns.",
+      "evidence": [{"kind": "callee", "at": "0x00456470", "detail": "TheTruncateItCalls is stored as a double, reduced by the constant when param_3 is below _DAT_00802970, and the other double is param_3 minus that value."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004564c0",
+      "size": 78,
+      "name": "Trunc_FloorSplitFloatPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "TheTruncateItCalls yields the integer as a float, which decreases by one when the argument is below the constant, then that float and the fractional float are stored and the function returns.",
+      "evidence": [{"kind": "callee", "at": "0x004564c0", "detail": "TheTruncateItCalls is stored as a float, reduced by _DAT_007ff9d8 when param_3 is below DAT_007ffd74, and the other float is param_3 minus that value."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046aef0",
+      "size": 45,
+      "name": "ReadTOS_SetCachedOne",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores 1 in the readTOS accepted cache and 0 in its negative cache, then ConsoleVar_Set applies the text at 0x0082e748 and the function returns, with no failure branch.",
+      "evidence": [
+        {"kind": "store", "at": "0x0046aef0", "detail": "DAT_00b41dfc is set to 1 and DAT_00b41df8 to 0 before ConsoleVar_Set of the text at 0x0082e748."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "readTOS is the cvar record stored at 0x00882720, and glue init writes this same flag pair from that record plus 0x28."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046af20",
+      "size": 45,
+      "name": "ReadEULA_SetCachedOne",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores 1 in the readEULA accepted cache and 0 in its negative cache, then ConsoleVar_Set applies the text at 0x0082e748 and the function returns, with no failure branch.",
+      "evidence": [
+        {"kind": "store", "at": "0x0046af20", "detail": "DAT_00b41e04 is set to 1 and DAT_00b41e00 to 0 before ConsoleVar_Set of the text at 0x0082e748."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "readEULA is the cvar record stored at 0x00882688, and glue init writes this same flag pair from that record plus 0x28."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046af50",
+      "size": 45,
+      "name": "ReadScanning_SetCachedOne",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores 1 in the readScanning accepted cache and 0 in its negative cache, then ConsoleVar_Set applies the text at 0x0082e748 and the function returns, with no failure branch.",
+      "evidence": [
+        {"kind": "store", "at": "0x0046af50", "detail": "DAT_00b41e0c is set to 1 and DAT_00b41e08 to 0 before ConsoleVar_Set of the text at 0x0082e748."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "readScanning is the cvar record stored at 0x008826d8, and glue init writes this same flag pair from that record plus 0x28."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046af80",
+      "size": 45,
+      "name": "ReadContest_SetCachedOne",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores 1 in the readContest accepted cache and 0 in its negative cache, then ConsoleVar_Set applies the text at 0x0082e748 and the function returns, with no failure branch.",
+      "evidence": [
+        {"kind": "store", "at": "0x0046af80", "detail": "DAT_00b41e14 is set to 1 and DAT_00b41e10 to 0 before ConsoleVar_Set of the text at 0x0082e748."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "readContest is the cvar record stored at 0x0088265c, and glue init writes this same flag pair from that record plus 0x28."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046c520",
+      "size": 19,
+      "name": "FrameScript_SignalEvent_Invoke",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SignalEvent with no stack arguments shown and returns void, with no branch that skips the call.",
+      "evidence": [{"kind": "callee", "at": "0x0046c520", "detail": "The body is only the call to FrameScript_SignalEvent and a return."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046cef0",
+      "size": 8,
+      "name": "EnableMusic_StartIfCvarSet_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls EnableMusic_StartIfCvarSet and returns 0, with no other store or failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0046cef0", "detail": "The only call is EnableMusic_StartIfCvarSet and the return value is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046d400",
+      "size": 8,
+      "name": "PatchDownload_DeleteAndReturnToLogin_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PatchDownload_DeleteAndReturnToLogin and returns 0, with no other store or failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0046d400", "detail": "The only call is PatchDownload_DeleteAndReturnToLogin and the return value is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046d410",
+      "size": 8,
+      "name": "WowPatchMpq_RunPrepatchOnSignature_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls WowPatchMpq_RunPrepatchOnSignature and returns 0, with no other branch.",
+      "evidence": [{"kind": "callee", "at": "0x0046d410", "detail": "The only call is WowPatchMpq_RunPrepatchOnSignature and the return value is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046d990",
+      "size": 8,
+      "name": "AddOnsTxt_FlushEnabled_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls AddOnsTxt_FlushEnabled and returns 0, with no other store or failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0046d990", "detail": "The only call is AddOnsTxt_FlushEnabled and the return value is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046d9a0",
+      "size": 10,
+      "name": "ADDONSTATELIST_LoadAddOnsTxt_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ADDONSTATELIST::LoadAddOnsTxt and returns 0, with no other store or failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0046d9a0", "detail": "The only call is ADDONSTATELIST::LoadAddOnsTxt and the return value is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0046db80",
+      "size": 56,
+      "name": "movieSubtitle_SetFromScriptBool",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "FrameScript_CoerceEnabled of argument 1 selects ConsoleVar_Set of the text at 0x0082e748 when nonzero and the text at 0x0082e570 otherwise, on the movieSubtitle record, and both paths return 0.",
+      "evidence": [
+        {"kind": "callee", "at": "0x0046db80", "detail": "FrameScript_CoerceEnabled(1) chooses ConsoleVar_Set of 0x0082e748 or 0x0082e570, and the function returns 0."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "movieSubtitle is the cvar whose record pointer is stored at 0x00882640, which this function reads."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046ed20",
+      "size": 8,
+      "name": "Glue_AdvanceIfLoginToken_Return0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Glue_AdvanceIfLoginToken and returns 0, with no other branch.",
+      "evidence": [{"kind": "callee", "at": "0x0046ed20", "detail": "The only call is Glue_AdvanceIfLoginToken and the return value is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004706b0",
+      "size": 238,
+      "name": "ChrClassesRec_RebuildPointersForClass",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts class-id rows, skipping class 3 with second byte 8, then ChrClassesRec_FreePointerBlock clears the block when the count is 0 or ChrClassesRec_SetPointerCapacity resizes it when the count changed, and matching row pointers are stored.",
+      "evidence": [{"kind": "callee", "at": "0x004706b0", "detail": "A zero match count calls ChrClassesRec_FreePointerBlock and zeros the three globals; a changed nonzero count calls ChrClassesRec_SetPointerCapacity before the pointer stores."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00470c90",
+      "size": 77,
+      "name": "CharCreateModel_AnimCallback",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the fourth argument is 0, CommandOpcode plays anim -1 if the anim id is -1 or 0x1a, or plays the given id unless the third argument is 0xf, and every other case returns without a call.",
+      "evidence": [{"kind": "callee", "at": "0x00470c90", "detail": "param_4 must be 0; CommandOpcode gets -1 when param_2 is -1 or 0x1a, otherwise param_2 unless param_3 is 0xf."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00472300",
+      "size": 197,
+      "name": "CharacterSelectionDisplay_CopyProtocolSlot",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the glue character array through CharacterSelectionDisplay_SetCapacity, copies 0x44 dwords from the protocol record into the new 0x120 slot, calls ADDONSTATELIST::LoadAddOnsTxt on the name, and returns void.",
+      "evidence": [{"kind": "wiki", "at": "re7-ui.md", "detail": "0x00472300 copies 0x110 bytes onto the CharacterSelectionDisplay slot at 0x00b42144 and then calls 0x0051ebe0 with the name at source plus 8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00473090",
+      "size": 77,
+      "name": "CharSelectModel_AnimCallback",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the fourth argument is 0, CommandOpcode plays anim -1 if the anim id is -1 or 0x1a, or plays the given id unless the third argument is 0xf, and every other case returns without a call.",
+      "evidence": [{"kind": "callee", "at": "0x00473090", "detail": "param_4 must be 0; CommandOpcode gets -1 when param_2 is -1 or 0x1a, otherwise param_2 unless param_3 is 0xf."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

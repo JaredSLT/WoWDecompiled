@@ -1,0 +1,251 @@
+{
+  "batch": "str-089",
+  "functions": [
+    {
+      "addr": "0x005bacb0",
+      "size": 329,
+      "name": "Grunt_DispatchResult",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads one grunt result byte and returns 0 when FUN_005b90d0 fails, 1 when the buffer is short, or 2 after FUN_005bb430 and the connection callback; result 0 also reads a 20-byte blob, and a code above 15 is logged as Unknown grunt result and replaced with 0xff.",
+      "evidence": [{"kind": "string", "at": "Unknown grunt result %d @ %d", "detail": "logs an out-of-range grunt result before forcing the callback argument to 0xff"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bcf90",
+      "size": 475,
+      "name": "LoopbackTcp_BindListenAccept",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Creates a TCP socket, binds it to 127.0.0.1 on a port drawn from rand and raised until listen succeeds, accepts one connection, marks both sockets nonblocking, closes the listener, and returns through FUN_005bd170 on any socket failure or after port 64999.",
+      "evidence": [{"kind": "string", "at": "127.0.0.1", "detail": "bind and connect addresses are inet_addr of 127.0.0.1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bd170",
+      "size": 578,
+      "name": "Socket_ReportWSAError",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads WSAGetLastError, copies a matching Winsock message or formats Unknown socket error %d, then logs prefix and text with %s: %s through FUN_0064d0e0 and returns.",
+      "evidence": [{"kind": "string", "at": "Unknown socket error %d", "detail": "default arm formats the unrecognized WSA code before the shared log call"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bd4f0",
+      "size": 133,
+      "name": "WowConnection_ReallocPointers",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the WowConnection pointer-array capacity, reallocates count times 4 bytes under the WowConnection RTTI tag, copies the overlapping prefix when reallocation fails and a new block is allocated, frees the old block, and returns.",
+      "evidence": [{"kind": "string", "at": ".PAVWowConnection@@", "detail": "allocation and free tags are the WowConnection class"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bde90",
+      "size": 335,
+      "name": "WowConnectionNetEvent_Queue",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If a recent net event is still inside a 10-tick window it ORs the flag and returns after FUN_006579c0; otherwise it reuses or allocates a WowConnectionNetEvent, stores the connection and flags, and wakes the queue through thunk_FUN_0065ad30 and FUN_00659b20.",
+      "evidence": [{"kind": "string", "at": ".?AUWowConnectionNetEvent@@", "detail": "new node is allocated with the WowConnectionNetEvent RTTI tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bef30",
+      "size": 355,
+      "name": "CLightList_DestroyStatic",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs once, drains the static CLightList chain with FUN_005bfd20 and FUN_005bf0a0, frees each node under the CLightList tag, then clears the embedded explicit list through FUN_005c0ea0, FUN_005c07d0, and FUN_005c0cc0 and returns.",
+      "evidence": [{"kind": "string", "at": ".?AUCLightList@@", "detail": "freed nodes use the CLightList RTTI tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bf130",
+      "size": 60,
+      "name": "CGxuLight_InitStatic",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Allocates the static CGxuLight block through FUN_007bfce0, stores extents 0x20 and 0x20, installs vtable PTR_FUN_0080a844, sets the enabled flag, and returns.",
+      "evidence": [{"kind": "string", "at": ".PAUCGxuLight@@", "detail": "FUN_007bfce0 is called with the CGxuLight RTTI tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bf1e0",
+      "size": 25,
+      "name": "CGxuLight_FreeStaticBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees DAT_00c2a6d4 with the CGxuLight tag when it is non-null and returns.",
+      "evidence": [{"kind": "string", "at": ".PAUCGxuLight@@", "detail": "the only call is the free of the CGxuLight global"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bf3f0",
+      "size": 227,
+      "name": "CGxuLight_AllocOrRelink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks a pooled CGxuLight when one is linked, otherwise allocates 0x5c bytes under the CGxuLight tag, runs FUN_00591260 and FUN_005c03d0, then inserts it with FUN_005c0400 and returns the object or null.",
+      "evidence": [{"kind": "string", "at": ".?AUCGxuLight@@", "detail": "the fresh allocation uses the CGxuLight RTTI tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005bfe70",
+      "size": 218,
+      "name": "CGxuLightLink_AllocAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a CGxuLightLink of param_3 plus 0x1c bytes, zeroes its four fields, splices it at the head or tail of the intrusive list according to param_2, and returns without linking when param_2 is 0.",
+      "evidence": [{"kind": "string", "at": ".?AVCGxuLightLink@@", "detail": "allocation tag is CGxuLightLink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1310",
+      "size": 319,
+      "name": "TSExplicitList_CLightList_Grow",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows a TSExplicitList of CLightList by param_2, rounding up to the stride when param_3 is set, reallocates 12-byte slots, moves the old heads, destroys the old nodes, frees the old block, and returns when the count already fits.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UCLightList@@$0?CCCCCCCD@@@", "detail": "realloc and free use the CLightList explicit-list tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1450",
+      "size": 264,
+      "name": "TSExplicitList_CLightList_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Shrinks a TSExplicitList of CLightList by destroying slots past param_2, stores the new capacity, reallocates 12-byte records, copies the kept heads, clears the old links, frees the old block, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UCLightList@@$0?CCCCCCCD@@@", "detail": "capacity change is tagged as the CLightList explicit list"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c1a0e",
+      "size": 196,
+      "name": "CGxFont_ReleaseStringPools",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the CGxFont pool through FUN_005caa20, each CGxStringBatch through FUN_005c3970 and FUN_005c3630, and each CGxString through CGxString_destroy, then calls FUN_005c86d0, FUN_005c9380, and FUN_007cf160 and clears the remaining globals.",
+      "evidence": [{"kind": "string", "at": ".?AUCGxFont@@", "detail": "first free loop uses the CGxFont tag, then CGxStringBatch and CGxString"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c2700",
+      "size": 66,
+      "name": "Format_ColorCodePipeC",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the destination is null or the capacity is not above 10; otherwise writes |C%2.2x%2.2x%2.2x%2.2x from the four source bytes through FUN_0064a7f0 and returns 1.",
+      "evidence": [{"kind": "string", "at": "|C%2.2x%2.2x%2.2x%2.2x", "detail": "the only format string is the pipe-C color code"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c3630",
+      "size": 330,
+      "name": "TSExplicitList_BATCHEDRENDERFONTDESC_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs vtable PTR_FUN_0080a884, clears the intrusive links and each batched-font slot, frees the BATCHEDRENDERFONTDESC explicit-list block, unlinks the owner node, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UBATCHEDRENDERFONTDESC@@$0?CCCCCCCD@@@", "detail": "the freed array uses the BATCHEDRENDERFONTDESC explicit-list tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c5bd0",
+      "size": 25,
+      "name": "NTempest_C3Vector_FreeBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees DAT_00c2b970 with the NTempest C3Vector tag when it is non-null and returns.",
+      "evidence": [{"kind": "string", "at": ".?AVC3Vector@NTempest@@", "detail": "the only call frees the C3Vector global"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005c86d0",
+      "size": 61,
+      "name": "TEXTLINETEXTURE_ReleasePool",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears DAT_00c2b9c8, then while the TEXTLINETEXTURE pool is linked calls FUN_005c8590 and frees the node under the TEXTLINETEXTURE tag, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AUTEXTLINETEXTURE@@", "detail": "each freed pool node uses the TEXTLINETEXTURE tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005caef0",
+      "size": 393,
+      "name": "CGxFont_WriteMissingFaceTga",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Builds a bitmask of the eight face slots, clears bits already present on linked faces, formats %s-%d-%d.tga for each missing slot, writes it through FUN_005cf640, logs the path, and returns when no slot is set.",
+      "evidence": [{"kind": "string", "at": "%s-%d-%d.tga", "detail": "each missing face is named with the tga format before FUN_005cf640"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cfef0",
+      "size": 359,
+      "name": "TSExplicitList_FACEDATA_DestroyStatic",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the static FACEDATA list vtable, unlinks every nested node through FUN_005d0810 and FUN_005d0660, frees the explicit-list block, clears the owner link, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UFACEDATA@@$0?CCCCCCCD@@@", "detail": "the freed block uses the FACEDATA explicit-list tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6bb0",
+      "size": 49,
+      "name": "NTempest_CFacet_FreeBlocks",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees DAT_00c4bfbc when set, then frees DAT_00c4bfac with the NTempest CFacet tag when set, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AUCFacet@NTempest@@", "detail": "the second free uses the CFacet RTTI tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8040",
+      "size": 359,
+      "name": "TSExplicitList_INVENTORYART_DestroyStatic",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the static INVENTORYART list vtable, unlinks nested nodes through FUN_005daf40 and FUN_005daa60, frees the explicit-list block, clears the owner link, and returns.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UINVENTORYART@@$0?CCCCCCCD@@@", "detail": "the freed block uses the INVENTORYART explicit-list tag"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005db7b0",
+      "size": 25,
+      "name": "InitialSpellStruct_FreeBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees DAT_00c4d2a8 with the InitialSpellStruct tag when it is non-null and returns.",
+      "evidence": [{"kind": "string", "at": ".?AUInitialSpellStruct@@", "detail": "the only call frees the InitialSpellStruct global"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005db8e0",
+      "size": 25,
+      "name": "GUILDUPDATETIMESTAMP_FreeBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees DAT_00c4d670 with the GUILDUPDATETIMESTAMP tag when it is non-null and returns.",
+      "evidence": [{"kind": "string", "at": ".?AUGUILDUPDATETIMESTAMP@@", "detail": "the only call frees the GUILDUPDATETIMESTAMP global"}],
+      "page": ""
+    },
+    {
+      "addr": "0x005dd180",
+      "size": 104,
+      "name": "QuestObjectiveCredit_ThenDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the flag is set, calls FUN_00562a40 and Player_C_QuestObjectiveCredit with the record's second field, then operator-deletes the record when the pointer is non-null and returns.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "the record is freed with the operator-delete tag after the credit call"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005c1110",
+      "why": "Unlinks an intrusive list and operator-deletes when the flag bit is set, but the only string is the generic allocator tag delete, so the owning class is not shown."
+    }
+  ]
+}

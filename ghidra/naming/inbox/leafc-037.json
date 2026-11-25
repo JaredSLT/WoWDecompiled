@@ -1,0 +1,256 @@
+{
+  "batch": "leafc-037",
+  "functions": [
+    {
+      "addr": "0x006575d0",
+      "size": 16,
+      "name": "SFile_ClearArchiveLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero into both link words and returns; there is no failure path, and SFile_OpenArchiveFromPath uses the cleared pair before the archive is linked.",
+      "evidence": [{"kind": "store", "at": "0x006575d0", "detail": "stores 0 into dword 0 and dword 1; caller SFile_OpenArchiveFromPath"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006575e0",
+      "size": 41,
+      "name": "SFile_InsertArchive_LinkRawNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word plus a rebased offset when it is a nonzero even value and the passed base is negative, otherwise returns that word with bit 0 cleared; it writes nothing, and SFile_InsertArchiveByPriority uses the pointer.",
+      "evidence": [{"kind": "return", "at": "0x006575e0", "detail": "returns link+1 plus rebased offset, or link+1 masked 0xfffffffe; caller SFile_InsertArchiveByPriority"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657650",
+      "size": 60,
+      "name": "SFile_UnlinkLinkPair",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the next word is nonzero, splices the tagged or offset neighbor and stores zero into both link words; a null next returns without stores, and EVENTREC_ServiceThread, SFile_FileRec_DeletingDtor, REQUEST_ReleaseHeld, and SFile_CloseCountedFile share it.",
+      "evidence": [{"kind": "store", "at": "0x00657650", "detail": "rewires neighbor then stores 0,0 when next is nonzero; callers ServiceThread, FileRec dtor, ReleaseHeld, CloseCountedFile"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006576d0",
+      "size": 41,
+      "name": "REQUEST_LinkRawNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word plus a rebased offset when it is a nonzero even value and the passed base is negative, otherwise returns that word with bit 0 cleared; it writes nothing, and EVENTREC_ServiceThread and REQUEST_Alloc use the pointer.",
+      "evidence": [{"kind": "return", "at": "0x006576d0", "detail": "returns link+1 plus rebased offset, or link+1 masked 0xfffffffe; callers EVENTREC_ServiceThread and REQUEST_Alloc"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006577f0",
+      "size": 17,
+      "name": "REQUEST_LinkOrSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the passed link when it is nonzero and this+4 when it is zero; it writes nothing, and EVENTREC_ServiceThread and REQUEST_ReleaseHeld use that pointer as the list anchor.",
+      "evidence": [{"kind": "return", "at": "0x006577f0", "detail": "returns param2, or this+4 when param2 is 0; callers EVENTREC_ServiceThread and REQUEST_ReleaseHeld"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657810",
+      "size": 171,
+      "name": "SFile_OpenFileRec_Relink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node or the sentinel at this+4, then stores the node before the anchor, using the offset form when the mode is 1; a null next skips the unlink, and SFile_OpenFileRec is the only named caller.",
+      "evidence": [{"kind": "store", "at": "0x00657810", "detail": "clears old link then stores next and prev, offset form when mode is 1; caller SFile_OpenFileRec"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006578c0",
+      "size": 41,
+      "name": "SFile_CloseFile_LinkRawNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word plus a rebased offset when it is a nonzero even value and the passed base is negative, otherwise returns that word with bit 0 cleared; it writes nothing, and REQUEST_ReleaseHeld and SFile_CloseFile use the pointer.",
+      "evidence": [{"kind": "return", "at": "0x006578c0", "detail": "returns link+1 plus rebased offset, or link+1 masked 0xfffffffe; callers REQUEST_ReleaseHeld and SFile_CloseFile"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00657930",
+      "size": 41,
+      "name": "SFile_FileRec_LinkRawNext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word plus a rebased offset when it is a nonzero even value and the passed base is negative, otherwise returns that word with bit 0 cleared; it writes nothing, and the file-rec dtor, drain, release, and close-counted paths use it.",
+      "evidence": [{"kind": "return", "at": "0x00657930", "detail": "returns link+1 plus rebased offset, or link+1 masked 0xfffffffe; callers FileRec dtor, DrainRequests, ReleaseArchiveFileRecs, CloseCountedFile"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00659930",
+      "size": 9,
+      "name": "SSync_ZeroHandle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores zero through the pointer and returns; there is no failure path, and EvtSched init and shutdown, timer and network constructors, and WowServices_CreateSemaphore use the cleared slot.",
+      "evidence": [{"kind": "store", "at": "0x00659930", "detail": "stores 0 through the argument; callers EvtSched_Init, EvtSched_Shutdown, WowServices_CreateSemaphore"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00659990",
+      "size": 10,
+      "name": "GruntTimerEvt_HandleIsSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true when the dword is nonzero and false when it is zero; it writes nothing, and GruntTimerEvt_Schedule uses that flag before waiting on the timer handle.",
+      "evidence": [{"kind": "return", "at": "0x00659990", "detail": "returns *param != 0; caller GruntTimerEvt_Schedule"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006599c0",
+      "size": 20,
+      "name": "SSync_WaitOne",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls WaitForSingleObject on the handle at *this with the given timeout and returns without reading the wait code; a failed wait is ignored, and event, net, async-read, and cache shutdown callers share it.",
+      "evidence": [{"kind": "import", "at": "0x006599c0", "detail": "WaitForSingleObject(*(HANDLE*)this, timeout); callers EvtSched_EngineThreadLoop, NetThreads_StopAndJoin, ASYNCREAD_WorkerLoop"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00659a10",
+      "size": 96,
+      "name": "EvtSched_WaitMany",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Packs non-null handles from the pointer array and returns WaitForMultipleObjects, or returns 0xffffffff without waiting when the count is 0x41 or more; null slots are skipped, and EvtSched_Shutdown is the named caller.",
+      "evidence": [{"kind": "import", "at": "0x00659a10", "detail": "returns WaitForMultipleObjects of non-null handles, or 0xffffffff if count >= 0x41; caller EvtSched_Shutdown"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00659b20",
+      "size": 22,
+      "name": "NetThreads_ReleaseSem",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls ReleaseSemaphore on the handle at *this with the given count and a null previous-count pointer, then returns; the API result is ignored, and NetThreads_StopAndJoin and WowConnectionNetEvent_Queue are the named callers.",
+      "evidence": [{"kind": "import", "at": "0x00659b20", "detail": "ReleaseSemaphore(*(HANDLE*)this, count, NULL); callers NetThreads_StopAndJoin and WowConnectionNetEvent_Queue"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00659f10",
+      "size": 82,
+      "name": "StormLog_FlushBuffer",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When the length at +0x114 is nonzero, WriteFile and FlushFileBuffers send the bytes at +0x124 and then both length fields are stored as zero; a zero length returns without writing, and StormLog_DumpHex04x is the named caller.",
+      "evidence": [{"kind": "import", "at": "0x00659f10", "detail": "WriteFile then FlushFileBuffers, then stores 0 at +0x114 and +0x118; caller StormLog_DumpHex04x"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00659f70",
+      "size": 226,
+      "name": "StormLog_FindOrAlloc",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Locks the slot for the id modulo 4, returns a matching node or a VirtualAlloc node of 0x10124 bytes still locked, and on a zero id, a refused create, or a failed alloc leaves the section, stores 0xffffffff, and returns null; StormLog_DumpHex04x is the named caller.",
+      "evidence": [{"kind": "import", "at": "0x00659f70", "detail": "EnterCriticalSection, list walk, VirtualAlloc 0x10124 or LeaveCriticalSection and store 0xffffffff; caller StormLog_DumpHex04x"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a1a0",
+      "size": 18,
+      "name": "StormLog_LeaveSlotCs",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls LeaveCriticalSection on the slot record at the global table plus the index times 0x18 and returns; it does not check the call, and StormLog_DumpHex04x is the named caller.",
+      "evidence": [{"kind": "import", "at": "0x0065a1a0", "detail": "LeaveCriticalSection(&DAT_00c5a098 + index*0x18); caller StormLog_DumpHex04x"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a7b0",
+      "size": 96,
+      "name": "StormLog_FillSpaces",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the count at +0x11c is positive, fills at most 0x80 bytes at the buffer cursor with 0x20, stores a trailing zero, and adds the count to the length at +0x114; a non-positive count returns without stores, and StormLog_DumpHex04x is the named caller.",
+      "evidence": [{"kind": "store", "at": "0x0065a7b0", "detail": "stores 0x20 up to 0x80 bytes, a NUL, and adds count to +0x114; caller StormLog_DumpHex04x"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065a810",
+      "size": 38,
+      "name": "StormLog_AppendTwoBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a two-byte global and the following byte at the log cursor and adds 2 to the length at +0x114, so the third byte is not counted; there is no failure path, and StormLog_DumpHex04x is the named caller.",
+      "evidence": [{"kind": "store", "at": "0x0065a810", "detail": "stores DAT_0082edfc as a word and DAT_0082edfe as a byte, then adds 2 to +0x114; caller StormLog_DumpHex04x"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ad30",
+      "size": 11,
+      "name": "SSync_LockedInc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Atomically adds one to the dword and returns the new value; there is no failure path, and event, net, Grunt, string, and CDataRecycler::AllocNode callers share the increment.",
+      "evidence": [{"kind": "return", "at": "0x0065ad30", "detail": "LOCK add 1, returns old+1; callers EvtThread_GetOrAlloc, NetInternal_PushEvent, CDataRecycler::AllocNode"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ad40",
+      "size": 11,
+      "name": "SSync_LockedDec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Atomically subtracts one from the dword and returns the new value; there is no failure path, and event, net-close, string-pair, and CDataRecycler::AllocNode callers share the decrement.",
+      "evidence": [{"kind": "return", "at": "0x0065ad40", "detail": "LOCK sub 1, returns old-1; callers EvtThread_Release, WowConnection_Release, CDataRecycler::AllocNode"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ad70",
+      "size": 6,
+      "name": "SSync_LockedExchange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Atomically stores the new dword and returns the previous value; there is no failure path, and Register_CpuTicksPerSecond and CORPSE_FIELD_PAD are the named callers.",
+      "evidence": [{"kind": "store", "at": "0x0065ad70", "detail": "LOCK exchange stores param2 and returns the old dword; callers Register_CpuTicksPerSecond and CORPSE_FIELD_PAD"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b250",
+      "size": 227,
+      "name": "GuildControl_Utf16LenFromUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts UTF-8 input as UTF-16 units, writes the bytes consumed when the out pointer is set, and returns that count, or -1 for a null or zero limit and -1 minus the sequence width when a sequence runs past the limit; GuildControlSaveRank and GuildControlAddRank are the named callers.",
+      "evidence": [{"kind": "return", "at": "0x0065b250", "detail": "stores consumed bytes, returns unit count, -1, or -1-width; callers GuildControlSaveRank and GuildControlAddRank"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065b350",
+      "size": 396,
+      "name": "SDir_Utf8ToWide",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts UTF-8 bytes into UTF-16, including a surrogate pair or the value -3, and writes bytes consumed and wchar count when those outs are set; a null pointer returns -1, a truncated sequence returns -1 minus its width, and a full destination returns 1, with SDir_AllocSearchPattern as the named caller.",
+      "evidence": [{"kind": "store", "at": "0x0065b350", "detail": "writes UTF-16 or surrogates, stores byte and wchar counts, returns -1, -1-width, 1, or 0; caller SDir_AllocSearchPattern"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e570",
+      "size": 136,
+      "name": "TSExplicitList_RGN_UnlinkLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While the link at this+8 is a nonzero even offset, unlinks each occupied node, then unlinks the head at this+4 and stores zeros; an odd or zero word skips that step, and TSExplicitList_RGN_Reset and TSExplicitList_RGN_Grow are the named callers.",
+      "evidence": [{"kind": "store", "at": "0x0065e570", "detail": "unlinks live chain then zeros head link words; callers TSExplicitList_RGN_Reset and TSExplicitList_RGN_Grow"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065e600",
+      "size": 181,
+      "name": "RGN_UnlinkThenRelink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node at the given offset, or the sentinel at this+4 when that offset is zero, then stores it before the destination anchor, using the offset form when the mode is 1; a null next skips the unlink, and RGN_AllocNodeRelink is the named caller.",
+      "evidence": [{"kind": "store", "at": "0x0065e600", "detail": "clears old link then stores next and prev, offset form when mode is 1; caller RGN_AllocNodeRelink"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

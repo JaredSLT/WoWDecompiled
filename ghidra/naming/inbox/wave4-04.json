@@ -1,0 +1,448 @@
+{
+  "batch": "wave4-04",
+  "functions": [
+    {
+      "addr": "0x006f5e20",
+      "size": 193,
+      "name": "luaD_reallocstack",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Reallocates the thread stack to param_2 16-byte slots through 0x006fc980, sets stack_last six slots below the end, and rewrites top, open upvalues, and each CallInfo base and top before copying the current base; it returns void and failure stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\ldo.c",
+          "detail": "The stack block is resized at ldo.c line 0x99 from the old slot count at +0x20 to param_2."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f5e20",
+          "detail": "stack_last becomes stack+(param_2-6)*16, open upvalues at +0x50 have their value pointer slid, and CallInfo records advance by 0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5ef0",
+      "size": 105,
+      "name": "luaD_reallocCI",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Reallocates the CallInfo array from the unsigned short at +0x2c to param_2 records of 0x18 bytes through 0x006fc980, then slides ci, stores the new size, and points end_ci at the end; it returns void and failure stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\ldo.c",
+          "detail": "The CallInfo block is resized at ldo.c line 0xa2 by the old and new counts times 0x18."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f5ef0",
+          "detail": "ci at +0x14 keeps its index, size_ci at +0x2c is replaced, base_ci is stored at +0x28, and end_ci at +0x24 is base plus the new count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6a00",
+      "size": 115,
+      "name": "luaD_protectedparser",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Clears a scanner buffer, runs the protected call 0x006f5db0, frees that buffer through 0x006fc980, and returns the status; a nonzero status makes 0x006f6680 write the error object at the stack top saved before the call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\ldo.c",
+          "detail": "The buffer is released at ldo.c line 0x1e7 by reallocating its size to zero."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006f6a00",
+          "detail": "0x006f5db0 is the setjmp protected call, and 0x006f6680 is invoked only when that status is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6b80",
+      "size": 19,
+      "name": "lstate_mallocstate",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x68 bytes through 0x006fc980 at lstate.c line 0x32, the same size 0x006f6cc0 frees, and has no other callee and no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstate.c",
+          "detail": "The only call allocates 0x68 bytes with a zero old size at lstate.c line 0x32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6ba0",
+      "size": 159,
+      "name": "lstate_stack_init",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Allocates 45 stack slots and eight CallInfo records through 0x006fc980, sets top and ci to those bases, pushes one slot, marks the CallInfo as a C frame, and sets its top 20 slots ahead; it returns void and failure stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstate.c",
+          "detail": "The stack is allocated at lstate.c line 0x42 as 0x2d0 bytes and the CallInfo array at line 0x46 as 0xc0 bytes."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f6ba0",
+          "detail": "stacksize is 0x2d, size_ci is 8, the first CallInfo state is 1, and its top is 0x140 bytes above the pushed slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6cc0",
+      "size": 17,
+      "name": "lstate_freestate",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "evidenced",
+      "summary": "Frees 0x68 bytes through 0x006fc980 at lstate.c line 0x3d, matching the state block allocated by 0x006f6b80, and returns void with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstate.c",
+          "detail": "The only call frees 0x68 bytes at lstate.c line 0x3d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6ce0",
+      "size": 63,
+      "name": "lstate_freestack",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Frees param_2's CallInfo array, sized from the unsigned short at +0x2c times 0x18, and its stack, sized from +0x20 times 16, both through 0x006fc980, and returns void with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstate.c",
+          "detail": "The CallInfo free is lstate.c line 0x52 and the stack free is line 0x53."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6ef0",
+      "size": 142,
+      "name": "lstate_close_state",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Always closes upvalues through 0x006f9f60, frees the stack through 0x006f6ce0, and frees the thread through 0x006f6cc0, and when a global state exists also sweeps through 0x006f71d0, frees the string hash through 0x006f9c30, releases the buffer, destroys the pool through 0x006fb2f0, and frees the 0xc0-byte global state.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lstate.c",
+          "detail": "The buffer is freed at lstate.c line 0x9a and the 0xc0-byte global state at line 0xa0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006f6ef0",
+          "detail": "0x006f9f60, 0x006f71d0, and 0x006f9c30 run only as part of closing, and both global-state blocks are skipped when +0x10 is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7260",
+      "size": 109,
+      "name": "lgc_freeobj",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Frees one collectable by the tag at +0x04: a string, userdata, or 0x20-byte upvalue through 0x006fc980, a table through 0x006fa690, a closure through 0x006fa110, a thread through 0x006f6c90, or a prototype through 0x006fa050, and returns void for any other tag.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lgc.c",
+          "detail": "Tag 4 frees len+0x11 at lgc.c line 0x161, tag 7 frees len+0x10 at line 0x165, and tag 10 frees 0x20 bytes at line 0x159."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006f7260",
+          "detail": "Tags 5, 6, 8, and 9 dispatch to 0x006fa690, 0x006fa110, 0x006f6c90, and 0x006fa050."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7370",
+      "size": 107,
+      "name": "lgc_checkSizes",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Shrinks the string hash through 0x006f9c50 when use at global+0x08 is below the size at +0x0c divided by 4 and that size exceeds 0x40, halves a buffer above 0x40 through 0x006fc980, then 0x006fae00 updates the GC threshold; it returns void and failure stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lgc.c",
+          "detail": "The buffer at global+0x1c is reallocated to half of global+0x20 at lgc.c line 399."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006f7370",
+          "detail": "0x006f9c50 runs only for the oversized string hash, and 0x006fae00 always runs after the buffer test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9e70",
+      "size": 56,
+      "name": "luaF_newCclosure",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Allocates a C closure of (nupvalues+1)*16 bytes through 0x006fc980, links it as tag 6 through 0x006f7b20, sets isC and the upvalue count, and returns that block; a failed allocation stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lfunc.c",
+          "detail": "The closure is allocated at lfunc.c line 0x1e with a zero old size."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f9e70",
+          "detail": "Byte +0x06 is set to 1 and byte +0x07 receives the requested upvalue count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9eb0",
+      "size": 91,
+      "name": "luaF_newLclosure",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Allocates a Lua closure of nupvalues*4+0x24 bytes through 0x006fc980, links it as tag 6 through 0x006f7b20, clears isC, copies the 16-byte global from param_3, sets the upvalue count, and returns that block; failure stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lfunc.c",
+          "detail": "The closure is allocated at lfunc.c line 0x27 with a zero old size."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f9eb0",
+          "detail": "Byte +0x06 is cleared, four dwords from param_3 are stored at +0x10, and byte +0x07 receives the upvalue count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9f10",
+      "size": 71,
+      "name": "luaF_findupval",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Searches the open-upvalue list at +0x50 and returns when one already points at param_2; otherwise allocates 0x20 bytes through 0x006fc980, tags it 10, marks it, and links it ahead of the first higher level, with failure left inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lfunc.c",
+          "detail": "A missing upvalue is allocated at lfunc.c line 0x38 as 0x20 bytes."
+        },
+        {
+          "kind": "field",
+          "at": "0x006f9f10",
+          "detail": "The new node stores tag 10 and mark 1, keeps param_2 as its value pointer, and is inserted in the +0x50 list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9fe0",
+      "size": 97,
+      "name": "luaF_newproto",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Allocates a 0x48-byte prototype through 0x006fc980, links it as tag 9 through 0x006f7b20, clears its code, constant, line, local, and upvalue fields, and returns that block; a failed allocation stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lfunc.c",
+          "detail": "The prototype is allocated at lfunc.c line 0x4e as 0x48 bytes."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006f9fe0",
+          "detail": "0x006f7b20 is called with tag 9 before the pointer and size fields are cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa050",
+      "size": 186,
+      "name": "luaF_freeproto",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Frees the prototype's code, nested prototypes, constants, line info, locals, and upvalue names through 0x006fc980, then frees the 0x48-byte prototype itself, and returns void with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lfunc.c",
+          "detail": "The six array frees and the final 0x48-byte free are lfunc.c lines 0x67 through 0x6d."
+        },
+        {
+          "kind": "field",
+          "at": "0x006fa050",
+          "detail": "Sizes come from +0x2c and +0x34 times 4, +0x28 times 16, +0x30 times 4, +0x38 times 12, and +0x24 times 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa110",
+      "size": 54,
+      "name": "luaF_freeclosure",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Frees a C closure as (nupvalues+1)*16 bytes or a Lua closure as nupvalues*4+0x24 bytes through 0x006fc980, choosing by the isC byte at +0x06, and returns void with no local error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lfunc.c",
+          "detail": "Both arms free at lfunc.c line 0x74, using the upvalue count at +0x07."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fae90",
+      "size": 842,
+      "name": "lmemPool_realloc",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "If the state is null, returns the block from 0x00646320; otherwise ensures six size classes, returns null after freeing a zero-size block into its class or through 0x00646430, takes a new block from 0x006fb1f0 or 0x006462e0, and copies a growing block into a larger class before releasing the old one.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lmemPool.cpp",
+          "detail": "Pool setup, free, and fallback allocation use lmemPool.cpp lines 0x118, 0x125, 0x137, 0x15e, 0x16a, and 0x17b."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fae90",
+          "detail": "A fitting free node comes from 0x006fb1f0, and a block that misses every class is released with 0x00646430."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb1f0",
+      "size": 256,
+      "name": "lmemPool_popFree",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns a free node popped from an existing MemChunk, or grows the chunk array through 0x006fb3b0, builds a slab with 0x006462e0, and returns that slab's first node; a null header from 0x006462e0 is still stored, and a zero new count clears the array through 0x006fb440.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lmemPool.cpp",
+          "detail": "The 0x14-byte chunk header is allocated at lmemPool.cpp line 0xa6 and its data block at line 0x35."
+        },
+        {
+          "kind": "field",
+          "at": "0x006fb1f0",
+          "detail": "A hit unlinks the free pointer at chunk+0x04 and decrements the count at chunk+0x10 before returning it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb2f0",
+      "size": 93,
+      "name": "lmemPool_destroy",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Returns immediately when the pool pointer in the global state is null; otherwise frees all six size classes through 0x006fb350 and 0x00646430, frees the class array at lmemPool.cpp line 0x186, and stores null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lmemPool.cpp",
+          "detail": "The class-pointer array is freed at lmemPool.cpp line 0x186."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fb2f0",
+          "detail": "Each of the six slots is passed to 0x006fb350 and then deleted through 0x00646430 with the delete string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb350",
+      "size": 90,
+      "name": "lmemPool_freeChunks",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Frees every MemChunk data block and the chunk object through 0x00646430, then frees the pointer array tagged .PAVMemChunk@@, skipping null entries, and returns void with no other error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".PAVMemChunk@@",
+          "detail": "The pointer array at +0x08 is freed with the MemChunk type and flag 0xfffffffe."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lmemPool.cpp",
+          "detail": "Each chunk's first pointer is freed at lmemPool.cpp line 0x3e before the chunk itself is deleted."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc900",
+      "size": 114,
+      "name": "luaM_growaux",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Doubles the array count, raises it to 4 when that is smaller, or clamps it to the limit, calls 0x006fc870 with the caller message when the count is within 4 of the limit, returns the block from 0x006fc980, and stores the new count.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lmem.c",
+          "detail": "The grown block is allocated at lmem.c line 0x3e from the old and new counts times the element size."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fc900",
+          "detail": "0x006fc870 receives the state and the message only after the count is at least limit-4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcb00",
+      "size": 325,
+      "name": "lparser_close_func",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Ends active locals through 0x006fcc50, calls 0x007018e0 with 0, 1, and 0, shrinks code, lines, constants, prototypes, locals, and upvalues through 0x006fc980, then pops the FuncState; it returns void and failure stays inside 0x006fc980.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\SOURCE\\lua\\src\\lparser.c",
+          "detail": "The six prototype arrays are resized at lparser.c lines 0x15c, 0x15e, 0x160, 0x162, 0x164, and 0x166."
+        },
+        {
+          "kind": "callee",
+          "at": "0x006fcb00",
+          "detail": "0x006fcc50 runs first and 0x007018e0 is called with 0, 1, and 0 before the code array is shrunk to the pc at FuncState+0x18."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

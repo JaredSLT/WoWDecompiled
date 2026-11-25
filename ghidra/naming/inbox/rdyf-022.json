@@ -1,0 +1,311 @@
+{
+  "batch": "rdyf-022",
+  "functions": [
+    {
+      "addr": "0x007f5480",
+      "size": 185,
+      "name": "XML_big2_scanRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE character reference after '#', returning XML_big2_scanCharRef when the next unit is 'x', otherwise walking digit class 0x19 until semicolon class 0x12 stores the end and returns 10, returning 0 on another class or -1 if the span ends first.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f5480",
+          "detail": "Unit 00 78 returns XML_big2_scanCharRef; XML_unicode_byte_type class 0x19 continues and class 0x12 stores the pointer and returns 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f55e0",
+      "size": 969,
+      "name": "XML_big2_contentTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans one UTF-16BE content token with XML_unicode_byte_type, returning XML_big2_scanPi, XML_big2_CdataSectOpenTok, XML_big2_scanComment, XML_big2_scanEndTag, or XML_big2_scanAtts for markup, 2 or 4 when a tag closes, 0 for a bad unit, and -1 or -2 when the buffer ends mid-token.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f55e0",
+          "detail": "Byte type 0xf returns XML_big2_scanPi, 0x11 returns XML_big2_scanEndTag, and a name after '<' returns XML_big2_scanAtts; type 0xb returns 2 and '/>' returns 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f6ea0",
+      "size": 300,
+      "name": "XML_big2_scanDecl",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE markup declaration with XML_unicode_byte_type, returning XML_big2_scanComment on a hyphen, 0x21 for a left bracket, 0x10 after a name and whitespace, 0 for any other class, or -1 if the span ends before a token.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f6ea0",
+          "detail": "Byte type 0x1b returns XML_big2_scanComment, type 0x14 stores the next unit and returns 0x21, and types 9, 10, or 0x15 return 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00401470",
+      "size": 124,
+      "name": "SFile_EnumListfileAllArchivesSkipMd5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the name, SStr_Len of that name, and the two extra arguments, then calls SFile_EnumListfileSkipMd5 once per archive in the global table and once more for the archive at the index plus the first argument, and returns after the last call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00401470",
+          "detail": "SStr_Len is stored with the name before each SFile_EnumListfileSkipMd5 call; a zero archive count skips the loop and still tries the indexed archive."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00404930",
+      "size": 55,
+      "name": "KeyBinding_SkipTokenThenSpaces",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Advances with KeyBinding_NextUtf8Codepoint while the code point is neither -1 nor space, then returns after KeyBinding_SkipLeadingUtf8Spaces; an immediate end or space skips the token loop and still runs the space skip.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00404930",
+          "detail": "The loop stops when KeyBinding_NextUtf8Codepoint returns -1 or 0x20, then KeyBinding_SkipLeadingUtf8Spaces is the last call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00404970",
+      "size": 97,
+      "name": "KeyBinding_CopyTokenUntilSpace",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies each KeyBinding_NextUtf8Codepoint's bytes into the destination until the code point is space or -1, stores a NUL, then returns after KeyBinding_SkipLeadingUtf8Spaces; a full count drops further bytes instead of writing past the cap.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00404970",
+          "detail": "Each accepted code point is stored byte by byte, a 0 is stored at the cursor, and KeyBinding_SkipLeadingUtf8Spaces runs after the loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040b6c4",
+      "size": 167,
+      "name": "Crt_InsertFloatSignAndDecimal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes an optional minus, a leading zero via Crt_ShiftStringByOffset when the exponent is below 1, the locale decimal and _memset zero padding when precision is positive, and an extra zero when the round flag meets the digit count, then returns the original buffer.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040b6c4",
+          "detail": "Stores 0x2d, 0x30, and the byte at DAT_00831714 after Crt_ShiftStringByOffset; _memset fills the fractional zeros."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00410ffc",
+      "size": 83,
+      "name": "Crt_CopyBaseThenCatTwoTails",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source with Crt_strcpy, then if the byte at source+0x40 is nonzero appends that field with Crt_StrcatCount, and if the byte at source+0x80 is nonzero appends that field the same way, returning with no further call when both tails are empty.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00410ffc",
+          "detail": "Crt_strcpy always runs; Crt_StrcatCount runs only when the byte at +0x40 or +0x80 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419860",
+      "size": 273,
+      "name": "Store_ReadDwordsOrInvalidParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies count 32-bit values out of the object window into the caller buffer, using virtual +8 when the read cursor is outside the window, and returns this; a null destination with a nonzero count calls SErr_SetCachedError(0x57) and returns this, and a short window sets the read cursor to the write cursor plus one.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00419860",
+          "detail": "SErr_SetCachedError(0x57) on a null destination and nonzero count; otherwise dword stores advance the cursor at index 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419980",
+      "size": 273,
+      "name": "Store_ReadDwordsOrInvalidParam_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies count 32-bit values out of the object window into the caller buffer, using virtual +8 when the read cursor is outside the window, and returns this; a null destination with a nonzero count calls SErr_SetCachedError(0x57) and returns this, and a short window sets the read cursor to the write cursor plus one.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00419980",
+          "detail": "Same dword copy and SErr_SetCachedError(0x57) path as the other reader; virtual +8 is the only call that can fail the window."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00419aa0",
+      "size": 20,
+      "name": "thunk_CDataStore_ReadBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to CDataStore_ReadBytes and returns; that callee is the only call and there is no separate error path in this function.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00419aa0",
+          "detail": "The body is a single call to CDataStore_ReadBytes with the two incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041e180",
+      "size": 144,
+      "name": "JenkinsHash_FindNodeOrSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes the name with SStr_JenkinsHashNorm, walks the bucket selected by the mask at this+0x24, and returns the node whose key matches under SStr_CmpN, or a global sentinel when the name is null, the mask is -1, the slot is odd, or no key matches.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041e180",
+          "detail": "SStr_JenkinsHashNorm picks the bucket and SStr_CmpN of the string at node+0x1c decides the returned node; a miss returns the sentinel."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041e700",
+      "size": 41,
+      "name": "FrameScript_CopyBackdropOrEmpty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_BackdropDword1c and, when that pointer is null, stores a NUL and returns; otherwise SStr_CopyCapped copies it into the destination capped by the short length and that copy is the result.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041e700",
+          "detail": "A zero FrameScript_BackdropDword1c stores 0 at the destination; otherwise SStr_CopyCapped writes the string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004209e0",
+      "size": 10,
+      "name": "thunk_Import_InitializeCriticalSection_8_Alt9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_InitializeCriticalSection_8 and returns; that callee is the only call and this function has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004209e0",
+          "detail": "The body is a single call to Import_InitializeCriticalSection_8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420a00",
+      "size": 10,
+      "name": "thunk_Import_DeleteCriticalSection_8_Alt8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_DeleteCriticalSection_8 and returns; that callee is the only call and this function has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00420a00",
+          "detail": "The body is a single call to Import_DeleteCriticalSection_8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420b70",
+      "size": 15,
+      "name": "thunk_SSync_CreateAnonEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_CreateAnonEvent with 1 and 0 and returns that result; there is no other call and no local error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00420b70",
+          "detail": "The body is one call, SSync_CreateAnonEvent(1, 0)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420bb0",
+      "size": 15,
+      "name": "thunk_SSync_CreateAnonEvent_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SSync_CreateAnonEvent with 1 and 0 and returns that result; there is no other call and no local error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00420bb0",
+          "detail": "The body is one call, SSync_CreateAnonEvent(1, 0)."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004106c3",
+      "why": "Visible body only clears the exception frame and returns 0; LCMapStringW and WideCharToMultiByte are not in the listing."
+    },
+    {
+      "addr": "0x00410847",
+      "why": "Visible body only clears the exception frame and returns 0; MultiByteToWideChar and GetStringTypeW are not in the listing."
+    },
+    {
+      "addr": "0x00414020",
+      "why": "Visible body only clears the exception frame and returns 0; GetStringTypeA and Crt_Memmove_Alt are not in the listing."
+    },
+    {
+      "addr": "0x00414bf6",
+      "why": "Visible body only clears the exception frame and returns 0; GetLocaleInfoA and MultiByteToWideChar are not in the listing."
+    },
+    {
+      "addr": "0x00414d0f",
+      "why": "Visible body only clears the exception frame and returns 0; GetLocaleInfoW and WideCharToMultiByte are not in the listing."
+    },
+    {
+      "addr": "0x00415209",
+      "why": "Visible body only clears the exception frame and returns 0; MultiByteToWideChar and CompareStringW are not in the listing."
+    },
+    {
+      "addr": "0x004189d0",
+      "why": "Listing matches Store_AppendDwordsOrInvalidParam; no distinct store or callee to disambiguate it."
+    },
+    {
+      "addr": "0x00418af0",
+      "why": "Listing matches Store_AppendDwordsOrInvalidParam; no distinct store or callee to disambiguate it."
+    }
+  ]
+}

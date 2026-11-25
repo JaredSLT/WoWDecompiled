@@ -1,0 +1,446 @@
+{
+  "batch": "str-057",
+  "functions": [
+    {
+      "addr": "0x0076a860",
+      "size": 173,
+      "name": "CSimpleFrame_LinkRegionNode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Allocates a REGIONNODE, links it onto the per-index list at this+0x1bc, stores the region, and calls 0x0076a990; a failed allocation still links a null payload and does not free anything.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREGIONNODE@@",
+          "detail": "The 12-byte node is allocated with the REGIONNODE RTTI string and its third field is the region pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076a910",
+      "size": 113,
+      "name": "CSimpleFrame_UnlinkRegionNode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks the per-index REGIONNODE list, unlinks every node whose payload is the given region, frees it, and calls 0x0076a990; an empty list returns the list header without calling the freer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUREGIONNODE@@",
+          "detail": "Each matching node is passed to 0x00646430 with the REGIONNODE RTTI string after 0x0076c320 unlinks it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076aa20",
+      "size": 142,
+      "name": "CSimpleFrame_LinkSimpleFrameNode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Allocates a SIMPLEFRAMENODE, links it at this+0x2fc, and stores the child frame pointer; a failed allocation links a null node and returns without a second call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSIMPLEFRAMENODE@@",
+          "detail": "0x006462e0 is called for 12 bytes with the SIMPLEFRAMENODE RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076aab0",
+      "size": 96,
+      "name": "CSimpleFrame_UnlinkSimpleFrameNode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks the SIMPLEFRAMENODE list at this+0x300 and, on a payload match, unlinks that node through 0x0076c360 and frees it; a miss leaves the list unchanged.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUSIMPLEFRAMENODE@@",
+          "detail": "The matching node is freed with the SIMPLEFRAMENODE RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076b660",
+      "size": 54,
+      "name": "CSimpleFrame_RunOnSizeChanged",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the OnSizeChanged script at this+0x120 through 0x007026f0 with the two floats formatted by %f%f, and returns immediately when that script slot is empty.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%f%f",
+          "detail": "The only format string is passed with both float arguments to the script runner."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "OnSizeChanged is the frame script slot at +0x120."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076b7d0",
+      "size": 615,
+      "name": "CSimpleFrame_RunOnKeyDown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Maps the key code to CTRL, SHIFT, SPACE, NUMPAD names, or UNKNOWN and runs OnKeyDown at this+0x188 through 0x007026f0, returning 1; it returns 0 when this+0xd4 is clear or both key-script slots are empty.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NUMPAD%d",
+          "detail": "Keys 0x100 through 0x109 are formatted with NUMPAD%d before the script call."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "OnKeyDown is the script slot at +0x188."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076bba0",
+      "size": 605,
+      "name": "CSimpleFrame_RunOnKeyUp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Maps the key the same way as key-down and runs OnKeyUp at this+0x190 through 0x007026f0, returning 1; it returns 0 when this+0xd4 is clear or the OnKeyUp slot is empty.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NUMPADEQUALS",
+          "detail": "Key 0x30c selects NUMPADEQUALS before the script at this+400 is run."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui.md",
+          "detail": "OnKeyUp is the frame script slot at +0x190."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076bf70",
+      "size": 167,
+      "name": "CSimpleFrame_RunOnMouseDown",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the event button matches the mask at this+0xfc it records the down state at this+0x100, then runs OnMouseDown at this+0x150 with LeftButton through Button5 or UNKNOWN, and always returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LeftButton",
+          "detail": "Button bit 1 selects LeftButton for the script argument."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "OnMouseDown is the script slot at +0x150."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c040",
+      "size": 194,
+      "name": "CSimpleFrame_RunOnMouseUp",
+      "module": "",
+      "confidence": "certain",
+      "summary": "A matching button that was down clears the click state, calls this vfunc +0x78 and the parent vfunc +0x7c, and returns 1; otherwise it runs OnMouseUp at this+0x158 with the button name and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "RightButton",
+          "detail": "Button bit 4 selects RightButton when the OnMouseUp script is fired."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "OnMouseUp is the script slot at +0x158."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c1e0",
+      "size": 138,
+      "name": "CSimpleFrame_RunOnDragStart",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Takes the lowest set bit of the event mask, maps it to LeftButton through Button5 or UNKNOWN, and runs OnDragStart at this+0x168 through 0x007026f0 when that slot is set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Button4",
+          "detail": "Mask bit 8 selects Button4 as the script argument."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "OnDragStart is the script slot at +0x168."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c460",
+      "size": 32,
+      "name": "CScriptRegion_IsObjectTypeRegion",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the argument to Region through 0x0064a4c0 and returns true only when that compare is equal.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Region",
+          "detail": "The sole compare is against the Region type string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c480",
+      "size": 6,
+      "name": "CScriptRegion_GetObjectType",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the Region object-type string and has no other call or failure path.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Region",
+          "detail": "The function returns the Region string pointer directly."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c530",
+      "size": 43,
+      "name": "CScriptRegion_ScalarDeletingDestructor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls CScriptRegion_Destroy, frees this with the delete operator when the low flag is set and this is non-null, and returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag selects 0x00646430 with the delete string."
+        },
+        {
+          "kind": "callee",
+          "at": "delete",
+          "detail": "The body always calls CScriptRegion_Destroy before the optional free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c5b0",
+      "size": 153,
+      "name": "CScriptRegion_ExpandDollarParent",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies the name unchanged when it does not start with $parent; otherwise it walks parents at this+0x9c, copies the first non-empty GetName result, and appends the suffix through 0x0064a760.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "$parent",
+          "detail": "0x0064a4c0 tests the name against $parent and the suffix is appended after that prefix length."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076ca20",
+      "size": 43,
+      "name": "CSimpleModel_ScalarDeletingDestructor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the model destructor 0x0076ca50, frees this with the delete operator when the low flag is set and this is non-null, and returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag selects 0x00646430 with the delete string after 0x0076ca50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076cac0",
+      "size": 440,
+      "name": "CSimpleModel_LoadXML",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Calls CSimpleFrame_LoadXML, then loads file, scale, fogNear, fogFar, and FogColor onto the model fields; a bad file or non-positive scale is reported through the log callback and does not store that value.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Frame %s: Bad model file: %s",
+          "detail": "A file attribute that leaves the model pointer empty is logged with the frame name or <unnamed>."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-xml.md",
+          "detail": "Model XML stores scale, fogNear, fogFar, and FogColor at the matching fields 0x24 bytes above this view."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076cc80",
+      "size": 92,
+      "name": "CSimpleModel_GetScript",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns a CSimpleFrame script slot from 0x0076a0d0 when that matches, otherwise the OnUpdateModel slot at this+0x3cc or the OnAnimFinished slot at this+0x3d4, and returns 0 when none match.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OnUpdateModel",
+          "detail": "A name compare equal to OnUpdateModel returns this+0x3cc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076fdf0",
+      "size": 41,
+      "name": "CSimpleTexture_LoadXmlName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the name attribute through 0x006f2cf0 and, when it is non-empty, passes it to CScriptRegion_SetName; an empty or missing name returns without that call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "name",
+          "detail": "The attribute read is the name string, and the only callee that stores it is CScriptRegion_SetName."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076fe20",
+      "size": 913,
+      "name": "CSimpleTexture_LoadXML",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads inherits, hidden, TexCoords, Color, Gradient, file, and alphaMode for a texture; a missing inherited node or a file 0x00770200 cannot load is logged, and the file failure also stores a fallback color through 0x00770360.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Texture %s: Unable to load texture file %s",
+          "detail": "A failed file load logs that format with the texture name or <unnamed>."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00770f10",
+      "size": 41,
+      "name": "CSimpleFontString_LoadXmlName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Reads the name attribute through 0x006f2cf0 and, when it is non-empty, passes it to CScriptRegion_SetName; an empty or missing name returns without that call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "name",
+          "detail": "The attribute read is the name string, and the only store is CScriptRegion_SetName, from the font-string create path rather than the texture one."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00772ec0",
+      "size": 43,
+      "name": "CSimpleBatchedTexture_ScalarDeletingDestructor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the batched-texture destructor 0x00772ef0, frees this with the delete operator when the low flag is set and this is non-null, and returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The low flag selects 0x00646430 with the delete string after 0x00772ef0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00772ef0",
+      "size": 213,
+      "name": "CSimpleBatchedTexture_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the batched-texture vtable, clears render callbacks through 0x007731d0, unlinks the remaining lists, and frees the element array with the CSimpleBatchedTexture RTTI string when it is non-null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCSimpleBatchedTexture@@",
+          "detail": "The array at this+0x10 is freed with the CSimpleBatchedTexture RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00773110",
+      "size": 142,
+      "name": "CSimpleBatchedTexture_LinkRenderCallback",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Allocates a RENDERCALLBACKNODE, links it at this+0x20, stores both callback arguments, and increments the count at this+4; a failed allocation links a null node and still increments the count.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AURENDERCALLBACKNODE@@",
+          "detail": "0x006462e0 allocates 16 bytes with the RENDERCALLBACKNODE RTTI string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007731d0",
+      "size": 104,
+      "name": "CSimpleBatchedTexture_ClearRenderCallbacks",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears the handle at this+0x18 through 0x005c1f70 when set, unlinks and frees every RENDERCALLBACKNODE, and zeroes the count at this+4.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AURENDERCALLBACKNODE@@",
+          "detail": "Each node is freed with the RENDERCALLBACKNODE RTTI string after 0x00773240."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00773280",
+      "size": 231,
+      "name": "CSimpleBatchedTexture_GrowArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Grows the CSimpleBatchedTexture record array to the requested count, rounding up when requested, by reallocating through 0x00646320 or allocating and copying through 0x006462e0 and then freeing the old block.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCSimpleBatchedTexture@@",
+          "detail": "Both the realloc and the fresh allocation use the CSimpleBatchedTexture RTTI string and a stride of 0x1c."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

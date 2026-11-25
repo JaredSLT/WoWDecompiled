@@ -1,0 +1,256 @@
+{
+  "batch": "rem-113",
+  "functions": [
+    {
+      "addr": "0x0052b040",
+      "size": 85,
+      "name": "Tooltip_SetIconHashLine_Field34",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up an interface-icon hash node and, when InterfaceIcon_FindHashNode returns one, copies the node text and stores 1 at this+0xd0 before the show virtual call; a null node stores 0 at this+0xd0, calls the clear virtual, and returns.",
+      "evidence": [{"kind": "assert", "at": "0x0052b040", "detail": "InterfaceIcon_FindHashNode null path stores param_1[0x34]=0 and calls vfunc +0x84; a node is passed at +0x24 to the text callee and param_1[0x34] is set to 1 before vfunc +0x88."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0052f880",
+      "size": 247,
+      "name": "Tooltip_FillSpellNameAndExpandedDesc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For an in-range spell row, copies the localized name and rank then, when the description pointer is nonempty, Spell_ExpandDescText fills a 1024-byte buffer that is stored as the tooltip body; an out-of-range id stores 0 at this+0xd0, calls the clear virtual, and returns.",
+      "evidence": [{"kind": "assert", "at": "0x0052f880", "detail": "Spell row from DAT_00c0d788; Spell_ExpandDescText then the body store; else param_1[0x34]=0 and vfunc +0x84."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0052f980",
+      "size": 203,
+      "name": "Float_ScaledFracUnderTol_c0d384",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales the first float down by the cached thresholds at DAT_00c0d384 and DAT_00c0d38c, subtracts the round callee's result, and returns 1 when that gap is below the second float, otherwise 0; the first call stores both thresholds and there is no other error path.",
+      "evidence": [{"kind": "assert", "at": "0x0052f980", "detail": "Bits 1 and 2 of DAT_00c0d3c0 gate stores to DAT_00c0d384 and DAT_00c0d38c; the round callee decides the 1-versus-0 return."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005303d0",
+      "size": 474,
+      "name": "GameTooltip_PlaceLineUsingScreenScale_Field364",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0x364 is below 3 and the line count at 0x31c is above 1, CLayoutFrame_SetPoint anchors the selected child using the screen-width scale helpers, stores 1 at the child +0xc4, records the line index, and increments 0x364; a failed guard returns without anchoring.",
+      "evidence": [{"kind": "assert", "at": "0x005303d0", "detail": "GetScreenWidth_LoadAspectTimes075 and GetScreenWidth_MulByScaleX feed CLayoutFrame_SetPoint; stores child+0xc4, field 0x358+index*4, and increments field 0x364."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005322a0",
+      "size": 1078,
+      "name": "GameTooltip_SetAction",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Lua SetAction reads the slot, and the result is changed by Tooltip_SetItem for an 0x80000000 item tag, Tooltip_SetSpell for a spell tag, or the icon-hash helper for an 0x40000000 tag; both the success path and the usage-error path return 1.",
+      "evidence": [{"kind": "assert", "at": "0x005322a0", "detail": "Usage failure still returns 1 after lua_pushnil, matching the SetAction row; item, spell, and icon-hash callees are the other returns."}, {"kind": "assert", "at": "re7-script-ret.md", "detail": "SetAction returns 1, and the usage-failure path also returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00533610",
+      "size": 322,
+      "name": "GameTooltip_SetQuestItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua SetQuestItem resolves the quest item id with QuestItem_IdForType and, when that id is positive, Tooltip_SetItem fills the tooltip and the function returns 0; a bad this pointer or a non-positive id reports the invalid quest-item error and still returns 0.",
+      "evidence": [{"kind": "assert", "at": "0x00533610", "detail": "QuestItem_IdForType then Tooltip_SetItem on a positive id; both paths return 0, the failure path after the SetQuestItem error string."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00533760",
+      "size": 327,
+      "name": "GameTooltip_SetQuestLogItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua SetQuestLogItem takes the quest-log item id from the unnamed type lookup and, when it is positive, Tooltip_SetItem fills the tooltip and the function returns 0; a bad this pointer or a non-positive id reports the SetQuestLog error and still returns 0.",
+      "evidence": [{"kind": "assert", "at": "0x00533760", "detail": "Positive id from the log-item callee is passed to Tooltip_SetItem; the invalid SetQuestLog item path also returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00533ac0",
+      "size": 499,
+      "name": "GameTooltip_SetTradeSkillItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua SetTradeSkillItem selects the crafted item at record +0x19c or one of eight reagent ids at +0xa8 and Tooltip_SetItem fills the tooltip, returning 0; a missing skill row or reagent reports the trade-skill error and returns 0.",
+      "evidence": [{"kind": "assert", "at": "0x00533ac0", "detail": "One lua number uses +0x19c with tag 0xb0000000; a second number walks eight slots at +0xa8; Tooltip_SetItem is the filler and the error path returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00534080",
+      "size": 349,
+      "name": "GameTooltip_SetMerchantItem",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lua SetMerchantItem indexes the merchant slot stride 0x1c and Tooltip_SetItem fills the tooltip from the slot item id using the merchant guid, returning 0; an out-of-range slot or empty item reports the merchant-slot error and returns 0.",
+      "evidence": [{"kind": "assert", "at": "0x00534080", "detail": "Slot compared with DAT_00bddfa8; item id at DAT_00bdd11c plus stride 0x1c goes to Tooltip_SetItem with DAT_00bddfa0 and DAT_00bddfa4; both paths return 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00535c60",
+      "size": 258,
+      "name": "GameTooltip_SetQuestLogRewardSpell_Plus30",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Lua SetQuestLogRewardSpell loads the quest row with QuestCache_GetOrQuery and, when the spell id at +0x30 is nonzero, Tooltip_SetSpell fills the tooltip; a cache miss or a zero spell id skips that call, and every path returns 0.",
+      "evidence": [{"kind": "assert", "at": "0x00535c60", "detail": "QuestCache_GetOrQuery result field +0x30 is passed to Tooltip_SetSpell when nonzero; the function returns 0 either way."}, {"kind": "assert", "at": "re7-fields.md", "detail": "SetQuestLogRewardSpell reads the quest-log reward spell at +0x30."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00536640",
+      "size": 10,
+      "name": "DynInit_VarList_c0cf20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls Reset_DAT_00c0cf20_Vtable_PTR_FUN_00806cb8 and then the atexit registrar for that variable list, then returns void; neither callee's failure is tested here.",
+      "evidence": [{"kind": "assert", "at": "0x00536640", "detail": "Calls the c0cf20 vtable reset and then the matching atexit registrar, with no store of its own."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00536710",
+      "size": 12,
+      "name": "AtexitReg_VarList_c0cf20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers FrameScriptObject_VariableList_C0cf20_Atexit by passing that function to the onexit callee and returns void; the callee's result is ignored and there is no error branch.",
+      "evidence": [{"kind": "assert", "at": "0x00536710", "detail": "Single call passes the c0cf20 atexit function and returns without reading the callee result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00536f20",
+      "size": 10,
+      "name": "DynInit_Inc_c2a3c4_lf2_159",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls Inc_c2a3c4_ReturnIfOne_lf2_159 and then the lf2_159 decrement atexit registrar, then returns void; the increment callee's 1-versus-other result is not tested.",
+      "evidence": [{"kind": "assert", "at": "0x00536f20", "detail": "Calls the lf2_159 increment and then its atexit registrar, with no store of its own."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00536f50",
+      "size": 12,
+      "name": "AtexitReg_Dec_c2a3c4_lf2_159",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers Dec_c2a3c4_ReturnIfZero_lf2_159 with the onexit callee and returns void; the callee result is ignored and there is no error branch.",
+      "evidence": [{"kind": "assert", "at": "0x00536f50", "detail": "Single call passes the lf2_159 decrement function and returns without reading the callee result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00537320",
+      "size": 10,
+      "name": "DynInit_List_c0d488",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls Init_DAT_00c0d488_SelfPtr_DAT_00c0d48c_Odd_DAT_00c0d490 and then the unlink atexit registrar, then returns void; this function does not test either callee.",
+      "evidence": [{"kind": "assert", "at": "0x00537320", "detail": "Calls the c0d488 list init and then the c0d490 unlink registrar, with no store of its own."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00537360",
+      "size": 12,
+      "name": "AtexitReg_Unlink_c0d490",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers Unlink_DAT_00c0d490_Clear_DAT_00c0d48c with the onexit callee and returns void; the callee result is ignored and there is no error branch.",
+      "evidence": [{"kind": "assert", "at": "0x00537360", "detail": "Single call passes the c0d490 unlink function and returns without reading the callee result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00538130",
+      "size": 10,
+      "name": "DynInit_Inc_c2a3c4_lf2_160",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls Inc_DAT_00c2a3c4_ReturnIfOne_lf2_160 and then the lf2_160 decrement atexit registrar, then returns void; the increment result is not tested.",
+      "evidence": [{"kind": "assert", "at": "0x00538130", "detail": "Calls the lf2_160 increment and then its atexit registrar, with no store of its own."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00538160",
+      "size": 12,
+      "name": "AtexitReg_Dec_c2a3c4_lf2_160",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers Dec_DAT_00c2a3c4_ReturnIfZero_lf2_160 with the onexit callee and returns void; the callee result is ignored and there is no error branch.",
+      "evidence": [{"kind": "assert", "at": "0x00538160", "detail": "Single call passes the lf2_160 decrement function and returns without reading the callee result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005388e0",
+      "size": 10,
+      "name": "DynInit_ZeroDbHeader_c0e068",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls ZeroDbHeader_c0e068 and then the c0e068 atexit registrar, then returns void; neither callee is tested and this function stores nothing itself.",
+      "evidence": [{"kind": "assert", "at": "0x005388e0", "detail": "Calls ZeroDbHeader_c0e068 and then its atexit registrar."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00538920",
+      "size": 12,
+      "name": "AtexitReg_ZeroDbHeader_c0e068",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers the c0e068 header teardown with the onexit callee and returns void; the callee result is ignored and there is no error branch.",
+      "evidence": [{"kind": "assert", "at": "0x00538920", "detail": "Single onexit registration paired with ZeroDbHeader_c0e068; the return value is discarded."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005389a0",
+      "size": 10,
+      "name": "DynInit_ZeroDbHeader_c0e054",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls ZeroDbHeader_c0e054 and then the c0e054 atexit registrar, then returns void; neither callee is tested and this function stores nothing itself.",
+      "evidence": [{"kind": "assert", "at": "0x005389a0", "detail": "Calls ZeroDbHeader_c0e054 and then its atexit registrar."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005389e0",
+      "size": 12,
+      "name": "AtexitReg_ZeroDbHeader_c0e054",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers the c0e054 header teardown with the onexit callee and returns void; the callee result is ignored and there is no error branch.",
+      "evidence": [{"kind": "assert", "at": "0x005389e0", "detail": "Single onexit registration paired with ZeroDbHeader_c0e054; the return value is discarded."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00538a60",
+      "size": 10,
+      "name": "DynInit_ZeroDbHeader_c0e040",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls ZeroDbHeader_c0e040 and then the c0e040 atexit registrar, then returns void; neither callee is tested and this function stores nothing itself.",
+      "evidence": [{"kind": "assert", "at": "0x00538a60", "detail": "Calls ZeroDbHeader_c0e040 and then its atexit registrar."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00538aa0",
+      "size": 12,
+      "name": "AtexitReg_ZeroDbHeader_c0e040",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Registers the c0e040 header teardown with the onexit callee and returns void; the callee result is ignored and there is no error branch.",
+      "evidence": [{"kind": "assert", "at": "0x00538aa0", "detail": "Single onexit registration paired with ZeroDbHeader_c0e040; the return value is discarded."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00538b20",
+      "size": 10,
+      "name": "DynInit_ZeroDbHeader_c0e02c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dynamic initializer that calls ZeroDbHeader_c0e02c and then the c0e02c atexit registrar, then returns void; neither callee is tested and this function stores nothing itself.",
+      "evidence": [{"kind": "assert", "at": "0x00538b20", "detail": "Calls ZeroDbHeader_c0e02c and then its atexit registrar."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

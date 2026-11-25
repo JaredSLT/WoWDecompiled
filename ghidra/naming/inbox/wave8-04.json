@@ -1,0 +1,244 @@
+{
+  "batch": "wave8-04",
+  "functions": [
+    {
+      "addr": "0x00463d00",
+      "size": 79,
+      "name": "CObjectHeap::FreeSlots",
+      "module": "WoW\\Source\\ObjectAlloc",
+      "confidence": "certain",
+      "summary": "Frees each live slot pointer at stride 0xc through FUN_00646430 at IObjectAlloc.h line 0x1b, then frees the array at +8 through FUN_00646430 with the CObjectHeap RTTI, and returns; a null pointer skips that free and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCObjectHeap@@",
+          "detail": "The array at +8 is released with this RTTI and size 0xfffffffe after each 0xc slot's pointer is released at IObjectAlloc.h line 0x1b."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\ObjectAlloc\\IObjectAlloc.h",
+          "detail": "FUN_00646430 is called with this path and line 0x1b for every nonzero slot pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00463d50",
+      "size": 55,
+      "name": "IObjectAlloc_DeleteNode",
+      "module": "WoW\\Source\\ObjectAlloc",
+      "confidence": "certain",
+      "summary": "Frees a nonzero pointer at offset 0 through FUN_00646430 at IObjectAlloc.h line 0x1b, and when flag bit 0 is set also deletes this through FUN_00646430 with the delete tag and size 0xffffffff, then returns this; the callee result is ignored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\ObjectAlloc\\IObjectAlloc.h",
+          "detail": "The owned pointer is released with this path at line 0x1b."
+        },
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 passes this object to FUN_00646430 with the delete tag and size 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00463d90",
+      "size": 321,
+      "name": "CObjectHeap::Grow0xc",
+      "module": "WoW\\Source\\ObjectAlloc",
+      "confidence": "certain",
+      "summary": "When the added count exceeds the capacity, rounds the new capacity, frees dropped slot pointers, and reallocates count times 0xc through FUN_00646320, copying with FUN_00463720 only if that returns 0 and FUN_006462e0 supplies the block; a large enough capacity returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCObjectHeap@@",
+          "detail": "FUN_00646320 and the FUN_006462e0 fallback both allocate the new count times 0xc with this RTTI; alignment on the realloc is 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004640a0",
+      "size": 153,
+      "name": "CObjectHeap::Assign0xc",
+      "module": "WoW\\Source\\ObjectAlloc",
+      "confidence": "certain",
+      "summary": "Frees existing slot pointers through FUN_00646430, reallocates the requested count times 0xc through FUN_00646320 with the CObjectHeap RTTI, move-copies each slot with FUN_00463720, stores the count, and returns; a zero count with a null array skips the realloc.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVCObjectHeap@@",
+          "detail": "The replacement array is allocated as count times 0xc with this RTTI, then each 0xc slot is moved from the source by FUN_00463720."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048f080",
+      "size": 377,
+      "name": "GameUI_CompleteCinematic",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sends empty opcode 0xFC through FUN_00418190 and TheSendFanIn, clears 0x00b4e310, and calls FUN_0049a210 only when the active player lacks bit 0x14 at +0x110+0xa0; an object farther than the square of the float at 0x00804558 calls FUN_0066fc80, and buffer id -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp",
+          "detail": "Writes opcode 0xFC and sends it. Callers 0x0048edd0 and 0x0048efe0 use this only when 0x0048edf0 returns 0, and that function sends 0xFB after the next CinematicCamera row."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "CinematicCamera rows carry the origin floats used by the next-camera path that gates this send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493230",
+      "size": 224,
+      "name": "GameUI_CloseFarInteract",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns without closing when the interaction guid is zero, the range float at 0x00b4e2c0 is not above 0.0, or the object and player exist, FUN_00614ea0 is clear, and type-mask bit 1 is set or the squared distance is still within that float; otherwise FUN_00493310 clears the guid and there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp",
+          "detail": "Compares squared distance to the float at 0x00b4e2c0, which is also tested against the 0.0 at 0x007ffd74, and calls FUN_00493310 when the guid must be dropped."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493910",
+      "size": 398,
+      "name": "GameUI_ClearTarget",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears the target guid at 0x00b4e2d8 when the argument is zero or matches it, calls FUN_0048f200 when that guid is the loot guid, and on a nonzero stack dword sends opcode 0x13D with guid 0 through FUN_00418370 and TheSendFanIn; a zero target guid returns immediately and buffer id -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "TargetUnit and TargetByName store the target guid through 0x00493540 at 0x00b4e2d8 and 0x00b4e2dc, which this function zeroes."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_SET_SELECTION is opcode 0x013D, the opcode written here with a zero guid after the target is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493d30",
+      "size": 265,
+      "name": "GameUI_MatchNamedObject",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the looked-up object is missing, its type mask misses the bits at this+0, or a unit fails FUN_00493e40; otherwise it measures squared distance from the object at this+0x10 and returns the 0-or-1 result of FUN_00493c60, which stores a closer name match.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\Object/ObjectClient/Player_C.h",
+          "detail": "TheTypedLookup uses line 0x1a1a, then vfunc +0x14 supplies both positions and FUN_00493c60 keeps the guid when the name and distance win."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00494780",
+      "size": 491,
+      "name": "GameUI_SetAreaText",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores two AreaTable ids and replaces up to three name strings, freeing the old pointer through FUN_00646430, and calls FUN_00703e50 when the id or a string changes; a nonempty third name calls FUN_0049a210 unless the player has bit 0x14 set, 0x00b4e310 is set, or FUN_005efc90 is nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp",
+          "detail": "The two ids are stored at 0x00b4e314 and 0x00b4e318, both later used as AreaTable indexes, and the three strings are replaced at GameUI.cpp lines 0x1b67 through 0x1b7e."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-data.md",
+          "detail": "0x0053f8b0 loads AreaTable into the id index at 0x00c0e048, which is the table these stored ids index before the zone-channel join."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00495d60",
+      "size": 1026,
+      "name": "GameUI_SpellTargetGuid",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For the pending spell, effects 0x35 and 0x36 either signal REPLACE_ENCHANT through FUN_00703f50 with %s%s or reject through FUN_006e1a00, effect 0x7f rejects through FUN_006e1a00 when the item or count check fails, and a spell that passes falls through to FUN_006e5b40; a missing object or spell row returns with no cast.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s%s",
+          "detail": "FUN_00703f50 is called with event 0x193 and this format plus two item names when an enchant effect already has an item."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x193 is REPLACE_ENCHANT. re7-spell.md places the three effect ids at spell record +0xf4, the dwords this loop reads."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e32e0",
+      "size": 713,
+      "name": "ItemTextFrame_SetGuid",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Binds or clears the item-text guid, calls FUN_004e35b0 after a page or item-text cache hit, and for an item with no text id sends the read through FUN_005ec580; a missing object clears the guid and returns, and a zero guid only reaches FUN_00703e50.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ItemTextFrame.cpp",
+          "detail": "The guid is stored at 0x00bc3fa0, page text is fetched with FUN_00564730, item text with FUN_00569980, and an item with no text id is handed to FUN_005ec580, whose callee FUN_005ec500 writes opcode 0xAD."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e35b0",
+      "size": 702,
+      "name": "ItemTextFrame_Load8000",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "If the guid still matches, an item-text hit is copied with cap 8000 through FUN_00506f70 and returns after FUN_00703e50; otherwise the next page id is stored and the text is copied into the 8000-byte buffer by FUN_0049b560 or FUN_0064a5a0, while a mismatch or failed cache lookup returns first.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ItemTextFrame.cpp",
+          "detail": "FUN_00506f70 is called with 8000, and both FUN_0064a5a0 and FUN_0049b560 copy into the text buffer with cap 8000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00513bd0",
+      "size": 376,
+      "name": "InputControl_ClickMove",
+      "module": "WoW\\Source\\UIUtil+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0, and when FUN_00494a50 and the local-player lookup succeed it aborts a flagged cast through AbortCast, sends opcode 0x13B through FUN_006e9b70 for a channel spell, and if movement flags allow it clears AFK through CLEARED_AFK and calls FUN_0060dea0; a failed gate returns 0 first.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp",
+          "detail": "AbortCast runs with 0x1c when the current spell is not in IsTargeting mode, and the move path requires the byte at +0x210 not be 7 and movement flags at +0x40 to miss 0x1200."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "rem-053",
+  "functions": [
+    {
+      "addr": "0x0069b6d0",
+      "size": 1012,
+      "name": "AdtCell_InterpHeightNormalFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 with the flag out cleared when FUN_0069b520 accepts the point; otherwise interpolates the ADT cell height, stores the low flag bits, and lets Vec3_SquaredDistance pick the normal copied by C3Vector_ScaleByFloat or built by Vec3_StoreSum, returning 1 only if the point is under that height and 0 if the 64x64 cell is missing.",
+      "evidence": [{"kind": "callee", "at": "0x0069b6d0", "detail": "FUN_0069b520 short-circuits to 1; Vec3_SquaredDistance selects the normal store before the under-height return"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0069bff0",
+      "size": 215,
+      "name": "WorldPick_MapObjOrAdtLerpPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the pick counter, calls FUN_0069c0f0 when mask 0xf000ff is set and AdtRay_ClipLineThenPickTris when mask 0xf00f0f is set, returns 0 if neither hit, and otherwise lerps the segment by the stored t into the optional point and returns the hit char.",
+      "evidence": [{"kind": "callee", "at": "0x0069bff0", "detail": "FUN_0069c0f0 and AdtRay_ClipLineThenPickTris are the only hit gates before the lerp store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0069c0f0",
+      "size": 547,
+      "name": "MapObjChain_RayPickOrM2Mesh",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the map-object chain, and after ReturnOneOnlyIfStartInsideAabb and MapObj_InsideAabbIf1d4 lets FUN_006a37b0 set the hit and outs, then M2Scene_RaycastMesh can replace t with 0xffff and return 1; a total miss stores 0xffff when the id out exists and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x0069c0f0", "detail": "FUN_006a37b0 sets the hit; M2Scene_RaycastMesh overrides t and returns 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0069d980",
+      "size": 143,
+      "name": "CollideFlag10_BothQueriesOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when Collide_FirstFlag10RecordIfEnabled finds no record, or when FUN_007ccde0 rejects the dword at record+0x14c or the follow-up call with 0xffffffff; returns 1 only after both queries succeed.",
+      "evidence": [{"kind": "callee", "at": "0x0069d980", "detail": "Collide_FirstFlag10RecordIfEnabled gates both FUN_007ccde0 calls; the second passes 0xffffffff"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0069dc30",
+      "size": 311,
+      "name": "Entity_Clear120StoreHitIfNot0f",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears bits 0x120 at +0x90 and returns with no further stores when Collide_FirstFlag10RecordIfEnabled is 0; otherwise TransformOfAPoint runs and FUN_006b9f10 plus a +0xf0 value other than 0xf set bit 0x20 and store the hit at +0x98 and the transformed normal at +0xe4.",
+      "evidence": [{"kind": "store", "at": "0x0069dc30", "detail": "mask 0xfffffedf then | 0x20, +0x98, and +0xe4 only if FUN_006b9f10 hits and +0xf0 is not 0xf"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0069e280",
+      "size": 574,
+      "name": "Entity_RefreshGroundAreaAndF8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears +0x90 with 0xfffffe0e, forces bit 1 at +0xc, then FUN_0069b6d0 or FUN_0069dc30 sets ground bits, AreaTable_SlotPtrOrDefault xors bits 0x40 and 0x80, and WorldXy_ReturnFineGridBit chooses the +0xf8 constant after TheTruncateItCalls packs +0xf4, or stores 1.0 and returns when bit 2 of +0xc is set.",
+      "evidence": [{"kind": "callee", "at": "0x0069e280", "detail": "FUN_0069b6d0 versus FUN_0069dc30 sets bit 0x20; AreaTable_SlotPtrOrDefault and WorldXy_ReturnFineGridBit change +0x90 and +0xf8"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0069e4c0",
+      "size": 683,
+      "name": "Entity_ZoneColorBlendDayNight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a probe and returns without flag changes when FUN_006a4cc0 or FUN_006a4dc0 misses; on a hit ColorBytes_LiftDimScaleBright fills +0xa0 and +0xf4, a zero high byte clears bit 0x800, and otherwise WorldFrame_FillDayNight_Ptr blended by ReplaceLow24KeepHighByte at alpha 0xff is stored with that byte at +0xa3 and bit 0x800 set.",
+      "evidence": [{"kind": "callee", "at": "0x0069e4c0", "detail": "FUN_006a4cc0 or FUN_006a4dc0 gates ColorBytes_LiftDimScaleBright and the day-night blend"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a02c0",
+      "size": 97,
+      "name": "CMapObj_AllocInitOrZeroLoaded",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Asks FUN_00463a60 for a slot, calls CMapObj_InitSentinelLinks and stores the vtable only on a fresh object, always calls MapObj_Zero1a0ThenClearLoaded, and returns the object or 0 when the alloc fails.",
+      "evidence": [{"kind": "callee", "at": "0x006a02c0", "detail": "FUN_00463a60 fails to 0 after MapObj_Zero1a0ThenClearLoaded; success stores the vtable after CMapObj_InitSentinelLinks"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a03a0",
+      "size": 78,
+      "name": "MapObjGroup_AllocZeroAabbStoreVtable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when FUN_00463a60 fails; on a fresh slot calls MapObjGroup_ZeroAabbThenClear, stores the vtable at offset 0, and returns the object.",
+      "evidence": [{"kind": "callee", "at": "0x006a03a0", "detail": "FUN_00463a60 is the zero return; MapObjGroup_ZeroAabbThenClear runs only when the pool byte at +4 is clear"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a0450",
+      "size": 177,
+      "name": "MapObj_AllocNodeInc0eLink1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates with FUN_00463a60, zeros slots 3 through 6 and stores the vtable on a fresh node, increments the short at +0xe, writes the owner at +4 and 0 at +8, relinks the node onto the list at +0x1c, and returns the node, which is 0 if the alloc failed.",
+      "evidence": [{"kind": "store", "at": "0x006a0450", "detail": "increments +0xe, stores owner at node+4, and relinks through +0x1c after FUN_00463a60"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a05d0",
+      "size": 168,
+      "name": "ListAlloc_CtorSize257ThenRelink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates with FUN_00463a60, calls the 257-byte ctor and stores the vtable at +4 only for a fresh object, unlinks any previous node, inserts the result at the list head, and returns the object or 0 when allocation fails.",
+      "evidence": [{"kind": "callee", "at": "0x006a05d0", "detail": "FUN_00463a60 yields 0; FUN_006c1c80 runs only when the pool byte at +4 is clear before the head relink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a06e0",
+      "size": 168,
+      "name": "Alloc_Stride50Grid_RelinkHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates with FUN_00463a60, calls SentinelCap14_CtorOr4Stride50Grid and stores the vtable at +4 on a fresh object, relinks the node at the list head, and returns the object or 0 when allocation fails.",
+      "evidence": [{"kind": "callee", "at": "0x006a06e0", "detail": "SentinelCap14_CtorOr4Stride50Grid is the fresh-object ctor; FUN_00463a60 is the zero return before the head relink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a07f0",
+      "size": 79,
+      "name": "Alloc_IdentityVtable40_StorePlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when FUN_00463a60 fails; otherwise calls SentinelCap14_CtorOr40IdentityVtable when the pool byte at +4 is clear, stores the vtable at +4, and returns the object with no list link.",
+      "evidence": [{"kind": "callee", "at": "0x006a07f0", "detail": "FUN_00463a60 is the zero return; SentinelCap14_CtorOr40IdentityVtable runs only on a fresh slot before the +4 store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a0930",
+      "size": 317,
+      "name": "WEntity_AllocZeroFieldsLinkByArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates with FUN_00463a60, calls WENTITY_CtorZeroFields and stores the vtable at +4 on a fresh object, uses RelLinkNext_OffFc to prepend when the argument is nonzero and otherwise inserts at the head, and returns the object or 0 if allocation failed.",
+      "evidence": [{"kind": "callee", "at": "0x006a0930", "detail": "WENTITY_CtorZeroFields inits a fresh slot; RelLinkNext_OffFc runs only on the nonzero-argument link path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a0ad0",
+      "size": 168,
+      "name": "M2Light80_AllocResetThenRelink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates with FUN_00463a60, calls M2Light_CtorOr80ResetDefaults and stores the vtable at +4 on a fresh object, relinks the node at the list head, and returns the object or 0 when allocation fails.",
+      "evidence": [{"kind": "callee", "at": "0x006a0ad0", "detail": "M2Light_CtorOr80ResetDefaults is the fresh ctor; FUN_00463a60 is the zero return before the head relink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a0ba0",
+      "size": 101,
+      "name": "M2Light_AllocResetZero70To80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when FUN_00463a60 fails; on a fresh object calls M2Light_ResetDefaults, zeros the dwords at +0x70 through +0x80, stores the vtable at offset 0, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x006a0ba0", "detail": "zeros +0x70,+0x74,+0x78,+0x7c,+0x80 after M2Light_ResetDefaults and stores the vtable at offset 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a0ca0",
+      "size": 168,
+      "name": "Alloc_ThreeStrideC_RelinkHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates with FUN_00463a60, calls SentinelCap14_CtorOr10ThreeStrideC and stores the vtable at +4 on a fresh object, relinks the node at the list head, and returns the object or 0 when allocation fails.",
+      "evidence": [{"kind": "callee", "at": "0x006a0ca0", "detail": "SentinelCap14_CtorOr10ThreeStrideC is the fresh ctor; FUN_00463a60 is the zero return before the head relink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a0db0",
+      "size": 79,
+      "name": "Alloc_IdentityFloats8_StorePlus4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when FUN_00463a60 fails; otherwise calls SentinelCap14_CtorOr8IdentityFloats when the pool byte at +4 is clear, stores the vtable at +4, and returns the object with no list link.",
+      "evidence": [{"kind": "callee", "at": "0x006a0db0", "detail": "FUN_00463a60 is the zero return; SentinelCap14_CtorOr8IdentityFloats runs only on a fresh slot before the +4 store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a0ee0",
+      "size": 167,
+      "name": "Alloc_ZeroThrough408_RelinkHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates with FUN_00463a60, calls ZeroFields_Through408_51Triplets and stores the vtable at offset 0 on a fresh object, relinks the node at the list head, and returns the object or 0 when allocation fails.",
+      "evidence": [{"kind": "callee", "at": "0x006a0ee0", "detail": "ZeroFields_Through408_51Triplets is the fresh ctor; the vtable store is at offset 0 before the head relink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a1000",
+      "size": 85,
+      "name": "PoolAlloc_ZeroSlots3To5And14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without stores when FUN_00463a60 fails; on a fresh object zeros slots 3, 4, 5, 0x14, and 0x15, stores the vtable at offset 0, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x006a1000", "detail": "zeros indices 3, 4, 5, 0x14, and 0x15 then stores the vtable at offset 0 after FUN_00463a60"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a2070",
+      "size": 119,
+      "name": "MapObj_OrFlag1WalkB0AndBc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets bit 1 at +0xc, calls FUN_006a81d0 for every node on the list at +0xb0, then ORs 1 into the ushort at child+0xc for every node on the list at +0xbc, and returns void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x006a2070", "detail": "ORs 1 at +0xc and into each +0xbc child's +0xc; FUN_006a81d0 is the +0xb0 walk"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a2600",
+      "size": 190,
+      "name": "MapObj_XformD4RayFlag20Lerp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms the basis at +0xd4, calls FUN_006a3a40 with mask 0x20, returns 0 when that pick misses, and on a hit lerps the segment by the returned t into the out point and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x006a2600", "detail": "FUN_006a3a40 with 0x20 is the only hit gate before the lerp store"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a3230",
+      "size": 444,
+      "name": "CMapObj_GetOrLoadPathHashRef1c8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes the path with SStr_HashPathTable and returns an existing bucket match after incrementing +0x1c8; otherwise FUN_006a02c0 plus MapObjRead_LoadRoot create it, the explicit-list resize helpers grow the table past a chain of 0xd, and the new node stores the hash, the pool byte at +0x18, and refcount 1.",
+      "evidence": [{"kind": "callee", "at": "0x006a3230", "detail": "SStr_HashPathTable finds a +0x1c8 hit; MapObjRead_LoadRoot fills a miss before the hash and refcount stores"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a37b0",
+      "size": 649,
+      "name": "MapObj_RaySlots168If1d4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the byte at +0x1d4 is clear; otherwise walks the +0x168 slots, skips records rejected by Collide_RecordIfEnabled or ReturnOneOnlyIfStartInsideAabb, lets FUN_006b92b0 set the hit and optional triangle id, and normalizes the cross-product normal from Player_ClickUnit_SubVec3 into the out float.",
+      "evidence": [{"kind": "callee", "at": "0x006a37b0", "detail": "+0x1d4 gates the loop; FUN_006b92b0 sets the hit char copied to the triangle out"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006a3a40",
+      "size": 200,
+      "name": "Collide_MaskEeThenPickTriId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a 0xee mask from bits 0x10, 0x20, 0x40, and 0x4000, returns 0 when Collide_RecordIfEnabled misses or FUN_006b92b0 misses, and on a hit stores the triangle id from the global record and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x006a3a40", "detail": "Collide_RecordIfEnabled gates FUN_006b92b0, which is the only path that stores the triangle id"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

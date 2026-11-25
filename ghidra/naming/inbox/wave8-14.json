@@ -1,0 +1,311 @@
+{
+  "batch": "wave8-14",
+  "functions": [
+    {
+      "addr": "0x0049ea90",
+      "size": 217,
+      "name": "Player_C_AutoGuildRecruitment",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When guild-recruitment mode at 0x00843608 is 1 and the player exists, it calls 0x0049f140 when 0x00b6e5ec is clear, sets 0x00b6e5e4 and returns on a bad area or a missing 0x100 area flag, calls 0x0049ee70 (opcode 0x98) and 0x00703e50 when the guild id at cache plus 0xc is nonzero, and otherwise 0x0049eb70 writes opcode 0x97 before 0x00703e50; any other mode returns without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "Mode 1 checks the area row, the guild id at cache plus 0xc, and area flag 0x100 before 0x0049ee70 or 0x0049eb70."},
+        {"kind": "wiki", "at": "re7-saved.md", "detail": "0x00843608 is AUTO guild recruitment when it equals 1 and STANDARD otherwise."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "The dword at the player cache plus 0xc is the guild id passed to the guild cache."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049fb30",
+      "size": 172,
+      "name": "Player_C_CountKnownLanguages",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active player is missing; otherwise walks Languages.dbc records of stride 0x28 at 0x00c0db40 for the count at 0x00c0db44, counts the rows 0x005ec720 accepts, pushes that count with 0x006f3810, and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The stride-0x28 walk calls 0x005ec720 and 0x006f3810 pushes the hit count."},
+        {"kind": "assert", "at": "0x0049fb30", "detail": "0x0053ba30 frees 0x00c0db40 after calling 0x0057ca40, the Languages.dbc record visitor beside the path getter 0x0057ca20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049fcd0",
+      "size": 94,
+      "name": "Player_C_PushRaceLanguage",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the player is missing or the language id from 0x005ec890 is outside 0x00c0db4c or the Languages id slot at 0x00c0db48 is null; otherwise 0x006f3890 pushes a string and it returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "0x005ec890 indexes ChrRaces from the race byte at the unit view plus 0x78 and returns the dword at row plus 0x20."},
+        {"kind": "assert", "at": "0x0049fcd0", "detail": "That id must hit the Languages index freed with 0x00c0db48 before 0x006f3890 runs."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a6650",
+      "size": 331,
+      "name": "Player_C_RefreshWorldMapOverlay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Matches the current map from 0x00468580 to continent records of stride 0x10024 and the current area when the player exists, and every path, including a miss or a missing player, calls 0x004a67a0 and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The continent walk uses stride 0x10024 and each exit calls 0x004a67a0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a67a0",
+      "size": 1360,
+      "name": "Player_C_BuildWorldMapOverlay",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the continent and zone arguments, clears the overlay count, appends 0x14-byte rows from the stride-0x74 table when 0x004a79b0 and the area-bit test pass, appends the player arrow from 0x006dad00 through 0x004a7360, fills overlay ids from the stride-0x44 table, then calls 0x00703e50; a failed guid or exploration test skips that row.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x004a67a0 keeps a world-map overlay for four area ids and tests the exploration byte at the object plus 0xe68 plus the index plus 0xe6c."},
+        {"kind": "assert", "at": "0x004a67a0", "detail": "The first walk strides 0x74, the second strides 0x44, and accepted rows are stored 0x14 bytes apart."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aa090",
+      "size": 212,
+      "name": "Player_C_ClearBattlefieldAnchor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the squared length of the anchor at 0x00b6e870 is above epsilon and the player position from virtual plus 0x14 has moved beyond epsilon, zeros that anchor and calls 0x00703e50; a missing player or a small move leaves the anchor and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The compare uses 0x00b6e870, 0x00b6e874, and 0x00b6e878, the same floats 0x004aa6c0 stores from virtual plus 0x14."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aa670",
+      "size": 71,
+      "name": "Player_C_BattlefieldFlagTexture",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the AllianceFlag texture selected by the faction from 0x005efe00 when the argument is 0, the flag guid at 0x00b6e6d8 is nonzero, and the player exists; otherwise it returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004aa670", "detail": "The return is the AllianceFlag table indexed by 0x005efe00, and 0x004ac230 GetBattlefieldFlagPosition is the caller."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aa6c0",
+      "size": 400,
+      "name": "Player_C_OnBattlefieldList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads the battlemaster guid, map id, bracket byte, and instance-id count, stores the bracket range and ids, calls 0x00703e50, then stores the player position from virtual plus 0x14 at 0x00b6e870 or zeros it when the player is missing, and returns 1 on both paths.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x23d is handled at 0x004aa6c0."},
+        {"kind": "wiki", "at": "services.md", "detail": "SMSG_BATTLEFIELD_LIST is 0x023D: battlemaster guid, map, bracket byte, count, and instance ids."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ab0b0",
+      "size": 310,
+      "name": "Player_C_PushBattlefieldListInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the player is missing or the battlefield map id misses the area table; otherwise 0x006f2f30 runs, 0x006f3890 pushes a string, a second 0x006f3890 runs when 0x005efe00 is 0 or 1, seven numbers from the area row and the bracket bounds are pushed, and it returns 9.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The seven numbers are area plus 0x34, 0x38, 0x40, 0x44, and 0x48 plus the bracket bounds at 0x00b6eba8 and 0x00b6ebac."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ad970",
+      "size": 286,
+      "name": "Player_C_RefreshSendMailItems",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the player is missing; otherwise zeros 0x00b6efb0, resolves each send-mail item through 0x00622270 and 0x0055ba30, counts the cached rows, and sorts the list with 0x0073f727 and 0x004ada90.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "0x004acb10, 0x004acbf0, and 0x004ae1f0 call this after the outgoing-mail item cache settles."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004adbe0",
+      "size": 132,
+      "name": "Player_C_StoreSendMailMoney",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the amount at 0x00b6efa4, calls 0x00703e50, and returns 1 when the amount is within the active-player cache dword at plus 0xf70, or within 0 when the looked-up player is not the active player; 0x00496720 with 0x25 runs and it returns 0 when the player is missing or the amount is above that cap.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004adbe0", "detail": "SetSendMailMoney at 0x004ae0f0 truncates the Lua amount and calls this, pushing 1 only when it returns nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b1060",
+      "size": 757,
+      "name": "ChatBubbleFrame_PlaceBubbles",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns when the chat-bubble list is empty or tagged; otherwise 0x004818f0 samples the camera, speakers rejected by 0x004b0c30 are dropped, the rest are ordered by squared distance through 0x004b1360 and 0x0076a4f0, and an empty active list returns from 0x004b1d90.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ChatBubbleFrame.cpp", "detail": "The bubble links, speaker lookup, and distance store sit on the ChatBubbleFrame assert."},
+        {"kind": "assert", "at": "0x004b1060", "detail": "The world-frame tick 0x00481790 calls this before 0x004aa090."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b24f0",
+      "size": 130,
+      "name": "SpellBook_TabIndexForSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the spell-tab index in 0x00b71160 whose key matches the id from 0x0060c7c0 and 0x006ddf90, or returns the tab count at 0x00b71170 when the player is missing or that id is not present.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "A miss falls through to the count at 0x00b71170, and the spellbook sort comparator calls this for both ids."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b25b0",
+      "size": 1535,
+      "name": "SpellBook_LearnSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns immediately for a negative id, an id above the Spell.dbc bound, or a null row; a negative byte at row plus 0x18 returns after the known bit is set, bit 0x20 with the notify flag posts 0x00496720 of 0x39 and returns, and the other path posts the localized name, using %s (%s) for a subtext, appends the spellbook id, and calls 0x004b2fd0 plus event 0x1fe when the notify flag is set.",
+      "evidence": [
+        {"kind": "assert", "at": "%s (%s)", "detail": "A nonempty subtext is formatted with %s (%s) and posted by 0x00496720 as message 0x37 or 0x38."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\SpellBookFrame.cpp", "detail": "A new tab entry is allocated with SpellBookFrame.cpp line 0x15b before the spell id is appended."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "The spellbook learn stores begin inside 0x004b25b0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b2c50",
+      "size": 760,
+      "name": "SpellBook_RemoveSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the known-spell bit, removes the id from the spellbook and the side lists, compacts a tab whose count hits zero, and calls 0x004b2fd0 when the book slot was below 0x400; an id that was not in the book still clears the bit and returns after that scan.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The bit clear is the inverse of the learn store, and a found book slot calls 0x004b2fd0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b3300",
+      "size": 764,
+      "name": "SpellBook_CastSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns after 0x004b3260 when 0x00494e10 is positive, and returns without a cast when the slot id equals that result; effect 0x2f calls 0x006e5a90, a known spell calls 0x006e7040 or sends opcode 0x26b, and an unknown spell sends opcode 0x175 or calls 0x006e5a90 after the effect 0x24 test.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x004b3300 is the spellbook cast dispatcher: index, book selector, and a target guid, with ret 8."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x004b3300 writes opcode 0x026b with the pet guid at 0x00b714a0."},
+        {"kind": "assert", "at": "0x004b3300", "detail": "The pet-book path writes opcode 0x175 with the pet guid, the masked spell id, and the target guid through TheSendFanIn."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b3600",
+      "size": 235,
+      "name": "SpellBook_IsCurrentCast",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 for a negative id or a null spell row, returns 1 when effect 0x2f matches the current skill globals or an effect 0x24 slot matches the byte at the unit view plus 0x212, and returns 0 when the player is missing or that byte does not match.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "0x004b3600 loads the player or pet spellbook id from the index and returns 0 for a negative id or a null row."},
+        {"kind": "assert", "at": "0x004b3600", "detail": "The IsCurrentCast wrapper 0x004b4370 calls this and pushes 1 only when the return is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b36f0",
+      "size": 373,
+      "name": "SpellBook_SpellIsKnown",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the player is missing, the id is negative, the spell row is null, or the row field at plus 0x1d8 is 0; otherwise returns 1 when that spell id is among the 48 view slots at plus 0xa4 and its nibble bit at plus 0x164 is set, using the pet at 0x00b714a0 for a nonzero book, and returns 0 when that pet is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\SpellBookFrame.cpp", "detail": "The player book is 0x00b700f0 and the pet book is 0x00b6f098, then the known-spell bits are tested at the unit view."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b4410",
+      "size": 194,
+      "name": "SpellBook_PushPetSpellCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 2 after two nil pushes from 0x006f37f0 when the pet spellbook count at 0x00b71174 is 0; otherwise 0x006f3810 pushes that count and 0x006f3890 pushes a string chosen from the class byte at the unit view plus 0x79 against the ChrClasses max at 0x00c0def8, still returning 2 when the player is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "0x004b2f90 appends a pet spell at 0x00b6f098 and increments 0x00b71174, which this function pushes."},
+        {"kind": "assert", "at": "0x004b4410", "detail": "0x00539730 frees the ChrClasses index whose max id is 0x00c0def8, the bound compared with the class byte."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bc6f0",
+      "size": 161,
+      "name": "Player_C_SendPetOpcode279",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x004bc7e0 with zeros, then when the player exists and the guid at the unit view or the next guid is nonzero writes opcode 0x279 and two zero dwords and calls TheSendFanIn, freeing the buffer unless its dword is -1; a missing player or a zero guid returns without a send.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The only caller is the world-enter refresh 0x004908c0, and the send immediate is opcode 0x279."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bc7e0",
+      "size": 321,
+      "name": "PetInfo_SetPetTarget",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Stores the guid at 0x00b714a0, clears or arms 0x00b714a8 from 0x0042b790, and on a guid change fires 0x00703f50 with player and may call 0x005df680; it always ends in 0x00703e50, and a type 0x7d lookup that 0x006116e0 accepts sets 0x00b714ac before another event.",
+      "evidence": [
+        {"kind": "assert", "at": "player", "detail": "A changed guid is passed to 0x00703f50 with the string player."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PetInfo.cpp", "detail": "The stored guid is the pet target read later by the pet-control and pet-action paths."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bcf70",
+      "size": 312,
+      "name": "PetInfo_CanControlPet",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only when the player exists, the guid at the unit view plus 0x10 is zero, a nonzero possess guid at cache plus 0x830 matches 0x00b714a0, the type 0x1ad pet is owned by the active player, and the flags at view plus 0xa0 and 0x00b71468 omit the control bits; every other path returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PetInfo.cpp", "detail": "0x004bd1d0 returns immediately when this returns 0, before any pet opcode is written."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bd1d0",
+      "size": 765,
+      "name": "PetInfo_DispatchPetAction",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns immediately when 0x00494a50 or 0x004bcf70 is 0; action types 1 through 5 send opcode 0x26b when 0x004bcea0 is nonzero or call TryCast, type 6 calls 0x004bc940, type 7 calls 0x004bc960 or sets 0x00b714b0, and the paths that do not return send opcode 0x175 through TheSendFanIn.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\PetInfo.cpp", "detail": "The switch is the low 6 bits of the action dword, and a zero target guid is replaced with 0x00b4e2d8."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x004bd1d0 writes opcode 0x026b with the pet guid and one uint32."},
+        {"kind": "wiki", "at": "re4-actor.md", "detail": "PetFollow reaches 0x004bd1d0, which is the action dispatcher rather than a steering walk."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c1fa0",
+      "size": 696,
+      "name": "Player_C_PresentLootWindow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when 0x00b71b44 is set, and calls 0x00703e50 and returns when the player is missing; otherwise it formats the coin line and posts YOU_LOOT_MONEY when the loot source guid is zero, walks 16 slots of stride 0x1c, and a 0 from 0x004c2a70 calls 0x0048f200 while a clear local flag calls 0x00703e50.",
+      "evidence": [
+        {"kind": "assert", "at": "YOU_LOOT_MONEY", "detail": "The joined coin text is passed to 0x0049a870 with YOU_LOOT_MONEY when the source guid and 0x00b713e0 are zero."},
+        {"kind": "assert", "at": "%d %s", "detail": "Three coin counts are formatted with %d %s and joined with %s%s%s%s%s before the loot message."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

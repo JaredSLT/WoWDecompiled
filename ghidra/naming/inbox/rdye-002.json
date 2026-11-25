@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-002",
+  "functions": [
+    {
+      "addr": "0x0041074a",
+      "size": 249,
+      "name": "Crt_GetStringTypeA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Probes GetStringTypeW against GetStringTypeA, converts the multibyte input with kernel32_MultiByteToWideChar on the wide path, and returns that type-info BOOL, or returns GetStringTypeA on the ANSI path and 0 when the probe or conversion fails.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041074a",
+          "detail": "kernel32_GetStringTypeW, kernel32_MultiByteToWideChar, and _memset; failed probe returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00411129",
+      "size": 199,
+      "name": "Crt_AccDigitsToLd12",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Folds each input byte into a 12-byte value by shifting with Crt_FormatLongDouble_Shl96 and adding with ___add_12, then normalizes the mantissa and stores the adjusted exponent; it returns void and leaves a zero mantissa when the length is 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00411129",
+          "detail": "Crt_FormatLongDouble_Shl96 and ___add_12 accumulate each digit into the 12-byte result"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00412ef1",
+      "size": 544,
+      "name": "Crt_Ld12Mul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies two 12-byte floating values using Crt_Add12_StoreSumCarry for partial products and Crt_FormatLongDouble_Shl96 or Crt_FormatLongDouble_Shr96 to normalize, writes the product back, and returns void after storing zero on underflow or an infinity pattern on exponent overflow.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00412ef1",
+          "detail": "Crt_Add12_StoreSumCarry builds the product; underflow zeros the destination and overflow stores the infinity pattern"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00413a0e",
+      "size": 111,
+      "name": "Crt_WriteCountedDecimalDigits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a counted run of decimal digits into the caller buffer and advances the pointer and remaining length, or delegates to Crt_WriteReversedDecimalDigits when the locale flag is set; it returns void and sets the remaining length to 0 when the buffer is too small.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00413a0e",
+          "detail": "inline digit loop or Crt_WriteReversedDecimalDigits; short buffer stores remaining length 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00413ed3",
+      "size": 236,
+      "name": "Crt_GetStringTypeW",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns a direct GetStringTypeW result or, on the ANSI path, converts with delayload_WideCharToMultiByte and returns GetStringTypeA, and returns 0 when the probe, conversion, or output sentinel check fails.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00413ed3",
+          "detail": "kernel32_GetStringTypeW or delayload_WideCharToMultiByte plus GetStringTypeA; failure returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041484d",
+      "size": 428,
+      "name": "Crt_IsTimeInDaylight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills missing DST transition dates through Crt_StoreTzTransitionDate and returns whether the yday and millisecond-of-day fall inside that window, or false when timezone data is absent or the time is outside the window.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041484d",
+          "detail": "Crt_StoreTzTransitionDate updates the bounds; comparison returns false outside them"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00414fdf",
+      "size": 439,
+      "name": "Crt_CompareStringA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two strings with CompareStringA, or on the wide path with kernel32_MultiByteToWideChar and kernel32_CompareStringW after Crt_StrnlenOrReturnLimit, returns the compare code, and returns 0 when the API probe or a conversion fails.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00414fdf",
+          "detail": "CompareStringA or kernel32_CompareStringW after kernel32_MultiByteToWideChar; probe failure returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00415564",
+      "size": 43,
+      "name": "Crt_Strdup",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates a _strlen-sized buffer with _malloc, copies the source with Crt_strcpy, and returns that pointer, or returns 0 when the source is null or _malloc fails.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00415564",
+          "detail": "_strlen, _malloc, and Crt_strcpy; null source or failed malloc returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004158e6",
+      "size": 155,
+      "name": "Crt_SplitPathDriveAndDir",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies a drive prefix and the directory through the last slash with Crt_CopyStringPadZeros into the two outputs and returns void, storing an empty string when the drive, the directory, or an output pointer is absent.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004158e6",
+          "detail": "Crt_CopyStringPadZeros copies the drive and directory; missing parts store 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00418570",
+      "size": 267,
+      "name": "Store_AppendBytesOrInvalidParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the requested bytes into the object buffer after the virtual grow at offset 0xc advances the cursor, and returns the object; a null source with a nonzero count calls SErr_SetCachedError(0x57) and returns the object without writing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00418570",
+          "detail": "SErr_SetCachedError(0x57) on a null source; otherwise the copy updates the cursor and the object is returned"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041a4b0",
+      "size": 106,
+      "name": "StrideCallbackThenSwapRanges",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a byte span by stride, invokes the supplied callback for each inner step, then calls SwapEqualByteRanges on the trailing range and returns void, with no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041a4b0",
+          "detail": "callback then SwapEqualByteRanges for each stride until the span is consumed"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041aed0",
+      "size": 19,
+      "name": "Fastcall_ReleaseAndDeleteAtZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the fastcall object through ReturnFastcallRegisterUnchanged, decrements the count at offset 4, and returns void; when that count reaches zero it calls the object's first virtual method with 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041aed0",
+          "detail": "ReturnFastcallRegisterUnchanged supplies the object whose count at offset 4 is decremented"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041af10",
+      "size": 20,
+      "name": "AddRefOrSetInvalidParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the count at offset 4 and returns the same object, or calls SErr_SetCachedError(0x57) and returns 0 when the object is null.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041af10",
+          "detail": "SErr_SetCachedError(0x57) and return 0 on null; otherwise the offset-4 count is incremented"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041af50",
+      "size": 16,
+      "name": "Fastcall_AddRefOrNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the argument is null; otherwise ReturnFastcallRegisterUnchanged supplies the object, the count at offset 4 is incremented, and that object is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041af50",
+          "detail": "null returns 0; ReturnFastcallRegisterUnchanged plus an offset-4 increment otherwise"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041b7d0",
+      "size": 234,
+      "name": "TSExplicitList_FlushPrefetchAndUncachable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under Import_EnterCriticalSection, unlinks live prefetch nodes with TSExplicitList_PrefetchNode_Unlink and uncachable nodes with TSExplicitList_UncachableNode_Unlink while invoking their callbacks, then Import_LeaveCriticalSection_3 returns after the lists are cleared.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041b7d0",
+          "detail": "TSExplicitList_PrefetchNode_Unlink and TSExplicitList_UncachableNode_Unlink drain the two lists inside the critical section"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041db00",
+      "size": 11,
+      "name": "thunk_Import_TlsFree",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_TlsFree and returns immediately, so the TLS free result is entirely that callee's and this function adds no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041db00",
+          "detail": "one-call thunk of Import_TlsFree"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041db50",
+      "size": 13,
+      "name": "thunk_Import_TlsSetValue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_TlsSetValue and returns immediately, so the TLS store result is entirely that callee's and this function adds no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041db50",
+          "detail": "one-call thunk of Import_TlsSetValue"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041e210",
+      "size": 182,
+      "name": "RCString_ReleaseRepOrInvalidParam",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Decrements a non-global RCString refcount and, at zero, obtains a rep from RCString::InitGlobal, unlinks two tagged links, and calls that rep's first virtual method; a null rep makes SErr_SetCachedError(0x57) return without destroying.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041e210",
+          "detail": "RCString::InitGlobal supplies the rep; null calls SErr_SetCachedError(0x57) and returns"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041ec50",
+      "size": 535,
+      "name": "TSExplicitList_CStringRep_RehashIfChainLong",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When a CStringRep chain passes 13 and the table is below 0x1fff, doubles the buckets through TSExplicitList_CStringRep_Grow, relinks the nodes, and returns 1; otherwise it returns 0 without resizing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041ec50",
+          "detail": "TSExplicitList_CStringRep_Grow and the unlink helpers rebuild the table and return 1, else 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0041efe0",
+      "size": 317,
+      "name": "TSExplicitList_CStringRep_ResizeSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows or shrinks the 0xc-byte CStringRep slot vector, calling TSExplicitList_CStringRep_Realloc0xc when capacity is short and TSExplicitList_CStringRep_Unlink when shrinking, then stores the new count and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0041efe0",
+          "detail": "TSExplicitList_CStringRep_Realloc0xc grows storage; TSExplicitList_CStringRep_Unlink drops extra slots"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420be0",
+      "size": 28,
+      "name": "EvtSched_SignalAndRunEngineThread",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Signals the scheduler event with Import_SetEvent_2, runs EvtSched_EngineThreadLoop with argument 1, then clears the completion flag and returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00420be0",
+          "detail": "Import_SetEvent_2 then EvtSched_EngineThreadLoop(1) before the flag store"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00420ff0",
+      "size": 54,
+      "name": "EvtSched_DispatchIfStateNotOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads field 0x2c between Import_EnterCriticalSection and Import_LeaveCriticalSection_3 and, when it is not 1, calls Dispatch(0); it returns void and skips Dispatch when the field equals 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00420ff0",
+          "detail": "Dispatch(0) only when the locked field at 0x2c is not 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00421030",
+      "size": 67,
+      "name": "EvtSched_DispatchIfFlag4AndNotStateOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads field 0x2c under the critical section and, when it is not 1 and bit 2 of field 0x44 is set, clears that bit and calls Dispatch(0); otherwise it returns without dispatching.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00421030",
+          "detail": "Dispatch(0) only after clearing bit 2 of field 0x44 when field 0x2c is not 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00421370",
+      "size": 185,
+      "name": "EvtSched_DecCountAndUpdatePeerProgress",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under SSync_LockedInc and the scheduler critical section, subtracts a byte count from the indexed record, recomputes its average, and advances peer progress fields, then SSync_LockedDec releases the outer count; a missing record skips the update.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00421370",
+          "detail": "SSync_LockedInc and SSync_LockedDec bracket the count and peer-progress stores"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00421430",
+      "size": 303,
+      "name": "EvtSched_HeapPopRoot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pops the root of the indexed event heap, sifts the last node down, and returns that root, calling PtrVec_PAX_Reserve only when the stored count is already short; an empty heap returns 0 after Import_LeaveCriticalSection_3.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00421430",
+          "detail": "PtrVec_PAX_Reserve may shrink the pointer vector; the sift stores the new root and an empty heap returns 0"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

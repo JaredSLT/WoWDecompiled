@@ -1,0 +1,75 @@
+# OPENGL32
+
+Generated from `ghidra/symbols.json`. Do not edit.
+
+| Address | Name | Size | Summary |
+|---|---|---:|---|
+| `0x007490ae` | `thunk_wglGetCurrentContext` | 6 | Jump thunk to OPENGL32.dll wglGetCurrentContext. |
+| `0x007490b4` | `thunk_wglMakeCurrent` | 6 | Jump thunk to OPENGL32.dll wglMakeCurrent. |
+| `0x007490ba` | `thunk_wglDeleteContext` | 6 | Jump thunk to OPENGL32.dll wglDeleteContext. |
+| `0x007490c0` | `thunk_wglCreateContext` | 6 | Jump thunk to OPENGL32.dll wglCreateContext. |
+| `0x007490c6` | `thunk_wglGetProcAddress` | 6 | Jump thunk to OPENGL32.dll wglGetProcAddress. |
+| `0x007490cc` | `thunk_glCopyTexSubImage2D` | 6 | Jump thunk to OPENGL32.dll glCopyTexSubImage2D. |
+| `0x007490d2` | `thunk_glCopyTexImage2D` | 6 | Jump thunk to OPENGL32.dll glCopyTexImage2D. |
+| `0x007490d8` | `thunk_glGenTextures` | 6 | Jump thunk to OPENGL32.dll glGenTextures. |
+| `0x007490de` | `thunk_wglGetCurrentDC` | 6 | Jump thunk to OPENGL32.dll wglGetCurrentDC. |
+| `0x007490e4` | `thunk_glReadPixels` | 6 | Jump thunk to OPENGL32.dll glReadPixels. |
+| `0x007490ea` | `thunk_glGetFloatv` | 6 | Jump thunk to OPENGL32.dll glGetFloatv. |
+| `0x007490f0` | `thunk_glGetIntegerv` | 6 | Jump thunk to OPENGL32.dll glGetIntegerv. |
+| `0x007490f6` | `thunk_glGetError` | 6 | Jump thunk to OPENGL32.dll glGetError. |
+| `0x007490fc` | `thunk_glTexImage2D` | 6 | Jump thunk to OPENGL32.dll glTexImage2D. |
+| `0x00749102` | `thunk_glDisable` | 6 | Jump thunk to OPENGL32.dll glDisable. |
+| `0x00749108` | `thunk_glDeleteTextures` | 6 | Jump thunk to OPENGL32.dll glDeleteTextures. |
+| `0x0074910e` | `thunk_glBindTexture` | 6 | Jump thunk to OPENGL32.dll glBindTexture. |
+| `0x00749114` | `thunk_glEnable` | 6 | Jump thunk to OPENGL32.dll glEnable. |
+| `0x0074911a` | `thunk_glTexParameteri` | 6 | Jump thunk to OPENGL32.dll glTexParameteri. |
+| `0x00749120` | `thunk_glGetString` | 6 | Jump thunk to OPENGL32.dll glGetString. |
+| `0x00749126` | `thunk_glClear` | 6 | Jump thunk to OPENGL32.dll glClear. |
+| `0x0074912c` | `thunk_glClearColor` | 6 | Jump thunk to OPENGL32.dll glClearColor. |
+| `0x00749132` | `thunk_wglSwapLayerBuffers` | 6 | Jump thunk to OPENGL32.dll wglSwapLayerBuffers. |
+| `0x00749138` | `thunk_glFinish` | 6 | Jump thunk to OPENGL32.dll glFinish. |
+| `0x0074913e` | `thunk_glCullFace` | 6 | Jump thunk to OPENGL32.dll glCullFace. |
+| `0x00749144` | `thunk_glBlendFunc` | 6 | Jump thunk to OPENGL32.dll glBlendFunc. |
+| `0x0074914a` | `thunk_glMatrixMode` | 6 | Jump thunk to OPENGL32.dll glMatrixMode. |
+| `0x00749150` | `thunk_glPolygonOffset` | 6 | Jump thunk to OPENGL32.dll glPolygonOffset. |
+| `0x00749156` | `thunk_glDisableClientState` | 6 | Jump thunk to OPENGL32.dll glDisableClientState. |
+| `0x0074915c` | `thunk_glEnableClientState` | 6 | Jump thunk to OPENGL32.dll glEnableClientState. |
+| `0x00749162` | `thunk_glTexEnvf` | 6 | Jump thunk to OPENGL32.dll glTexEnvf. |
+| `0x00749168` | `thunk_glTexEnvi` | 6 | Jump thunk to OPENGL32.dll glTexEnvi. |
+| `0x0074916e` | `thunk_glTexGeni` | 6 | Jump thunk to OPENGL32.dll glTexGeni. |
+| `0x00749174` | `thunk_glColorMask` | 6 | Jump thunk to OPENGL32.dll glColorMask. |
+| `0x0074917a` | `thunk_glDepthMask` | 6 | Jump thunk to OPENGL32.dll glDepthMask. |
+| `0x00749180` | `thunk_glTexCoordPointer` | 6 | Jump thunk to OPENGL32.dll glTexCoordPointer. |
+| `0x00749186` | `thunk_glColorPointer` | 6 | Jump thunk to OPENGL32.dll glColorPointer. |
+| `0x0074918c` | `thunk_glNormalPointer` | 6 | Jump thunk to OPENGL32.dll glNormalPointer. |
+| `0x00749192` | `thunk_glVertexPointer` | 6 | Jump thunk to OPENGL32.dll glVertexPointer. |
+| `0x00749198` | `thunk_glColor4fv` | 6 | Jump thunk to OPENGL32.dll glColor4fv. |
+| `0x0074919e` | `thunk_glScissor` | 6 | Jump thunk to OPENGL32.dll glScissor. |
+| `0x007491a4` | `thunk_glDepthRange` | 6 | Jump thunk to OPENGL32.dll glDepthRange. |
+| `0x007491aa` | `thunk_glViewport` | 6 | Jump thunk to OPENGL32.dll glViewport. |
+| `0x007491b0` | `thunk_glLightf` | 6 | Jump thunk to OPENGL32.dll glLightf. |
+| `0x007491b6` | `thunk_glLightfv` | 6 | Jump thunk to OPENGL32.dll glLightfv. |
+| `0x007491bc` | `thunk_glPolygonMode` | 6 | Jump thunk to OPENGL32.dll glPolygonMode. |
+| `0x007491c2` | `thunk_glLoadIdentity` | 6 | Jump thunk to OPENGL32.dll glLoadIdentity. |
+| `0x007491c8` | `thunk_glLoadMatrixf` | 6 | Jump thunk to OPENGL32.dll glLoadMatrixf. |
+| `0x007491ce` | `thunk_glClipPlane` | 6 | Jump thunk to OPENGL32.dll glClipPlane. |
+| `0x007491d4` | `thunk_glPixelStorei` | 6 | Jump thunk to OPENGL32.dll glPixelStorei. |
+| `0x007491da` | `thunk_glColorMaterial` | 6 | Jump thunk to OPENGL32.dll glColorMaterial. |
+| `0x007491e0` | `thunk_glLightModeli` | 6 | Jump thunk to OPENGL32.dll glLightModeli. |
+| `0x007491e6` | `thunk_glLightModelfv` | 6 | Jump thunk to OPENGL32.dll glLightModelfv. |
+| `0x007491ec` | `thunk_glTexGenfv` | 6 | Jump thunk to OPENGL32.dll glTexGenfv. |
+| `0x007491f2` | `thunk_glPointSize` | 6 | Jump thunk to OPENGL32.dll glPointSize. |
+| `0x007491f8` | `thunk_glDepthFunc` | 6 | Jump thunk to OPENGL32.dll glDepthFunc. |
+| `0x007491fe` | `thunk_glFogfv` | 6 | Jump thunk to OPENGL32.dll glFogfv. |
+| `0x00749204` | `thunk_glFogf` | 6 | Jump thunk to OPENGL32.dll glFogf. |
+| `0x0074920a` | `thunk_glFogi` | 6 | Jump thunk to OPENGL32.dll glFogi. |
+| `0x00749210` | `thunk_glAlphaFunc` | 6 | Jump thunk to OPENGL32.dll glAlphaFunc. |
+| `0x00749216` | `thunk_glMaterialf` | 6 | Jump thunk to OPENGL32.dll glMaterialf. |
+| `0x0074921c` | `thunk_glMaterialfv` | 6 | Jump thunk to OPENGL32.dll glMaterialfv. |
+| `0x00749222` | `thunk_glHint` | 6 | Jump thunk to OPENGL32.dll glHint. |
+| `0x00749228` | `thunk_glTexEnviv` | 6 | Jump thunk to OPENGL32.dll glTexEnviv. |
+| `0x0074922e` | `thunk_glTexEnvfv` | 6 | Jump thunk to OPENGL32.dll glTexEnvfv. |
+| `0x00749234` | `thunk_glTexSubImage2D` | 6 | Jump thunk to OPENGL32.dll glTexSubImage2D. |
+| `0x0074923a` | `thunk_glDrawArrays` | 6 | Jump thunk to OPENGL32.dll glDrawArrays. |
+| `0x00749240` | `thunk_glDrawElements` | 6 | Jump thunk to OPENGL32.dll glDrawElements. |
+| `0x00749246` | `thunk_glLineWidth` | 6 | Jump thunk to OPENGL32.dll glLineWidth. |

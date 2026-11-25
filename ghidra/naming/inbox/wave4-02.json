@@ -1,0 +1,599 @@
+{
+  "batch": "wave4-02",
+  "functions": [
+    {
+      "addr": "0x00764180",
+      "size": 430,
+      "name": "CSimpleTop_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Constructs the screen root by calling 0x00767680, installing the vtable, publishing the object at 0x00cf0bd8, zeroing the four callback slots at +0x1128 through +0x1134, and allocating nine strata records, then calls Desaturate_bls and returns the object; a null strata allocation is stored and not rejected.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleTop.cpp",
+          "detail": "Each of the nine strata records is allocated with CSimpleTop.cpp line 0x17d."
+        },
+        {
+          "kind": "caller",
+          "at": "re-ui.md",
+          "detail": "0x00764180 is the screen-root constructor and publishes the object at 0x00cf0bd8 while zeroing +0x1128 through +0x1134."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00764180",
+          "detail": "The last call is Desaturate_bls at 0x0076fda0, and the function returns the object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00764780",
+      "size": 410,
+      "name": "CSimpleTop_LinkStrataFrame",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Links a visible frame into the strata bucket at +0xcd4 selected by the frame's +0xc0, growing that bucket's level array through the frame level at +0xc4 and splicing the frame into the level list, then calls 0x0076afa0 with the second argument so the frame's four +0xcc input bits are reinserted; a null level allocation is stored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleTop.cpp",
+          "detail": "Each new level node is 0x11c bytes allocated with CSimpleTop.cpp line 0xa7."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x0076a470 stores a new strata at +0xc0 and, when +0xd4 is set, calls 0x00764780 after unlinking the old strata."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00764780",
+          "detail": "0x0076afa0 is the last call and walks the four input bits at the frame +0xcc back into 0x00764aa0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00764aa0",
+      "size": 253,
+      "name": "CSimpleTop_InsertInputFrame",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Inserts an 8-byte frame-and-key node into the list at +0xd10 indexed by the frame strata plus nine times the input bit, keeping a lower key later, and uses the frame level at +0xc4 when the key is -1; it sets +0x1100 only when the third argument is 0 and the bit is 2, and it does not test the allocation.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleTop.cpp",
+          "detail": "The 8-byte node is allocated with CSimpleTop.cpp line 0x1fb and stores the frame plus the key."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x0076af00 calls 0x00764aa0 with the screen root, the frame, and the shift for enableMouse, enableKeyboard, OnChar, OnKeyUp, OnDragStart, or OnMouseWheel."
+        },
+        {
+          "kind": "field",
+          "at": "0x00764aa0",
+          "detail": "The slot is top +0xd10 plus (strata + bit * 9) * 0x1c, and +0x1100 becomes 1 only for bit 2 with a zero third argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00770e50",
+      "size": 177,
+      "name": "CSimpleFontString_Destroy",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Destroys the font string by freeing the text at +0xf0 through 0x00646430, calling 0x007714f0 and 0x00701cd0, decrementing the counter at 0x00cf1cc4, unlinking the parent through 0x00770c60, and calling 0x0077f6f0; a null text pointer skips the free, and this object is not freed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleRender.cpp",
+          "detail": "The text at +0xf0 is freed with CSimpleRender.cpp line 0x26d."
+        },
+        {
+          "kind": "field",
+          "at": "0x00770e50",
+          "detail": "The same +0xf0 text pointer is the buffer 0x00771d80 replaces, and the global at 0x00cf1cc4 is decremented."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00770d30, the matching constructor, increments 0x00cf1cc4 and is the constructor used for a CSimpleFontString allocation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00771680",
+      "size": 102,
+      "name": "CSimpleFontString_SetBytes",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Stores a new byte limit at +0xe8, and when that limit is nonzero replaces the text at +0xf0 with an empty buffer of limit plus one bytes and stores the capacity at +0xec; an equal limit returns without writing, and a zero limit leaves the existing text in place.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleRender.cpp",
+          "detail": "The new buffer is allocated with CSimpleRender.cpp line 0x35f and the old text is freed at line 0x362."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00771680",
+          "detail": "The font-string XML loader calls this when the bytes attribute is present, and message frames pass their stored byte count through the same call."
+        },
+        {
+          "kind": "field",
+          "at": "0x00771680",
+          "detail": "A nonzero +0xe8 is the fixed copy limit that 0x00771d80 later passes to 0x0064a5a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00771d80",
+      "size": 312,
+      "name": "CSimpleFontString_SetText",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Replaces the font-string text at +0xf0, transforming it through 0x007716f0 and 0x00771c50 when the flag is nonzero and 0x00cf4d24 is set, then clears the cached size at +0xfc and +0x100 and calls 0x007680e0; an unchanged string returns immediately, and an empty string writes a zero byte instead of allocating.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleRender.cpp",
+          "detail": "A grown buffer is allocated with CSimpleRender.cpp line 0x497 after the old text is freed at line 0x496."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "The font-string text attribute calls 0x00771d80 with the text and flag 1, and a fixed limit at +0xe8 copies through 0x0064a5a0."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00771d80",
+          "detail": "0x0064a480 compares the old and new text, and 0x007680e0 runs on the layout at +0x24 after bit 0 of +0x60 is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00785640",
+      "size": 279,
+      "name": "CSimpleMessageFrame_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Constructs the message frame by calling 0x00769090, installing the three vtables, storing fade 1 at +0x348 and insert mode 1 at +0x354, copying the duration globals into +0x34c and +0x350, and allocating the 0x80 font at +0x344 through 0x00783a40; a null font is stored and the object is still returned.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageFrame.cpp",
+          "detail": "The font object is allocated as 0x80 bytes with CSimpleMessageFrame.cpp line 0x17."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "MessageFrame fade defaults to 1 at +0x348, and displayDuration and fadeDuration are the fields at +0x34c and +0x350."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00785640",
+          "detail": "0x00769090 runs first and 0x00783a40 constructs the font whose vtables are then overwritten."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00785d00",
+      "size": 177,
+      "name": "CSimpleMessageFrame_AppendMessage",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Appends one 8-byte record on the array at +0x360, copying the string through 0x0064a620 and storing the dword from the third argument, and grows the array through 0x007867d0 and 0x007867f0 when the count at +0x35c would pass the capacity at +0x358; a null string calls 0x0064e850 with 0x57 and does not append.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageFrame.cpp",
+          "detail": "The copied string is allocated with CSimpleMessageFrame.cpp line 0xab."
+        },
+        {
+          "kind": "field",
+          "at": "0x00785d00",
+          "detail": "The new record is written at +0x360 plus the old count at +0x35c times 8, and the count is then incremented."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00785d00",
+          "detail": "A null text argument calls 0x0064e850 with 0x57 and returns before any store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007861c0",
+      "size": 57,
+      "name": "CSimpleMessageFrame_ConstructLine",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Allocates a 0x1c visible-line object through 0x006462e0, constructs its font string through 0x007865f0, stores that line at the slot +8, increments the line's dword at +4, zeroes the slot's first two dwords, and returns the slot; a null allocation is still stored and the increment uses it.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageFrame.h",
+          "detail": "The 0x1c line is allocated with CSimpleMessageFrame.h line 0x22."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007861c0",
+          "detail": "0x007865f0 builds the line and places a CSimpleFontString at its +0xc before the refcount dword at +4 is incremented."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007861c0",
+          "detail": "The message-frame layout grows its 0xc-byte visible slots by calling this on each new slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00787670",
+      "size": 635,
+      "name": "CSimpleMessageScrollFrame_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Constructs the scrolling message frame through 0x007a3540, stores the requested line count at +0x340, creates the font at +0x35c through 0x00783a40, and resizes the line array to that count through 0x00789200, filling new lines with color 0xffffffff or freeing extras through 0x007878f0; a null font is stored and the object is returned.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageScrollFrame.cpp",
+          "detail": "The font is allocated as 0x80 bytes with CSimpleMessageScrollFrame.cpp line 0x1d."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "The scrolling-message constructor stores the line count at +0x340, which this function writes from its third argument."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00787670",
+          "detail": "0x00789200 grows the 0x18-byte line array and 0x004a2c10 stores 0xffffffff on each new line."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007878f0",
+      "size": 22,
+      "name": "CSimpleMessageScrollFrameLine_FreeText",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Frees the string stored in the first dword of a scroll-frame line through 0x00646430 and returns; a null string skips the free, and the line object itself is not released.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageScrollFrame.h",
+          "detail": "The string free uses CSimpleMessageScrollFrame.h line 0x1a."
+        },
+        {
+          "kind": "callee",
+          "at": "0x007878f0",
+          "detail": "The only callee is 0x00646430, and it receives the pointer at the line's first dword."
+        },
+        {
+          "kind": "caller",
+          "at": "0x007878f0",
+          "detail": "The scroll-frame constructor calls this while shrinking the line count, and the destructor walks the same line array."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00787dd0",
+      "size": 478,
+      "name": "CSimpleMessageScrollFrame_SetMaxLines",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Clears every line through 0x00788fe0 and every display node through virtual slot +4, frees both arrays, then resizes the line vector to the argument and stores that count at +0x340 with the ring index at +0x344 set to -1; new slots get a null string and color 0xffffffff, and a null allocation is still stored.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AVCSimpleMessageScrollFrameLine@@",
+          "detail": "The line array is freed and later reallocated with the CSimpleMessageScrollFrameLine tag."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AVCSimpleMessageScrollFrameDisplayNode@@",
+          "detail": "The display-node array is freed with the CSimpleMessageScrollFrameDisplayNode tag before the lines are rebuilt."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "The scrolling-message maxLines attribute, when greater than 0, is the count stored at +0x340, and the script usage names SetMaxLines."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00788150",
+      "size": 256,
+      "name": "CSimpleMessageScrollFrame_AddMessage",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Adds one ring-buffer line at the index advanced modulo the max at +0x340, copying the text and storing the color, the durations from +0x364 and +0x368, and the fourth argument, then calls 0x00788750 when +0x354 is set; a null text calls 0x0064e850 with 0x57 and returns before any store.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageScrollFrame.cpp",
+          "detail": "The previous line string is freed at line 0xe4 and the new text is copied at line 0xe5."
+        },
+        {
+          "kind": "field",
+          "at": "0x00788150",
+          "detail": "The record is 0x18 bytes at +0x394 plus the wrapped index at +0x344, and the visible flag at record +8 is set to 1."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00788150",
+          "detail": "A set dword at +0x354 calls 0x00788750 to rebuild the visible display nodes, otherwise a matching tail index calls 0x00788650."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00788d90",
+      "size": 194,
+      "name": "CSimpleMessageScrollFrameDisplayNode_Construct",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Constructs a display node, allocates its 0x138 font string through 0x00770d30, sets bit 0x4000 at the font +0x120, clears that bit at +0x124, increments the dword at font +0x134, and returns the node; a null font is stored and the increment still uses that pointer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageScrollFrame.cpp",
+          "detail": "The font string is allocated as 0x138 bytes with CSimpleMessageScrollFrame.cpp line 0x279."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00788d90",
+          "detail": "0x00770d30 constructs the font string stored at node +8, and a nonzero font +0xf8 then calls 0x007724a0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00788d90",
+          "detail": "The scroll-frame layout calls this on each new 0x10-byte slot in the display-node array."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00788f40",
+      "size": 79,
+      "name": "CSimpleMessageScrollFrame_FreeLineArray",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Frees every string in the 0x18-byte line array and then frees the array block tagged as CSimpleMessageScrollFrameLine; a null string or a null array pointer skips that free, and the count and pointer fields are left unchanged.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AVCSimpleMessageScrollFrameLine@@",
+          "detail": "The array block is freed with the CSimpleMessageScrollFrameLine tag."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageScrollFrame.h",
+          "detail": "Each line string is freed with CSimpleMessageScrollFrame.h line 0x1a."
+        },
+        {
+          "kind": "field",
+          "at": "0x00788f40",
+          "detail": "The count is the dword at +4 and the records are 0x18 bytes at the pointer at +8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00788fe0",
+      "size": 55,
+      "name": "CSimpleMessageScrollFrameLine_Destroy",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Frees the line's string through 0x00646430 and, when bit 0 of the flag is set, frees the line object with the delete tag, then returns the line; a clear flag leaves the object allocated, and a null string skips the string free.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "Bit 0 of the flag passes the line pointer to 0x00646430 with the delete tag."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageScrollFrame.h",
+          "detail": "The string at the line's first dword is freed with header line 0x1a."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00788fe0",
+          "detail": "SetMaxLines calls this with flag 0 while clearing the existing line count, so that caller frees text only."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00789200",
+      "size": 268,
+      "name": "CSimpleMessageScrollFrame_ResizeLines",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Resizes the scroll-frame line array to the requested capacity through 0x00646320, freeing strings past the new count when that capacity is below the old count, and on a null realloc allocates a replacement, copies the overlap, and frees the old block; the new capacity is stored even when the allocation returns null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AVCSimpleMessageScrollFrameLine@@",
+          "detail": "Both the realloc and the fallback allocation use the CSimpleMessageScrollFrameLine tag and a stride of 0x18."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMessageScrollFrame.h",
+          "detail": "Abandoned line strings are freed with CSimpleMessageScrollFrame.h line 0x1a."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00789200",
+          "detail": "0x00646320 is tried first, and a null return falls through to 0x006462e0 before the old block is freed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078c360",
+      "size": 1080,
+      "name": "CSimpleMovieFrame_LoadAvi",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Opens the %s.avi path with SFile2_OpenFile, requires the RIFF and AVI headers, and copies the vids and auds chunks onto the movie frame, storing width and height at +0x340 and +0x344, then returns 1; a failed open or a header mismatch returns 0 after 0x00648730 closes a file that was opened.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "%s.avi",
+          "detail": "The path is formatted with %s.avi into a 0x104-byte buffer before SFile2_OpenFile."
+        },
+        {
+          "kind": "assert",
+          "at": "RIFF",
+          "detail": "The packet also carries AVI, LIST, hdrl, movi, idx1, strh, vids, auds, and strf, and the body compares those 4-byte chunk tags."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0078c360",
+          "detail": "SFile2_OpenFile opens the file, 0x00648460 reads the chunks, and 0x00648730 closes the handle on the way out."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078c7a0",
+      "size": 495,
+      "name": "CSimpleMovieFrame_InitDecoder",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Initializes the DivX decoder for a stored width of 1024 or 800, allocates the output buffer at +0x398, and builds the textures through 0x0058aa30, returning 1; any other width, a failed InitializeDivxDecoder or SetOutputFormat, or a null buffer calls 0x0078c990 and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMovieFrame.cpp",
+          "detail": "The output pixels are allocated with CSimpleMovieFrame.cpp line 0x1a7."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0078c7a0",
+          "detail": "InitializeDivxDecoder and SetOutputFormat must both return 0, and a later failure calls 0x0078c990 before returning 0."
+        },
+        {
+          "kind": "caller",
+          "at": "graphics.md",
+          "detail": "Glue movies are the 800 or 1024 pair, and this body accepts only widths 800 and 0x400."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078c990",
+      "size": 158,
+      "name": "CSimpleMovieFrame_ShutdownDecoder",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Releases the DivX decoder at +0x338 through UnInitializeDivxDecoder and decrements the decoder counter, frees the buffers at +0x398 and +0x39c, and releases the six textures at +0x350 through 0x0058ad60; a null decoder, buffer, or texture skips that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMovieFrame.cpp",
+          "detail": "The two buffers are freed with CSimpleMovieFrame.cpp lines 0x1e5 and 0x1ea."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0078c990",
+          "detail": "UnInitializeDivxDecoder receives the id at +0x338, and 0x0058ad60 is called once for each of the six slots at +0x350."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0078c990",
+          "detail": "Decoder init calls this on failure, and the movie stop path calls it before the audio and caption cleanup."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078caa0",
+      "size": 81,
+      "name": "CSimpleMovieFrame_CloseAudio",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Stops and closes the FMOD stream at +0x3b0 and frees the audio buffer at +0x3a8, storing null in both fields; a null stream or a null buffer skips that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMovieFrame.cpp",
+          "detail": "The audio buffer at +0x3a8 is freed with CSimpleMovieFrame.cpp line 0x227."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0078caa0",
+          "detail": "thunk_FSOUND_Stream_Stop and thunk_FSOUND_Stream_Close both receive the stream at +0x3b0 before it is cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078cb00",
+      "size": 668,
+      "name": "CSimpleMovieFrame_LoadSbt",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Loads the matching %s.sbt file and appends each line whose first byte is 0 as a MOVIECAPTION of two parsed times and a copied text string, then stores -1 at +0x3dc and returns 1; a failed open skips the parse and still returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "%s.sbt",
+          "detail": "The subtitle path is formatted with %s.sbt, and a leading 0xef byte skips a three-byte marker before the line scan."
+        },
+        {
+          "kind": "assert",
+          "at": ".?AUMOVIECAPTION@@",
+          "detail": "Each caption is a 0xc-byte MOVIECAPTION record holding the start time, the end time, and the text pointer."
+        },
+        {
+          "kind": "caller",
+          "at": "graphics.md",
+          "detail": "StartMovie appends .avi and the matching subtitles are the .sbt file loaded here."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0078cda0",
+      "size": 155,
+      "name": "CSimpleMovieFrame_ClearCaptions",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "When the caption index at +0x3dc is not negative, calls 0x00702690 on +0x330 and sets the index to -1, then frees every caption string and the MOVIECAPTION array and zeroes the vector; a null caption string is still passed to 0x00646430.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUMOVIECAPTION@@",
+          "detail": "The caption array at +0x3d4 is freed with the MOVIECAPTION tag after each record's text at +8 is freed."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Frame\\CSimpleMovieFrame.cpp",
+          "detail": "Each caption string is freed with CSimpleMovieFrame.cpp line 0x265."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0078cda0",
+          "detail": "0x00702690 runs only when +0x3dc is non-negative and the pointer at +0x330 is nonzero."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

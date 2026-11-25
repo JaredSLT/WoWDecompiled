@@ -1,0 +1,500 @@
+{
+  "batch": "wave8-52",
+  "functions": [
+    {
+      "addr": "0x005ea8c0",
+      "size": 112,
+      "name": "Player_C_SendLootCopper15e",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sends empty opcode 0x15e through TheSendFanIn when the loot guid at player +0x1d28 or +0x1d2c is nonzero, and returns without a send when both are zero; a buffer id of -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ea8c0",
+          "detail": "FUN_00418190 writes 0x15e and TheSendFanIn follows only inside the nonzero loot-guid test; the coin slot in 0x004c2790 calls this while DAT_00b71ba0 is set."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_LOOT is 0x015D and CMSG_LOOT_RELEASE is 0x015F, so 0x015E is the client loot opcode between them."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eaae0",
+      "size": 134,
+      "name": "Player_C_MeetsItemSetSkill",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the ItemSet skill id at +0xac is 0 or the local player's rank from 0x005ea3f0, plus the bonus ushort at fields +0x852 when the rank is nonzero, is at least the dword at +0xb0, and returns 0 when the skill is missing or the rank is short.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005eaae0",
+          "detail": "A zero dword at the record +0xac returns 1; otherwise 0x005ea3f0 maps that skill id and the rank at fields +0x84c is compared with +0xb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eab70",
+      "size": 14,
+      "name": "Player_C_Effect28SpellActive",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns true when the spell id at DAT_00c4d770 is nonzero and false when it is zero; that dword is stored for a spell whose first effect at +0xf4 is 0x28 and cleared when that spell is removed, and this function has no callee.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eab70",
+          "detail": "The only test is DAT_00c4d770 != 0; 0x005e9c20 stores the spell id there when effect +0xf4 is 0x28, and 0x005e9fe0 clears it on removal."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "The first effect dword of a spell row is the dword at record +0xf4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eab80",
+      "size": 130,
+      "name": "Player_C_SendQuestQuery186",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_QUESTGIVER_QUERY_QUEST opcode 0x186, the guid, and the quest id, then TheSendFanIn sends it and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_QUERY_QUEST is 0x0186 and the body is the giver guid plus the quest id."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eab80",
+          "detail": "FUN_00418190 writes 0x186 and the quest id, FUN_00418370 writes the guid, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eac10",
+      "size": 130,
+      "name": "Player_C_SendAcceptQuest189",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_QUESTGIVER_ACCEPT_QUEST opcode 0x189, the giver guid, and the quest id, then TheSendFanIn sends it and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_ACCEPT_QUEST is 0x0189 and carries the giver guid and the quest id."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eac10",
+          "detail": "FUN_00418190 writes 0x189 and the quest id, FUN_00418370 writes the guid, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eaca0",
+      "size": 130,
+      "name": "Player_C_SendCompleteQuest18a",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_QUESTGIVER_COMPLETE_QUEST opcode 0x18a, the giver guid, and the quest id, then TheSendFanIn sends it and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_COMPLETE_QUEST is 0x018A and carries the giver guid and the quest id."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eaca0",
+          "detail": "FUN_00418190 writes 0x18a and the quest id, FUN_00418370 writes the guid, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ead30",
+      "size": 130,
+      "name": "Player_C_SendRequestReward18c",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_QUESTGIVER_REQUEST_REWARD opcode 0x18c, the giver guid, and the quest id, then TheSendFanIn sends it and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_REQUEST_REWARD is opcode 0x018C."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ead30",
+          "detail": "FUN_00418190 writes 0x18c and the quest id, FUN_00418370 writes the guid, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eadc0",
+      "size": 142,
+      "name": "Player_C_SendChooseReward18e",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_QUESTGIVER_CHOOSE_REWARD opcode 0x18e, the giver guid, the quest id, and the reward index, then TheSendFanIn sends it and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_CHOOSE_REWARD is 0x018E: guid, quest id, and reward index."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eadc0",
+          "detail": "FUN_00418190 writes 0x18e, the quest id, and the reward index, FUN_00418370 writes the guid, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eaed0",
+      "size": 112,
+      "name": "Player_C_SendQuestId19d",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x19d and the stack quest id through FUN_00418190, TheSendFanIn sends that store, and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x019d is written by 0x005eaed0 as one uint32 from the stack argument."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eaed0",
+          "detail": "FUN_00418190 writes 0x19d and then the argument, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eafb0",
+      "size": 118,
+      "name": "Player_C_SendQuestStatus182",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_QUESTGIVER_STATUS_QUERY opcode 0x182 and the guid, TheSendFanIn sends it, and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_QUESTGIVER_STATUS_QUERY is 0x0182 and the body is one guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eafb0",
+          "detail": "FUN_00418190 writes 0x182, FUN_00418370 writes the guid, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb030",
+      "size": 60,
+      "name": "Unit_SendQuestStatus182",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Copies the guid at the object plus 8 and calls 0x005eafb0, which sends opcode 0x182, and returns; a missing guid is still forwarded and this function has no failure return of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005eb030",
+          "detail": "The only callee is 0x005eafb0, and the two dwords passed are the guid at the object plus 8."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "Opcode 0x182 is CMSG_QUESTGIVER_STATUS_QUERY and its body is that one guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb170",
+      "size": 121,
+      "name": "Unit_SendTaxiStatus1aa",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes CMSG_TAXINODE_STATUS_QUERY opcode 0x1aa and the guid at the object plus 8, TheSendFanIn sends it, and CDataStore_FreeBuffer runs unless the buffer id is -1; there is no path that skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_TAXINODE_STATUS_QUERY is 0x01AA and the body is one guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eb170",
+          "detail": "FUN_00418190 writes 0x1aa, FUN_00418370 writes the guid at the object plus 8, and TheSendFanIn sends the store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb2b0",
+      "size": 68,
+      "name": "Unit_SetMarker5UnlessAt155",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads the unit position through virtual +0x14 and stores overhead marker 5 through 0x00607480 when 0x005ed330 returns 0, or clears it with marker 0 when that unit is inside the opcode 0x155 position radius; there is no other return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005eb2b0",
+          "detail": "A zero return from 0x005ed330 calls 0x00607480 with 5, and a nonzero return calls it with 0."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005eb2b0",
+          "detail": "0x005ed330 compares that position with the three floats and map id opcode 0x155 stores at 0x00c4c274 and 0x00c4d6a8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb480",
+      "size": 582,
+      "name": "Player_C_CycleSheath",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Cycles sheath +0xd40 through 0x00611cf0, which sends CMSG_SETSHEATHED 0x1e0 as 0, 1, or 2, and returns with no send when the unit is not local, bit 0x400 at +0xc58 is clear, health is below 1, 0x0047bf60 or the mount test is set, or 0x005eb6d0 returns nonzero after 0x005fdb50.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_SETSHEATHED is 0x01E0 and the uint32 is 0 unarmed, 1 melee, or 2 ranged."
+        },
+        {
+          "kind": "call",
+          "at": "0x005eb480",
+          "detail": "0x00611cf0 is called with 2, 0, or 1 from the dword at +0xd40 and the equipped-weapon results, after the early returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eb6d0",
+      "size": 31,
+      "name": "Player_C_IsBowRifleThrownAnim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 for animation ids 0x2e AttackBow, 0x31 AttackRifle, 0x69 LoadBow, 0x6a LoadRifle, 0x6b AttackThrown, 0x6d HoldBow, 0x6e HoldRifle, 0x6f HoldThrown, and 0x70 LoadThrown, and returns 0 for every other id; it has no callee.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eb6d0",
+          "detail": "The switch returns 1 only for 0x2e, 0x31, 0x69, 0x6a, 0x6b, 0x6d, 0x6e, 0x6f, and 0x70."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-anim.md",
+          "detail": "Those nine ids are AttackBow, AttackRifle, LoadBow, LoadRifle, AttackThrown, HoldBow, HoldRifle, HoldThrown, and LoadThrown."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebc90",
+      "size": 11,
+      "name": "PendingLoot_ItemId",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the item-id dword at 0x00c4d4e8 plus the slot index times 0x18, which LootFrame copies into the slot passed to the item cache; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ebc90",
+          "detail": "The return is the dword at DAT_00c4d4e8 indexed by the slot times 6, and LootFrame stores it as the item id passed to the item cache."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebca0",
+      "size": 11,
+      "name": "PendingLoot_DisplayId",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the display-id dword at 0x00c4d4ec plus the slot index times 0x18, later used as an ItemDisplayInfo row whose icon string is at +0x14; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ebca0",
+          "detail": "The return is the dword at DAT_00c4d4ec, and the loot icon indexes ItemDisplayInfo at 0x00c0dc10 with it and reads the string at row +0x14."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables.md",
+          "detail": "ItemDisplayInfo's inventory-icon string is the paper-doll texture."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebcb0",
+      "size": 11,
+      "name": "PendingLoot_Count",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the count dword at 0x00c4d4f0 plus the slot index times 0x18, which GetLootSlotInfo pushes as the quantity; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ebcb0",
+          "detail": "The return is the dword at DAT_00c4d4f0, and GetLootSlotInfo's quantity reader returns that copied dword."
+        },
+        {
+          "kind": "wiki",
+          "at": "ui-script.md",
+          "detail": "GetLootSlotInfo returns icon, name, quantity, and rarity."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebcc0",
+      "size": 11,
+      "name": "PendingLoot_LinkDword",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the dword at 0x00c4d4f4 plus the slot index times 0x18, which the item-link builder receives with the random-property id; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ebcc0",
+          "detail": "The return is the dword at DAT_00c4d4f4, twelve bytes into the 0x18-byte loot record."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ebcc0",
+          "detail": "GetLootSlotLink passes this copied dword to the |Hitem:%d:%d:%d:%d| builder beside the random-property id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebcd0",
+      "size": 11,
+      "name": "PendingLoot_RandomProperty",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the random-property id at 0x00c4d4f8 plus the slot index times 0x18, which selects the ItemRandomProperties locale name appended to the item; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ebcd0",
+          "detail": "The return is the dword at DAT_00c4d4f8, and the loot name builder indexes ItemRandomProperties at 0x00c0dbd4 with it."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "ItemRandomProperties is id, a name string, five enchantments, and a locstring name."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebd40",
+      "size": 160,
+      "name": "PlayerPendingItemExpiration_Enqueue0x18",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Allocates a 0x18-byte PlayerPendingItemExpiration node, links it at player +0x1cc8, and stores the item guid and the two expiry dwords, or links a null node when 0x006462e0 returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": ".?AUPlayerPendingItemExpiration@@",
+          "detail": "0x006462e0 is called with size 0x18 and this RTTI string, and the node stores the four arguments at +8 through +0x14."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ebd40",
+          "detail": "A null allocation still rewrites the list head at +0x1cc8; a real node is inserted ahead of the previous head."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebde0",
+      "size": 194,
+      "name": "PlayerPendingItemExpiration_ApplyDelete",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Walks the pending-expiration list at player +0x1ccc and, on a guid match, passes the stored slot and duration to 0x005d9cc0, unlinks the node, and deletes it, returning immediately when the item pointer is 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "delete",
+          "detail": "A matching node is passed to 0x00646430 with the delete string after 0x005d9cc0 and the unlink."
+        },
+        {
+          "kind": "call",
+          "at": "0x005ebde0",
+          "detail": "The match compares node +8 and +0xc with the item guid, and a null item argument skips the walk."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec030",
+      "size": 13,
+      "name": "Player_C_ClearLootCopper165",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x004c2750, which sets loot copper at DAT_00b71ba0 to -1 and fires LOOT_SLOT_CLEARED when that copper is positive, and returns 1; copper that is not positive leaves the slot unchanged.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec030",
+          "detail": "The only callee is 0x004c2750 and the function then returns 1; Player_C_LootOpcode calls this for opcode 0x165."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x10c is LOOT_SLOT_CLEARED, which 0x004c2750 fires after setting positive loot copper to -1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec040",
+      "size": 79,
+      "name": "Player_C_DrainOpcode164",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a guid, two bytes, one dword, and a C string capped at 0x40 for opcode 0x164 and returns 1 without storing them; none of the readers changes that return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ec040",
+          "detail": "GetInt64, two TheByteReader calls, FUN_00418e30, and GetString with cap 0x40 run, then the function returns 1."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ec040",
+          "detail": "Player_C_LootOpcode calls this for opcode 0x164 and returns its result."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

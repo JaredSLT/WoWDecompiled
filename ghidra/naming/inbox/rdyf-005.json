@@ -1,0 +1,275 @@
+{
+  "batch": "rdyf-005",
+  "functions": [
+    {
+      "addr": "0x004acd50",
+      "size": 102,
+      "name": "MailInfo_ClearLockAndEndInteract",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Always clears the mail item lock through MailInfo_ClearItemLockAndSignal; a zero argument with a live guid at 0x00b6ef88 ends the interact through GameUI_EndInteractGuid, zeroes that guid, signals through FrameScript_SignalEvent, and if 0x00b6efcc is set calls MailInfo_SendQueryNextMailTime, while a nonzero argument only zeroes the guid and 0x00b6efc0, and nothing is returned.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004acd50",
+          "detail": "Zero argument stores 0 to 0x00b6ef88 and 0x00b6ef8c after GameUI_EndInteractGuid and may call MailInfo_SendQueryNextMailTime; nonzero argument stores 0 to those two and to 0x00b6efc0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b9660",
+      "size": 483,
+      "name": "KEYCOMMAND_RehashIfChainLong",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the mask at +0x24 is already 0x1fff or the walked KEYCOMMAND chain never passes 13; otherwise it doubles the buckets through TSExplicitList_KEYCOMMAND_SetCount, relinks nodes through ParseBindingXml_SpliceKeycommandLink, and returns 1.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004b9660",
+          "detail": "The counter at +0x10 is compared with 13, the mask at +0x24 must be below 0x1fff, and a hit stores the doubled count minus 1 back into the mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b98b0",
+      "size": 483,
+      "name": "KEYBINDING_RehashIfChainLong",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the mask at +0x24 is already 0x1fff or the walked KEYBINDING chain never passes 13; otherwise it doubles the buckets through TSExplicitList_KEYBINDING_SetCount, relinks nodes through UIBindings_SpliceKeybindingLink, and returns 1.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004b98b0",
+          "detail": "The counter at +0x10 is compared with 13, the mask at +0x24 must be below 0x1fff, and a hit stores the doubled count minus 1 back into the mask."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bfa70",
+      "size": 160,
+      "name": "TradeFrame_CommitSlotAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a slot below 7, a zero guid clears the trade item through Trade_SendOpcode11eByte and a nonzero guid uses Trade_C_SendSetTradeItem, then stores the guid pair, the extra pair, and the flag byte and signals slot plus 1 through FrameScript_SignalEventArgs, returning 1; an out-of-range slot or a zero from Trade_C_SendSetTradeItem returns 0 without those stores.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004bfa70",
+          "detail": "Slot 0..6 writes the guid at 0x00b716d0, the extra pair at 0x00b715e8, and the byte at 0x00b71590, then signals with the slot plus 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7130",
+      "size": 71,
+      "name": "InvAlert_DropFieldCallbacks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When either guid half is nonzero, drops the two looked-up matches for 0x004c7000 and 0x004c70b0 through CMirrorHandler_DropLookedUpMatch and returns; both halves zero skips those calls.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x004c7130",
+          "detail": "A nonzero guid pair is passed twice to CMirrorHandler_DropLookedUpMatch, once with 0x004c7000 and once with 0x004c70b0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d63a0",
+      "size": 93,
+      "name": "Faction_RankFromIndexedBar",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps the value from Faction_IndexedBarSum to a rank, returning 7 above 41999, 6 above 20999, 5 above 8999, 4 above 2999, 3 at or above 0, 2 above -3001, 1 above -6001, and 0 otherwise.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004d63a0",
+          "detail": "The only callee is Faction_IndexedBarSum; the return is the first matching threshold in that descending list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004db6d0",
+      "size": 26,
+      "name": "TaxiMap_ReleaseBlpTexture",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the taxi-map texture pointer at 0x00bb4a78 is nonzero, releases it through Fastcall_ReleaseAndDeleteAtZero and stores 0; a null pointer returns without that call.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004db6d0",
+          "detail": "A nonzero 0x00bb4a78 is released through Fastcall_ReleaseAndDeleteAtZero and then stored as 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004de4f0",
+      "size": 30,
+      "name": "QuestLog_DropActivePlayerMirror",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the active-player mirror for callback 0x004de4d0 through TheActivePlayerGetter and CMirrorHandler_DropLookedUpMatch, and returns nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x004de4f0",
+          "detail": "TheActivePlayerGetter is called with 0x004de4d0 and 0, and that pair is passed to CMirrorHandler_DropLookedUpMatch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4150",
+      "size": 30,
+      "name": "SpellBook_DropActivePlayerMirror",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the active-player mirror for callback 0x004e4140 through TheActivePlayerGetter and CMirrorHandler_DropLookedUpMatch, and returns nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x004e4150",
+          "detail": "TheActivePlayerGetter is called with 0x004e4140 and 0, and that pair is passed to CMirrorHandler_DropLookedUpMatch."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5a50",
+      "size": 288,
+      "name": "ActionBar_SpellFromSlotTag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a slot below 0x78, returns the raw action after storing 0 through the out pointer when the high nibble is 0, returns InterfaceIcon_ReadPair564 when a 0x40000000 macro passes Macro_IconSlotIsValid, and for an 0x80000000 item returns the first matching spell dword from ItemStats_GetOrQuery or 0; a bad slot or a failed lookup returns 0.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004e5a50",
+          "detail": "The slot word at 0x00bc6980 is split by high nibble 0, 0x40000000, and 0x80000000; the plain path stores 0 through the out pointer before returning that word."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5c70",
+      "size": 80,
+      "name": "ActionBar_RefreshItemCountSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks slots 0 through 0x77 and, when the action at 0x00bc6980 is an item whose low 31 bits match the argument, stores Player_C_ItemActionCount at 0x00bc6390 and commits the slot through ActionBar_CommitSlotOpcode128; other slots are left unchanged and nothing is returned.",
+      "evidence": [
+        {
+          "kind": "stores",
+          "at": "0x004e5c70",
+          "detail": "A matching 0x80000000 action stores the count from Player_C_ItemActionCount at 0x00bc6390 and then calls ActionBar_CommitSlotOpcode128 with 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ebe70",
+      "size": 45,
+      "name": "CSimpleFrame_CallLayer28_LinkTexIf0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards the layer arguments to CSimpleFrame_CallLayerRegion28 and, only when the third argument is 0, links callback 0x004ebea0 through CSimpleBatchedTexture_LinkRenderCallback; a nonzero third argument skips that link and nothing is returned.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x004ebe70",
+          "detail": "CSimpleFrame_CallLayerRegion28 always runs; CSimpleBatchedTexture_LinkRenderCallback runs only when the third argument is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f8460",
+      "size": 34,
+      "name": "ActivePlayer_PushSignalField1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes looked-up field 1 with callback 0x004f8490 on the active player through TheActivePlayerGetter and CMirrorHandler_PushLookedUpField, and returns nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x004f8460",
+          "detail": "TheActivePlayerGetter is called with 1 and 0x004f8490, then CMirrorHandler_PushLookedUpField receives that player and the same callback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f84b0",
+      "size": 30,
+      "name": "ActivePlayer_DropSignalField1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drops the active-player mirror for callback 0x004f8490 through TheActivePlayerGetter and CMirrorHandler_DropLookedUpMatch, and returns nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "callees",
+          "at": "0x004f84b0",
+          "detail": "TheActivePlayerGetter is called with 0x004f8490 and 0, and that pair is passed to CMirrorHandler_DropLookedUpMatch."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004c3d20",
+      "why": "The listing only calls NetClient_RegisterOpcodeHandler twice and shows no opcode, handler, or store."
+    },
+    {
+      "addr": "0x004c4be0",
+      "why": "The listing only calls NetClient_RegisterOpcodeHandler twice and shows no opcode, handler, or store."
+    },
+    {
+      "addr": "0x004c6d10",
+      "why": "The listing only calls NetClient_RegisterOpcodeHandler once and shows no opcode, handler, or store."
+    },
+    {
+      "addr": "0x004caa80",
+      "why": "The listing only calls NetClient_RegisterOpcodeHandler twice and shows no opcode, handler, or store."
+    },
+    {
+      "addr": "0x004d4710",
+      "why": "The listing only calls NetClient_RegisterOpcodeHandler six times and shows no opcode, handler, or store."
+    },
+    {
+      "addr": "0x004e1ef0",
+      "why": "The listing only calls NetClient_RegisterOpcodeHandler three times and shows no opcode, handler, or store."
+    },
+    {
+      "addr": "0x004e58c0",
+      "why": "The listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown."
+    },
+    {
+      "addr": "0x004e58d0",
+      "why": "The listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown."
+    },
+    {
+      "addr": "0x004e5bf0",
+      "why": "The listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown."
+    },
+    {
+      "addr": "0x004e5c60",
+      "why": "The listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown."
+    },
+    {
+      "addr": "0x004f93d0",
+      "why": "The listing is only an argument-less FrameScript_SignalEvent call; the event id is not shown."
+    }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "batch": "rdy-025",
+  "functions": [
+    {
+      "addr": "0x0051c740",
+      "size": 28,
+      "name": "AddOn_ShutdownThenScanDependents",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls AddOn_Shutdown, stores the argument in DAT_00be1c0c, calls AddOn_ScanAndLinkDependents, then stores 1 in DAT_00be1c08 and returns; neither callee result is tested.",
+      "evidence": [{"kind": "call", "at": "0x0051c740", "detail": "AddOn_Shutdown runs, DAT_00be1c0c receives the argument, AddOn_ScanAndLinkDependents runs, and DAT_00be1c08 is stored as 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051d460",
+      "size": 95,
+      "name": "AddOn_Load257ByteRecord",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes the byte and 256-byte outputs, and SFile2_LoadFile fills them only when the loaded size is 0x101 before SFile2_FreeBytes; a failed load or any other size leaves the zeroes and returns.",
+      "evidence": [{"kind": "call", "at": "0x0051d460", "detail": "SFile2_LoadFile success with param_3 equal to 0x101 copies one byte and 0x40 dwords, then SFile2_FreeBytes runs; other paths keep the zeroed outputs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051d7b0",
+      "size": 24,
+      "name": "AddOn_ParseTocIfDirectory",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ParseAddOnToc only when the entry flag bit 0x10 is set and the name byte is not '.', then returns 0; the skipped path does not call ParseAddOnToc.",
+      "evidence": [{"kind": "call", "at": "0x0051d7b0", "detail": "Bit 0x10 of the byte at +4 and a non-dot byte at +8 gate ParseAddOnToc, and the function returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051d7e0",
+      "size": 20,
+      "name": "FrameXML_GetOrReadInterfaceVersion",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameXML_ReadInterfaceVersion only when DAT_00be1b48 is 0, then returns that global; a nonzero stored value skips the callee.",
+      "evidence": [{"kind": "call", "at": "0x0051d7e0", "detail": "A zero DAT_00be1b48 calls FrameXML_ReadInterfaceVersion, and the function returns DAT_00be1b48."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0051f1a0",
+      "size": 40,
+      "name": "ConsoleVar_SetOneOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A nonzero argument calls ConsoleVar_Set with DAT_0082e748 and a zero argument calls it with DAT_0082e570, both as (1,0,0,1), and the function returns; there is no failure return.",
+      "evidence": [{"kind": "call", "at": "0x0051f1a0", "detail": "param_1 selects ConsoleVar_Set(&DAT_0082e748,1,0,0,1) or ConsoleVar_Set(&DAT_0082e570,1,0,0,1)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0052ad10",
+      "size": 88,
+      "name": "Tooltip_SetGameObjectAndReflow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag is set and the guid at +0x370/+0x374 is nonzero, Tooltip_SetGameObject then LayoutFrame_ReflowTextColumns run and the function returns; a clear flag or zero guid skips both callees.",
+      "evidence": [{"kind": "call", "at": "0x0052ad10", "detail": "param_2 and the pair at +0x370/+0x374 gate Tooltip_SetGameObject and LayoutFrame_ReflowTextColumns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0052afe0",
+      "size": 88,
+      "name": "Tooltip_SetCorpseAndReflow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag is set and the guid at +0x388/+0x38c is nonzero, CORPSE_TOOLTIP then LayoutFrame_ReflowTextColumns run and the function returns; a clear flag or zero guid skips both callees.",
+      "evidence": [{"kind": "call", "at": "0x0052afe0", "detail": "param_2 and the pair at +0x388/+0x38c gate CORPSE_TOOLTIP and LayoutFrame_ReflowTextColumns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0052e530",
+      "size": 141,
+      "name": "Tooltip_SetItemAndReflow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag is set and the pointer at +0x398 is nonzero, Tooltip_SetItem is called with the fields at +0x380, +0x384, +0x3a0, +0x3a4, +0x440, +0x3a8, and +0x3ac, then LayoutFrame_ReflowTextColumns runs; otherwise it returns without those calls.",
+      "evidence": [{"kind": "call", "at": "0x0052e530", "detail": "param_2 and a nonzero dword at +0x398 gate Tooltip_SetItem and LayoutFrame_ReflowTextColumns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0052f820",
+      "size": 83,
+      "name": "Tooltip_DecPendingThenSetSpellAndReflow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag is set, a positive count at +0x3b0 is decremented, and if the count is then below 1 and +0x39c is nonzero, Tooltip_SetSpell and LayoutFrame_ReflowTextColumns run; a clear flag or a remaining count returns without them.",
+      "evidence": [{"kind": "call", "at": "0x0052f820", "detail": "param_2 gates a decrement of +0x3b0, and a count below 1 with a nonzero +0x39c calls Tooltip_SetSpell then LayoutFrame_ReflowTextColumns."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554b70",
+      "size": 10,
+      "name": "thunk_CreatureCache_WriteWdbAndReset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CreatureCache_WriteWdbAndReset and returns; the callee performs the write and reset, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554b70", "detail": "The body is a single call to CreatureCache_WriteWdbAndReset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554bc0",
+      "size": 10,
+      "name": "thunk_GameObjectCache_WriteWdbAndReset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GameObjectCache_WriteWdbAndReset and returns; the callee performs the write and reset, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554bc0", "detail": "The body is a single call to GameObjectCache_WriteWdbAndReset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554c10",
+      "size": 10,
+      "name": "thunk_ItemNameCache_WriteWdbAndReset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ItemNameCache_WriteWdbAndReset and returns; the callee performs the write and reset, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554c10", "detail": "The body is a single call to ItemNameCache_WriteWdbAndReset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554c60",
+      "size": 10,
+      "name": "thunk_ItemCache_WriteWdbAndReset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ItemCache_WriteWdbAndReset and returns; the callee performs the write and reset, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554c60", "detail": "The body is a single call to ItemCache_WriteWdbAndReset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554cb0",
+      "size": 10,
+      "name": "thunk_NPCCache_WriteWdbAndReset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NPCCache_WriteWdbAndReset and returns; the callee performs the write and reset, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554cb0", "detail": "The body is a single call to NPCCache_WriteWdbAndReset."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554d00",
+      "size": 10,
+      "name": "thunk_NameCache_SaveAndDestroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NameCache_SaveAndDestroy and returns; the callee performs the save and destroy, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554d00", "detail": "The body is a single call to NameCache_SaveAndDestroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554d50",
+      "size": 10,
+      "name": "thunk_GuildStats_SaveAndDestroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GuildStats_SaveAndDestroy and returns; the callee performs the save and destroy, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554d50", "detail": "The body is a single call to GuildStats_SaveAndDestroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554da0",
+      "size": 10,
+      "name": "thunk_QuestCache_SaveAndDestroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls QuestCache_SaveAndDestroy and returns; the callee performs the save and destroy, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554da0", "detail": "The body is a single call to QuestCache_SaveAndDestroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554df0",
+      "size": 10,
+      "name": "thunk_PageTextCache_SaveAndDestroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PageTextCache_SaveAndDestroy and returns; the callee performs the save and destroy, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554df0", "detail": "The body is a single call to PageTextCache_SaveAndDestroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554e90",
+      "size": 10,
+      "name": "thunk_PetitionCache_SaveAndDestroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PetitionCache_SaveAndDestroy and returns; the callee performs the save and destroy, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554e90", "detail": "The body is a single call to PetitionCache_SaveAndDestroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554ee0",
+      "size": 10,
+      "name": "thunk_DBCache_ItemText_SaveAndDestroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls DBCache_ItemText_SaveAndDestroy and returns; the callee performs the save and destroy, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554ee0", "detail": "The body is a single call to DBCache_ItemText_SaveAndDestroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00554f30",
+      "size": 10,
+      "name": "thunk_DBCache_Wdb8_SaveAndDestroy",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls DBCache_Wdb8_SaveAndDestroy and returns; the callee performs the save and destroy, and this body has no other error path.",
+      "evidence": [{"kind": "call", "at": "0x00554f30", "detail": "The body is a single call to DBCache_Wdb8_SaveAndDestroy."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005550e0",
+      "size": 28,
+      "name": "CreatureCache_ReadPacketWithFlag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the second argument and the constant 1 to CreatureCache_ReadPacket, ignores that callee result, and returns 1; there is no failure return.",
+      "evidence": [{"kind": "call", "at": "0x005550e0", "detail": "CreatureCache_ReadPacket is called with param_2 and 1, then 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00555100",
+      "size": 28,
+      "name": "GameObjectCache_ReadPacketWithFlag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the second argument and the constant 1 to GameObjectCache_ReadPacket, ignores that callee result, and returns 1; there is no failure return.",
+      "evidence": [{"kind": "call", "at": "0x00555100", "detail": "GameObjectCache_ReadPacket is called with param_2 and 1, then 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00555120",
+      "size": 28,
+      "name": "ItemNameCache_ReadPacketWithFlag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the second argument and the constant 1 to ItemNameCache_ReadPacket, ignores that callee result, and returns 1; there is no failure return.",
+      "evidence": [{"kind": "call", "at": "0x00555120", "detail": "ItemNameCache_ReadPacket is called with param_2 and 1, then 1 is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00555140",
+      "size": 28,
+      "name": "ItemCache_ReadPacketWithFlag1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the second argument and the constant 1 to ItemCache_ReadPacket, ignores that callee result, and returns 1; there is no failure return.",
+      "evidence": [{"kind": "call", "at": "0x00555140", "detail": "ItemCache_ReadPacket is called with param_2 and 1, then 1 is returned."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

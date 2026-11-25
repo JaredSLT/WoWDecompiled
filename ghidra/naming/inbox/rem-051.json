@@ -1,0 +1,230 @@
+{
+  "batch": "rem-051",
+  "functions": [
+    {
+      "addr": "0x00670db0",
+      "size": 599,
+      "name": "WEntity_InitSentinelTimesAndFlag8000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates a record through FUN_006a0930, stores far-time sentinels, scale 1, and param_7 flag bits at +0x90, packs three TheTruncateItCalls bytes into +0xf4 and +0x9c, and if +0x88 is set calls WEntity_StorePair3bc then CModelRecord_IncRef before storing the pair at +0xb4 and returning the record.",
+      "evidence": [{"kind": "store", "at": "0x00670db0", "detail": "Writes 0x4b189680 sentinels, ORs 0x8000 at +8, and stores the packed truncate bytes at +0xf4 and +0x9c before WEntity_StorePair3bc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006717d0",
+      "size": 689,
+      "name": "Entity_ApplyMat3PosToQuatAabb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the incoming position and its length at +0x24 and +0x30, builds a quaternion with Quat_FromMat3Transpose after C33Matrix_StoreNine and optional Mat3_ScaleNineFloats, fills an AABB via Aabb6_DupPoint30ThenAccum20 or a collapsed point, writes TransformOfAPoint into +0xa8, and calls FUN_0069e280 when the point moved or param_5 is set; returns void.",
+      "evidence": [{"kind": "callee", "at": "0x006717d0", "detail": "Quat_FromMat3Transpose, Mat3_ScaleNineFloats, Aabb6_DupPoint30ThenAccum20, and TransformOfAPoint write +0x30, the AABB, and +0xa8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00671cc0",
+      "size": 1064,
+      "name": "Facet_AppendGlobalTriPlanes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends one plane per global triangle by transforming three corners with TransformOfAPoint, growing storage with NTempest_CFacet_GrowArray or CFacet_ResizeStorage, storing the normalized cross and negated dot, then writes param_3 and param_4 into the new pair slots through FUN_00613750; returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00671cc0", "detail": "Walks DAT_00c62566 counts, calls TransformOfAPoint three times per triangle, and stores the plane at the new 0x34-byte facet."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006721b0",
+      "size": 411,
+      "name": "CollideQuery_ResetOrCopyBit4000Hits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the facet count after FUN_006741d0, returns 0 when FUN_006aa8b0 fails, and on flag 0x4000 copies hits whose +8 float passes the threshold into the facet array via NTempest_CFacet_GrowArray and FUN_00673c80, returning 1.",
+      "evidence": [{"kind": "store", "at": "0x006721b0", "detail": "Zeros param_2+4 and +0x14, tests param_3 bit 0x4000, and copies 0x34-byte records only when the float at +8 meets the threshold."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00673c80",
+      "size": 274,
+      "name": "VecPair8_PushGrowStep20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows an 8-byte-element buffer to the next step of at most 0x20 through FUN_00646320 or FUN_006462e0, frees the old block with SMem3_FreeLockedAlways1, appends the two dwords from param_2, and returns the new slot or 0 if that slot is null.",
+      "evidence": [{"kind": "store", "at": "0x00673c80", "detail": "Increments the count and stores both dwords of param_2 at count times 8 after a capacity grow."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c7f0",
+      "size": 48,
+      "name": "HeightSample_ReturnRawOrMinusBias",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns param_1 unchanged when FUN_006b7070 of 0x43480000 is nonzero, and otherwise returns the float at byte offset 8 of that value minus DAT_00810008.",
+      "evidence": [{"kind": "callee", "at": "0x0067c7f0", "detail": "FUN_006b7070(0x43480000) selects the raw return versus the float at offset 8 minus the global bias."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c820",
+      "size": 218,
+      "name": "Grid32_LookupOrFillHeightCell",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Quantizes a point into a 32 by 32 cell, returns DAT_0080ff70 when the cell is outside the grid, and otherwise returns the cached float after FUN_0067c7f0 fills it when the cell still holds that sentinel.",
+      "evidence": [{"kind": "store", "at": "0x0067c820", "detail": "Indexes (uy*32+ux)*4 and writes the FUN_0067c7f0 result only when the cell equals DAT_0080ff70."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067c900",
+      "size": 127,
+      "name": "Grid25_CtorAllocFiveByFive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes nine fields, sets the vtable, allocates 25 blocks of 0x1008 with FUN_006462e0, initializes each existing block with Grid32_ClearCountsThenFillD8F1, stores 0 when an allocation fails, and returns param_1.",
+      "evidence": [{"kind": "callee", "at": "0x0067c900", "detail": "A 5 by 5 loop stores each FUN_006462e0 block after Grid32_ClearCountsThenFillD8F1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067ca00",
+      "size": 133,
+      "name": "Grid5x5_SampleHeightOrSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Truncates scaled xy with TheTruncateItCalls, returns the FUN_0067c820 sample when the tile offset lies in the 5 by 5 window at +0x18 and +0x1c, and otherwise returns the sentinel DAT_0080ff70.",
+      "evidence": [{"kind": "callee", "at": "0x0067ca00", "detail": "Subtracts the stored tile origin and calls FUN_0067c820 only when both offsets are in 0..4."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067ca90",
+      "size": 204,
+      "name": "GridTile_CacheCenterHeight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Indexes the 5 by 5 tile and 32-cell slot for a uint pair, fills that float through FUN_0067c7f0 when it equals DAT_0080ff70, and returns the stored cell value.",
+      "evidence": [{"kind": "store", "at": "0x0067ca90", "detail": "Uses (coord>>5) for the tile and (coord&0x1f) for the cell, then writes the FUN_0067c7f0 result over the sentinel."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067cb60",
+      "size": 752,
+      "name": "GridA0_WalkSegmentRaiseZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a segment across a 0xa0 grid using TheTruncateItCalls and Pair_AbsFirstLeAbsSecond, writes the interpolated point to param_4, returns 1 when FUN_0067ca90 exceeds z after storing that height, and returns 0 after restoring the start when the walk leaves the grid or finishes without a hit.",
+      "evidence": [{"kind": "callee", "at": "0x0067cb60", "detail": "FUN_0067ca90 supplies the cell height that replaces param_4 z and forces the low byte of the return to 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067ce50",
+      "size": 393,
+      "name": "Grid5x5_RecenterTilesOnXY",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the truncated tile matches +0x10 and +0x14; otherwise recenters the 5 by 5 window and Grid32_StorePairThenFillConstant refills recycled tiles whose origins no longer match, with no value returned.",
+      "evidence": [{"kind": "store", "at": "0x0067ce50", "detail": "Writes the new tile origin at +0x10 and +0x14 and calls Grid32_StorePairThenFillConstant for empty slots."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0067e9c0",
+      "size": 208,
+      "name": "Area_ResolveFlagBit0ViaParent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves an area record through Area_GetFlag90Bit0 and FUN_006705a0, or FUN_006703a0 when that flag is clear, then returns bit 0 of the record flags, using the parent record when bit 2 is clear, or 0 when the index is out of range.",
+      "evidence": [{"kind": "callee", "at": "0x0067e9c0", "detail": "Area_GetFlag90Bit0 chooses the lookup, and the return is the record +0x10 flags masked with 1, or the parent flags when bit 2 is clear."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0068a400",
+      "size": 812,
+      "name": "LODGrid_FillUvStripAndBands",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resizes two C2Vector grids to (param_2+2) squared via C2Vector_Grow, writes scaled and unit UVs, grows the short index buffer through FUN_006904e0, emits a strip, and for sizes 3, 7, and 15 calls LODIndexFix_WriteBands while size 1 stores four fixed bands and any other size stores 0 at +0x30; returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0068a400", "detail": "C2Vector_Grow and FUN_006904e0 size the buffers, and LODIndexFix_WriteBands runs only for param_2 of 3, 7, or 15."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0068a750",
+      "size": 217,
+      "name": "LODArrays_InitFiveBandsFromTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00c81d50 is already set it returns; otherwise LODArrays_Resize grows five slots, each slot is cleared by ClearFourDwordsInPlace, the count is stored as 5, and FUN_0068a400 fills five bands from DAT_0086a040.",
+      "evidence": [{"kind": "store", "at": "0x0068a750", "detail": "Stores DAT_00c81d50 as 5 and calls FUN_0068a400 once per dword in the five-entry table at DAT_0086a040."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0068ac70",
+      "size": 324,
+      "name": "CollideNode_RecurseIfPointInAabb",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without change unless param_4 is within DAT_0086a818, Return130SlotPtrIf1d4 shows the point inside the node AABB, and Collide_RecordIfEnabled yields a record; then it may lower *param_5, calls UpdateNearestNibbleDeltas_IfCloser, and recurses on child indices other than 0xffff.",
+      "evidence": [{"kind": "callee", "at": "0x0068ac70", "detail": "Return130SlotPtrIf1d4 and Collide_RecordIfEnabled gate the call to UpdateNearestNibbleDeltas_IfCloser and the recursive child walk."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0068bda0",
+      "size": 262,
+      "name": "QuerySpan_EnqueueOrBuildWhenMode0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when DAT_0086a03c is 0; in mode 0 it clamps the scale and calls FUN_0068f9f0, and in mode 1 it links DAT_00c81d40 into the DAT_00c89d98 list then calls StoreSpanOriginScale_AndReciprocals, ignoring any other mode.",
+      "evidence": [{"kind": "callee", "at": "0x0068bda0", "detail": "DAT_00c89db8 selects FUN_0068f9f0 versus StoreSpanOriginScale_AndReciprocals after the list splice."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0068f5c0",
+      "size": 739,
+      "name": "QuerySpan_FillTriPointsFromF0000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes span counts from the incoming floats, shifts a point with Movement_AddVec3InPlace, clears the old vector with TrivialScalarDeletingDtor, and if FUN_006723b0 of 0xf0000 succeeds appends three TransformOfAPoint corners per global triangle through C3Vector_Grow; returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0068f5c0", "detail": "FUN_006723b0(0xf0000) gates C3Vector_Grow and the three TransformOfAPoint stores per triangle."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0068f9f0",
+      "size": 228,
+      "name": "QuerySpan_FillRingSlotAndLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Advances the ring cursor DAT_00c81d48 or DAT_00c7f3b0 according to param_8, fills that slot with FUN_0068f5c0, and relinks the slot into the DAT_00c80140 list; returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0068f9f0", "detail": "FUN_0068f5c0 writes the slot at cursor times 0x50 plus DAT_00c800e0 before the list splice."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006904e0",
+      "size": 236,
+      "name": "UShortG_GrowCapacityByCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Raises the short-element capacity by param_2, rounding up to the stored step or 0x80 when param_3 is set, reallocating through FUN_00646320 or FUN_006462e0 and freeing the old block with SMem3_FreeLockedAlways1; returns void and leaves the count unchanged.",
+      "evidence": [{"kind": "store", "at": "0x006904e0", "detail": "Writes the grown capacity at *param_1 and copies existing shorts two bytes at a time before SMem3_FreeLockedAlways1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00691310",
+      "size": 112,
+      "name": "UShortG_CloneCountAndFieldC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies a short-element count, buffer, and field +0xc from param_2, allocating the buffer with FUN_00646320, and returns param_1; a zero count skips the allocation and leaves the data pointer at 0.",
+      "evidence": [{"kind": "store", "at": "0x00691310", "detail": "Stores the source count, copies each short, and copies source +0xc into dest +0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00694180",
+      "size": 101,
+      "name": "CMap_SafeRead_RetryTen",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_00648460 up to ten times and returns 1 on the first success; each failure is reported through FUN_004420b0 with the CMap SafeRead failed text, and the tenth failure returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00694180", "detail": "Loop count starts at 10; FUN_00648460 nonzero returns 1, and the format string CMap SafeRead failed is passed to FUN_004420b0."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00672170", "why": "thunk of unnamed 0x0069bff0"},
+    {"addr": "0x006723b0", "why": "thunk of unnamed 0x006ad2c0"},
+    {"addr": "0x00672490", "why": "thunk of unnamed 0x0068bda0"}
+  ]
+}

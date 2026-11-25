@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-038",
+  "functions": [
+    {
+      "addr": "0x007f5c00",
+      "size": 693,
+      "name": "XML_big2_scanPi",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE processing-instruction target and body after '<?', and returns the token from XML_big2_checkPiTarget when '?>' is found, 0 when that callee rejects the target or a byte is invalid, and -1 or -2 when the buffer ends mid-token or mid-character.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f5c00",
+          "detail": "XML_big2_checkPiTarget is called on a name ending in space or '?'; a following '>' returns that token, and a zero result stores the cursor and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f6030",
+      "size": 487,
+      "name": "XML_big2_scanEndTag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE end-tag name and optional space, and returns 5 after '>' when XML_unicode_byte_type accepts the name, 0 when a byte is not a name, space, colon, or '>', and -1 or -2 when the buffer ends early.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f6030",
+          "detail": "On byte type 0xb the cursor is stored two units past it and the function returns 5; partial lead lengths return -2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f62b0",
+      "size": 286,
+      "name": "XML_big2_scanAtts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans UTF-16BE start-tag attributes after the name, classifies each unit with XML_unicode_byte_type, and returns 1 after '>' or 3 after '/>', returning 0 on a bad byte and -1 or -2 when the value, equals sign, or tag end is incomplete.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f62b0",
+          "detail": "After a matching quote, byte type 0xb stores the next cursor and returns 1; byte type 0x11 followed by '>' returns 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7040",
+      "size": 414,
+      "name": "XML_big2_scanPercent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the UTF-16BE name after '%', using XML_unicode_byte_type, and returns 22 if the next unit is space or '%', 28 after ';', 0 if the name is invalid, and -1 or -2 if the name or semicolon is incomplete.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f7040",
+          "detail": "Byte types 9, 10, 0x15, and 0x1e store the cursor and return 0x16; byte type 0x12 stores two units ahead and returns 0x1c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7250",
+      "size": 402,
+      "name": "XML_big2_scanPoundName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the UTF-16BE name after '#', using XML_unicode_byte_type, and returns 20 when the next unit is space, '>', ')', '%', or '|', 0 if the name is invalid, -20 if the buffer ends inside the name, and -1 or -2 on a short lead.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f7250",
+          "detail": "Byte types 9, 10, 0xb, 0x15, 0x1e, 0x20, and 0x24 store the cursor and return 0x14; exhausting the name returns 0xffffffec."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7460",
+      "size": 257,
+      "name": "XML_big2_scanLit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE quoted literal until the open quote passed in, using XML_unicode_byte_type, and returns 27 when the following unit is space, '>', '%', or '[', 0 otherwise, -27 when the closer is the last unit, and -1 or -2 if the scan runs out.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f7460",
+          "detail": "When the byte type equals the open quote and the next type is 9, 10, 0xb, 0x14, 0x15, or 0x1e, the cursor is stored and 0x1b is returned; a closer at the end returns 0xffffffe5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7870",
+      "size": 308,
+      "name": "XML_big2_ignoreSectionTok",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a UTF-16BE conditional ignore section, nesting on '<![' and closing on ']]>' via XML_unicode_byte_type, and returns 42 at depth zero, 0 on a non-XML byte, and -1 or -2 when the section or a lead byte is incomplete.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f7870",
+          "detail": "Byte type 4 followed by ']' and '>' at nest count zero stores the cursor after those units and returns 0x2a."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f79d0",
+      "size": 175,
+      "name": "XML_big2_isPublicId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a UTF-16BE public-id literal inside its quotes, classifies units with XML_unicode_byte_type, and returns 1 when every unit is a public-id character, or 0 after storing the first tab, non-ASCII name, or other rejected unit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f79d0",
+          "detail": "A space unit whose low byte is 9, or a default unit other than '$' or '@', is stored through the out pointer and the function returns 0; reaching the end returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7ab0",
+      "size": 600,
+      "name": "XML_big2_getAtts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Splits UTF-16BE start-tag attributes into name, value start, value end, and a normalized flag using XML_unicode_byte_type, and returns how many attributes were stored, stopping the fill once the caller limit is reached.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f7ab0",
+          "detail": "Each closed quote stores the value end, increments the count, and clears the normalized byte; names are stored when a name byte follows whitespace."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7d50",
+      "size": 164,
+      "name": "XML_big2_charRefNumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a UTF-16BE numeric character reference in hex after 'x' or in decimal until ';', and returns the code point from XML_checkCharRefNumber, or -1 when the accumulated value exceeds the Unicode limit before the semicolon.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f7d50",
+          "detail": "On ';' the accumulated integer is passed to XML_checkCharRefNumber and that result is returned; a value past 0x10ffff returns 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f7f80",
+      "size": 201,
+      "name": "XML_big2_sameName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two UTF-16BE names unit by unit with XML_unicode_byte_type, and returns 1 when both names end on the same non-name byte, or 0 as soon as a lead length or stored byte differs.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f7f80",
+          "detail": "Mismatched bytes return 0; when the second name also ends on a non-name type the function returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f80e0",
+      "size": 93,
+      "name": "XML_big2_nameLength",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts bytes in one UTF-16BE name by advancing 2, 3, or 4 for name and lead types from XML_unicode_byte_type, and returns the distance from the start when a non-name byte is reached.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f80e0",
+          "detail": "Types 5 and 0x16 through 0x1b and 0x1d add 2, type 6 adds 3, type 7 adds 4, and any other type returns the pointer difference."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f8170",
+      "size": 73,
+      "name": "XML_big2_skipS",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Skips UTF-16BE CR, LF, and space units classified by XML_unicode_byte_type, and returns the first cursor whose byte type is not 9, 10, or 0x15.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007f8170",
+          "detail": "The loop adds 2 while the type is below 9 is false and the type is 10 or 0x15, then returns that cursor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f81c0",
+      "size": 171,
+      "name": "XML_big2_updatePosition",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Updates a line and column pair across a UTF-16BE span using XML_unicode_byte_type, incrementing the line and resetting the column on CR or LF, including a CRLF pair, and returns after the end cursor.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x007f81c0",
+          "detail": "Byte types 9 and 10 increment the first integer and set the second to -1 before the trailing column increment; other types advance two bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004048f0",
+      "size": 50,
+      "name": "KeyBinding_SkipLeadingUtf8Spaces",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads UTF-8 code points with KeyBinding_NextUtf8Codepoint and returns the cursor of the first code point that is not U+0020, or the start pointer when the callee returns -1 before any space.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004048f0",
+          "detail": "The loop continues only while KeyBinding_NextUtf8Codepoint returns 0x20 and stops on -1 or any other code point."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00409bdf",
+      "size": 19,
+      "name": "thunk_Crt_MapX87ExceptionBits_Alt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Crt_MapX87ExceptionBits and returns immediately, with no other store or error path in this body.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00409bdf",
+          "detail": "The body is a single call to Crt_MapX87ExceptionBits followed by a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040b140",
+      "size": 189,
+      "name": "Crt_ExceptHandler3",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks an SEH scope table and returns 0 when a filter is negative, or runs __global_unwind2, __local_unwind2, and LocalUnwind_SaveFrame before the handler when a filter is positive, and returns 1 if no filter accepts the exception.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040b140",
+          "detail": "A positive filter result calls __global_unwind2, __local_unwind2, and LocalUnwind_SaveFrame; flags bit 1 or 2 only call __local_unwind2 and fall through to return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040b84f",
+      "size": 37,
+      "name": "Crt_ShiftStringByOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the offset is nonzero, moves the C string including its NUL forward by that many bytes via _strlen and Crt_Memmove_Alt, and returns without writing when the offset is 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040b84f",
+          "detail": "Crt_Memmove_Alt is called with destination equal to the source plus the offset and a length of _strlen plus 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c63c",
+      "size": 44,
+      "name": "Crt_AdjustFloat10BiasedExp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the caller delta to the 80-bit float biased exponent after subtracting 0x3fe and passes that exponent to Crt_PackBiasedExpToFloat10, then returns; there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040c63c",
+          "detail": "The second argument of Crt_PackBiasedExpToFloat10 is (high word >> 4 & 0x7ff) - 0x3fe + the delta."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040cffa",
+      "size": 17,
+      "name": "Crt_IsCtypeUpper",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of Crt_TestCtypeOrClassMask for the character with a zero class-word mask and byte-type bit 0x1, which is the uppercase flag, and has no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040cffa",
+          "detail": "The only call is Crt_TestCtypeOrClassMask(param, 0, 1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d00b",
+      "size": 17,
+      "name": "Crt_IsCtypeUpperOrLower",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of Crt_TestCtypeOrClassMask for the character with a zero class-word mask and byte-type bits 0x3, the uppercase and lowercase flags, and has no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040d00b",
+          "detail": "The only call is Crt_TestCtypeOrClassMask(param, 0, 3)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d01c",
+      "size": 17,
+      "name": "Crt_IsCtypeLower",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of Crt_TestCtypeOrClassMask for the character with a zero class-word mask and byte-type bit 0x2, the lowercase flag, and has no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040d01c",
+          "detail": "The only call is Crt_TestCtypeOrClassMask(param, 0, 2)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d02d",
+      "size": 20,
+      "name": "Crt_IsCtypeAlnum",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of Crt_TestCtypeOrClassMask for the character with class-word mask 0x107 and byte-type bit 0x1, accepting an alphanumeric class or the uppercase byte flag, and has no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040d02d",
+          "detail": "The only call is Crt_TestCtypeOrClassMask(param, 0x107, 1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d041",
+      "size": 20,
+      "name": "Crt_IsCtypeAlpha",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of Crt_TestCtypeOrClassMask for the character with class-word mask 0x103 and byte-type bit 0x1, accepting an alphabetic class or the uppercase byte flag, and has no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040d041",
+          "detail": "The only call is Crt_TestCtypeOrClassMask(param, 0x103, 1)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d055",
+      "size": 20,
+      "name": "Crt_IsCtypeGraph",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the result of Crt_TestCtypeOrClassMask for the character with class-word mask 0x117 and byte-type bits 0x3, accepting a graph class or an upper or lower byte flag, and has no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0040d055",
+          "detail": "The only call is Crt_TestCtypeOrClassMask(param, 0x117, 3)."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

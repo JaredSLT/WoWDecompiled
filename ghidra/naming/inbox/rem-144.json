@@ -1,0 +1,256 @@
+{
+  "batch": "rem-144",
+  "functions": [
+    {
+      "addr": "0x0065b960",
+      "size": 10,
+      "name": "RGN_InitGlobalsRegisterDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0065b970 to initialize the region globals and then FUN_0065ba70 to register the matching cleanup, and returns nothing; there is no error path.",
+      "evidence": [{"kind": "callee", "at": "0x0065b960", "detail": "The only calls are FUN_0065b970 then FUN_0065ba70, with no store of its own."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ba70",
+      "size": 12,
+      "name": "RGN_RegisterGlobalDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes FUN_0065ba80 to FUN_00409aef so the region-table cleanup is registered, and returns nothing; the callee's result is ignored and there is no error branch.",
+      "evidence": [{"kind": "callee", "at": "0x0065ba70", "detail": "Single call is FUN_00409aef(FUN_0065ba80) and the function returns void."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065c8b0",
+      "size": 309,
+      "name": "RGN_CloneNodeArraysOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null out pointer, a null key, or a nonzero third argument it calls SErr_SetCachedError(0x57) and returns; otherwise it locks, stores 0, returns that 0 when FindHashNodeByKey_24 misses, or writes a fresh id from FUN_0065ea20 and copies the source, rect, and found-param arrays plus the trailing dwords.",
+      "evidence": [{"kind": "store", "at": "0x0065c8b0", "detail": "Stores the scanned id into *param_2 after FUN_0065ea20, then SOURCE_AssignArray, RECTF_AssignArray, and FOUNDPARAM_AssignArray; bad args call SErr_SetCachedError(0x57)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065cc10",
+      "size": 247,
+      "name": "RGN_CopyFoundIdsForFloatRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null key, rect, or count calls SErr_SetCachedError(0x57) and returns; an empty rect or a FindHashNodeByKey_24 miss stores 0 in the count and returns; otherwise a set field at +0x5c runs FUN_0065ce90, FUN_0065cd10 fills the found list, and the function stores the capped id count and, when an out buffer is present, copies those ids.",
+      "evidence": [{"kind": "store", "at": "0x0065cc10", "detail": "Writes *param_3 from the count at +0x3c and copies dwords from +0x40 stepping by 8; SErr_SetCachedError(0x57) on a null argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ce90",
+      "size": 263,
+      "name": "RGN_MergeSourcesDropEmpty",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the merged count at +0x2c, appends unflagged sources through FUN_0065d2f0, lets RECTF_MergeOverlapping and CRT_qsort rebuild that array, then drops inverted tail rects with RECTF_SetCapacity and returns once the count is 0 or a non-empty rect remains.",
+      "evidence": [{"kind": "store", "at": "0x0065ce90", "detail": "Stores 0 at +0x2c, calls FUN_0065d2f0, RECTF_MergeOverlapping, CRT_qsort, and RECTF_SetCapacity, then writes the shrunk count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d2f0",
+      "size": 505,
+      "name": "RGN_AppendRectMinusSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the rect overlaps a span entry it splits up to four remainders and recurses through itself, and otherwise RECTF_SetCapacity grows the array and the four edges are stored; it returns nothing and has no error status.",
+      "evidence": [{"kind": "store", "at": "0x0065d2f0", "detail": "Overlap path calls FUN_0065d2f0 on four candidate rects; the miss path calls RECTF_SetCapacity and stores the four floats."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d560",
+      "size": 76,
+      "name": "RGN_CopyFoundIdsForIntRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null integer rect calls SErr_SetCachedError(0x57) and returns; otherwise the four ints are stored as floats and FUN_0065cc10 copies the found ids for that rect, and this function returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x0065d560", "detail": "Null param_2 calls SErr_SetCachedError(0x57); else four int-to-float stores feed FUN_0065cc10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d5b0",
+      "size": 184,
+      "name": "RGN_CopyMergedRectfsLocked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null key or count calls SErr_SetCachedError(0x57) and returns; a FindHashNodeByKey_24 miss stores 0 and returns; otherwise a set field at +0x5c runs FUN_0065ce90 and the function stores the merged count at +0x2c, copying that many 16-byte rects from +0x30 when an out buffer is present.",
+      "evidence": [{"kind": "store", "at": "0x0065d5b0", "detail": "Writes *param_2 from the count at +0x2c and copies dwords from +0x30; SErr_SetCachedError(0x57) on a null key or count."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065d670",
+      "size": 103,
+      "name": "RGN_TruncMergedRectfsToInts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_0065d5b0 fills the merged float rects, then when the buffer and count are nonzero each of the four floats is replaced by TheTruncateItCalls, and the function returns nothing with no error branch of its own.",
+      "evidence": [{"kind": "store", "at": "0x0065d670", "detail": "After FUN_0065d5b0, four TheTruncateItCalls results are stored per rect while the index is below *param_2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065ea20",
+      "size": 363,
+      "name": "RGN_HashInsertKeyAndByte",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Initializes four buckets with RGN_ExplicitListSetSize when the mask is -1, doubles through FUN_0065f0f0 when a chain is deeper than 0xd, allocates a node, unlinks a previous occupant with RGN_NextLinkOrMasked, stores the key and the flag byte, and returns that node, or links the sentinel slot when allocation returns null.",
+      "evidence": [{"kind": "store", "at": "0x0065ea20", "detail": "Writes param_2 into the node and *param_3 at offset 0x14 after RGN_ExplicitListSetSize, RGN_LinkAtOffsetOrSentinel, RGN_UnlinkAndClearLinks, and RGN_NextLinkOrMasked."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0065fce0",
+      "size": 773,
+      "name": "BitIn_ExpandLiteralsTo100",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the output count is 0; otherwise FUN_0065f990 seeds the model, BitIn_TakeLsbRefill20 walks codes, symbol 0x101 updates the tree through FUN_0065f7c0 and RelinkNode_ClearBothLinks_Insert_Mode1, and symbol 0x100 returns the bytes stored, with FUN_00660020 used when the model flag is set.",
+      "evidence": [{"kind": "store", "at": "0x0065fce0", "detail": "Stores each literal into the output and returns the pointer delta on symbol 0x100 or a full buffer; a zero count returns 0 before any callee."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00660120",
+      "size": 835,
+      "name": "BitOut_PackBytesEnd100",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_0065f990 seeds the model from the flag byte, each input byte is packed with BitOut_PushBitsFlush8 or an inline bit write, FUN_0065f7c0 and RelinkNode_ClearBothLinks_Insert_Mode1 update the tree, then FUN_006604e0 writes symbol 0x100, BitOut_FlushWhileBits flushes, and SpanRemain_EndMinusBegin is called; it returns nothing.",
+      "evidence": [{"kind": "callee", "at": "0x00660120", "detail": "FUN_0065f990, BitOut_PushBitsFlush8, FUN_0065f7c0, RelinkNode_ClearBothLinks_Insert_Mode1, FUN_006604e0(0x100), BitOut_FlushWhileBits, and SpanRemain_EndMinusBegin; no stored status."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00661210",
+      "size": 320,
+      "name": "BitOut_PackThenUnlink203",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After Crt_chkstk_Probe, BitOut_BindBufZeroAcc and Clear203Stride6_Sentinel3054 prepare the packer, FUN_00660120's result is stored through the extra register, and Unlink_Clear_Link0_And_Link4 plus ReturnLink1_Masked_fffffffe_OrPlusParam2 release the 0x203 nodes; it returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00661210", "detail": "Writes the FUN_00660120 result through extraout_EDX, then clears links with Unlink_Clear_Link0_And_Link4 and ReturnLink1_Masked_fffffffe_OrPlusParam2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00661350",
+      "size": 341,
+      "name": "BitIn_ExpandThenUnlink203",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After Crt_chkstk_Probe, BitCursor_PrimeDword20 and FUN_0065fcb0 prepare the cursor, FUN_0065fce0's byte count is stored through the extra register, ReturnLink1_Masked_fffffffe_OrPlusParam2 unlinks the 0x203 nodes, and the function returns 1.",
+      "evidence": [{"kind": "store", "at": "0x00661350", "detail": "Stores the FUN_0065fce0 result through extraout_EDX, clears links with ReturnLink1_Masked_fffffffe_OrPlusParam2, and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006614b0",
+      "size": 10,
+      "name": "CsC5A2F0_InitAndRegisterDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_InitializeCriticalSection_9 and then FUN_006614d0 to register deletion of that section, and returns nothing; there is no error path.",
+      "evidence": [{"kind": "callee", "at": "0x006614b0", "detail": "The only calls are Import_InitializeCriticalSection_9 then FUN_006614d0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006614d0",
+      "size": 12,
+      "name": "CsC5A2F0_RegisterDeleteDtor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes FUN_006614e0 to FUN_00409aef so the critical-section destructor is registered, ignores that callee's result, and returns nothing; there is no error branch.",
+      "evidence": [{"kind": "callee", "at": "0x006614d0", "detail": "Single call is FUN_00409aef(FUN_006614e0) and the function returns void."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663280",
+      "size": 22,
+      "name": "LimbVec_CallAddWithThird",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its third argument to FUN_006632a0, which adds the limb vectors, and returns nothing; this wrapper has no store and no error path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x00663280", "detail": "The only call is FUN_006632a0(param_3) and the function returns void."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006632a0",
+      "size": 358,
+      "name": "LimbVec_AddWithCarry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds two limb vectors with a carry, storing each low dword and growing the destination through FUN_004291f0 and FUN_00429340, then sets the length to the base plus the limb count and returns; a past-the-end limb is treated as 0.",
+      "evidence": [{"kind": "store", "at": "0x006632a0", "detail": "Stores the sum limb and the carry, calls FUN_004291f0 to zero new slots and FUN_00429340 for capacity, then writes param_1[1]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663410",
+      "size": 22,
+      "name": "LimbVec_CallAndWithThird",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards its third argument to FUN_00663430, which masks the limb vectors, and returns nothing; this wrapper has no store and no error path of its own.",
+      "evidence": [{"kind": "callee", "at": "0x00663410", "detail": "The only call is FUN_00663430(param_3) and the function returns void."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663430",
+      "size": 311,
+      "name": "LimbVec_AndLimbs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the bitwise AND of each pair of source limbs, growing the destination through FUN_004291f0 and FUN_00429340, and returns once both sources are exhausted after writing the resulting length; a past-the-end limb is 0.",
+      "evidence": [{"kind": "store", "at": "0x00663430", "detail": "Writes local_8 & local_10 into each destination limb, then FUN_00429340 and param_1[1] when both spans end."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663570",
+      "size": 231,
+      "name": "LimbVec_TrimThenStoreBitLength",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_00428fb0 drops high zero limbs down to the base index, ArrayGrow_Pow2Cap64 and FUN_00429340 keep a slot for the top limb, and the highest set bit is stored as word index times 32 plus the bit plus one; it returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00663570", "detail": "After FUN_00428fb0 and FUN_00429340, *param_2 receives iVar2 * 0x20 + 1 + the bit index."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00663740",
+      "size": 122,
+      "name": "LimbVec_AssignCopyCountAndBase",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the vectors differ, FUN_00646320 reallocates the dword buffer to the source count, each limb is copied, and fields +3 and +4 are stored from the source; a self-assignment only copies those two fields, and it returns nothing.",
+      "evidence": [{"kind": "store", "at": "0x00663740", "detail": "Writes the count, the pointer from FUN_00646320, each copied dword, then param_1[3] and param_1[4]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006637c0",
+      "size": 20,
+      "name": "LimbVec_SubOneFromSrc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_006637e0 with the constant 1 so that callee subtracts one from the source limb vector, and returns nothing; this wrapper has no store and no error path.",
+      "evidence": [{"kind": "callee", "at": "0x006637c0", "detail": "The only call is FUN_006637e0(1) and the function returns void."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006637e0",
+      "size": 343,
+      "name": "LimbVec_SubSmallFromSrc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds the two's-complement negation of the small constant to each source limb, storing the low dword and the carry, grows the destination through FUN_004291f0 and FUN_00429340, sets the length, and returns; there is no failure status.",
+      "evidence": [{"kind": "store", "at": "0x006637e0", "detail": "Starts from ~param_3+1 and stores each limb sum, then FUN_00429340 and param_1[1]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006639d0",
+      "size": 54,
+      "name": "LimbVec_DivideAt14Nest154",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Increments the nest count at +0x154, calls FUN_00663a10 with the vector at +0x14 so that callee performs the division, then decrements the nest count and returns; there is no separate error return.",
+      "evidence": [{"kind": "store", "at": "0x006639d0", "detail": "Adds 1 to field +0x154, calls FUN_00663a10(param_2, param_3, param_1+0x14), then subtracts 1."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

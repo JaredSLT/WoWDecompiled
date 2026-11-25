@@ -1,0 +1,256 @@
+{
+  "batch": "rem-061",
+  "functions": [
+    {
+      "addr": "0x0073fec4",
+      "size": 82,
+      "name": "Crt_sprintf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats a vararg string into an unbounded buffer by calling CRT_output_null with count 0x7fffffff and flag 0x42, then NUL-terminates or calls FUN_007433af when the remaining count goes negative, and returns the output count.",
+      "evidence": [{"kind": "callee", "at": "0x0073fec4", "detail": "CRT_output_null on a 0x7fffffff buffer then FUN_007433af or a stored NUL; returns that count"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0073ff3f",
+      "size": 207,
+      "name": "Crt_RoundDoubleViaFrnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rounds a double with __frnd after Crt_ClassifyDoubleInfOrNan and Crt_ReturnFpuControlWord, returns the rounded value when it matches or inexact is masked, and otherwise returns FUN_0040c85b with codes 0x10 or 8 and opcode 0xb, or FUN_0040c7a7 for class 3.",
+      "evidence": [{"kind": "callee", "at": "0x0073ff3f", "detail": "__frnd result returned or replaced by FUN_0040c85b(0x10 or 8, 0xb) and FUN_0040c7a7"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740107",
+      "size": 81,
+      "name": "Crt_snprintf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats a vararg string into a caller-sized buffer by calling CRT_output_null with that count and flag 0x42, then NUL-terminates or calls FUN_007433af if the decremented count is negative, and returns the output count.",
+      "evidence": [{"kind": "callee", "at": "0x00740107", "detail": "count stored as the CRT_output_null limit; FUN_007433af or a stored NUL; returns the count"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740272",
+      "size": 699,
+      "name": "Crt_stat_FindFirstFileA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a stat buffer from FindFirstFileA, drive type, and crt_stat_mode_exe_cmd_bat_com, converting times with FUN_007426e9, stores errno 2 on a bad path, and returns 0 or -1 after FUN_00410473 on a time-conversion failure.",
+      "evidence": [{"kind": "store", "at": "0x00740272", "detail": "stores mode, size, and three FUN_007426e9 times into the stat out-buffer; errno 2 on failure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074066b",
+      "size": 14,
+      "name": "Crt_mktime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts a tm to a time_t by calling FUN_00740687 with the local-time flag 1 and returns that result, which is -1 when the calendar fields are out of range.",
+      "evidence": [{"kind": "callee", "at": "0x0074066b", "detail": "single call FUN_00740687(tm, 1) whose -1 range failure is the result"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740687",
+      "size": 484,
+      "name": "Crt_mktime_LocalOrGmt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Turns a tm whose year is 0x45..0x8b into seconds, using FUN_007421da when the flag is 0 or FUN_0073f125 after the timezone adjustment when it is 1, copies nine fields back, and returns -1 on overflow or a null breakdown.",
+      "evidence": [{"kind": "callee", "at": "0x00740687", "detail": "flag 0 calls FUN_007421da else FUN_0073f125; both null results return -1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074088f",
+      "size": 190,
+      "name": "Crt_wstat_mode_exe_cmd_bat_com",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a wide-path stat mode, storing 0x4040 for a root or directory attribute and 0x8000 otherwise, ORs 0x40 when CRT_wcsrchr finds a dot and FUN_00745def matches .exe, .cmd, .bat, or .com, and returns the shifted mode bits.",
+      "evidence": [{"kind": "store", "at": "0x0074088f", "detail": "stores 0x4040 or 0x8000 then ORs 0x40 after wide exe/cmd/bat/com compares"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074094d",
+      "size": 704,
+      "name": "Crt_wstat_FindFirstFileW",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a stat buffer for a wide path via the FindFirstFileW delay-load, GetDriveTypeW, and FUN_0074088f, converts times with FUN_007426e9, stores errno 2 when the path is unusable, and returns 0 or -1 after FUN_00410473.",
+      "evidence": [{"kind": "callee", "at": "0x0074094d", "detail": "delayload_FindFirstFileW plus FUN_0074088f mode; errno 2 or FUN_00410473 returns -1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740c97",
+      "size": 47,
+      "name": "Crt_fread",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks the stream with FUN_00741d45, returns the item count from FUN_00740cc6, and always unlocks with CRT_unlock_file, so a short read is the inner function's partial count.",
+      "evidence": [{"kind": "callee", "at": "0x00740c97", "detail": "FUN_00741d45, FUN_00740cc6 result, CRT_unlock_file"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740cc6",
+      "size": 232,
+      "name": "Crt_fread_nolock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads size times count bytes from a FILE by copying the buffer with Crt_memmove, calling FUN_00745946 for a byte, or FUN_007460e8 for a block, sets flag 0x10 or 0x20 on EOF or error, and returns the completed item count.",
+      "evidence": [{"kind": "store", "at": "0x00740cc6", "detail": "ORs stream flags 0x10 and 0x20 then returns bytes consumed divided by the element size"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740dae",
+      "size": 44,
+      "name": "Crt_fseek",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks the stream with FUN_00741d45, returns the 0 or -1 result of FUN_00740dda for the offset and origin, and unlocks with CRT_unlock_file.",
+      "evidence": [{"kind": "callee", "at": "0x00740dae", "detail": "FUN_00741d45, FUN_00740dda result, CRT_unlock_file"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740dda",
+      "size": 141,
+      "name": "Crt_fseek_nolock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Seeks a FILE after rejecting a bad stream or origin by storing errno 0x16, adds FUN_00740e89 for origin 1, clears the ungetc flag, calls FUN_00746326, and returns 0 or -1.",
+      "evidence": [{"kind": "store", "at": "0x00740dda", "detail": "stores errno 0x16 and returns -1, else returns (FUN_00746326 != -1) - 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740e67",
+      "size": 34,
+      "name": "Crt_ftell",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks the stream with FUN_00741d45, returns the position from FUN_00740e89, and unlocks with CRT_unlock_file, propagating the inner -1 error.",
+      "evidence": [{"kind": "callee", "at": "0x00740e67", "detail": "FUN_00741d45, FUN_00740e89 result, CRT_unlock_file"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740e89",
+      "size": 353,
+      "name": "Crt_ftell_nolock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the file position by calling FUN_00746326 for the handle offset and adjusting for the stdio buffer and newline bytes, stores errno 0x16 when the stream is neither read nor write, and returns -1 if the seek fails.",
+      "evidence": [{"kind": "callee", "at": "0x00740e89", "detail": "FUN_00746326 base offset adjusted by buffer span; errno 0x16 returns -1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00740fea",
+      "size": 49,
+      "name": "Crt_fsopen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Opens a path with a share flag by taking a stream from FUN_00742a26, returning 0 if none is free, otherwise returning FUN_007463fe on that stream and unlocking it with CRT_unlock_file.",
+      "evidence": [{"kind": "callee", "at": "0x00740fea", "detail": "FUN_00742a26 failure returns 0; else FUN_007463fe result then CRT_unlock_file"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074101b",
+      "size": 19,
+      "name": "Crt_fopen",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Opens a path in the given mode by calling FUN_00740fea with share flag 0x40 and returns that stream, which is 0 when no stream can be allocated.",
+      "evidence": [{"kind": "callee", "at": "0x0074101b", "detail": "calls FUN_00740fea(path, mode, 0x40) and returns its stream or 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074102e",
+      "size": 659,
+      "name": "Crt_fstat_ByHandle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a stat buffer for an fd using GetFileType, PeekNamedPipe, and GetFileInformationByHandle, stores modes 0x2000 or 0x1000 for pipes and chars, converts times with FUN_007426e9, sets errno 9 for a bad fd, and returns 0 or -1 after CRT_unlock_fhandle.",
+      "evidence": [{"kind": "store", "at": "0x0074102e", "detail": "stores mode 0x2000, 0x1000, 0x1b6, or 0x124 and FUN_007426e9 times; errno 9 returns -1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007412c1",
+      "size": 81,
+      "name": "Crt_vsprintf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats an explicit argument pointer into an unbounded buffer by calling CRT_output_null with count 0x7fffffff and flag 0x42, then NUL-terminates or calls FUN_007433af, and returns the output count.",
+      "evidence": [{"kind": "callee", "at": "0x007412c1", "detail": "CRT_output_null takes the passed arg pointer not the stack; FUN_007433af or a stored NUL"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741312",
+      "size": 308,
+      "name": "Crt_strupr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Uppercases a string in place, subtracting 0x20 from a-z when the locale pointer is null, otherwise mapping with Crt_LCMapStringA flag 0x200 and Crt_strcpy, frees the temporary with FUN_0040beee, and returns the same pointer.",
+      "evidence": [{"kind": "store", "at": "0x00741312", "detail": "stores c-0x20 for a-z or copies the Crt_LCMapStringA 0x200 result back"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741446",
+      "size": 308,
+      "name": "Crt_strlwr",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Lowercases a string in place, adding 0x20 to A-Z when the locale pointer is null, otherwise mapping with Crt_LCMapStringA flag 0x100 and Crt_strcpy, frees the temporary with FUN_0040beee, and returns the same pointer.",
+      "evidence": [{"kind": "store", "at": "0x00741446", "detail": "stores c+' ' for A-Z or copies the Crt_LCMapStringA 0x100 result back"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0074164f",
+      "size": 165,
+      "name": "Crt_fullpathA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves a path with GetFullPathNameA into the caller buffer or a 0x104 malloc, stores errno 0xc or 0x22 and frees a private buffer on failure, calls FUN_00410473 on a Win32 error, and returns the buffer or 0, or FUN_007468fc for an empty path.",
+      "evidence": [{"kind": "store", "at": "0x0074164f", "detail": "GetFullPathNameA result returned; errno 0xc and 0x22 stored on malloc or size failure"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007416f4",
+      "size": 49,
+      "name": "Crt_fgetc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks the stream, returns the next buffered byte after decrementing the count, or the result of FUN_00745946 when the count goes negative, then unlocks with CRT_unlock_file.",
+      "evidence": [{"kind": "callee", "at": "0x007416f4", "detail": "FUN_00741d45, buffered byte or FUN_00745946, CRT_unlock_file"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741d45",
+      "size": 47,
+      "name": "Crt_lock_file",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks a FILE by calling FUN_0040be60 with the iob slot index when the pointer is inside 0x875f38..0x876199, and otherwise enters the critical section stored at the stream plus 0x20.",
+      "evidence": [{"kind": "callee", "at": "0x00741d45", "detail": "FUN_0040be60(slot+0x1c) or EnterCriticalSection(stream+0x20)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741d74",
+      "size": 35,
+      "name": "Crt_lock_file2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Locks stdio slot index by calling FUN_0040be60(index+0x1c) when the index is below 0x14, and otherwise enters the critical section stored at the second argument plus 0x20.",
+      "evidence": [{"kind": "callee", "at": "0x00741d74", "detail": "index < 0x14 uses FUN_0040be60(index+0x1c) else EnterCriticalSection(arg2+0x20)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00741e39",
+      "size": 170,
+      "name": "Crt_strtod",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Skips leading ctype-space bytes, parses with Crt_ParseLd12FlagsAndConsumed, stores the end pointer, returns the parsed double, or on flags 0x240 returns 0 and rewinds the end pointer, and on 0x81 or 0x100 stores errno 0x22 and returns a signed huge value or 0.",
+      "evidence": [{"kind": "callee", "at": "0x00741e39", "detail": "Crt_ParseLd12FlagsAndConsumed flags 0x240, 0x81, and 0x100 change the returned double and errno 0x22"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

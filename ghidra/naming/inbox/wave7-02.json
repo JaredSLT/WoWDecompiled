@@ -1,0 +1,408 @@
+{
+  "batch": "wave7-02",
+  "functions": [
+    {
+      "addr": "0x004039b0",
+      "size": 290,
+      "name": "PatchFiles_AppendDataPath",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Formats the Data path from the name at +8, grows the caller pointer vector under the .PAD tag, stores the 0x0064a620 copy, and returns 0; a null result from 0x00646320 is retried through 0x006462e0 and a null retry is still stored.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Data\\%s",
+          "detail": "The path passed to 0x0064a620 is formatted with this string from the field at param_1+8."
+        },
+        {
+          "kind": "string",
+          "at": ".PAD",
+          "detail": "Both the grow through 0x00646320 and the fallback alloc through 0x006462e0 use this tag, and the function returns 0 either way."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046b930",
+      "size": 2428,
+      "name": "ClientServices_UpdateGlueLogin",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Returns 1 on every glue-login arm: substate 7 formats the ten stored PIN bytes through 0x00703f50 and stores 8, substate 9 passes the 0x005b1170 result to 0x005b1f40 without testing it, and a failed login result shows a dialog through 0x00703f50 and clears the screen state.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%d%d%d%d%d%d%d%d%d%d",
+          "detail": "Substate 7 passes the ten bytes at login +0x1ae through this format, stores 8, and returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-pin.md",
+          "detail": "The arm taken when the login dword is 7 stores 8 after the format and does not call the PIN hash."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "The substate-9 arm is the only caller of 0x005b1170 and it passes that result to 0x005b1f40."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046e300",
+      "size": 331,
+      "name": "RealmList_RebuildCategoryRows",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Rebuilds the visible rows whose 0x30-stride category matches the selected category, calling 0x0046f550 when that count changes to nonzero or 0x0046f510 when it is zero, and returns void; a failed 0x006462e0 still stores a null row.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Glue\\RealmList.cpp",
+          "detail": "Each matching realm allocates 0x1c with this assert path at line 0x7e and stores the record id and pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046e510",
+      "size": 566,
+      "name": "ClientServices_GroupRealmRecords",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Groups each 0x134-byte realm by the type byte at +0x131, keeps the row whose id matches a realmName compare from 0x0064a4c0, and stores the mean and spread of the float at +300, or 1.0 and 0.0 when fewer than two records exist, then calls 0x0046e750 and returns void; no name match leaves the selected index unchanged.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x0046e510",
+          "detail": "A zero type byte uses the first row id, 0x0064a4c0 against realmName selects the row, and a count below 2 forces the two floats to 1.0 and 0.0 before 0x0046e750."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00473c30",
+      "size": 168,
+      "name": "SurveyDownloadGlue_Start",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Sets the glue screen to 10, replaces the survey download object, starts the Survey.mpq path through 0x005b05f0 using the host fields from 0x005ab4a0, passes the out pair to 0x005ab5d0, and returns void; a failed 0x006462e0 stores null and still calls 0x005b05f0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WDB\\Survey.mpq",
+          "detail": "This path is the file argument of 0x005b05f0 after the download object is replaced."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00473e30",
+      "size": 216,
+      "name": "SurveyDownloadGlue_SignalAuthenticated",
+      "module": "WoW\\Source\\Glue+WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Frees the survey download, ensures the realm service object, calls virtual +0x10 with the authenticated and OK strings, sets the glue screen to 1, and returns void; a failed 0x006462e0 leaves a null object that is still called.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOGIN_STATE_AUTHENTICATED",
+          "detail": "Virtual +0x10 is called with state 4 and this string paired with LOGIN_OK, then the screen dword is set to 1."
+        },
+        {
+          "kind": "string",
+          "at": "LOGIN_OK",
+          "detail": "This is the second text argument of that virtual call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00474610",
+      "size": 244,
+      "name": "PatchDownloadGlue_Start",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Sets the glue screen to 10, replaces the patch download object, and when 0x0064a4c0 matches Patch downloads wow-patch.mpq, otherwise the URL path, through 0x005b05f0, then passes the out pair to 0x005ab5d0 and returns void; a failed 0x006462e0 stores null and still downloads.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "wow-patch.mpq",
+          "detail": "A URL whose name compares equal to Patch is replaced with this file name before 0x005b05f0."
+        },
+        {
+          "kind": "string",
+          "at": "Patch",
+          "detail": "0x0064a4c0 against this text is the branch that selects wow-patch.mpq."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005384d0",
+      "size": 319,
+      "name": "NetInternal_DispatchEvents",
+      "module": "WoW\\Source\\Net",
+      "confidence": "certain",
+      "summary": "Dispatches NETEVENTQUEUENODE tags 0x12 through 0x15 to virtual +0x30 through +0x3c, and on tag 0x16 sets the abort byte and skips 0x00537ff0, then frees every node and returns void; while that byte is set the other four slots are not called.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETEVENTQUEUENODE@@",
+          "detail": "Each walked node is freed with this type name after its payload is released."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "Tag 0x16 sets the abort byte, and while that byte is set the switch does not call the other four slots."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00538700",
+      "size": 130,
+      "name": "NetInternal_FreeEventQueue",
+      "module": "WoW\\Source\\Net",
+      "confidence": "certain",
+      "summary": "Frees each NETEVENTQUEUENODE payload through 0x00646430, unlinks the node through 0x00538870, frees the node, and returns void; a null or bit-tagged head ends the walk with no free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETEVENTQUEUENODE@@",
+          "detail": "The node itself is released with this type name after 0x00538870 unlinks it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00538790",
+      "size": 218,
+      "name": "NetInternal_PushEvent",
+      "module": "WoW\\Source\\Net",
+      "confidence": "certain",
+      "summary": "Allocates a NETEVENTQUEUENODE, links it at the queue head, stores the event id and a copy of the payload, stamps it through 0x0042c010, signals 0x0065ad30, and returns void; a failed node allocation reuses the slot at +0x20.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETEVENTQUEUENODE@@",
+          "detail": "The 0x18-byte node is allocated with this type name, and a null result falls back to the embedded slot at +0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab6f0",
+      "size": 191,
+      "name": "ClientServices_CopyMatchingRealm",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Walks realm records and, when 0x0064a4c0 matches realmName, copies 0x134 bytes to the selected-realm buffer, sets the selected flag, and returns 1; no match, or a missing service object, returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ab6f0",
+          "detail": "A zero result from 0x0064a4c0 against realmName copies 0x4d dwords and returns 1; the fall-through return clears the low byte."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab870",
+      "size": 184,
+      "name": "ClientServices_ForEachRealm",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Calls the supplied function once per realm entry and returns that count; a count below 1 returns immediately with no call, and a failed 0x006462e0 leaves a null service pointer that is still indexed.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ab870",
+          "detail": "The loop count is the realm-service entry count, and the callback is invoked with no extra result test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab930",
+      "size": 98,
+      "name": "ClientServices_RealmAt",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Returns the realm record at index times 0x134, or 0 when the index is past the stored count; a missing service object is allocated empty, so the bounds check fails and the result stays 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ab930",
+          "detail": "The in-range address is index times 0x134 plus the record base, and every other index returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005abe10",
+      "size": 1928,
+      "name": "ClientServices_SendClientInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "evidenced",
+      "summary": "Builds the version, realm, and player text, writes the dword 0x1CA and that text through 0x00418190 and 0x00418c10, and calls 0x005379a0, which sends only when connection +0x70 is 6, then returns 1; an empty account string from 0x0040a280 or a zero 0x005ab490 returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WoW [Release] Build 5875 (Sep 19 2006 20:32:39)",
+          "detail": "This version text is one field of the buffer handed to 0x00418190 and 0x00418c10 before 0x005379a0."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "The dword 0x1CA written beside that text is CMSG_BUG, a type dword plus the content and type strings."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-world.md",
+          "detail": "0x005379a0 sends only when the dword at connection +0x70 equals 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4d40",
+      "size": 106,
+      "name": "WowConnection_CreateSocket",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Calls Ordinal_23 with arguments 2, 1, and 0, sets the returned fd bit, and returns that value; a negative result is logged through 0x0064de00 and is still returned.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "socket() returned %d, reason: %s",
+          "detail": "A negative Ordinal_23 result is passed to 0x0064de00 with this format and is still the return value."
+        },
+        {
+          "kind": "string",
+          "at": "can't create socket (No network connection available?)",
+          "detail": "This is the reason text logged on that negative result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4fa0",
+      "size": 393,
+      "name": "WowConnection_Close",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Closes the socket at +4 through 0x005b4db0 and stores -1, frees the buffer at +0x1c, unlinks the queued lists, and returns void; when the listener object is set it first calls 0x005bd870 and 0x005bcac0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005b4fa0",
+          "detail": "A nonnegative socket at +4 is passed to 0x005b4db0 and then replaced with -1 before the list unlink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b5630",
+      "size": 1201,
+      "name": "WowConnection_SendHeaderCipher",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Returns 2 when +0x10 is not 5, the payload length is below 1, Ordinal_111 reports an error other than 0x2733, or the queued count hits the cap after 0x005b72d0(7); a completed Ordinal_19 or a 0x2733 result returns 0, a short send returns 1, and +0x120 set is what transforms the framed bytes first.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "0x005b5630 is the send path that applies the header cipher; the listing's results are 0, 1, and 2 as above."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b61e0",
+      "size": 331,
+      "name": "WowConnection_AcceptClients",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Accepts sockets through Ordinal_1 until it fails or 1000 times, and when the callback at DAT_00c2a3b0 returns nonzero builds a connection through 0x005b4e40 after Ordinal_12; a zero callback result closes that socket through Ordinal_3.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005b61e0",
+          "detail": "Ordinal_1 failing returns immediately, and a zero callback result takes Ordinal_3 instead of 0x005b4e40."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7080",
+      "size": 191,
+      "name": "WowConnection_StartNet",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Zeros an 0x800-dword table, initializes the data-store pools through 0x005b74b0, caps the count at 0x20, stores the accept callback, constructs the 0x660 object through 0x005bd5f0, starts the thread through 0x005bd910, and returns 1 even when that allocation is null.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-world.md",
+          "detail": "Initialize calls 0x005b7080, and 0x005bd910 is the network thread it starts before the constant return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b74b0",
+      "size": 155,
+      "name": "WDataStore_InitPools",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "On the first call, creates the small and large buffer pools through 0x00463920 and sets the init flag; a failed second allocation still sets the flag and returns, and a later call returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WDataStoreSmallBuffer",
+          "detail": "The first pool is created with this name through 0x00463920."
+        },
+        {
+          "kind": "string",
+          "at": "WDataStoreLargeBuffer",
+          "detail": "The second pool uses this name, and the init flag is set even when that allocation returns null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b7870",
+      "size": 107,
+      "name": "WDataStore_Alloc",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Returns a heap block from 0x006462e0 when the size is above 0x4000, otherwise the pool pointer plus 8 from 0x00463a60, or the address 0x20 when that pool call fails.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005b7870",
+          "detail": "The heap path is the joint test above 0x300 and above 0x4000; every smaller size uses 0x00463a60 and returns 0x20 on failure."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b78e0",
+      "size": 66,
+      "name": "WDataStore_Free",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Releases a block whose size is below 0x4001 through 0x00463b00, releases a larger block through 0x00646430, and returns void.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005b78e0",
+          "detail": "Sizes below 0x301 and below 0x4001 both call 0x00463b00; every larger size calls 0x00646430."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

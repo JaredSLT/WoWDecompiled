@@ -1,0 +1,397 @@
+{
+  "batch": "wave7-05",
+  "functions": [
+    {
+      "addr": "0x005b8310",
+      "size": 55,
+      "name": "GruntTimerEvt_Schedule",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns without scheduling when 0x00659990 finds a null handle; otherwise it stores the delay, calls the object virtual when the flag is nonzero, and 0x005b8110 inserts the node at tick plus that delay.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b8310",
+          "detail": "The null handle skips both the virtual call and 0x005b8110; a nonzero flag is the only path that calls the virtual before the insert."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8350",
+      "size": 85,
+      "name": "GruntTimerEvt_Construct",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Creates an auto-reset event through 0x00659a70, initializes a critical section and a list head, starts the thread named GruntTimerEvt through 0x00659ac0, and returns the object even if that start fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GruntTimerEvt",
+          "detail": "0x00659ac0 is called with this name after the event and critical section are created, and the bool result is ignored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8450",
+      "size": 51,
+      "name": "Grunt_InitSessionNode",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Stores the two values and the id, stores a tick from 0x0042c010 when the flag is nonzero and zero otherwise, and returns the node; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b8450",
+          "detail": "The only callee is the tick thunk 0x0042c010, and it runs only when the flag byte is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b8490",
+      "size": 71,
+      "name": "Grunt_InitLinkBase",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Stores the timeout, initializes a critical section through 0x00657990 and an empty list, sets the vtable, and returns the object; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005b8490",
+          "detail": "The timeout argument is stored at field +4 before 0x00657990, and both Grunt constructors pass 18000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb460",
+      "size": 223,
+      "name": "Grunt_WriteLogonChallengeBody",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Writes the logon-challenge body, including a uint16 size that it later patches to the bytes after that field, the version and build fields, the dword at +0x7c, and the account at +0x19c, and returns nothing; 0x0064a6f0 returns 0 for a null account so the name length is 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "The 5875 challenge body after the opcode and protocol byte is a uint16 size, then version, build, platform, OS, locale, bias, IPv4, and the username."
+        },
+        {
+          "kind": "listing",
+          "at": "0x005bb460",
+          "detail": "0x00417d70 patches the saved uint16 with the written length minus 2, and the account length is the return of 0x0064a6f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb540",
+      "size": 394,
+      "name": "Grunt_SendAuthLogonChallenge",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Sets mode 3, uppercases the account and password, calls 0x005d3590 and ignores a -1 result, writes bytes 0 and 3 plus the challenge body, and sends through 0x005ba880, then clears the password; the send is skipped when +0x194 is null, and this function returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMD_AUTH_LOGON_CHALLENGE is byte 0 and build 5875 sends protocol version 3 before the challenge body."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "0x005bb540 pushes 3 into the mode store at entry, and 0x005ba880 sends only when the pointer at +0x194 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bb6d0",
+      "size": 321,
+      "name": "Grunt_SendAuthReconnectChallenge",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Sets mode 3, uppercases the account, copies 40 bytes to +0x1fc, writes bytes 2 and 2 plus the challenge body, and sends through 0x005ba880; the send is skipped when +0x194 is null, and this function returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMD_AUTH_RECONNECT_CHALLENGE is byte 2, and the same challenge body follows the leading bytes on the logon path."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "0x005bb6d0 pushes 3 into the same mode store as 0x005bb540, and 0x005ba880 sends only when +0x194 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bbf20",
+      "size": 296,
+      "name": "Logon_SendXferReply",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "evidenced",
+      "summary": "Writes 0x34 when the flag is clear, writes 0x33 and the 8-byte value when that value is nonzero, and otherwise writes 0x32, then hands the buffer to 0x005ba880; the send is skipped when +0x194 is null, and this function returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMD_XFER_ACCEPT is client byte 0x32; this function writes that byte only when the flag is set and the 8-byte value is zero."
+        },
+        {
+          "kind": "listing",
+          "at": "0x005bbf20",
+          "detail": "A clear flag writes 0x34, and a nonzero 8-byte value writes 0x33 plus that value through 0x00418370."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bc410",
+      "size": 170,
+      "name": "GruntLogon_Construct",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Initializes the 18000ms base, the GruntTimerEvt, and mode 0, schedules 100ms through 0x005b8310 with the flag clear, stores the owner, and returns the object; it has no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "Logon proof calls use the object at login plus 0x1ec."
+        },
+        {
+          "kind": "listing",
+          "at": "0x005bc410",
+          "detail": "Mode is stored as 0, the timer delay passed to 0x005b8310 is 100, and the owner pointer is stored at +0x198."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bc9e0",
+      "size": 40,
+      "name": "Network_InitLogOrWinsock",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Stores the flag and, when it is nonzero, calls thunk_OsNetLog_txt and returns; a zero flag calls 0x005bca10, the WSAStartup path, and returns.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005bc9e0",
+          "detail": "The nonzero arm is the packet callee thunk_OsNetLog_txt and does not call 0x005bca10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bca10",
+      "size": 17,
+      "name": "WowServices_WSAStartup",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Calls WSOCK32 ordinal 115, WSAStartup, with version word 0x202 and the global data block, and returns without reading the result.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WSOCK32.md",
+          "detail": "WSOCK32 ordinal 115 is exported as WSAStartup."
+        },
+        {
+          "kind": "listing",
+          "at": "0x005bca10",
+          "detail": "The only call is Ordinal_115 with 0x202 and DAT_00c2a490, and the return is ignored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bd5f0",
+      "size": 239,
+      "name": "NetworkService_Construct",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Initializes one manual-reset event and 32 auto-reset events and critical sections, creates two semaphores through 0x00659af0, stores the worker count and the second argument, clears the byte at +8, and returns the object even if a semaphore handle is null.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005bd5f0",
+          "detail": "The loop count is 32, matching the worker slots later named by 0x005bd910, and the first semaphore maximum is the stored worker count."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-world.md",
+          "detail": "Initialize calls 0x005b7080 and starts the network thread at 0x005bd910."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005bd910",
+      "size": 220,
+      "name": "Network_StartWorkerThreads",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Starts a thread named Net Thread %d for each positive worker count through 0x00659ac0, marks leftover slots when that count is below 32, starts the thread named Network, and waits in Sleep through 0x00429d50 until the byte at +0x65d is set.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Net Thread %d",
+          "detail": "Each worker slot is passed to 0x00659ac0 under this name before the Network thread is started."
+        },
+        {
+          "kind": "string",
+          "at": "Network",
+          "detail": "The same thread starter is called with Network, then Sleep repeats until the byte at +0x65d is nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "network.md",
+          "detail": "The network side names a main thread Network and workers Net Thread %d."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be6a0",
+      "size": 49,
+      "name": "AddressList_ReloadIfWriteTimeChanged",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns without reloading when 0x00740272 fails or the write-time at +0xc still matches; when the stat returns 0 and the time differs, it reloads through 0x005be360 and returns.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005be6a0",
+          "detail": "0x00740272 must return 0 and the stored dword at +0xc must differ from the stat write-time before 0x005be360 runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be7d0",
+      "size": 36,
+      "name": "AddressList_NodeAt",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Returns 0 when the count at +0x20 is 0; otherwise returns the node pointer at the wrapped index in the array at +0x24.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005be7d0",
+          "detail": "A zero count is the only failure return; the index is reduced modulo the count before the pointer load."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be800",
+      "size": 60,
+      "name": "AddressListNode_Unlink",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns without changes when the forward link is null; otherwise it unlinks this node from its neighbors and clears both link words.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005be800",
+          "detail": "The neighbor splice runs only when the first link dword is nonzero, and both link dwords are then cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005be840",
+      "size": 226,
+      "name": "AddressList_GrowNodePtrs",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Returns without allocating when the AddressListNode pointer capacity already covers the new count; otherwise it allocates through 0x00646320 and, if that returns null, through 0x006462e0, then copies and frees the old block with 0x00646430, leaving a null array if both allocations fail.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUAddressListNode@@",
+          "detail": "Both allocations and the free are tagged with the AddressListNode pointer RTTI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d3590",
+      "size": 189,
+      "name": "Grunt_Sha1TwoStrings",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns -1 when either pointer is null; otherwise it updates and finalizes SHA-1 through 0x005d1de0 and 0x005d32b0 on the two strings and returns 0.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x005d3590",
+          "detail": "A null argument returns -1 before any hash call; both strings are measured as C strings and the success return is 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "0x005d1db0 is the SHA-1 init and 0x005d32b0 is the SHA-1 final that writes 20 bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00659af0",
+      "size": 38,
+      "name": "WowServices_CreateSemaphore",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Clears the handle through 0x00659930, stores CreateSemaphoreA with a null name and the given initial and maximum counts, and returns the object; a failed create still returns the object with a null handle.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x00659af0",
+          "detail": "CreateSemaphoreA is called with a null security attributes pointer and a null name, and its handle is stored with no success test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b810",
+      "size": 36,
+      "name": "Glue_LcdSelectPageIfLocaleKnown",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Returns without a page change when the LCD object is null, when 0x0072c850 returns 0, or when 0x0072a350 reports the locale index outside 0..3; otherwise 0x0072b480 changes the page only when the id differs.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x0072b810",
+          "detail": "All three gates must pass before 0x0072b480; any failed gate returns without calling it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00740158",
+      "size": 98,
+      "name": "AddressList_ReadLine",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns null when the size is below 1 or the first byte is end of file; otherwise it copies bytes through 0x00745946 until the limit, a newline, or end of file, terminates the buffer, unlocks through 0x00741d97, and returns the buffer.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x00740158",
+          "detail": "A size below 1 returns null before the lock, and an immediate end-of-file return also yields null after the unlock."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005bcac0",
+      "why": "The listing is only a return, with no callees and no strings, so it shows no specific behavior."
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-041",
+  "functions": [
+    {
+      "addr": "0x004263e0",
+      "size": 20,
+      "name": "SSync_DeleteCritSecThenDrain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_DeleteCriticalSection_8 and then 00760400 with arguments 0, 0, and 1, which drains the caller's list, and returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004263e0",
+          "detail": "Import_DeleteCriticalSection_8 then call (0,0,1) with no stores and no failure branch"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004294d0",
+      "size": 51,
+      "name": "STime_GetSystemTimeAsFileTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a null FILETIME out-pointer it calls SErr_SetCachedError(0x57) and returns; otherwise GetSystemTime fills a SYSTEMTIME and SystemTimeToFileTime writes that into the out-pointer.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004294d0",
+          "detail": "GetSystemTime into a local SYSTEMTIME then SystemTimeToFileTime into param_1; null calls SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429510",
+      "size": 37,
+      "name": "STime_CompareFileTimeChecked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when either FILETIME is null; otherwise returns the LONG from CompareFileTime.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00429510",
+          "detail": "CompareFileTime(param_1, param_2) is the success return; either null pointer returns 0 after SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429540",
+      "size": 38,
+      "name": "STime_AddSecondsToFileTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately after SErr_SetCachedError(0x57) when the FILETIME pointer is null; otherwise adds the second count times 10000000 to that 64-bit value in place and returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00429540",
+          "detail": "param_2 * 10000000 is added to *param_1 with carry into the high dword; null uses SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429680",
+      "size": 48,
+      "name": "STime_UnixSecondsToFileTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when the out-pointer is null; otherwise __allmul of the seconds plus 0x2B6109100 with 10000000 is stored as the FILETIME and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00429680",
+          "detail": "__allmul(param_1 + 0xb6109100, high 2 plus carry, 0x989680, 0) stored to *param_2; null uses SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004296b0",
+      "size": 33,
+      "name": "STime_FileTimeToLocalFileTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when either pointer is null; otherwise FileTimeToLocalFileTime writes the local FILETIME and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004296b0",
+          "detail": "FileTimeToLocalFileTime(param_1, param_2) after both pointers are checked; null uses SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004296e0",
+      "size": 33,
+      "name": "STime_FileTimeToSystemTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when either pointer is null; otherwise FileTimeToSystemTime writes the SYSTEMTIME and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004296e0",
+          "detail": "FileTimeToSystemTime(param_1, param_2) after both pointers are checked; null uses SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429710",
+      "size": 33,
+      "name": "STime_SystemTimeToFileTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns after SErr_SetCachedError(0x57) when the FILETIME or SYSTEMTIME pointer is null; otherwise SystemTimeToFileTime writes the FILETIME and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00429710",
+          "detail": "SystemTimeToFileTime(param_1, param_2) after both pointers are checked; null uses SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a7b0",
+      "size": 76,
+      "name": "SDir_SetFileAttributesUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the path is null; otherwise SDir_Utf8ToWide fills a 0x104 buffer and the function returns the delayload_SetFileAttributesW result for that wide path and the attribute argument.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042a7b0",
+          "detail": "SDir_Utf8ToWide into a 0x104 buffer then delayload_SetFileAttributesW; null path returns 0 after SErr_SetCachedError(0x57)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a8a0",
+      "size": 97,
+      "name": "SDir_CopyFileUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts both path arguments with SDir_Utf8ToWide into 0x104 buffers and passes them plus the fail-if-exists flag to delayload_CopyFileW, ignoring that result and returning nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042a8a0",
+          "detail": "Two SDir_Utf8ToWide calls of size 0x104 then delayload_CopyFileW(dest, source, param_3); no null check"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b350",
+      "size": 78,
+      "name": "Table884c20_StoreKeyValue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when either argument is null, and returns 0 when all eight slots are occupied by other keys; otherwise it stores the key at DAT_00884c20 and the value at the paired dword and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042b350",
+          "detail": "Walks eight pairs at DAT_00884c20 and 0x884c24, then writes param_1 and param_2 into the matching or empty slot"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b970",
+      "size": 20,
+      "name": "CloseHandleAndClear_InvokeTwice",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CloseHandleAndClear twice with no arguments and no stores, then returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042b970",
+          "detail": "Two calls to CloseHandleAndClear and no other work"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b9a0",
+      "size": 31,
+      "name": "ServerLink_StoreTscAndTickCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the 64-bit result of ServerLink_ReadTsc at the out-pointer and GetTickCount in the following dword, then returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042b9a0",
+          "detail": "*param_1 = ServerLink_ReadTsc(); *(DWORD*)(param_1+1) = GetTickCount()"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c8e0",
+      "size": 85,
+      "name": "OsWindow_SetImeNativeBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Selects the window with OsWindow_SelectHwnd and, when ImmGetContext is nonzero, reads the conversion status and calls ImmSetConversionStatus with native bit 0 cleared or set from the argument, then returns with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042c8e0",
+          "detail": "OsWindow_SelectHwnd, ImmGetContext, ImmGetConversionStatus, then ImmSetConversionStatus with bit 0 cleared when param_1 is 0 else set"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042e630",
+      "size": 31,
+      "name": "OsGuiMenu_DeleteAllCmdHotkeys",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the menu count from Import_GetMenuItemCount and calls OsGuiMenu_DeleteCmdEraseHotkey(0) that many times, then returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042e630",
+          "detail": "Loop count is Import_GetMenuItemCount; each step calls OsGuiMenu_DeleteCmdEraseHotkey(0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042fa10",
+      "size": 76,
+      "name": "OsGui_DispatchPairCallback",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SErr_SetCachedError(0x57) and returns when the index is not 0 or 1; for a registered slot it calls the code pointer at DAT_00884ea8 plus index times 8 with the two arguments, a zero, and the paired context dword, and otherwise returns without calling.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0042fa10",
+          "detail": "Index outside 0..1 uses SErr_SetCachedError(0x57); else call DAT_00884ea8[index](param_2, param_3, 0, DAT_00884eac[index]) when the pointer is nonzero"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042fae0",
+      "size": 109,
+      "name": "OsGuiPointer_CallSlot0CWithFlags",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when OsGuiPointer_Lookup fails; otherwise it maps bits 2, 4, and 0 of field +0x10 into flags 1, 2, and 4, lets Rect_SwapAdjacentDwordPairs adjust a zeroed rect, and returns virtual call +0xc with field +0x18, those flags, and the rect.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042fae0",
+          "detail": "OsGuiPointer_Lookup null returns 0; flags from +0x10 bits, Rect_SwapAdjacentDwordPairs, then vfunc +0xc(+0x18, flags, rect)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430380",
+      "size": 30,
+      "name": "OsWindow_QueryPopupBringToTop",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls GetWindow on the hwnd at field +4 with command 6 and then Import_BringWindowToTop, stores nothing, and returns nothing with no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00430380",
+          "detail": "GetWindow(*(HWND*)(param_1+4), 6) then Import_BringWindowToTop"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430430",
+      "size": 36,
+      "name": "OsWindow_InvalidateIfVisible",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_IsWindowVisible and, only when that is nonzero, InvalidateRect on the hwnd at field +4 with a null rect and the erase flag, then returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00430430",
+          "detail": "Import_IsWindowVisible gates InvalidateRect(*(HWND*)(param_1+4), NULL, param_2)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430820",
+      "size": 84,
+      "name": "OsGui_TrackPopupReturnCmd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when field +0x38 or +0x3c is zero or TrackPopupMenu returns 0; otherwise it returns NotifySlot0C_InvokeKeep1 of -3, the command ored with 0xffff0000, and 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00430820",
+          "detail": "TrackPopupMenu(hmenu at *(+0x3c)+4, 0x180, x, y, hwnd at +4); nonzero command goes to NotifySlot0C_InvokeKeep1(0xfffffffd, cmd|0xffff0000, 0)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004308a0",
+      "size": 46,
+      "name": "DlgCtrl_FocusCallVfunc48",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes GetFocus to DlgCtrl_FindByVfunc44 and returns 0 when that finds nothing; otherwise it returns virtual call +0x48 with the argument.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004308a0",
+          "detail": "DlgCtrl_FindByVfunc44(GetFocus()); null returns 0 else vfunc +0x48(param_1)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004308d0",
+      "size": 46,
+      "name": "DlgCtrl_FocusCallVfunc4C",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes GetFocus to DlgCtrl_FindByVfunc44 and returns 0 when that finds nothing; otherwise it returns virtual call +0x4c with the argument.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004308d0",
+          "detail": "DlgCtrl_FindByVfunc44(GetFocus()); null returns 0 else vfunc +0x4c(param_1)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431360",
+      "size": 58,
+      "name": "DlgCtrl_BmSetStateWhileDisabled",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves Import_IsWindowEnabled, forces the client off through OsGui_EnableClientHwnd(0), sends message 0xF3 with the WPARAM to the hwnd at field +0x14, restores the saved enable state, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00431360",
+          "detail": "Import_IsWindowEnabled saved around OsGui_EnableClientHwnd(0), SendMessageA(hwnd+0x14, 0xF3, param_2, 0), then OsGui_EnableClientHwnd(saved)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431520",
+      "size": 58,
+      "name": "DlgCtrl_BmSetStateWhileDisabledB",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves Import_IsWindowEnabled, forces the client off through OsGui_EnableClientHwnd(0), sends message 0xF3 with the WPARAM to the hwnd at field +0x14, restores the saved enable state, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00431520",
+          "detail": "Same BM_SETSTATE 0xF3 sequence as the other copy: IsWindowEnabled, OsGui_EnableClientHwnd(0), SendMessageA(+0x14, 0xF3), restore enable"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00431800",
+      "size": 74,
+      "name": "DlgCtrl_ClearStmImageKeepExtent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves the extent with DlgCtrl_StoreWindowExtent, sends message 0x172 with zero arguments to the hwnd at field +0x14, DeleteObject on a nonzero returned image, then DlgCtrl_SetWindowPosSize restores the saved extent and returns nothing.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00431800",
+          "detail": "DlgCtrl_StoreWindowExtent, SendMessageA(+0x14, 0x172, 0, 0), DeleteObject if nonzero, DlgCtrl_SetWindowPosSize of the saved extent"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

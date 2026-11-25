@@ -1,0 +1,310 @@
+{
+  "batch": "wave8-63",
+  "functions": [
+    {
+      "addr": "0x00612450",
+      "size": 33,
+      "name": "Unit_C_LogLowerAuraStack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the new application byte is below the stored UNIT_FIELD_AURAAPPLICATIONS byte at view +0x1ac plus the slot, calls 0x0062b800 to log that aura and returns; a byte that is not lower skips the call.",
+      "evidence": [
+        {"kind": "caller", "at": "0x00612450", "detail": "Unit_C_OnAuraApplications passes the slot this-0x1ac and the new byte, and this compares it with the byte at view +0x1ac plus that slot before calling 0x0062b800."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURAAPPLICATIONS starts at index 0x071, unit view +0x1ac, one byte per aura."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612480",
+      "size": 174,
+      "name": "Unit_C_SpellFormAllowed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the shapeshift byte at view +0x212 is allowed by the spell masks at +0x2c and +0x30, and returns 0 after writing 0x3d or 0x56 when the form is excluded or 0x0060e9f0 rejects it; a form already covered by the +0x2c mask skips that call and succeeds.",
+      "evidence": [
+        {"kind": "field", "at": "0x00612480", "detail": "The form byte at view +0x212 becomes 1<<(form-1), tested against spell +0x30 and spell +0x2c, and failure stores 0x3d or 0x56."},
+        {"kind": "caller", "at": "0x00612480", "detail": "0x006e3d60 and 0x006094f0 reject the spell when the low byte of this return is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006125c0",
+      "size": 46,
+      "name": "Unit_C_PvPCacheByte31",
+      "module": "WoW\\Source\\UIUtil+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only when UNIT_FIELD_FLAGS bit 0x1000 is set, the creature cache at +0xb30 is present, and its byte at +0x31 is nonzero; any miss returns 0, and the function calls nothing.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0xa0 is UNIT_FIELD_FLAGS, and the async creature-name cache is the pointer at unit +0xb30."},
+        {"kind": "field", "at": "0x006125c0", "detail": "Bit 12 of view +0xa0 is the PvP bit returned by Unit_C_IsPvP, and CreatureStats_Read stores the second trailing bool at cache +0x31."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006125f0",
+      "size": 23,
+      "name": "Unit_C_CacheBlocksAnim",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns bit 3 of the creature-cache dword at +0x14, or 0 when the cache pointer at +0xb30 is null; 0x0060ec00 and 0x0060ea70 return before choosing an animation when this bit is set.",
+      "evidence": [
+        {"kind": "field", "at": "0x006125f0", "detail": "A null +0xb30 returns 0, and otherwise the return is the dword at cache +0x14 shifted right by 3 and masked with 1."},
+        {"kind": "caller", "at": "0x006125f0", "detail": "0x0060ec00 and 0x0060ea70 both return immediately when this low byte is nonzero, before 0x005fe2f0 or the animation queue."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612610",
+      "size": 25,
+      "name": "Unit_C_CacheShowsFaction",
+      "module": "WoW\\Source\\UIUtil+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the creature cache at +0xb30 is null or bit 4 of its dword at +0x14 is clear, and returns 0 when that bit is set; the unit tooltip walks the faction lines only when this returns nonzero.",
+      "evidence": [
+        {"kind": "field", "at": "0x00612610", "detail": "A null cache returns 1, and a live cache returns the inverted bit 4 of the dword at +0x14."},
+        {"kind": "caller", "at": "0x00612610", "detail": "0x00529fe0 calls this before the faction-template walk and skips that walk when the low byte is 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006128b0",
+      "size": 219,
+      "name": "Unit_C_SubmitCombatNumber",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Formats a nonzero amount and passes it to Submit on one of the two combat-text sinks, and returns without Submit when the amount is 0, the object guid matches the watched pair, 0x00607230 returns 0, or the chosen sink frame is null.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "A nonzero combat amount calls 0x006128b0, while a zero amount takes the other combat-text calls."},
+        {"kind": "call", "at": "0x006128b0", "detail": "The amount is formatted into a 32-byte buffer and passed to Submit, after the guid compare and 0x00607230."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612b80",
+      "size": 101,
+      "name": "Unit_C_VendorPriceDiscount",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the reaction from 0x006061e0 is below 5, otherwise a base float plus one or two further floats when the PvP bit of UNIT_FIELD_FLAGS is set and the byte at the other object +0xe68+0x1f is above 5 or above 7; taxi and repair prices use one minus this value.",
+      "evidence": [
+        {"kind": "call", "at": "0x00612b80", "detail": "0x006061e0 supplies the reaction, and a result below 5 selects 0 before the PvP and +0x1f adds."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0xa0 bit 0x1000 is the PvP bit that Unit_C_IsPvP returns, and Player_C_TaxiNodeCopper scales copper by one minus this return."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612c50",
+      "size": 77,
+      "name": "Unit_C_BasePowerForSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Returns UNIT_FIELD_BASE_MANA for power type 0, 1000 for rage, 100 for focus or energy, UNIT_FIELD_BASE_HEALTH for type -2, and 0 for any other type; the cast-time formula adds this value times the spell percent and calls nothing on the default path.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View +0x270 is absolute index 0x0A2, UNIT_FIELD_BASE_MANA, and view +0x274 is 0x0A3, UNIT_FIELD_BASE_HEALTH."},
+        {"kind": "caller", "at": "0x00612c50", "detail": "0x006e31b0 passes the spell power type at +0x7c and adds (this return times spell +0x270) / 100 to the cast time."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00613230",
+      "size": 23,
+      "name": "Unit_C_CacheFlagBit80",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the creature cache at +0xb30 is present and bit 7 of its byte at +0x14 is set, and returns 0 when the cache is null or that bit is clear; it calls nothing.",
+      "evidence": [
+        {"kind": "field", "at": "0x00613230", "detail": "The test is a signed compare of the byte at cache +0x14, which is bit 0x80 of the first CreatureStats dword."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The creature-name cache pointer is unit +0xb30, and CreatureStats_Read stores that first dword at record +0x14."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006136e0",
+      "size": 41,
+      "name": "Unit_C_NameplateLinkNext",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the next nameplate-link address, adding the relative offset when the next word is even and nonzero, or the pointer with its low bit cleared when the word is tagged, and the nameplate sort uses -1 to splice that slot.",
+      "evidence": [
+        {"kind": "field", "at": "0x006136e0", "detail": "An even nonzero next is added to the adjusted base, and any other next is returned masked with 0xfffffffe."},
+        {"kind": "caller", "at": "0x006136e0", "detail": "0x00608870, reached only from the nameplate show path 0x006086e0, passes -1 and writes through the returned slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00613710",
+      "size": 60,
+      "name": "Unit_C_UnlinkNameplate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Unlinks this nameplate node by splicing its prev and next, treating an even next as a relative offset, then zeroes both link words and returns; a null prev leaves the node untouched.",
+      "evidence": [
+        {"kind": "field", "at": "0x00613710", "detail": "A live prev is rewritten to this next word, that next's prev is rewritten, and both words of this node become 0."},
+        {"kind": "caller", "at": "0x00613710", "detail": "0x00608870 calls this before reinserting the nameplate that 0x006086e0 keeps at unit +0xe60."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00613880",
+      "size": 133,
+      "name": "Object_C_StoreTypeMask",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Stores the create-type index at +0x14 and writes OBJECT_FIELD_TYPE to 1, 3, 7, 9, 0x19, 0x21, 0x41, or 0x81 for types 0 through 7, and a type outside that range stores the index and leaves the mask unchanged.",
+      "evidence": [
+        {"kind": "field", "at": "0x00613880", "detail": "The switch writes those eight masks at the live field array +8, which is OBJECT_FIELD_TYPE, and stores the index at +0x14."},
+        {"kind": "caller", "at": "0x00613880", "detail": "ObjectMgr_SetTypeAndWriteFields calls this with the create type before writing the values mask."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00613980",
+      "size": 19,
+      "name": "Object_C_BindLiveAndShadow",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Stores the live field array at +8 and the shadow copy at +0xc and returns nothing; there is no failure path and no callee.",
+      "evidence": [
+        {"kind": "field", "at": "0x00613980", "detail": "The two arguments are stored at +8 and +0xc and the function returns."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The live field array is the pointer at +8, and +0xc is the shadow copy used for change notification."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00613af0",
+      "size": 78,
+      "name": "Object_C_CreateBase",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "ORs 4 into the create flags at +0xe4, starts the scale blend through 0x00614f80 using 2000 or 0 from virtual +0x68 and the float from virtual +0x6c, stores the virtual-+0x1c scale at +0x90, and clears the blend stamp at +0xa0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-update.md", "detail": "Create type 0 is this function, and game object and corpse creation call it before their own stores."},
+        {"kind": "call", "at": "0x00613af0", "detail": "Virtual +0x68 selects 2000 or 0, virtual +0x6c supplies the float passed to 0x00614f80, and virtual +0x1c is stored at +0x90."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00614210",
+      "size": 181,
+      "name": "Object_C_FinishSpellKitPhase",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Resolves the spell and the phase field selected by the second argument, walks the effect list at +0xb4, and calls CEffect_Finish on an id match; a negative or out-of-range spell or kit index, or a null row, returns before that walk.",
+      "evidence": [
+        {"kind": "wiki", "at": "re9-anim.md", "detail": "Phase 0 through 4 loads one field of the 0x006ec1e0 row, and an equal id at effect +0x1c calls 0x006203e0."},
+        {"kind": "call", "at": "0x00614210", "detail": "0x006203e0 is CEffect_Finish, and 0x0060d1c0 calls this for phases 2 and 1 while clearing a channel."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006144f0",
+      "size": 88,
+      "name": "Object_C_ClearHighlightBit",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears the requested bit of the highlight mask at +0xb8 and, when the mask becomes 0, writes a zero vector through 0x00710d40; a mask that still has a bit set skips that write and returns.",
+      "evidence": [
+        {"kind": "field", "at": "0x006144f0", "detail": "The bit argument is cleared in +0xb8, and only a resulting 0 calls 0x00710d40 with three zero dwords."},
+        {"kind": "caller", "at": "0x006144f0", "detail": "The target-clear path passes 0 and the previous-mouseover path passes 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00614a90",
+      "size": 572,
+      "name": "Object_C_TickModelBlends",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls virtual +0x30 for a targeted non-player, cubic-eases the model scale stored by 0x00710cb0, cosine-blends +0x90 over 2000 ms, expires the +0xb0 list through 0x0061ccd0, and fades the remaining nodes; a missing model skips the ease.",
+      "evidence": [
+        {"kind": "call", "at": "0x00614a90", "detail": "0x00710cb0 receives the eased scale, and 0x0061ccd0 runs once for each +0xb0 node whose time at +0x50 has passed."},
+        {"kind": "caller", "at": "0x00614a90", "detail": "The unit frame tick 0x00607ed0 calls this after the target-highlight update."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00614f00",
+      "size": 15,
+      "name": "Object_C_RefcountLive",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Returns whether the reference count at +0xe8 is nonzero, and calls nothing; object removal keeps the object when this is true and continues the teardown when it is false.",
+      "evidence": [
+        {"kind": "field", "at": "0x00614f00", "detail": "The return is the compare of the dword at +0xe8 with 0, and 0x00614f10 is the increment and decrement of that dword."},
+        {"kind": "caller", "at": "0x00614f00", "detail": "0x00464920 calls 0x00614f50(1) and returns when this is nonzero, and otherwise clears the pending bit and unlinks the object."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615100",
+      "size": 79,
+      "name": "Object_C_CommitTimedValue",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the tick from thunk_FUN_0042b790 at +0xa0 and the new value at +0xa4, then calls 0x0048ec90 when the object guid matches the world-frame selection from 0x004818f0; a different guid skips that call.",
+      "evidence": [
+        {"kind": "call", "at": "0x00615100", "detail": "The tick and the argument are stored at +0xa0 and +0xa4 before the guid compare that gates 0x0048ec90."},
+        {"kind": "caller", "at": "0x00615100", "detail": "Object_C_StoreTimedField calls this only after TheTypedLookup hits, and passes the new field value."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617100",
+      "size": 108,
+      "name": "Movement_SendHeartbeat0xee",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Updates the transport guid through 0x00617170 and, when that returns nonzero, the mover is the local player, and the movement record is absent or has bit 2 at +0x18, sends opcode 0xee through 0x00600a30; any failed check returns without sending.",
+      "evidence": [
+        {"kind": "call", "at": "0x00617100", "detail": "0x00600a30 is called with 0xee only after 0x00617170 returns nonzero and the guid at +0x15c matches the local player."},
+        {"kind": "wiki", "at": "loop.md", "detail": "The movement heartbeat test pushes opcode 0xee, and Movement_ApplyFlagChanges sends that opcode through 0x00600a30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617460",
+      "size": 75,
+      "name": "Movement_ProbeCreatureBox",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Builds a collision box from half of CreatureModelData +0x38 times the display scale, clamped against that scale, and the height at +0x3c times the scale, and returns the probe result from 0x00631670; the extent writer treats a nonzero result as refusal.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-move.md", "detail": "CreatureModelData +0x38 and +0x3c are the two extents passed into 0x006174b0, and a near-zero value of either formats NOCOLLISIONBOX."},
+        {"kind": "call", "at": "0x00617460", "detail": "0x00631670 receives the scaled height and the clamped half-width, and 0x0060b270 skips 0x006174b0 when this return is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006174b0",
+      "size": 110,
+      "name": "Movement_StoreCreatureExtents",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores half of CreatureModelData +0x38 times the display scale at movement +0xb0, +0x3c times that scale at +0xb4, and the scale divided by the minimum scale at +0xb8, or 1 when that minimum is near zero, then transforms the position; 0x00634030 returns without writing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-move.md", "detail": "0x006174b0 stores half of CreatureModelData +0x38 times scale at movement +0xb0 and the +0x3c field times scale at +0xb4."},
+        {"kind": "field", "at": "0x006174b0", "detail": "+0xb8 receives the scale divided by the fourth float when its absolute value is at least the small epsilon, and otherwise 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00617520",
+      "size": 77,
+      "name": "Movement_BeginLinkedDirection",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 only after 0x00618f20 accepts the move and 0x007c6ae0 applies the direction flags, and then links the mover through 0x00619ca0; either callee returning 0 returns 0 without linking.",
+      "evidence": [
+        {"kind": "call", "at": "0x00617520", "detail": "0x00618f20 is called with the third argument compared to 0, and 0x00619ca0 runs only when both that call and 0x007c6ae0 return nonzero."},
+        {"kind": "field", "at": "0x00617520", "detail": "0x007c6ae0 sets movement-flag bit 0 or bit 1 from the same argument and returns 0 when the falling bit already has a direction."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00612cc0",
+      "why": "thunk of unnamed 0x006706f0"
+    }
+  ]
+}

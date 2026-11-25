@@ -1,0 +1,440 @@
+{
+  "batch": "wave4-06",
+  "functions": [
+    {
+      "addr": "0x00420600",
+      "size": 153,
+      "name": "CSimpleTop_SampleCursor",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Locks through 0x00658890, finds the id from 0x0041db90 in bucket id&7 of the list at DAT_00cf7768, and on a +0xc match calls 0x00424260 before 0x00658b50 unlocks; a zero id or a missed walk unlocks and returns without that call.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00420600",
+          "detail": "The walk compares the id with the dword at +0xc and follows +8, and only the match falls through to 0x00424260."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00420600",
+          "detail": "The sole caller is the CSimpleTop constructor 0x00764180, after the screen singleton is stored at DAT_00cf0bd8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00424260",
+      "size": 65,
+      "name": "CSimpleTop_ScaleClientCursor",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "evidenced",
+      "summary": "Reads the client cursor through 0x0042cde0, normalizes it into the client rectangle through 0x00423e20, and scales the two floats by the aspect factors through 0x0041ad80; it has no separate failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00424260",
+          "detail": "0x0042cde0 is GetCursorPos plus ScreenToClient, 0x00423e20 divides by the client rect and flips Y, and 0x0041ad80 multiplies by the floats at 0x00832a44 and 0x00832a48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6c90",
+      "size": 36,
+      "name": "Lua_lstate_FreeThread",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Closes open upvalues through 0x006f9f60, frees the call-info array and the value stack through 0x006f6ce0, and frees the 0x68-byte state through 0x006f6cc0; the lgc.c type switch calls this for type byte 8, and there is no null check before those frees.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f6c90",
+          "detail": "0x006f6ce0 frees the ushort at +0x2c times 0x18 and the dword at +0x20 shifted by 4, and 0x006f6cc0 frees 0x68 bytes, both with the lstate.c path."
+        },
+        {
+          "kind": "caller",
+          "at": "0x006f6c90",
+          "detail": "0x006f7260 in lgc.c calls this from case 8, after the string, table, function, and userdata arms and before the proto and 0x20-byte upvalue arms."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fae00",
+      "size": 139,
+      "name": "Lua_lmemPool_SetGCThreshold",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Takes the minimum of the six pool free-byte products and the gap between global_State +0x24 and +0x28, then stores +0x24 as +0x28 plus that minimum when it is at least a quarter of +0x28, else plus that quarter; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x006fae00",
+          "detail": "Each of six pools sums chunk free counts at +0x10 and multiplies by the block size at the pool +0x10; +0x28 is the byte total 0x006fc980 updates, and +0x24 is the threshold compared with it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb1e0",
+      "size": 13,
+      "name": "Lua_lmemPool_ClearChunkHeader",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Writes zero to the first three dwords, the MemChunk pointer-vector capacity, count, and buffer of a new size class; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x006fb1e0",
+          "detail": "The lmemPool allocator calls this on a new 0x18-byte size class before storing the block size at +0x10 and the byte size at +0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb3b0",
+      "size": 133,
+      "name": "Lua_lmemPool_SetMemChunkCap",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Stores the requested count at +0 and resizes the MemChunk pointer buffer through 0x00646320, or on a null result allocates with 0x006462e0, copies the kept pointers, and frees the old buffer through 0x00646430; a null new buffer is still stored.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVMemChunk@@",
+          "detail": "Both the resize and the fresh allocation pass .PAVMemChunk@@, and the copy count is the lesser of the old count at +4 and the requested count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb440",
+      "size": 56,
+      "name": "Lua_lmemPool_FreeMemChunks",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "Frees the pointer buffer at +8 through 0x00646430 when it is nonzero, and when bit 0 of the flag is set also frees this with the delete string, then returns this; a null buffer skips the first free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVMemChunk@@",
+          "detail": "The buffer free passes .PAVMemChunk@@, and the flag path passes the delete string with size 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006feee0",
+      "size": 113,
+      "name": "Lua_lundump_LoadMem",
+      "module": "ENGINE\\SOURCE\\lua\\src",
+      "confidence": "certain",
+      "summary": "When the dword at +0xc is zero, reads count times size bytes through 0x006fee10; otherwise fills each element from its last byte backward through 0x006fed20, and a short read or an end marker makes that callee call 0x006fed60.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006feee0",
+          "detail": "The lundump.c callers at lines 0x72 and 0x88 allocate an int vector and call this with the count and element size 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007025c0",
+      "size": 173,
+      "name": "CSimpleFrame_CompileScript",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Resolves the script name through virtual +0xc and returns 0 when that slot is null; otherwise releases a nonzero closure through 0x00702670, stores the 0x00704c70 result for a nonempty body under the %s:%s chunk name, or zeros the slot, and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s:%s",
+          "detail": "A nonempty body formats the frame name, or <unnamed>, and the script name with %s:%s before 0x00704c70, whose failure result is -1 and is still stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007053b0",
+      "size": 381,
+      "name": "FrameScript_EventObject_Resize",
+      "module": "ENGINE\\SOURCE\\FrameScript",
+      "confidence": "certain",
+      "summary": "Resizes the FrameScript_EventObject vector to the requested count, releasing every element through 0x00705530 when the count is zero, destroying the dropped tail through 0x00701a40, and relocating the kept prefix through 0x007055b0; a null buffer from 0x006462e0 is still stored at +8.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVFrameScript_EventObject@@",
+          "detail": "The replacement buffer is count times 16 bytes and is tagged .?AVFrameScript_EventObject@@; new slots store a self-linked sentinel with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00705530",
+      "size": 63,
+      "name": "FrameScript_EventObject_Release",
+      "module": "ENGINE\\SOURCE\\FrameScript",
+      "confidence": "certain",
+      "summary": "Calls 0x00701a40 once per element counted at +4, then frees the buffer at +8 through 0x00646430 when it is nonzero; a zero count or a null buffer skips that call, and this function does not clear the header.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AVFrameScript_EventObject@@",
+          "detail": "The buffer free passes .?AVFrameScript_EventObject@@, and 0x00701a40 frees the name string and unlinks the listener list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007055b0",
+      "size": 40,
+      "name": "FrameScript_EventObject_CopyTail",
+      "module": "ENGINE\\SOURCE\\FrameScript",
+      "confidence": "certain",
+      "summary": "Copies the source dword onto this, then stores the address of this+4 at this+4 and that address with bit 0 set at this+8, so a relocated element gets a fresh sentinel instead of the old links; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007055b0",
+          "detail": "The resize calls this with the old element +4 after copying the element's first dword, matching the 16-byte FrameScript_EventObject tail."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00765bf0",
+      "size": 277,
+      "name": "CSimpleTop_RegisterScreenHandlers",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Registers twelve handlers on the screen object through Registration, including category 0xc handler 0x007660d0, each with the priority dword at 0x0081c378; Registration rejects a bad category or a null function, and this function has no other failure path.",
+      "evidence": [
+        {
+          "kind": "caller",
+          "at": "re7-ui.md",
+          "detail": "0x00765bf0 registers 0x007660d0 on category 0xc with the screen object at 0x00cf0bd8 after 0x00765a90 returns."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-bus.md",
+          "detail": "The twelve sites in 0x00765bf0 pass the screen object, and the priority dword at 0x0081c378 is 1.0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00766850",
+      "size": 33,
+      "name": "CFrameStrataNode_InitLink28",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Writes 0x28 at the first dword and a self-linked sentinel at +4 with bit 0 set on the back link at +8, the offset-list header placed at a strata node +0x110; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00766850",
+          "detail": "The first dword is the member offset added to an object pointer, and the sentinel at +4 and +8 matches the other offset-list headers."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00764780 calls this with the new strata node plus 0x110."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007668c0",
+      "size": 181,
+      "name": "CFrameStrataNode_InsertLink",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Unlinks the node at base plus offset, or the header when the offset is 0, and inserts it beside the anchor, using the mode-1 direction when the mode is 1 and the other direction otherwise; a zero anchor selects the header, and it calls nothing.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x007668c0",
+          "detail": "A clear low bit on a link dword converts it to an absolute pointer by subtracting the saved back-offset; bit 0 set uses the dword masked with 0xfffffffe."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00764780 calls this on the strata node plus 0xc with the frame, mode 2, and anchor 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00766a90",
+      "size": 12,
+      "name": "CSimpleTop_InitLinkSentinel",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Points the link at +4 at itself and stores that address with bit 0 set at +8, leaving the offset dword untouched; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00766a90",
+          "detail": "The two stores are the circular sentinel used by the offset lists in the CSimpleTop constructor and in each new strata node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00766ae0",
+      "size": 33,
+      "name": "CFrameStrataNode_InitLink0",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Writes 0 at the first dword and a self-linked sentinel at +4 with bit 0 set on the back link at +8; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00766ae0",
+          "detail": "The header layout matches 0x00766850 except the stored member offset is 0 rather than 0x28."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00764780 calls this on a new strata node and on that node plus 0xc before the 0x30c offset is stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00766b30",
+      "size": 133,
+      "name": "CFrameStrataNode_SetSlotCap",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Stores the requested count at +0 and resizes the CFrameStrataNode pointer buffer through 0x00646320, or on a null result allocates with 0x006462e0, copies the kept pointers, and frees the old buffer through 0x00646430; a null new buffer is still stored.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCFrameStrataNode@@",
+          "detail": "The resize and the fresh allocation both pass .PAVCFrameStrataNode@@, and the copy keeps the lesser of the old count at +4 and the requested count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00766d50",
+      "size": 56,
+      "name": "CFrameStrataNode_FreeSlots",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Frees the pointer buffer at +8 through 0x00646430 when it is nonzero, and when bit 0 of the flag is set also frees this with the delete string, then returns this; a null buffer skips the first free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCFrameStrataNode@@",
+          "detail": "The buffer free passes .PAVCFrameStrataNode@@, and the flag path passes the delete string with size 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00766d90",
+      "size": 226,
+      "name": "FRAMEPRIORITY_EnsureCap",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "When capacity at +0 is below the count plus the extra count, rounds that sum up to the quantum at +0xc if the flag is set, defaulting a zero quantum to a power of two capped at 0x40, then resizes the FRAMEPRIORITY pointer buffer; a null resize is still stored and the count is not written.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVFRAMEPRIORITY@@",
+          "detail": "The resized buffer is tagged .PAVFRAMEPRIORITY@@, and 0x00764aa0 calls this when a priority record's count meets its limit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00769d70",
+      "size": 369,
+      "name": "CSimpleFrame_LoadLayers",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Walks Layer children, reads level through 0x006f2cf0 and 0x006f18b0, creates Texture and FontString regions through 0x006f26f0 and 0x006f2780, and passes each to 0x0077fd10; any other child logs the unknown-child format through the logger and the walk continues.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Layer",
+          "detail": "A child named Layer reads the level attribute; Texture and FontString are created, and every other name uses Frame %s: Unknown child node in %s element: %s."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00769d70 walks children named Layer, then Texture or FontString, and logs every other name with the unknown-child format."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00769ef0",
+      "size": 363,
+      "name": "CSimpleFrame_LoadScripts",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Compiles each script child through 0x007025c0 and, on success, enables input bit 0 for OnChar, bit 1 for OnKeyDown or OnKeyUp, bit 2 for the mouse and drag names, and bit 3 for OnMouseWheel through 0x0076af00; a failed compile logs the unknown-script format.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Frame %s: Unknown script element %s",
+          "detail": "0x007025c0 returning zero logs that format; OnChar, OnKeyDown, OnKeyUp, OnEnter, OnLeave, OnMouseDown, OnMouseUp, OnDragStart, and OnMouseWheel select the input bit."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "OnChar calls 0x0076af00 with 0, OnKeyUp with 1, OnDragStart with 2, and OnMouseWheel with 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076afa0",
+      "size": 62,
+      "name": "CSimpleFrame_BindInputMask",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "For each of bits 0 through 3 set in the mask at +0xcc, calls 0x00764aa0 with this, the bit, the second argument, and 0xffffffff; a clear mask makes no call, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0076afa0",
+          "detail": "0x00764aa0 treats 0xffffffff as the frame level at +0xc4 and inserts the frame into that input-priority list."
+        },
+        {
+          "kind": "caller",
+          "at": "re7-xml.md",
+          "detail": "0x00764780 calls this after linking the frame into its strata node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c430",
+      "size": 16,
+      "name": "CSimpleFrame_StoreParent",
+      "module": "ENGINE\\Source\\Frame",
+      "confidence": "certain",
+      "summary": "Stores the argument at +0x9c, the frame parent pointer, and returns; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0076c430",
+          "detail": "The only store is the dword at this+0x9c."
+        },
+        {
+          "kind": "caller",
+          "at": "ui.md",
+          "detail": "On a simple frame the parent pointer is the dword at +0x9c."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

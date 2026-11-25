@@ -1,0 +1,455 @@
+{
+  "batch": "wave6-34",
+  "functions": [
+    {
+      "addr": "0x00589200",
+      "size": 3,
+      "name": "LightRec_Construct",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns its fastcall argument unchanged, calls nobody, and has no error path; the Light loader at 0x00549700 calls it on each nonzero row immediately before LightRec_Copy.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x00589200",
+          "detail": "The fastcall body returns its argument and has no callees. 0x00549700 calls it on each nonzero Light row immediately before 0x00589220, and 0x005891f0 is Light_dbc."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "Light rows are copied at 0x00589220 and the path getter is 0x005891f0, the two functions that bracket this constructor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00589210",
+      "size": 1,
+      "name": "LightRec_Destroy",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns nothing, calls nobody, and has no error path: the body is an empty return, and 0x006d5f40 invokes it once per Light row only when that table's loaded flag is nonzero, before the record pointer and id index are freed.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x00589210",
+          "detail": "The body is a single return with no callees. 0x006d5f40 is the only caller and runs it once per row before freeing the Light record block; the adjacent copy is 0x00589220."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00589220",
+      "size": 294,
+      "name": "LightRec_Copy",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Copies one LightRec as seven 4-byte fields and one 0x14-byte block through 0x00648460, 48 raw bytes with no string fixup, and returns 1 when every read succeeds; any zero result from 0x00648460 calls 0x0063cb50 for Error reading LightRec and returns that value with the low byte cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Error reading LightRec",
+          "detail": "A failed 0x00648460 read calls 0x0063cb50 with this record name and the low byte of that result is cleared."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "Documents that 0x00589220 copies 48 raw bytes with no pointer and that the failure text is Error reading LightRec."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005893d0",
+      "size": 3,
+      "name": "LightSkyboxRec_Construct",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns its fastcall argument unchanged, calls nobody, and has no error path; the LightSkybox loader at 0x00549940 calls it on each nonzero row immediately before LightSkyboxRec_Copy.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x005893d0",
+          "detail": "The fastcall body returns its argument and has no callees. 0x00549940 calls it on each nonzero LightSkybox row immediately before 0x005893f0, and 0x005893c0 is LightSkybox_dbc."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "LightSkybox rows are copied at 0x005893f0 and the path getter is 0x005893c0, the two functions that bracket this constructor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005893e0",
+      "size": 1,
+      "name": "LightSkyboxRec_Destroy",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Returns nothing, calls nobody, and has no error path: the body is an empty return, and 0x006d5c50 invokes it once per LightSkybox row only when that table's loaded flag is nonzero, before the record pointer and id index are freed.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x005893e0",
+          "detail": "The body is a single return with no callees. 0x006d5c50 is the only caller and runs it once per row before freeing the LightSkybox record block; the adjacent copy is 0x005893f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005893f0",
+      "size": 123,
+      "name": "LightSkyboxRec_Copy",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Copies a LightSkyboxRec id through 0x00648460 and stores the string at this+4 as the file offset plus the string base, or the empty string at 0x00882748 when the base is 0, returning 1; a zero result from 0x00648460 calls 0x0063cb50 for Error reading LightSkyboxRec and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Error reading LightSkyboxRec",
+          "detail": "A failed 0x00648460 read calls 0x0063cb50 with this record name and this returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc-cols.md",
+          "detail": "LightSkybox at 0x005893f0 copies 8 bytes, and the pointer at plus 4 is the file dword plus the base or the empty string at 0x00882748."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00589990",
+      "size": 20,
+      "name": "DetectHardware_DeviceAdapterID",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Forwards its two arguments to CGxDevice_DeviceAdapterID and returns that callee's result; hardware detection at 0x00641260 treats a nonzero result as a matched adapter, and this wrapper adds no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00589990",
+          "detail": "The body only calls 0x0058baa0 and returns. 0x00641260 is the only caller and branches on the result before logging videoID."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00589ac0",
+      "size": 92,
+      "name": "CGxDevice_Create",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Stores a CGxDeviceOpenGl_New object when the api id is 0, or a CGxDeviceD3d_New object when it is 1, at 0x00c0ed38, then returns that pointer when virtual +0x20 returns nonzero; any other id reuses the stored object, and a zero init calls virtual +0x18 with 1 and returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00589ac0",
+          "detail": "Api 0 calls CGxDeviceOpenGl_New and api 1 calls CGxDeviceD3d_New. Virtual +0x20 is the init test; a zero result calls virtual +0x18 with 1 and returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "0x00589ac0 is 92 bytes. ecx 0 calls 0x0058dd70 and ecx 1 calls 0x0058ba70, then virtual +0x20, and a zero return calls virtual +0x18 with 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00589d60",
+      "size": 18,
+      "name": "GxOverride_ApplyToDevice",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Forwards its two fastcall arguments to virtual +0x58 of the device at 0x00c0ed38 and returns nothing; ConsoleDeviceInitialize calls it once per marked gx override index below 9, and this body has no null test and no error return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00589d60",
+          "detail": "The body is only the virtual call at device+0x58. 0x0063a230 calls it while an index is below 9 and the marker at 0x00c4e9e4 plus that index is nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "graphics.md",
+          "detail": "0x0063a230 forwards each marked gxoverride slot 0 through 8 as an index and a value after splitting the override text."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058baa0",
+      "size": 382,
+      "name": "CGxDevice_DeviceAdapterID",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Writes the vendor and device shorts and two driver-version dwords from the primary display DeviceID, or from the D3D adapter after CGxDeviceD3d::ILoadD3dLib, and returns 1 when either source yields ids; a miss leaves the return at 0, and both paths log CGxDevice::DeviceAdapterID() through 0x00595e70.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CGxDevice::DeviceAdapterID(): RET: %d, VID: %x, DID: %x, DVER: %x.%x",
+          "detail": "0x00595e70 logs this format with the return flag, the two shorts, and the two driver-version dwords on every exit."
+        },
+        {
+          "kind": "call",
+          "at": "0x0058baa0",
+          "detail": "EnumDisplayDevicesA keeps the adapter whose StateFlags bit 2 is set and parses its DeviceID; otherwise CGxDeviceD3d::ILoadD3dLib plus virtual +0x14 supplies the same four outs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058bc20",
+      "size": 99,
+      "name": "DeviceAdapterID_ParseHex",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Shifts a running value four bits per character for the given count and, when 0x0073fc37 accepts the character, adds the digit minus 0x30 or the 0x0041089b result minus 0x37, then returns the low 16 bits; a rejected character still shifts and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x0058bc20",
+          "detail": "Each character multiplies the accumulator by 0x10. A digit adds char minus 0x30; another accepted character adds 0x0041089b of that character minus 0x37. The return is the low word."
+        },
+        {
+          "kind": "call",
+          "at": "0x0058bc20",
+          "detail": "The only caller is 0x0058baa0, which uses the two results as the vendor and device shorts of CGxDevice::DeviceAdapterID."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063a230",
+      "size": 1260,
+      "name": "ConsoleDeviceInitialize",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Initializes the graphics device: registers hwDetect, registers the gx cvars, selects OpenGl or D3D from gxApi, and returns after CGxDevice_Create succeeds; a null device steps the format down and retries, and no device, fewer than two TMUs, or zero streams logs ConsoleDeviceInitialize and exits through 0x00435f00 and 0x0040a30d(0).",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ConsoleDeviceInitialize(): no output device available!",
+          "detail": "This is logged through 0x0058b600 when CGxDevice_Create still returns 0 after the format step-down and the one fallback retry, before the startup message and 0x0040a30d(0)."
+        },
+        {
+          "kind": "string",
+          "at": "OpenGl",
+          "detail": "The api local starts at 1 and becomes 0 when 0x0064a4c0 matches the gxApi text with OpenGl, which is the id passed to CGxDevice_Create."
+        },
+        {
+          "kind": "wiki",
+          "at": "graphics.md",
+          "detail": "0x0063a230 chooses the backend from gxApi the same way as 0x0048c3e0, with OpenGl selecting 0 and the default direct3d leaving 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063a720",
+      "size": 725,
+      "name": "GxCVars_Register",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Registers widescreen, gxColorBits, gxDepthBits, gxResolution, gxRefresh, gxTripleBuffer, gxApi, gxVSync, gxWindow, gxAspect, gxMaximize, gxCursor, gxMultisample, gxMultisampleQuality, gxFixLag, and the trailing empty-default cvar through CVar_find_or_insert and returns nothing; the calls are not checked for failure.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "gxApi",
+          "detail": "CVar_find_or_insert is called with the description graphics api and the default text direct3d for this name, and the same registrar stores the other gx names."
+        },
+        {
+          "kind": "string",
+          "at": "gxResolution",
+          "detail": "The gxResolution registrar call uses the default text 640x480 and the description resolution."
+        },
+        {
+          "kind": "wiki",
+          "at": "graphics.md",
+          "detail": "0x0063a720 is the registrar for the gx cvars, including gxWindow, gxVSync, gxRefresh, and gxMultisampleQuality."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b360",
+      "size": 20,
+      "name": "gxRestart_Register",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Registers the console command gxRestart through 0x0063f9e0 and returns nothing; a duplicate name makes that registrar return 0, and this wrapper does not test that result.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "gxRestart",
+          "detail": "This is the only string, and the body passes it to the console-command registrar 0x0063f9e0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvar.md",
+          "detail": "0x0063f9e0 takes the command name in ecx and the handler in edx, and stores the handler at the new command record +0x18."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b380",
+      "size": 74,
+      "name": "GxFormat_StepDown",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Lowers one graphics-format field and returns 1: multisample at +0x1c drops by 2 but not below 1, else the depth index at +0xc drops while it is above 4, else a positive color index at +0x24 drops by 1 and +0xc becomes 7 or 4; when multisample is already at most 1 and the color index is 0 it returns 0.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x0063b380",
+          "detail": "The three success returns are 1. The failure return keeps only the high bytes of the multisample field, so the low byte is 0. ConsoleDeviceInitialize retries CGxDevice_Create only when this returns nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "gxMultisample is stored at 0x00c4ebb4, which is offset 0x1c of the 14-dword format block at 0x00c4eb98 that this steps down."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063b3d0",
+      "size": 99,
+      "name": "GxFormat_RaiseFloor",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Raises a graphics format toward the template at 0x00c4e6ac and returns nothing: width and height below 800 by 600 become 800 by 600 when the template is at least that size, a depth index below 5 becomes 5 when the template is above 4, and a color index below 1 becomes 1 when the template is positive; there is no failure return.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x0063b3d0",
+          "detail": "The compares are +0x10 and +0x14 against 800 and 600, +0xc against 5, and +0x24 against 1, each gated on the same field of the pointer at 0x00c4e6ac. ConsoleDeviceInitialize calls this before CGxDevice_Create."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063ca80",
+      "size": 120,
+      "name": "Console_ReleaseEvtHandlers",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Calls 0x0041fd80 eight times and returns nothing; that callee releases matching EvtHandler nodes, and console teardown at 0x0063c9b0 runs this before it frees the console-line list, with no failure test in this body.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0063ca80",
+          "detail": "The body is eight calls to 0x0041fd80 and a return. 0x0063c9b0 is the only caller and then walks the console-line list at 0x00c4e9ac."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-transfer.md",
+          "detail": "0x0041fd80 pushes -1 and 0 and calls 0x0041fd90, which is the event-handler release used by the transfer abort path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063cb10",
+      "size": 49,
+      "name": "GxDevice_SetWindowText",
+      "module": "WoW\\Source\\DB",
+      "confidence": "evidenced",
+      "summary": "Copies the title, or the empty string at 0x00882748 when the pointer is null, into the 256-byte buffer at 0x00c4ec58 through 0x0064a5a0, then calls device virtual +0x3c; a nonzero result calls 0x00435a50 to set the window text and returns, and a zero result returns without that call.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0063cb10",
+          "detail": "0x0064a5a0 copies at most 0x100 bytes into 0x00c4ec58. 0x00589c90 is device virtual +0x3c, and only a nonzero return calls 0x00435a50."
+        },
+        {
+          "kind": "call",
+          "at": "0x0063cb10",
+          "detail": "0x00435a50 ends in the function pointer loaded from user32 SetWindowTextW, so the nonzero device result is the window handle."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063cf80",
+      "size": 41,
+      "name": "ConsoleLine_ResolveLink",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Returns the absolute next-link pointer: a clear low bit and a nonzero next add the caller offset, replacing a negative offset with this minus the dword at prev+4, and any other next is returned with bit 0 cleared; there is no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x0063cf80",
+          "detail": "Bit 0 of the next dword selects the absolute pointer. A negative offset argument is replaced using the dword at the previous link plus 4, which is the adjustment console-line insert passes from 0x00c4e9a4."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-transfer.md",
+          "detail": "A low bit on a console-line link dword selects the other pointer update, and the dword at 0x00c4e9a4 is the adjustment when it is negative."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063cfb0",
+      "size": 60,
+      "name": "ConsoleLine_Unlink",
+      "module": "WoW\\Source\\Console",
+      "confidence": "evidenced",
+      "summary": "Unlinks this intrusive console-line node when the first link dword is nonzero by splicing the tagged or relative neighbor pointers, then stores 0 in both link dwords and returns; a zero first link returns without a write.",
+      "evidence": [
+        {
+          "kind": "body",
+          "at": "0x0063cfb0",
+          "detail": "A nonzero first dword is written into the resolved neighbor, the second dword is written at prev+4, and both dwords of this node are then cleared. The console-line free loops are the callers."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-transfer.md",
+          "detail": "Console lines are .?AUCONSOLELINE@@ nodes whose first two dwords are the link updated with the same low-bit test this unlink uses."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063d380",
+      "size": 183,
+      "name": "CVar_InitConfig",
+      "module": "WoW\\Source\\DB",
+      "confidence": "certain",
+      "summary": "Stores the config-path argument, formats a %s%s\\ directory into a 0x104 buffer and passes it to 0x0063d440, registers cvar_reset, cvar_default, cvarlist, and the command described as Set the value of a CVar through 0x0063f9e0, then calls 0x0063d820 to load the file; it returns nothing and ignores a failed load.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "cvar_reset",
+          "detail": "One of the four 0x0063f9e0 registrations. The paired description is Set the value of a CVar to it's startup value."
+        },
+        {
+          "kind": "string",
+          "at": "cvarlist",
+          "detail": "Registered through 0x0063f9e0 with the description List cvars, after cvar_default and the set-value command."
+        },
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "0x0063d380 stores the path it was given and loads it. The loader tries that path, then WTF\\%s, which is 0x0063d820."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005899b0",
+      "why": "thunk of unnamed 0x0058bc90"
+    },
+    {
+      "addr": "0x005899f0",
+      "why": "thunk of unnamed 0x0058be60"
+    },
+    {
+      "addr": "0x0058b5e0",
+      "why": "thunk of unnamed 0x00595d90"
+    }
+  ]
+}

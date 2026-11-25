@@ -1,0 +1,318 @@
+{
+  "batch": "wave10-06",
+  "functions": [
+    {
+      "addr": "0x00495a30",
+      "size": 70,
+      "name": "LootFrame_Construct",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates a 0x4e0 LootFrame through 0x006462e0, calls 0x007786a0, zeroes the dword at +0x4dc, and installs vtables 0x008045c0 and 0x00804594; a failed allocation returns null and skips the base constructor.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00495a30", "detail": "The 0x4e0 allocation is followed by 0x007786a0, a zero store at +0x4dc, and vtables 0x008045c0 and 0x00804594."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\LootFrame.h", "detail": "The allocation is tagged with LootFrame.h line 0x15."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ac980",
+      "size": 398,
+      "name": "MailInfo_InitStationeryMailbox",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "When the stationery count differs, a zero count clears the table through 0x004aff50 and any other count resizes StationeryInfo pointers through 0x004b0330, then each source row is copied into a new 0x18-byte node; the mailbox table grows to 8 through 0x004b04f0 when short, eight 0x260 bodies are allocated, 0x005ab650 runs four times, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004ac980", "detail": "A changed stationery count goes through 0x004aff50 or 0x004b0330, each row becomes an 0x18-byte node, and eight 0x260 mailbox bodies are allocated."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MailInfo.cpp", "detail": "MailInfo.cpp lines 0x74 and 0x7d own the stationery and mailbox setup."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ace70",
+      "size": 380,
+      "name": "MailInfo_FormatAuctionSubject",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Parses three integers from the copied subject at +0x150, looks the item up through 0x0055ba30, and on a hit formats an AUCTION mail subject into +0x14 through 0x0064a7f0 after ITEM_SUFFIX_TEMPLATE; a cache miss queues 0x004ad010, clears the subject, and returns, and reasons 1 and 2 also store the ids at +0x250.",
+      "evidence": [
+        {"kind": "assert", "at": "AUCTION_OUTBID_MAIL_SUBJECT", "detail": "The reason switch selects one of the AUCTION mail subject strings before 0x0064a7f0 writes the subject."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MailInfo.cpp", "detail": "MailInfo.cpp owns the three-integer subject parse and the item-cache miss callback."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ad1b0",
+      "size": 1081,
+      "name": "MailInfo_ReadMailList",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Reads the mail-list count byte and that many 0x260 records, growing MailboxItemInfo through 0x004b03c0, and for type 2 copies the subject and calls 0x004ace70; a type-0 sender accepted by 0x005ae5a0 with +0x148 missing bits 1 and 3 sends opcode 0x249 or 0x248 through TheSendFanIn and drops that row, then stores the kept count and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004ad1b0", "detail": "TheByteReader supplies the count, each kept record is 0x260 bytes, type 2 calls 0x004ace70, and a dropped type-0 row is sent through TheSendFanIn."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Handler 0x004ad1b0 reads one count byte and that many mails, with a message id at +0 and a type byte at +4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004adef0",
+      "size": 510,
+      "name": "MailInfo_AttachCursorItem",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Copies the cursor item through 0x00494c80, posts error 0x160, 0x161, 0x162, or 0x163 through 0x00496720 and returns 0 when 0x005da2c0, a filled container, 0x005da500, or 0x005da570 rejects it; the same guid only plays the drop sound through 0x00495190 and returns 0, and a new guid is stored, passed to 0x00494b60, and refreshed through 0x00703e50.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004adef0", "detail": "Rejected cursor items post 0x160 through 0x163 and return 0, a repeated guid plays the drop sound, and a new guid is stored before 0x00494b60."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MailInfo.cpp", "detail": "MailInfo.cpp owns the cursor-item attach into the send-mail guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ae590",
+      "size": 371,
+      "name": "GetSendMailItem",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Pushes the attached item name from 0x005d8bc0, an icon formatted with %s%s%s, the stack count, and the quality or -1, and returns 4; a zero guid, a missed lookup, or an item-cache miss pushes nil, nil, 0, and 0 through 0x006f37f0 and 0x006f3810 and still returns 4.",
+      "evidence": [
+        {"kind": "assert", "at": "%s%s%s", "detail": "The icon string is formatted with %s%s%s and pushed with the name, stack count, and quality."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MailInfo.cpp", "detail": "MailInfo.cpp reads the attached send-mail guid and returns four Lua values."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c2a70",
+      "size": 77,
+      "name": "LootFrame_HasLoot",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 1 when TheTypedLookup hits the loot source and either the coin count is positive or any of the 16 item ids at stride 0x1c is nonzero; a missed lookup or an empty window returns 0, and TheTypedLookup is the only callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004c2a70", "detail": "A hit plus a positive coin count or a nonzero item id among 16 stride-0x1c slots returns 1, and every other path returns 0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\LootFrame.cpp", "detail": "LootFrame.cpp owns the loot-source presence test."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c2b40",
+      "size": 225,
+      "name": "LootFrame_PushLootPresent",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Resolves the framescript this, and when the loot guid lookup hits calls 0x00524f60 and pushes 1.0; a miss clears the slot through 0x00770300 and pushes nil, a bad this reports through 0x006f4940, and every path returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "Wrong object type for member function", "detail": "A framescript this check reports through 0x006f4940 before the loot lookup."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\LootFrame.cpp", "detail": "LootFrame.cpp pushes 1.0 after 0x00524f60 on a loot-guid hit and nil after 0x00770300 on a miss."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e38f0",
+      "size": 69,
+      "name": "ItemTextGetItem",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "On a hit calls virtual +0x70 and then 0x006f3890, which pushes that string or nil when the pointer is null; a miss skips the virtual and still calls 0x006f3890, and the function returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e38f0", "detail": "The item-text guid lookup gates virtual +0x70, and 0x006f3890 pushes the resulting string or nil."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ItemTextFrame.cpp", "detail": "ItemTextFrame.cpp returns one Lua value for the item-text object name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e3940",
+      "size": 174,
+      "name": "ItemTextGetCreator",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the object at +0x114 holds a creator guid, queries the name through 0x0055f080 with callback 0x004e32b0 and pushes the string on a hit; a miss, an empty guid, or a failed lookup pushes nil through 0x006f37f0, and the function returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e3940", "detail": "A nonzero creator guid at object +0x114 is queried through 0x0055f080, and a hit is pushed while every miss pushes nil."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ItemTextFrame.cpp", "detail": "ItemTextFrame.cpp returns one Lua value for the creator name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e39f0",
+      "size": 212,
+      "name": "ItemTextGetMaterial",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "For an item reads the material id at template +0x1a4, and for a game object uses 0x005f5950, then pushes the row name when that id indexes a live row; any other type, a cache miss, or an empty row pushes nil through 0x006f37f0, and the function returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004e39f0", "detail": "An item uses template +0x1a4 and a game object uses 0x005f5950, then a live material row is pushed and every other path pushes nil."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ItemTextFrame.cpp", "detail": "ItemTextFrame.cpp returns one Lua value for the page material name."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00513d50",
+      "size": 140,
+      "name": "InputControl_ToggleWalk",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "When 0x00494a50 and the local-player checks pass, 0x0060e080 sends opcode 0xc2 and clears movement flag 0x100 if player +0x9e8 has bit 0x100, otherwise opcode 0xc3 and sets that flag; a failed gate skips the send, and the function returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00513d50", "detail": "The speed, movement-flag, and state checks gate the single call to 0x0060e080, and the function returns 0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp", "detail": "InputControl.cpp sends the walk or run movement update only after the local-player gate."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005142a0",
+      "size": 77,
+      "name": "InputControl_RegisterJoystick",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Registers the Joystick cvar through CVar_find_or_insert with the text enable joystick control, allocates the 0x1c control block, and stores the 0x005143c0 result at 0x00be1148; a failed 0x006462e0 stores 0 and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "Joystick", "detail": "CVar_find_or_insert registers Joystick with the description enable joystick control."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.h", "detail": "InputControl.h line 0x42 allocates the 0x1c control block stored at 0x00be1148."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514400",
+      "size": 134,
+      "name": "InputControl_AccumulateMouse",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "When the flag dword at +4 is nonzero, adds the absolute mouse deltas into +8 and +0xc, stores the 0x0058a1c0 tick at +0x10, and calls 0x005103e0 when 0x005145e0 accepts the player; a zero flag returns before those calls, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00514400", "detail": "A nonzero flag at +4 accumulates the absolute mouse deltas, stores the tick, and calls 0x005103e0 only when 0x005145e0 accepts."},
+        {"kind": "wiki", "at": "re3-ui.md", "detail": "0x00514400 returns at once when the control flag at +4 is 0 and otherwise accumulates the mouse floats at +0x24 and +0x28."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514640",
+      "size": 458,
+      "name": "InputControl_FlushMoveKeys",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "When the player can move, calls 0x00514da0 and 0x00514e80, and when that flag is clear and the strafe predicate is also clear, stops click-move through 0x0060fb60 and clears bits 0x10000, 0x20000, and 0x1000; the strafe predicate calls 0x00514f50, its failure drops 0x40000 and 0x80000, a missed player returns first, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00514640", "detail": "A missed player returns first, the can-move flag selects turn and pitch, and the strafe predicate selects 0x00514f50 or the stop-bit clears."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp", "detail": "InputControl.cpp flushes the pending movement bits after the local-player lookup."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514840",
+      "size": 660,
+      "name": "InputControl_SetFlagMask",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 0 when every requested bit is already set at +4; otherwise ORs the mask in, and a new mouse, turn, or strafe bit starts the camera through 0x00510960, 0x00511170, or 0x00511040 and can call 0x004b54c0, then returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00514840", "detail": "An already-set mask returns 0, a new mask is ORed into +4, and new mouse, turn, or strafe bits call the camera helpers before returning 1."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp", "detail": "InputControl.cpp sets the control flag mask and starts the matching camera path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005151b0",
+      "size": 153,
+      "name": "InputControl_TurnButtonHeld",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns control flag bit 0 when the local player is the active mover, speed at +0x40 is positive, unit +0xa0 misses bit 0x40000, state +0x210 is 0, and the mover byte at +0x90 has bit 0; any failed check returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005151b0", "detail": "The returned value is flag bit 0 after the player, speed, root, state, and mover-byte checks, and any failure returns 0."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp", "detail": "InputControl.cpp reads the turn-button bit only for the active local mover."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00515250",
+      "size": 137,
+      "name": "InputControl_IsFreeMover",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the local player is the active mover, speed at +0x40 is positive, unit +0xa0 misses bit 0x40000, and state +0x210 is 0; any failed check returns 0, and the only callees are TheTypedLookup and 0x004818f0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00515250", "detail": "The player, speed, root, and state checks return 1 together, and TheTypedLookup plus 0x004818f0 are the only callees."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp", "detail": "InputControl.cpp accepts the local player as a free mover before mouse pitch is applied."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005152e0",
+      "size": 79,
+      "name": "InputControl_ApplyMouseFacing",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "When 0x005151b0 is nonzero and the player lookup hits, sends the facing float through 0x0060de30, which stores it at movement +0x1c and sends opcode 0xda, then clears bit 0x40000; either failed check returns without the send or the clear.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005152e0", "detail": "Both 0x005151b0 and the player lookup must succeed before 0x0060de30 runs and bit 0x40000 is cleared."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp", "detail": "InputControl.cpp applies the mouse facing delta only while the turn button is held."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00515330",
+      "size": 84,
+      "name": "InputControl_ApplyMousePitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "When 0x00515250 is nonzero and the player lookup hits, sends the negated pitch through 0x0060de70, which stores it at movement +0x20 and sends opcode 0xdb, then clears bit 0x80000; either failed check returns without the send or the clear.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00515330", "detail": "Both 0x00515250 and the player lookup must succeed before the negated pitch is sent through 0x0060de70 and bit 0x80000 is cleared."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\InputControl.cpp", "detail": "InputControl.cpp applies the mouse pitch only while the player is a free mover."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007290e0",
+      "size": 95,
+      "name": "LCD_SetStringBuf",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Copies the text into the buffer at +0x54, and when the length plus one exceeds +0x50 frees the old buffer with delete[] and allocates a new one through 0x006462e0 before 0x0064a5a0 copies; the function returns nothing, and a null allocation is still stored.",
+      "evidence": [
+        {"kind": "assert", "at": "delete[]", "detail": "A short cap frees the old +0x54 buffer with delete[] before 0x006462e0 and the copy."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UILCD\\LCD.CPP", "detail": "LCD.CPP line 0x48 grows and replaces the LCD string buffer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00729dd0",
+      "size": 1068,
+      "name": "LCD_InitFromLayout",
+      "module": "WoW\\Source\\Ui\\UILCD",
+      "confidence": "certain",
+      "summary": "Creates the World of Warcraft LCD at 160 by 43, selects Gulim, FZXiHeiI-Z08, AR Heiti2 Medium B5, or Microsoft Sans Serif from the locale, and parses LCDLayout.xml while keeping only Screen nodes; a zero from 0x0072c850 or a failed XML open calls 0x0072a200 and returns, and success copies WHISPER_FROM, OUTBID_ON_SHORT, and IDLE_LOGOUT_WARNING, builds four pages, and returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "Interface\\LCDXML\\LCDLayout.xml", "detail": "The layout open keeps Screen nodes and reports every other element as unknown."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UILCD\\LCD.CPP", "detail": "LCD.CPP creates the titled LCD client, chooses the locale font, and builds the four pages."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072ec40",
+      "size": 384,
+      "name": "LCDStreamingText_LinkFontChild",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Allocates a 0x194 text child through 0x0072f310, copies the parent size, color, and font from GetObjectA, and links the child into the list at +0xe; a failed allocation leaves the child null while the later virtual calls still run, and the function returns nothing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0072ec40", "detail": "0x0072f310 builds the 0x194 child, GetObjectA supplies the font, and the child is linked at +0xe."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\Engine\\Source\\lgLCD\\LCDStreamingText.cpp", "detail": "LCDStreamingText.cpp lines 0x139 and 0x147 allocate and link the font child."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007303e0",
+      "size": 378,
+      "name": "LCDGfx_CreateFramebuffer",
+      "module": "Engine\\Source\\lgLCD",
+      "confidence": "certain",
+      "summary": "Stores the width and height, creates a compatible DC and an 8-bit top-down DIB, fills a 256-color palette, and allocates a 0x1ae4 buffer, returning 0; a failed DC or DIB returns 0x80004005 and a failed allocation returns 0x8007000e, both after 0x00730560.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007303e0", "detail": "Success returns 0 after the DC, 8-bit DIB, palette, and 0x1ae4 buffer, and both failure codes run after 0x00730560."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\Engine\\Source\\lgLCD\\LCDGfx.cpp", "detail": "LCDGfx.cpp lines 0x46 and 0x6e create the framebuffer."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

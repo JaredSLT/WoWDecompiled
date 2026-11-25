@@ -1,0 +1,81 @@
+
+void __thiscall Mat33_StoreCofactor(float *param_1,float *param_2)
+
+{
+  float fVar1;
+  float fVar2;
+  float fVar3;
+  float fVar4;
+  float fVar5;
+  float fVar6;
+  float fVar7;
+  float fVar8;
+  float fVar9;
+  float fVar10;
+  float fVar11;
+  float fVar12;
+  float fVar13;
+  float fVar14;
+  float fVar15;
+  float fVar16;
+  float fVar17;
+  float fVar18;
+  float fVar19;
+  float fVar20;
+  float fVar21;
+  float fVar22;
+  float fVar23;
+  float fVar24;
+  float fVar25;
+  float fVar26;
+  float fVar27;
+  float fVar28;
+  float fVar29;
+  float fVar30;
+  float fVar31;
+  float fVar32;
+  
+  fVar1 = *param_1;
+  fVar2 = param_1[4];
+  fVar3 = param_1[1];
+  fVar4 = param_1[3];
+  fVar5 = param_1[7];
+  fVar6 = *param_1;
+  fVar7 = param_1[1];
+  fVar8 = param_1[6];
+  fVar9 = param_1[7];
+  fVar10 = param_1[3];
+  fVar11 = param_1[6];
+  fVar12 = param_1[4];
+  fVar13 = param_1[5];
+  fVar14 = *param_1;
+  fVar15 = param_1[2];
+  fVar16 = param_1[3];
+  fVar17 = param_1[8];
+  fVar18 = *param_1;
+  fVar19 = param_1[2];
+  fVar20 = param_1[6];
+  fVar21 = param_1[3];
+  fVar22 = param_1[8];
+  fVar23 = param_1[5];
+  fVar24 = param_1[6];
+  fVar25 = param_1[5];
+  fVar26 = param_1[1];
+  fVar27 = param_1[2];
+  fVar28 = param_1[4];
+  fVar29 = param_1[8];
+  fVar30 = param_1[4];
+  fVar31 = param_1[5];
+  fVar32 = param_1[7];
+  param_2[1] = -(param_1[1] * param_1[8] - param_1[2] * param_1[7]);
+  param_2[2] = fVar25 * fVar26 - fVar27 * fVar28;
+  *param_2 = fVar29 * fVar30 - fVar31 * fVar32;
+  param_2[3] = -(fVar21 * fVar22 - fVar23 * fVar24);
+  param_2[4] = fVar17 * fVar18 - fVar19 * fVar20;
+  param_2[5] = -(fVar13 * fVar14 - fVar15 * fVar16);
+  param_2[6] = fVar9 * fVar10 - fVar11 * fVar12;
+  param_2[7] = -(fVar5 * fVar6 - fVar7 * fVar8);
+  param_2[8] = fVar1 * fVar2 - fVar3 * fVar4;
+  return;
+}
+

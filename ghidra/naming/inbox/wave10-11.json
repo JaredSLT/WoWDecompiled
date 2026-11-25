@@ -1,0 +1,384 @@
+{
+  "batch": "wave10-11",
+  "functions": [
+    {
+      "addr": "0x00458650",
+      "size": 38,
+      "name": "UnderwaterAudio_SetFlag",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the incoming boolean already matches DAT_00835a44; otherwise stores 0 or 1 and calls 0x00460af0, 0x00462e10, and 0x0045a900 so zone music, map-water slots, and the sound-provider row follow that flag, and a matching flag skips all three.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00458650",
+          "detail": "A changed flag is what 0x00460bd0 reads before returning the ZoneMusic id stored for Underwater (DONOTRENAME), and MapWaterSounds_UpdatePositions skips its sample while the flag is at least 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a900",
+      "size": 5,
+      "name": "thunk_SoundProvider_ApplySelectedRow",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Jumps to SoundProvider_ApplySelectedRow at 0x0045a720 and returns that result; this five-byte body has no test and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0045a900",
+          "detail": "The entry is thunk_of FUN_0045a720, and that target applies the SoundProviderPreferences row selected by DAT_00835a44."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00462e10",
+      "size": 48,
+      "name": "MapWaterSounds_OnUnderwaterFlag",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns after setting bits 0 and 1 of DAT_00b2326c when DAT_00835a44 is below 1 and bit 1 is already set; when the flag is set it first calls 0x00462b10, which runs 0x00462780 four times to stop water channels, and every other path only sets bit 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00462e10",
+          "detail": "The underwater arm is the only call to 0x00462b10, and bit 0 of DAT_00b2326c is the refresh bit MapWaterSounds_UpdatePositions clears after a sample."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00476cb0",
+      "size": 356,
+      "name": "CharacterComponent_CopyDisplay",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after copying the source component from +0x18 through the geoset dwords at +0x4a8 and +0x4e0, storing 0x0047b000 for each occupied texture slot and releasing +0x184 through 0x0041aed0 when byte +0x3c is clear; a live model at +0x38 is released through 0x007103a0 first, and an empty slot is stored as 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re2-actor.md",
+          "detail": "The geoset gates read the component array at +0x4a8, which this copy takes from the source along with the three dwords at +0x4d8."
+        },
+        {
+          "kind": "call",
+          "at": "0x00476cb0",
+          "detail": "DressUpModelFrame 0x00504350 passes the looked-up player's component, and a null texture pointer skips 0x0047b000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047b000",
+      "size": 14,
+      "name": "TCacheEntry_AddRef",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the entry is null; otherwise increments the reference count at +0xbc, the slot 0x0047aca0 zeros on a new TCACHEENTRY, and there is no callee and no overflow test.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0047b000",
+          "detail": "0x0047b010 decrements the same +0xbc and frees the entry when the count falls below 1, and 0x00476cb0 stores this call for each occupied texture slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00480c90",
+      "size": 112,
+      "name": "WorldFrame_ObjectPickCode",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 3 when type 9 or 0x19 has view health at +0x40 above 0, returns 2 when 0x006003a0 then accepts the clock from 0x0042c010 and 0 when it does not, returns whether the type 0x21 virtual at +0x210 is nonzero, returns 2 when a type 0x81 view has bit 0 at +0x78, and returns 0 for a null object or any other type.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00480c90",
+          "detail": "WorldFrame 0x00480a50 calls this after TheTypedLookup of the picked guid, and 0x00480610 uses the same view +0x40 health test to choose the dead or alive pick bit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004815d0",
+      "size": 419,
+      "name": "WorldFrame_BindCModelRecord",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the object dwords at +0xd8 and +0xdc are both 0; otherwise it calls virtuals +0x40, +0x38, and +0x3c, and when the first result is nonzero and 0x00614f40 is 0 it links a recycled or new CModelRecord with that display id, the guid, and +0x90, then 0x00710c50 stores the virtual result, while a null 0x006462e0 result is still passed to 0x00484220.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCModelRecord@@",
+          "detail": "The alloc is 0x20 bytes of CModelRecord, then 0x00481780 clears the link and 0x00484220 inserts the record with mode 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00481780",
+      "size": 16,
+      "name": "CModelRecord_ClearLink",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Writes 0 to the first two dwords of the new CModelRecord and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00481780",
+          "detail": "0x004815d0 calls this immediately after allocating the 0x20-byte CModelRecord and before storing the display id."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00484220",
+      "size": 171,
+      "name": "CModelRecord_InsertLink",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Unlinks the node when its first dword is nonzero, then inserts it after the anchor when the mode is not 1 and on the previous link when the mode is 1, using this+4 for a null node or anchor, and returns with no allocation of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00484220",
+          "detail": "The only caller, 0x004815d0, passes the new CModelRecord with mode 2 and a null anchor so the record is linked at this+4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496f80",
+      "size": 31,
+      "name": "NearestUnitData_RoundCapacity",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the count unchanged when it is already a multiple of the step and otherwise returns the next higher multiple, which 0x00494200 passes to the NearestUnitData resize; a zero step is not tested.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00496f80",
+          "detail": "GameUI 0x00494200 rounds the next nearest-unit count by the growth step and passes that capacity to 0x00496fa0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496fa0",
+      "size": 150,
+      "name": "NearestUnitData_Resize",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and returns after 0x00646320 reallocates that many 16-byte NearestUnitData rows, or on a null result allocates with 0x006462e0, copies the lesser of the old and new counts, and frees the old block with 0x00646430, leaving the pointer 0 when the fresh allocation is also null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNearestUnitData@@",
+          "detail": "Both the realloc and the fallback alloc pass this RTTI and a byte size of the count shifted left by 4, and the copy stride is 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049b980",
+      "size": 407,
+      "name": "ChatFrame_InsertChannel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when 0x0049be90 already finds the name; otherwise it fills a free 0xa0-byte slot or grows the table by one, copies the name with 0x0064a5a0, stores the id at +0x94 and state 1, and when the count is already 10 calls 0x00496720 with 0x199 and does not insert.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049b980",
+          "detail": "ChatFrame 0x0049a210 inserts a ChatChannels row before the join send at opcode 0x97, and a full table of 10 is the 0x00496720 path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049bc50",
+      "size": 145,
+      "name": "ChatFrame_RenameChannel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns without a write when no joined-channel name matches through 0x0064a4c0; on a hit it copies the new name with 0x0064a5a0 capped at 0x80 and sets the state at +0x9c to 1 when it was 3 and to 2 otherwise.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049bc50",
+          "detail": "0x0049a210 calls this before writing opcode 0x97, and a miss or an empty DAT_00b4fe00 table returns before 0x0064a5a0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049bcf0",
+      "size": 89,
+      "name": "ChatFrame_SuppressChannel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns without a write when the joined-channel table is empty or no name matches through 0x0064a4c0; on a hit it sets the state dword at +0x9c to 3, which is the ChatFrame path that skips the join send.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049bcf0",
+          "detail": "0x0049a210 calls this instead of opcode 0x97 when the channel flag 0x10 is set and the local flag 8 is clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049bef0",
+      "size": 63,
+      "name": "ChatFrame_ChannelById",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns the 0xa0-byte joined-channel record whose dword at +0x94 equals the id, scanning DAT_00b4fe00 slots at DAT_00b4fe04, and returns 0 when the table is empty or no slot matches; it has no callee.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0049bef0",
+          "detail": "The compared field is the same +0x94 id 0x0049b980 stores, and 0x0049a210 treats a 0 return as a channel that still needs a slot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0049d4b0",
+      "size": 171,
+      "name": "ChatFrame_SendIgnoredGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Writes opcode 0x225 and the two arguments through 0x00418190 and 0x00418370, sends them with TheSendFanIn, and frees the buffer through CDataStore_Free300And4000 and CDataStore_FreeBuffer when the buffer id is not -1; it does not return before the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x225 at this address writes two uint32 from the two stack arguments, and ChatFrame 0x0049d560 calls it for a type-6 message whose guid is in the ignore list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a24e0",
+      "size": 23,
+      "name": "ChatFrame_FreeChatColorInfo",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the ChatColorInfo pointer at this+8 through 0x00646430 when it is nonzero and returns; a null pointer skips the free, and the field is not cleared.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUChatColorInfo@@",
+          "detail": "The only free passes the pointer at this+8 with this RTTI, and ChatFrame shutdown 0x00498700 calls it after the channel loop."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a2ca0",
+      "size": 198,
+      "name": "ChatChannel_ClearPendingUsers",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Unlinks and frees every PENDINGUSERLIST node on the list at this+0x88 through 0x004a3090 and 0x00646430, returns this, and operator-deletes this when bit 0 of the flag is set; both callers pass 0, so that delete is not taken.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPENDINGUSERLIST@@",
+          "detail": "Each unlinked node is freed with this RTTI, and the list head is the channel record field at +0x88 that 0x0049c690 fills."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a2d70",
+      "size": 56,
+      "name": "OwnedPad_Destroy",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Frees the .PAD pointer at this+8 through 0x00646430 when it is nonzero, operator-deletes this when bit 0 of the flag is set, and returns this; a null pointer and a clear flag skip those frees.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAD",
+          "detail": "The member free passes this+8 with the .PAD RTTI, and the flag-bit path passes this with the delete tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3090",
+      "size": 60,
+      "name": "PendingUserList_Unlink",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the node pointer is null; otherwise unlinks that PENDINGUSERLIST node from the intrusive list and clears both link dwords, and it has no callee and no further failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a3090",
+          "detail": "0x004a2ca0 calls this before freeing the node as PENDINGUSERLIST, and a null first dword skips the splice."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a30d0",
+      "size": 33,
+      "name": "PendingUserList_InitSentinel",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Writes a self-linked sentinel into the three-dword list header, with bit 0 set on the third dword, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a30d0",
+          "detail": "0x0049b980 calls this while growing a joined-channel slot, and the resulting bit-0 link is the empty test 0x004a2ca0 uses at +0x8c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3150",
+      "size": 60,
+      "name": "PendingTextEmote_Unlink",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the node pointer is null; otherwise unlinks that PENDINGTEXTEMOTE node and clears both link dwords, and it has no callee and no further failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a3150",
+          "detail": "ChatFrame 0x0049d0d0 calls this twice while freeing a PENDINGTEXTEMOTE node whose guid matched, and a null first dword skips the splice."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a3460",
+      "size": 255,
+      "name": "ChatFrame_ClearHashBuckets",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Clears the dword at this+0x10, unlinks the chain at this+0xc through 0x004a4500, then walks each 0xc-byte bucket and calls the virtual when the flag is 0 or unlinks those nodes when it is not, and an empty bucket count skips the second walk.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004a3460",
+          "detail": "ChatFrame shutdown 0x00498700 calls this with 0, selecting the virtual-per-bucket path, before it frees PENDINGCHAT nodes."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00460af0",
+      "why": "thunk of unnamed 0x00460b00"
+    }
+  ]
+}

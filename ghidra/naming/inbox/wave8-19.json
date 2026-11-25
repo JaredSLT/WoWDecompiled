@@ -1,0 +1,319 @@
+{
+  "batch": "wave8-19",
+  "functions": [
+    {
+      "addr": "0x004f8630",
+      "size": 96,
+      "name": "Player_C_GetBankSlotCost",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the BankBagSlotPrices cost returned by 0x004f8690 for the active player, or 0 when TheTypedLookup misses, and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The active player is looked up, then 0x004f8690's row-plus-4 cost, or 0 when that lookup misses, is pushed as the only Lua number."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "BankBagSlotPrices is an id and a cost."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f86b0",
+      "size": 284,
+      "name": "Player_C_PurchaseBankSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the guid at 0x00bdd038 and DAT_00b4b3e4 are set and the bank-bag byte at player fields +0x1a is below 6, a coinage shortfall at +0xf70 posts message 0x101 and otherwise opcode 0x1b9 is sent with the guid at 0x00b4e2d0; every path returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_BUY_BANK_SLOT is opcode 0x1b9 and its body is the banker guid."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_BYTES_2 byte 2 is the bank-bag count and PLAYER_FIELD_COINAGE is the dword at player fields +0xf70."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f91a0",
+      "size": 456,
+      "name": "Player_C_SyncBagContainers",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Compares the ten cached bag guids at 0x00bdd060 with inventory slots 0x13 through 0x16 and bank-bag slots 0x3f through 0x44, and a change fires BAG_CLOSED 0x149 or BAG_UPDATE 0x148 through 0x00703f50; a missing player returns without firing.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x148 is BAG_UPDATE and event 0x149 is BAG_CLOSED."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\ContainerFrame.cpp", "detail": "The bag-guid walk asserts through ContainerFrame.cpp and indexes the player inventory."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f9820",
+      "size": 266,
+      "name": "ContainerFrame_ResolveBagSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Resolves a 1-based bag and slot, adding 0x17, 0x27, or 0x51 for bags 0, -1, and -2 and using container type 0x17b for the other bags, and returns 1 only when that slot is in range; a missing player or a bad slot returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re-ui.md", "detail": "0x004f9820 is the bag resolver: bag 0 adds 0x17, bag -1 adds 0x27 and sets a flag, and bag -2 adds 0x51."},
+        {"kind": "wiki", "at": "town.md", "detail": "Backpack slots start at 23, bank at 39, and the keyring at 81, matching the three added bases."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004faf30",
+      "size": 145,
+      "name": "MerchantFrame_ItemRepairCost",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the durability repair cost from 0x005da330 multiplied by one minus the faction discount from 0x00612b80 and rounded to an int; if the player or the type-0xb2 vendor lookup misses, the factor stays 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\MerchantFrame.cpp", "detail": "The discount is subtracted from the constant and 0x005da330 supplies the durability cost."},
+        {"kind": "assert", "at": "0x004faf30", "detail": "0x005da330 reads current and max durability at the item record +0xa0 and +0xa4 and returns 0 when current is not below max."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fafd0",
+      "size": 234,
+      "name": "Player_C_OrderBuybackSlots",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears the buyback order, keeps inventory slots 0x45 through 0x50 that have a guid and a nonzero buyback price, sorts those pairs by timestamp through 0x0073f727, and stores the ordered slot ids at 0x00bddf24; a missing player leaves the list empty.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "Buyback occupies wire slots 69 through 80, which is 0x45 through 0x50."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_BUYBACK_PRICE_1 is player-fields +0x1038 and PLAYER_FIELD_BUYBACK_TIMESTAMP_1 is +0x1068."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fb760",
+      "size": 240,
+      "name": "Player_C_PickupMerchantItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If cursor type 1 holds an item, 0x005e1d50 sells it to the vendor with opcode 0x1a0 and the drop sound plays; otherwise a merchant row whose item id differs from the cursor is stored as cursor type 5 through 0x004950f0, and every path returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_SELL_ITEM is opcode 0x1a0: vendor guid, item guid, and a count byte, which is what 0x005e1d50 writes."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The slot argument is truncated and decremented, then compared with the merchant row count at 0x00bddfa8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fbd60",
+      "size": 638,
+      "name": "Player_C_GetRepairAllCost",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the vendor lacks UNIT_NPC_FLAGS bit 14 or the player is missing, one number is pushed and 1 is returned; otherwise 0x004faf30 is summed over equipment, the backpack, and bag contents, that total is pushed, nil or another number follows from whether anything is damaged, and 2 is returned.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_NPC_FLAGS is field 0x093, and 0x004fadb0 tests bit 14 of the dword at unit view +0x234."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The three loops cover slots 0 through 0x12, 0x17 through 0x26, and the containers in 0x13 through 0x16."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fbfe0",
+      "size": 371,
+      "name": "Player_C_RepairAllItems",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If the vendor has UNIT_NPC_FLAGS bit 14, 0x004faf30 is summed for slots 0 through 0x12 and a coinage shortfall at fields +0xf70 posts message 0x25, while enough money sends opcode 0x2a8 with the vendor guid and two zero dwords; every path returns 0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x004fbfe0 writes opcode 0x2a8, the vendor guid at 0x00bddfa0, and two zero uint32 values."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The compared dword at player fields +0xf70 is PLAYER_FIELD_COINAGE."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fca20",
+      "size": 1884,
+      "name": "TradeSkillFrame_RebuildRecipes",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Rebuilds the open tradeskill at 0x00bde040, storing difficulty 0 through 3 from the skill rank versus the spell thresholds, the reagent-limited craft count, and subclass filter bits, then calls 0x004fd180 and 0x00703e50; a missing player or recipe list returns immediately.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TradeSkillFrame.cpp", "detail": "Recipe rows are allocated with the TradeSkillFrame.cpp path, and the rank test uses the skill ushort at fields +0x84c."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_SKILL_INFO_1_1 is field 0x2CE, 384 two-short slots, and the rank test reads the ushort at player fields +0x84c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fdd40",
+      "size": 383,
+      "name": "Player_C_GetTradeSkillLine",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Pushes the open skill name, or UNKNOWN when the index is invalid, then the ushorts at player fields +0x84c and +0x84e with the ushort at +0x852 added when the rank is nonzero, and returns 3; a missing player or an invalid index still pushes two zeros.",
+      "evidence": [
+        {"kind": "assert", "at": "UNKNOWN", "detail": "The invalid-index arm pushes UNKNOWN through 0x006f3890 before the two zero numbers."},
+        {"kind": "assert", "at": "0x004fdd40", "detail": "A matched skill adds the ushort at player fields +0x852 to the ushorts at +0x84c and +0x84e when those ranks are nonzero, then pushes both."},
+        {"kind": "wiki", "at": "ui-script.md", "detail": "GetTradeSkillLine returns the profession name, the current skill, and the cap, which are the three values this function pushes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501230",
+      "size": 107,
+      "name": "Player_C_QuestItemsSatisfied",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when every required quest item at 0x00bdf038 has an inventory count from 0x00622130 at least as large as the stored count, and returns 0 when 0x00be0820 is clear, the player is missing, or any count is short.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "A zero item id ends the walk as success, and a count below the dword at 0x00bdf040 returns 0."},
+        {"kind": "wiki", "at": "town.md", "detail": "SMSG_QUESTGIVER_REQUEST_ITEMS carries the required item id and count rows this walk compares."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005012a0",
+      "size": 127,
+      "name": "Player_C_SendAvailableQuest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If the index is at most the available-quest count and the send latch is clear, a set row flag sends opcode 0x18a and a clear flag sends opcode 0x186, both with the giver guid and that row's quest id, and the latch is set; otherwise nothing is sent.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "Opcode 0x186 is CMSG_QUESTGIVER_QUERY_QUEST and opcode 0x18a is CMSG_QUESTGIVER_COMPLETE_QUEST, each a guid and a quest id."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "SelectAvailableQuest at 0x00501ca0 truncates the Lua index and calls this function."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501320",
+      "size": 86,
+      "name": "Player_C_SendActiveQuest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "If the index is at most the active-quest count, the send latch is clear, and the player exists, opcode 0x18a is sent with the giver guid and that row's quest id and the latch is set; otherwise it returns without sending.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_QUESTGIVER_COMPLETE_QUEST is opcode 0x18a and carries the giver guid and the quest id."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "SelectActiveQuest at 0x00501ce0 truncates the Lua index and calls this function."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501380",
+      "size": 101,
+      "name": "Player_C_AcceptQuest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When quest page mode is 1, the send latch is clear, and the player exists, opcode 0x189 is sent with the giver guid and the quest id at 0x00be081c, the latch is set, and 0x00501130 and 0x004b5390 run; any other mode returns immediately.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_QUESTGIVER_ACCEPT_QUEST is opcode 0x189 and carries the giver guid and the quest id."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The no-argument script at 0x00501d20 always calls this, and the send runs only when page mode is 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501560",
+      "size": 79,
+      "name": "Player_C_RequestQuestReward",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When quest page mode is 2, the send latch is clear, and the player exists, opcode 0x18c is sent with the giver guid and the quest id at 0x00be081c and the latch is set; any other mode returns without sending.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_QUESTGIVER_REQUEST_REWARD is opcode 0x18c."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The no-argument script at 0x00501d70 always calls this, and the send runs only when page mode is 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005015b0",
+      "size": 159,
+      "name": "Player_C_ChooseQuestReward",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 without sending unless page mode is 3, the player exists, and the latch is clear; when 0x005016c0 reports a choice and the index is out of range it returns 0, and otherwise 0x005eadc0 sends opcode 0x18e, the latch is set, and it returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_QUESTGIVER_CHOOSE_REWARD is opcode 0x18e: guid, quest id, and reward index."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "GetQuestReward at 0x00501d80 calls this and reports an invalid choice when it returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00501700",
+      "size": 436,
+      "name": "Player_C_FillQuestItemInfo",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fills the name, formatted icon text, count, quality, and usable flag for a reward, choice, or required quest item at indexes 0 through 6 and returns 1; an unknown type or an index above 6 returns 0, and 0x005ea930 clears usable when the player cannot use it.",
+      "evidence": [
+        {"kind": "assert", "at": "reward", "detail": "The type string selects the reward, choice, or required row, and %s%s%s formats the second text."},
+        {"kind": "assert", "at": "choice", "detail": "GetQuestItemInfo at 0x00501f80 calls this and pushes the five filled values."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00502a00",
+      "size": 88,
+      "name": "Player_C_ApplyGuildTabard",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the player exists and the component pointer at +0xd30 is set, the five emblem fields at the caller's +0x3f8 are passed to 0x0047a610; a missing player or a null component returns without applying textures.",
+      "evidence": [
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The five dwords at +0x3f8 through +0x408 are the only values passed to 0x0047a610."},
+        {"kind": "assert", "at": "0x00502a00", "detail": "0x005028e0 copies five guild-cache dwords, keyed by PLAYER_GUILDID at player fields +0xc, into +0x3f8 through +0x408, or fills them at random, then calls this."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00502a60",
+      "size": 92,
+      "name": "Player_C_SaveGuildEmblem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Passes the five emblem fields at the caller's +0x3f8 and the interaction guid at 0x00b4e2d0 to 0x005e03f0, which sends opcode 0x1f1 after the guild, rank, money, and range checks; a missing player returns without that call.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005e03f0 writes opcode 0x1f1 as two uint32 followed by five uint32."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The five dwords at the caller +0x3f8 through +0x408 and the guid at 0x00b4e2d0 are passed to 0x005e03f0, which checks guild, rank, money, and ranges before the send."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00502b10",
+      "size": 178,
+      "name": "Player_C_ScriptLoadTabard",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reports a non-table, non-framescript, or wrong-type this through 0x006f4940, then if the player exists 0x005028e0 loads the guild emblem or a random five-field design and 0x00502a00 applies it, and the function returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "Wrong object type for member function", "detail": "The framescript type check uses virtual +0x10, and the three this-errors are the only failure strings."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "After the this check, 0x005028e0 reads PLAYER_GUILDID and writes the five emblem fields."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00508180",
+      "size": 277,
+      "name": "Player_C_CopyGenderAlternative",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies the span before the first delimiter, or the following span when the gender byte at unit view +0x7a is nonzero, trims trailing spaces, and returns 1; a missing player returns 0, and an empty cursor or a missing delimiter returns 1 without copying.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_0 byte 2 is gender, and that byte is unit view +0x7a."},
+        {"kind": "assert", "at": "..\\Object/ObjectClient/Player_C.h", "detail": "The g-tag arm of 0x00507710 calls this and returns its result."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00515090",
+      "size": 284,
+      "name": "Player_C_MoveClickCancelsSpell",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "On a movement-button press, AbortCast(0x1c) runs when the current spell is not targeting and its record has bit 0 at +0x54, and a channel spell with bit 8 at +0x5c sends opcode 0x13b; 0x00514640 then takes the click, and a zero input update returns first.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The dword at unit view +0x228 is UNIT_CHANNEL_SPELL."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x006e9b70 writes opcode 0x13b and one uint32, the caller's ecx."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00515970",
+      "size": 725,
+      "name": "ScriptEvents_ResolveUnitToken",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns the guid for player, a 3-character token, target, partypet, party, raidpet, raid, mouseover, or the 3-character token at 0x00850cdc, then walks a trailing target chain; an empty name returns 0, and any other token logs Unknown unit name: %s and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "Unknown unit name: %s", "detail": "A token that matches none of the prefixes is formatted with that string and the function returns 0."},
+        {"kind": "wiki", "at": "ui.md", "detail": "ScriptEvents.cpp resolves player, target, party, partypet, raidpet, and mouseover, and logs Unknown unit name: %s otherwise."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

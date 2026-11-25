@@ -1,0 +1,470 @@
+{
+  "batch": "wave7-03",
+  "functions": [
+    {
+      "addr": "0x004297c0",
+      "size": 50,
+      "name": "Login_TimezoneBias",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Returns the negated TIME_ZONE_INFORMATION Bias from GetTimeZoneInformation, or 0 when that call returns 0xffffffff; the Login.cpp caller stores this dword beside build 5875.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x004297c0",
+          "detail": "GetTimeZoneInformation fills a local TIME_ZONE_INFORMATION and the function returns -Bias, or 0 when the call returns 0xffffffff."
+        },
+        {
+          "kind": "caller",
+          "at": "0x004297c0",
+          "detail": "The only caller, Login.cpp 0x005b20e0, stores the result next to build 0x16f3 and the platform and OS dwords."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429dd0",
+      "size": 309,
+      "name": "ClientServices_OsVersionIndex",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Returns an OS index from GetVersionExA, trying a 0x9c record then a 0x94 record: NT 4, 5.0, 5.1, and 5.2 yield 6, 7, 8, and 9, any other NT yields 11, the 9x branch yields 1 through 5 or 10, and a failed call or any other platform returns 0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00429dd0",
+          "detail": "Both GetVersionExA failures return 0. Platform 2 is the NT branch and platform 1 is the 9x branch; szCSDVersion[1] splits the 95 and 98 results."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429f10",
+      "size": 38,
+      "name": "ClientServices_CopyOsName",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Copies the OS-name pointer selected by ClientServices_OsVersionIndex through 0x0064a5a0, using the Unknown entry when that pointer is null, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Unknown",
+          "detail": "The table base is PTR_s_Unknown_00832f74. A null slot falls back to that first entry before 0x0064a5a0 copies it."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00429f10",
+          "detail": "0x00429dd0 supplies the index. ClientServices.cpp appends this copy after the OS: line."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429f40",
+      "size": 6,
+      "name": "Login_PlatformFourcc",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns the constant 0x783836, whose little-endian bytes are 36 38 78 00, the platform field the Login.cpp challenge stores beside build 5875, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00429f40",
+          "detail": "The body is a single return of 0x783836. Login.cpp 0x005b20e0 stores it in the challenge block next to build 0x16f3."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "The client challenge platform field is the little-endian bytes 36 38 78 00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429f50",
+      "size": 6,
+      "name": "Login_OsFourcc",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns the constant 0x57696e, whose little-endian bytes are 6e 69 57 00, the OS field the Login.cpp challenge stores beside the platform dword, and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00429f50",
+          "detail": "The body is a single return of 0x57696e. Login.cpp 0x005b20e0 stores it immediately after Login_PlatformFourcc."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "The client challenge OS field is the little-endian bytes 6e 69 57 00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429f60",
+      "size": 9,
+      "name": "ClientServices_GetComputerName",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Calls GetComputerNameA with the buffer and size arguments and supplies no fallback when that call fails.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00429f60",
+          "detail": "The body is a fastcall pass-through to GetComputerNameA. ClientServices.cpp keeps the Computer line only when the result is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429f70",
+      "size": 9,
+      "name": "ClientServices_GetUserName",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Calls GetUserNameA with the buffer and size arguments and supplies no fallback when that call fails.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00429f70",
+          "detail": "The body is a fastcall pass-through to GetUserNameA. ClientServices.cpp keeps the Username line only when the result is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00429f80",
+      "size": 23,
+      "name": "ClientServices_PhysicalMemory",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Returns dwTotalPhys from GlobalMemoryStatus; that call has no failure code, and the ClientServices.cpp caller shifts the result by 20 for the Memory line.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00429f80",
+          "detail": "GlobalMemoryStatus fills a MEMORYSTATUS and the function returns dwTotalPhys."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f550",
+      "size": 100,
+      "name": "AddressList_FirstIPv4",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Returns the first address dword from gethostbyname, calling gethostname into a 256-byte buffer when the name is null, and returns 0 when gethostbyname returns a null hostent.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0043f550",
+          "detail": "Ordinal_57 is gethostname and Ordinal_52 is gethostbyname. The return is the first dword of the hostent address list at +0xc, or 0."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0043f550",
+          "detail": "AddressList.cpp 0x005be360 uses the result as the address matched against realm address nodes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046b0f0",
+      "size": 73,
+      "name": "Grunt_StoreStateResult",
+      "module": "WoW\\Source\\Glue+WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Logs GRUNT: state: %s result: %s %s through 0x0046a610, stores the result at 0x00836b24 and the state at 0x00836b28, and sets 0x00b41e18 when that state is 4; a null detail uses the empty string at 0x00882748, and there is no failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "GRUNT: state: %s result: %s %s",
+          "detail": "0x0046a610 receives that format plus the two result strings and the detail, which is replaced by 0x00882748 when null."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-pin.md",
+          "detail": "This store is what later glue arms read. The recorded state values include 7 and 9; this function only stores the code and does not evaluate it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046b1f0",
+      "size": 32,
+      "name": "Glue_StartLoginIfIdle",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "When the glue state at 0x00b41da0 is 0, stores 2 and calls 0x005ab490 then 0x005aab20, which clears the queue dwords and calls 0x005aa400; any other state returns before those calls.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0046b1f0",
+          "detail": "The zero test gates both calls. 0x005ab490 returns the connection at 0x00c28128, and 0x005aab20 clears 0x00b41d18 and 0x00b41cf8 before 0x005aa400."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046c2c0",
+      "size": 598,
+      "name": "Glue_LoadRaceCinematic",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the byte selects a ChrRaces row, the dword at that row +0x40 selects a CinematicSequences row, the id at sequence +8 selects a CinematicCamera row, 0x00707350 loads the model string at camera +4, and 0x00713590 is nonzero after the origin and facing are applied; any miss or a zero from those callees returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "CinematicSequences is id, sound id, then eight camera ids, so +8 is the first camera. CinematicCamera is id, model string, sound id, three origin floats, and origin facing."
+        },
+        {
+          "kind": "callee",
+          "at": "0x0046c2c0",
+          "detail": "0x00c0dee0 is the ChrRaces id index, 0x00c0deb8 is the CinematicSequences id index, and 0x00c0decc is the CinematicCamera id index. 0x00713590 decides the 1 return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046cb00",
+      "size": 60,
+      "name": "ConsoleString_Unlink",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Unlinks this console-string link when its next pointer is nonzero, fixing the neighbor with the low-bit pointer form or the even offset form, then clears both link fields; a null next returns without a write.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0046cb00",
+          "detail": "Next is this+0 and the back link is this+4. An even nonzero back link is an offset; otherwise bit 0 is cleared and the value is used as a pointer."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0046cb00",
+          "detail": "The only caller, 0x0046b930, walks 0x00b41d78 and frees each node with the ConsoleString tag after this unlink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046f510",
+      "size": 56,
+      "name": "RealmCategory_Destroy",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Frees a non-null pointer block at this+8 through 0x00646430 with the RealmCategory tag, deletes this when the flag's low bit is set, and returns this; a null block skips the first free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAURealmCategory@@",
+          "detail": "0x00646430 frees this+8 with that tag and line 0xfffffffe. The delete tag is used only when bit 0 of the flag is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046f550",
+      "size": 133,
+      "name": "RealmCategory_Resize",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Stores the requested size at this+0 and replaces the pointer block at this+8 through 0x00646320, or through 0x006462e0 plus a bounded copy and a free of the old block when reallocation returns 0; a failed allocation leaves this+8 null.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAURealmCategory@@",
+          "detail": "Both the realloc and the fallback alloc use this tag. The copy count is the smaller of the old count at this+4 and the new size. RealmList.cpp requests one slot per matching Cfg_Categories row."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046f9e0",
+      "size": 20,
+      "name": "RealmInfoList_Construct",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Clears the three dwords after the vtable and installs the vtable at 0x00803820, then returns this; it does not allocate the realm-record array, and the caller may replace that vtable.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x0046f9e0",
+          "detail": "Fields +4, +8, and +0xc are set to 0 and +0 becomes 0x00803820. 0x0046e510 then stores the object at 0x00c28118 and overwrites the vtable with 0x00803808."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0046f9e0",
+          "detail": "The destructor that installs the same 0x00803820 vtable frees field +0xc with the REALM_INFO tag. 0x005ab930 indexes that field with stride 0x134."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0046fa30",
+      "size": 35,
+      "name": "CSimpleModelFFX_Construct",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "evidenced",
+      "summary": "Calls the frame constructor 0x0076c8e0 with the caller argument, replaces the vtables at +0 and +0x24, and returns this; a failed allocation never reaches this function.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0046fa30",
+          "detail": "0x0076c8e0 builds the frame, then +0 is set to 0x00803960 and +0x24 to 0x00803934. The matching destructor 0x00470040 installs those same vtables before tearing the frame down."
+        },
+        {
+          "kind": "caller",
+          "at": "0x0046fa30",
+          "detail": "The only caller, 0x0046fa00, allocates 0x3dc bytes under CSimpleModelFFX.cpp line 0x17 and returns 0 when that allocation fails."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004724d0",
+      "size": 162,
+      "name": "Glue_RebuildCharacterList",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Releases each glue character slot through 0x00473700, clears the count at 0x00b42140, copies protocol records through 0x005ab490 and 0x005aabe0 with callback 0x00472300, then calls 0x00472740; a count that stays 0 also calls 0x004722c0 and 0x004722e0 and returns through REALM_LIST_IN_PROGRESS when 0x00837e9c is -1, and every other path calls 0x00703e50.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-ui.md",
+          "detail": "0x004724d0 stores 0 into the glue count at 0x00b42140 and 0x005aabe0 walks connection +0x1ae8 with stride 0x110 into the callback 0x00472300."
+        },
+        {
+          "kind": "callee",
+          "at": "0x004724d0",
+          "detail": "REALM_LIST_IN_PROGRESS is called only when the rebuilt count is 0 and 0x00837e9c is -1. Otherwise 0x00703e50 runs, and a nonzero count first stores 0 at 0x00837e9c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00473d70",
+      "size": 126,
+      "name": "SurveyDownload_PollStatus",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "When 0x005b0b60 returns 2, notifies 1 if the byte at survey object 0x00b421c0+0x140 is set, calls 0x005b0ab0, and stores glue state 0xb; status 3 notifies 0, calls 0x005b0550 with 1, and stores 0xb; any other status leaves the glue state unchanged.",
+      "evidence": [
+        {
+          "kind": "caller",
+          "at": "0x00473d70",
+          "detail": "0x00473c30 creates 0x00b421c0 for WDB\\Survey.mpq and sets glue state 10. The state-10 arm of 0x0046b930 calls this poll while that object is the live download."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00473d70",
+          "detail": "0x005b0b60 returns the dword at the download object +0x138. Only results 2 and 3 write 0xb to 0x00b41da0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00474b70",
+      "size": 333,
+      "name": "PatchDownload_PollStatus",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Polls the patch download at 0x00b42260: status 2 sets progress to 1 and deletes the object unless the next status is 3, status 3 calls 0x005b0550 with 1 and 0x00474ab0 before that delete, and any other status returns after a 250 ms store of the 0x005b0ce0 ratio, aborting through 0x00474710 and 0x00703f50 when the byte at the 0x005ab4a0 object +5 is clear.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A finished or failed poll frees 0x00b42260 with the delete tag and stores 0. The still-running arm returns without that free."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00474b70",
+          "detail": "0x00474610 creates 0x00b42260 for the Patch file and sets glue state 10. Status is the dword 0x005b0b60 reads at +0x138, and 0x005b0ce0 is the byte ratio stored at 0x00b414c0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00537a30",
+      "size": 24,
+      "name": "NetClient_CopyLogonSession",
+      "module": "WoW\\Source\\Glue+WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Copies 27 dwords from the argument onto this starting at +4, so the net client from 0x005ab490 receives the 0x40 bytes at logon +0xd and the 40 bytes at logon +0x54 land at +0x48; it returns nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00537a30",
+          "detail": "The loop writes 0x1b dwords beginning at this+4. The only caller fills that buffer from logon +0xd, one dword, and ten dwords at logon +0x54, then calls 0x005ab490."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "The 40-byte session key is stored at logon +0x54 and at net-client +0x48. This copy is that store; it does not apply the header cipher."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00537e10",
+      "size": 197,
+      "name": "NetClient_SendCmsgPing",
+      "module": "WoW\\Source\\Net",
+      "confidence": "evidenced",
+      "summary": "Stores the tick at connection +0x1a64, writes opcode 0x1DC and the incremented sequence at +0x1a68, and when +0x70 is 6 also writes 0 or the dword selected by +0x1ab0, then hands the store to 0x005379a0, which sends only while +0x70 is 6; the store is freed when its buffer id is not -1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00537e10",
+          "detail": "0x00418190 writes 0x1DC and 0x004182b0 writes the sequence and the optional third dword. 0x005379a0 is the send, and CDataStore_FreeBuffer releases a buffer whose id is not -1."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "Opcode 0x1DC is CMSG_PING. A send is gated on connection +0x70 equaling 6. The cipher check is that gate; this function does not itself transform header bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00537ff0",
+      "size": 35,
+      "name": "NetClient_PingIfDue",
+      "module": "WoW\\Source\\Net",
+      "confidence": "certain",
+      "summary": "Calls NetClient_SendCmsgPing when the tick from 0x0042c010 is at least 30000 ms after the stamp at connection +0x1a64, and returns without that call when the interval has not elapsed.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00537ff0",
+          "detail": "The test is tick + (-30000 - stamp) >= 0. The net-event pump 0x005384d0 calls this only when the queue did not take the abort tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00538870",
+      "size": 41,
+      "name": "NetEventQueue_ResolvePrev",
+      "module": "WoW\\Source\\Net",
+      "confidence": "evidenced",
+      "summary": "Returns the previous queue link: an even nonzero back-pointer plus the offset, using this minus the next node's back-pointer when the offset is negative, or that dword with bit 0 cleared; callers pass -1 and there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00538870",
+          "detail": "The back link is this+4. A negative offset argument recomputes the delta from the next node before the add. The odd case returns the pointer with bit 0 cleared."
+        },
+        {
+          "kind": "caller",
+          "at": "0x00538870",
+          "detail": "0x00538700 and 0x00538790 pass -1 while unlinking nodes freed with the NETEVENTQUEUENODE tag."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

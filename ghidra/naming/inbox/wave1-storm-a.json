@@ -1,0 +1,605 @@
+{
+  "batch": "wave1-storm-a",
+  "functions": [
+    {
+      "addr": "0x00645170",
+      "size": 295,
+      "name": "SMem3_HeapInsert",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Grows the pointer table with VirtualAlloc when the count equals the capacity, copies the old pointers, frees the old table with VirtualFree, appends the block, and sifts it upward through 0x00645450 while its address is below its parent, and returns nothing; a failed VirtualAlloc calls 0x006452a0 with 0x33a and returns without inserting.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SMem3.cpp",
+          "detail": "The only file string is SMem3.cpp."
+        },
+        {
+          "kind": "import",
+          "at": "0x00645170",
+          "detail": "VirtualAlloc grows the pointer array and VirtualFree releases the previous array before the sift."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006472d0",
+      "size": 120,
+      "name": "SFile2_FreeFileObj",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Frees the buffers at the object plus 0x1c, 0xc, 0x10, and 0x18 when those pointers are nonzero, calls 0x00732320 before the first free, then calls 0x006579a0, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile2.cpp",
+          "detail": "Each free passes SFile2.cpp and a distinct line."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006477c0",
+      "size": 1498,
+      "name": "SFile2_OpenFile",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Opens a 0x60-byte file object for a disk path, a .bz stream whose header is BZ00, an archive file through 0x00656690, or a fourth source with an optional .md5 name, and returns 2, 3, 1, or 4 for those kinds; a failed open or a header that is not BZ00 frees the object through 0x006472d0 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "BZ00",
+          "detail": "Case 1 rejects the object unless the header dword equals BZ00, then calls 0x00730e80 with the 1.1.3 bytes."
+        },
+        {
+          "kind": "string",
+          "at": ".md5",
+          "detail": "Flag 0x10000 appends .md5 and stores the result of 0x00668750 at the object plus 0x54."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648620",
+      "size": 210,
+      "name": "SFile2_LoadFile",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Opens the path through 0x006477c0, allocates the size from 0x006487f0 plus the extra count, reads it through 0x00648460, zeroes the extra bytes, and returns 1 with the buffer stored through the out pointer; a failed open returns 0, and a failed read frees the buffer, closes through 0x00648730, and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile2.cpp",
+          "detail": "The allocation and the failed-read free both pass SFile2.cpp."
+        },
+        {
+          "kind": "page",
+          "at": "re7-saved.md",
+          "detail": "The saved-variable reader treats a zero return as a skipped file and a nonzero return as the loaded buffer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648700",
+      "size": 33,
+      "name": "SFile2_FreeBytes",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Passes the pointer to 0x00646430 with SFile2.cpp line 0x4ee and returns 1; it does not test the pointer and has no other error path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile2.cpp",
+          "detail": "The only call is the free at SFile2.cpp line 0x4ee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648dd0",
+      "size": 176,
+      "name": "SFile2_OpenMpqOrFile",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Allocates an 8-byte handle and, when the path compares equal to .mpq, stores type 0 and the result of 0x00655670, otherwise stores type 1 and the result of 0x00668360, and returns that inner result; a zero inner result frees the handle with delete and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".mpq",
+          "detail": "A zero compare with .mpq selects 0x00655670; any other path selects 0x00668360."
+        },
+        {
+          "kind": "page",
+          "at": "archives.md",
+          "detail": "The archive opener passes the path, a priority, flags, and an out-handle to this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648e80",
+      "size": 106,
+      "name": "SFile2_OpenInArchive",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Allocates an 8-byte handle, calls 0x00655a40 with the archive at the object plus 4, and returns that result; a zero result frees the handle with delete, clears the out pointer, and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "The failure path frees the 8-byte handle with the delete string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006490c0",
+      "size": 114,
+      "name": "FILEMAP::Destroy",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Frees the pointer at plus 0x18, calls 0x0041c120 and 0x00649380, unlinks the list at plus 4 through 0x00649670, then frees this object with the FILEMAP delete string, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUFILEMAP@@",
+          "detail": "The final free passes the FILEMAP RTTI string and 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064b750",
+      "size": 165,
+      "name": "SStr_RehashPairs",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Doubles the string-pair slot table through 0x00646320, clears it, and reinserts every pair from the block list at the index from 0x0064b800, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SStr.cpp",
+          "detail": "The table reallocation passes SStr.cpp line 0x500."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064b970",
+      "size": 277,
+      "name": "SStr_InsertPair",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Copies two strings into the current 0x2000 block, or into a new block from 0x006462e0 when the pair does not fit, stores the pair at the slot from 0x0064b800, calls 0x0065ad40, and returns the second string; a negative slot skips the copy, still calls 0x0065ad40, and returns the second string.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SStr.cpp",
+          "detail": "A new pair block is allocated with SStr.cpp line 0x5a8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064bc20",
+      "size": 248,
+      "name": "SThread_Start",
+      "module": "Storm\\Source\\W32",
+      "confidence": "evidenced",
+      "summary": "Frees the start block, calls the stored procedure, removes the matching thread-id row under the critical section, and returns that procedure's result; the section is created on first use and there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0064bc20",
+          "detail": "EnterCriticalSection and LeaveCriticalSection guard the thread-row removal."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\W32\\SThread.cpp",
+          "detail": "The start block is freed with SThread.cpp line 0xa2 before the procedure runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064bd40",
+      "size": 577,
+      "name": "SThread_Create",
+      "module": "Storm\\Source\\W32",
+      "confidence": "evidenced",
+      "summary": "On first use records the current thread as main and a CdThreadProc row, creates a suspended thread whose start is 0x0064bc20, stores the caller name, resumes it unless bit 2 is set, and returns the CreateThread handle without testing it.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CdThreadProc",
+          "detail": "The first-use path copies CdThreadProc into the thread table after main."
+        },
+        {
+          "kind": "import",
+          "at": "0x0064bd40",
+          "detail": "CreateThread starts at 0x0064bc20 and ResumeThread runs unless creation flag bit 2 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f110",
+      "size": 225,
+      "name": "SCmd_FreeDefs",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Frees every command string whose flag bits 0x30000 are 0x20000, deletes both CMDDEF lists, clears the command flag, and returns 1.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUCMDDEF@@",
+          "detail": "Both command lists are freed with the CMDDEF delete string."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f320",
+      "size": 160,
+      "name": "SCmd_GetArgString",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Searches both command lists for the id and copies the string at the node plus 0x3c through 0x0064a620, or allocates one byte when that pointer is null, and returns 1; a null out pointer calls 0x0064e850 with 0x57 and returns 0, and a missing id returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SCmd.cpp",
+          "detail": "The copied value and the empty allocation both pass SCmd.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f740",
+      "size": 387,
+      "name": "SCmd_ParseArg",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Parses the token through 0x0064f8d0, 0x0064f940, or 0x0064f9d0 according to flag bits 0x30000, calls the node procedure when one is set, copies a string value onto the other node with the same id, and returns 1; an unknown flag or a zero procedure result returns 0.",
+      "evidence": [
+        {
+          "kind": "page",
+          "at": "boot.md",
+          "detail": "Flag bits 0x30000 select the boolean, number, and string parsers inside this function."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064f9d0",
+      "size": 109,
+      "name": "SCmd_CopyStringArg",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores the length from 0x0064a6f0, replaces the string at plus 0x3c with a copy of the argument, also copies it into the buffer at plus 0x2c when that pointer is set, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SCmd.cpp",
+          "detail": "The previous string is freed and the replacement is allocated with SCmd.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0064fb40",
+      "size": 194,
+      "name": "SCmd_LoadTextFile",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Opens the path, reads the whole file into a buffer from 0x006462e0, terminates it, and returns the result of 0x0064f5d0 after freeing the buffer; a failed CreateFileA returns 0 and, when the last argument is nonzero, calls 0x0064f4b0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x0064fb40",
+          "detail": "CreateFileA, GetFileSize, ReadFile, and CloseHandle load the text before 0x0064f5d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00650660",
+      "size": 255,
+      "name": "SFile_ReleaseArchive",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "When the field at plus 0x174 is zero, drops the provider at plus 0x140 and frees the buffers at plus 0x170, 0x28c, 0x290, and 0x294, then deletes both critical sections and unlinks the record, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00650660",
+          "detail": "DeleteCriticalSection runs on the sections at plus 0x20 and plus 8."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile.cpp",
+          "detail": "The hash, block, and sector buffers are freed with SFile.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006508f0",
+      "size": 90,
+      "name": "SFile_TakeSectorBuf",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Under the archive lock from 0x00650780, takes the buffer at plus 0x28c or allocates one of the size at plus 0x27c through 0x006462e0, clears that slot, and returns the buffer.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x006508f0",
+          "detail": "EnterCriticalSection and LeaveCriticalSection surround the slot at plus 0x28c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00650950",
+      "size": 88,
+      "name": "SFile_ReturnSectorBuf",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Under the archive lock, stores the buffer at plus 0x28c when that slot is empty and otherwise frees it through 0x00646430, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00650950",
+          "detail": "EnterCriticalSection and LeaveCriticalSection surround the return into plus 0x28c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006509b0",
+      "size": 327,
+      "name": "SFile_ReleaseFileRec",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Drops the provider at plus 0x12c, returns or frees the sector buffer, frees the file buffers, decrements the archive at plus 0x130 and releases it through 0x00650660 when the count reaches zero, deletes the file critical section, unlinks the record, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "A zero archive reference frees that archive with the delete string after 0x00650660."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00651450",
+      "size": 1615,
+      "name": "SFile_ReadSectors",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Reads one sector-aligned span, loading the sector-offset table when the file is compressed, decrypting through 0x00651aa0 when the encrypted flag is set, and expanding a short sector through 0x00661a80, and returns 1 with the byte count; an unaligned offset calls 0x0064e850 with 0x57 and returns 0, and a failed read or expand returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile.cpp",
+          "detail": "The sector-offset table and the temporary packed buffer are allocated with SFile.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00651b60",
+      "size": 307,
+      "name": "SFile_ReadCachedSpan",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Copies a clamped span from the full-file buffer at plus 0x198, filling that buffer once through 0x006513d0, and returns the copied length; an offset past plus 0x13c returns 0, and a short fill frees the buffer and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile.cpp",
+          "detail": "The full-file buffer is allocated and freed with SFile.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00651ca0",
+      "size": 235,
+      "name": "SFile_ReadUnbuffered",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Opens the path with no buffering, reads a 4096-aligned span, copies the requested bytes, and returns 1; a failed CreateFileA, SetFilePointer, or ReadFile frees any buffer, closes the handle, and returns 0.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x00651ca0",
+          "detail": "CreateFileA uses flag 0x20000000, then SetFilePointer, ReadFile, and CloseHandle."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00652780",
+      "size": 424,
+      "name": "SFile_InsertOverlay",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Creates the root ARCHIVEREC when the caller pointer is null, then inserts the archive into the overlay array at plus 0x170 before the first priority at plus 0x148 that is not greater, and returns 1.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUARCHIVEREC@SFile@Storm@@",
+          "detail": "A missing root allocates an ARCHIVEREC and links it before the priority insert."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00652930",
+      "size": 1941,
+      "name": "SFile_VerifySignatureFile",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when 0x00653160 already accepts the archive or when CryptVerifySignatureA accepts the (signature) file, and returns 0 after 0x0064e850 with 0x4dc when that file is missing or the check fails; an overlay returns 0 if any child call fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "(signature)",
+          "detail": "The checked file name is (signature); a passing verify returns 1 and a failing one returns 0."
+        },
+        {
+          "kind": "page",
+          "at": "re6-sign.md",
+          "detail": "A passing check stores status 5 and a failing CryptVerifySignatureA stores status 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00653160",
+      "size": 447,
+      "name": "SFile_CheckArchiveSign",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Feeds the archive bytes to 0x0066cf10 and returns true only when that callee is nonzero, which stores status 5; a missing archive returns false, and a zero check stores status 1 and returns false.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "ARCHIVE",
+          "detail": "The function is the archive check that passes the read bytes to 0x0066cf10."
+        },
+        {
+          "kind": "page",
+          "at": "re6-sign.md",
+          "detail": "A nonzero check is status 5 and returns true; a zero check is status 1 and returns false."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006539f0",
+      "size": 1089,
+      "name": "SFile_OpenWaveStream",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Builds an AUDIOSTREAM for a file whose first bytes are RIFF and WAVE, creates the playback object when the caller did not pass one, and returns 1; a null size calls 0x0064e850 with 0x57, a missing device uses 0x85100071, a rejected flag uses 0x8510006f, and a bad header uses 0xd, each returning 0.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUAUDIOSTREAM@SFile@Storm@@",
+          "detail": "A matching RIFF/WAVE header allocates an AUDIOSTREAM and signals the event."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00654450",
+      "size": 485,
+      "name": "SFile_Shutdown",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Deletes the AUDIOSTREAM, HSFILE, and HSARCHIVE lists, closing files through 0x006509b0 and archives through 0x00650660, frees the hash table and two other buffers, and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "HSARCHIVE",
+          "detail": "The shutdown walks the AUDIOSTREAM, HSFILE, and HSARCHIVE lists and deletes each node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00654f60",
+      "size": 171,
+      "name": "SFile_InitHashTable",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x1400 bytes once and fills five 256-dword groups with the 0x7d and 0x2aaaab recurrence, and returns nothing; an existing table returns without writing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile.cpp",
+          "detail": "The 0x1400-byte table is allocated with SFile.cpp line 0x517 and then filled in place."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00655570",
+      "size": 254,
+      "name": "SFile_LoadFile",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Opens the name through 0x00656690, reads the size from 0x006553c0 through 0x00656b40 into a buffer plus the extra count, zeroes the extra bytes, closes through 0x00653900, and returns whether the out pointer was written; a null name or out pointer calls 0x0064e850 with 0x57 and returns 0, and a failed read frees the buffer and returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\Storm\\Source\\SFile.cpp",
+          "detail": "The load buffer is allocated and freed with SFile.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00655bf0",
+      "size": 1334,
+      "name": "SFile_OpenMpq",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Scans for the MPQ header, loads the (hash table) and (block table), inserts the archive by priority, and returns whether 0x006561c0 loaded (attributes); a bad header calls 0x0064e850 with 0x8510006c and returns false, and a failed table read returns false after 0x00650660.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "(hash table)",
+          "detail": "The header magic 0x1a51504d is followed by reads named (hash table) and (block table)."
+        },
+        {
+          "kind": "page",
+          "at": "archives.md",
+          "detail": "Hash count and block count are accepted only when each is below 0x10001, matching this header test."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006561c0",
+      "size": 375,
+      "name": "SFile_LoadAttributes",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Opens (attributes) through 0x00656690, checks the size against the block count, and copies the flag-selected fields onto each 0x2c-byte block, and returns 1 when the sizes match; a missing file or a size mismatch returns 0 after freeing the buffer.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "(attributes)",
+          "detail": "The file opened by name is (attributes), and the copy runs only when the flag size matches."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00656690",
+      "size": 889,
+      "name": "SFile_OpenFileRec",
+      "module": "Storm\\Source",
+      "confidence": "evidenced",
+      "summary": "Creates a FILEREC for a hashed archive file or for the direct open from 0x00662910, stores the block or the handle, and returns 1 or 2; a null name or out pointer calls 0x0064e850 with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "rtti",
+          "at": ".?AUFILEREC@SFile@Storm@@",
+          "detail": "Both the direct path and the hashed path allocate a FILEREC of 0x1a4 bytes."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00648c30",
+      "why": "It allocates 4 bytes and stores the return of 0x00659a70(1, 0) at the object plus 4, but that callee is still unnamed and the listing does not show what is created."
+    }
+  ]
+}

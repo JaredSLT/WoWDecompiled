@@ -1,0 +1,251 @@
+{
+  "batch": "str-108",
+  "functions": [
+    {
+      "addr": "0x00776700",
+      "size": 303,
+      "name": "FrameScript_StartMoving",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When movable bit 0x100 is set and the screen root at +0xa0 has no drag frame, captures the cursor through 0x0041ad80 and starts a move through 0x007652b0 with mode 4, returning 0; otherwise 0x006f4940 reports Frame %s is not movable, using <unnamed> when GetName is empty.",
+      "evidence": [{"kind": "string", "at": "Frame %s is not movable", "detail": "Logged when flag bit 0x100 at +0xb4 is clear."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776830",
+      "size": 350,
+      "name": "FrameScript_StartSizing",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When resizable bit 0x200 is set and no drag is active, reads an optional point through 0x006f1840 and starts sizing through 0x007652b0 with mode 8, returning 0; a clear bit makes 0x006f4940 report Frame %s is not resizable, using <unnamed> when GetName is empty.",
+      "evidence": [{"kind": "string", "at": "Frame %s is not resizable", "detail": "Logged when flag bit 0x200 at +0xb4 is clear."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776990",
+      "size": 184,
+      "name": "FrameScript_StopMovingOrSizing",
+      "module": "",
+      "confidence": "certain",
+      "summary": "After the framescript this check, if this is the drag frame stored at the screen root +0xcfc, 0x00765640 clears that slot and +0xd00, and the function returns 0; a different drag frame leaves the drag in place.",
+      "evidence": [{"kind": "call", "at": "0x00776990", "detail": "0x00765640 clears the drag owner that 0x007652b0 stored for StartMoving and StartSizing."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776a50",
+      "size": 240,
+      "name": "FrameScript_SetUserPlaced",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When movable or resizable bit 0x300 is set, parses a boolean through 0x006f1c10 and 0x0076a3c0 sets or clears user-placed bit 0x1000, returning 0; otherwise 0x006f4940 reports Frame %s is not movable or resizable, using <unnamed> when GetName is empty.",
+      "evidence": [{"kind": "string", "at": "Frame %s is not movable or resizable", "detail": "Logged unless bits 0x100 or 0x200 are set, then bit 0x1000 is updated."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776b40",
+      "size": 179,
+      "name": "FrameScript_IsUserPlaced",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 and pushes true through 0x006f3810 when user-placed bit 0x1000 of the flags at +0xb4 is set, otherwise pushes false through 0x006f37f0; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "call", "at": "0x00776b40", "detail": "Tests the same +0xb4 bit 0x1000 that SetUserPlaced writes through 0x0076a3c0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776c00",
+      "size": 162,
+      "name": "FrameScript_SetClampedToScreen",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a boolean through 0x006f1c10 and passes it to 0x00768cc0, which sets or clears clamp bit 0x10 at frame +0x60, then returns 0; a bad this is reported through 0x006f4940 before that update.",
+      "evidence": [{"kind": "wiki", "at": "re7-xml.md", "detail": "clampedToScreen passes its bool to 0x00768cc0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776cb0",
+      "size": 174,
+      "name": "FrameScript_IsClampedToScreen",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 and pushes true through 0x006f3810 when bit 0x10 of the flags at +0x60 is set, otherwise pushes false through 0x006f37f0; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "wiki", "at": "re7-xml.md", "detail": "The bit tested is the one 0x00768cc0 sets for clampedToScreen."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776d60",
+      "size": 338,
+      "name": "FrameScript_RegisterForDrag",
+      "module": "",
+      "confidence": "certain",
+      "summary": "ORs each argument into the drag mask at +0xfc, using 1 for LeftButton, 2 for MiddleButton, and 4 for RightButton, and stores 0 when 0x006f3510 finds no argument, then returns 0; an empty or unknown name contributes no bit.",
+      "evidence": [{"kind": "string", "at": "LeftButton", "detail": "LeftButton, MiddleButton, and RightButton select bits 1, 2, and 4 at +0xfc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00776f90",
+      "size": 218,
+      "name": "FrameScript_IsKeyboardEnabled",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 and pushes true through 0x006f3810 when input bit 0 or bit 1 is set at +0xcc, otherwise pushes false through 0x006f37f0; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "wiki", "at": "re7-xml.md", "detail": "enableKeyboard turns on input bits 0 and 1 through 0x0076af00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00777070",
+      "size": 181,
+      "name": "FrameScript_EnableMouse",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a boolean through 0x006f1c10 and, when it is nonzero, enables input bit 2 through 0x0076af00, otherwise clears it through 0x0076af50, then returns 0; a bad this is reported through 0x006f4940 before the update.",
+      "evidence": [{"kind": "wiki", "at": "re7-xml.md", "detail": "enableMouse calls 0x0076af00 with shift 2."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00777130",
+      "size": 182,
+      "name": "FrameScript_IsMouseEnabled",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 and pushes true through 0x006f3810 when input bit 2 is set at +0xcc, otherwise pushes false through 0x006f37f0; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "wiki", "at": "re7-xml.md", "detail": "Bit 2 is the enableMouse shift passed to 0x0076af00."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007771f0",
+      "size": 181,
+      "name": "FrameScript_EnableMouseWheel",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Parses a boolean through 0x006f1c10 and, when it is nonzero, enables input bit 3 through 0x0076af00, otherwise clears it through 0x0076af50, then returns 0; a bad this is reported through 0x006f4940 before the update.",
+      "evidence": [{"kind": "wiki", "at": "re7-xml.md", "detail": "OnMouseWheel enables input bit 3 through 0x0076af00, the shift this passes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007772b0",
+      "size": 182,
+      "name": "FrameScript_IsMouseWheelEnabled",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 and pushes true through 0x006f3810 when input bit 3 is set at +0xcc, otherwise pushes false through 0x006f37f0; a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "wiki", "at": "re7-xml.md", "detail": "Bit 3 is the OnMouseWheel input bit at +0xcc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00777370",
+      "size": 870,
+      "name": "FrameScript_GetBackdrop",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the backdrop at +0x1ac is null, returns 0; otherwise builds a Lua table of bgFile, edgeFile, tile, snapped tileSize and edgeSize, and insets and returns 1, creating the table through 0x006f3c90 when the stack top is not one.",
+      "evidence": [{"kind": "string", "at": "bgFile", "detail": "bgFile, edgeFile, tile, tileSize, edgeSize, and insets are written into the returned table."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00777bc0",
+      "size": 358,
+      "name": "FrameScript_GetBackdropColor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When a backdrop is present at +0x1ac, pushes the four channels of the color at backdrop +0x60 through 0x006f3810 and returns 4; a null backdrop returns 0, and a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "call", "at": "0x00777bc0", "detail": "Reads the dword 0x0077f410 writes at backdrop +0x60 and returns four numbers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00777d30",
+      "size": 545,
+      "name": "FrameScript_SetBackdropColor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clamps up to four number arguments to 0 through 1, packs them, and when a backdrop exists passes that color to 0x0077f410, then returns 0; a missing backdrop skips the store, and a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "call", "at": "0x00777d30", "detail": "0x0077f410 stores the packed color at backdrop +0x60 and tints the background texture."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00777f60",
+      "size": 358,
+      "name": "FrameScript_GetBackdropBorderColor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When a backdrop is present at +0x1ac, pushes the four channels of the color at backdrop +0x64 through 0x006f3810 and returns 4; a null backdrop returns 0, and a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "call", "at": "0x00777f60", "detail": "Reads the dword 0x0077f440 writes at backdrop +0x64 and returns four numbers."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007780d0",
+      "size": 545,
+      "name": "FrameScript_SetBackdropBorderColor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clamps up to four number arguments to 0 through 1, packs them, and when a backdrop exists passes that color to 0x0077f440, then returns 0; a missing backdrop skips the store, and a bad this is reported through 0x006f4940 first.",
+      "evidence": [{"kind": "call", "at": "0x007780d0", "detail": "0x0077f440 stores the packed color at backdrop +0x64 and tints the edge pieces."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007783e0",
+      "size": 375,
+      "name": "FrameScriptObject_VariableList_AtExit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, drains the global TSExplicitList of FrameScriptObject_Variable nodes through 0x004c3c80 and 0x004c3750, frees the node array, and unlinks the sentinel; a later call returns immediately.",
+      "evidence": [{"kind": "string", "at": ".?AV?$TSExplicitList@UFrameScriptObject_Variable@@$0?CCCCCCCD@@@", "detail": "Passed to 0x00646430 when the node array is freed, and 0x007783d0 registers this as an atexit handler."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00778f10",
+      "size": 188,
+      "name": "CSimpleButton_EnsureStateTexture",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the state texture at +0x4b8 plus the index times 4 already exists, reloads it through 0x00770200 and returns 1; otherwise allocates a CSimpleTexture, and on a successful load calls SetAllPoints and 0x00778fd0, returning 0 and destroying the new texture when the load fails.",
+      "evidence": [{"kind": "string", "at": ".?AVCSimpleTexture@@", "detail": "Allocation type for the slot at +0x4b8 indexed by the state argument."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00779050",
+      "size": 191,
+      "name": "CSimpleButton_EnsureHighlightTexture",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the highlight texture at +0x4c8 exists, reloads it through 0x00770200, applies 0x007703f0, and returns 1; otherwise allocates a CSimpleTexture on draw layer 4, and on a successful load calls SetAllPoints and stores it, returning 0 and destroying it when the load fails.",
+      "evidence": [{"kind": "string", "at": ".?AVCSimpleTexture@@", "detail": "Stored at button +0x4c8, the HighlightTexture slot."}, {"kind": "wiki", "at": "re7-xml.md", "detail": "HighlightTexture is the pointer at plus 0x4c8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077fef0",
+      "size": 217,
+      "name": "Button_Enable",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and, on success, calls virtual +0x90 with 1 and returns 0; a non-table, missing, or wrong-type object is reported through 0x006f4940 and the same virtual is still invoked on a null this before returning 0.",
+      "evidence": [{"kind": "string", "at": "Wrong object type for member function", "detail": "Button type check, then virtual +0x90(1), paired with Disable passing 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0077ffd0",
+      "size": 214,
+      "name": "Button_Disable",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this and, on success, calls virtual +0x90 with 0 and returns 0; a non-table, missing, or wrong-type object is reported through 0x006f4940 and the same virtual is still invoked on a null this before returning 0.",
+      "evidence": [{"kind": "string", "at": "Wrong object type for member function", "detail": "Same button this check as Enable, but virtual +0x90 receives 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007800b0",
+      "size": 207,
+      "name": "Button_IsEnabled",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the button this, pushes 1 through 0x006f3810 when the state dword at +0x328 is not the DISABLED value 0 and otherwise pushes 0, and returns 1; a bad this is reported through 0x006f4940 and then the null state is pushed as 0.",
+      "evidence": [{"kind": "call", "at": "0x007800b0", "detail": "Button state 0 is DISABLED in the following GetButtonState mapper, and this pushes whether +0x328 is nonzero."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0077e690",
+      "why": "Scalar deleting destructor: it only runs unnamed 0x0041e330 and optionally operator-deletes this, and the delete string does not name the class."
+    }
+  ]
+}

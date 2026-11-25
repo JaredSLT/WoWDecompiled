@@ -1,0 +1,406 @@
+{
+  "batch": "str-071",
+  "functions": [
+    {
+      "addr": "0x00439fe0",
+      "size": 379,
+      "name": "OsNet_SpawnWorkerThreads",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Starts the worker count at this+4 through 0x0064bd20, stores each handle in a grown .PAX pointer array, and returns 1; a null thread handle is logged as CreateThread failed through 0x00438eb0 and the function returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CreateThread failed",
+          "detail": "0x0064bd20 failure is passed to 0x00438eb0 with CreateThread failed; handles are stored in the .PAX array."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043a930",
+      "size": 254,
+      "name": "OsNet_ListenClosedOrListen",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Under the critical section at this+0x520, finds the listen node whose port matches and returns; virtual +4 returning 0 calls 0x004385f0, and a nonzero result is logged as Listen closed through 0x00438eb0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Listen closed",
+          "detail": "Nonzero virtual +4 takes the Listen closed path through 0x00438eb0 instead of 0x004385f0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043bfe0",
+      "size": 368,
+      "name": "OsNet_BindUdpPortRange",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens a UDP socket, sets nonblocking and broadcast, binds the first port in the inclusive range, then calls OsNet_OpenUdpConn and SetEvent; socket or bind failure is logged as Socket failed or Bind failed through 0x00438eb0 and a non-null callback is invoked with code 3.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Bind failed",
+          "detail": "Ordinal socket/bind failure logs Socket failed or Bind failed; success calls OsNet_OpenUdpConn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043c660",
+      "size": 234,
+      "name": "OsNet_LOOPCONN_RecycleOrDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns a 0x5b4-byte loop buffer onto the free list at this+0x38 after unlinking it, and otherwise unlinks the node and deletes it through 0x00646430; there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Size field at +0x18 other than 0x5b4 is freed with the delete tag; 0x5b4 matches the LOOPCONN buffer size in ENGINE_SOURCE_OS_W32.md."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043f9d0",
+      "size": 301,
+      "name": "OsNet_NETSELSOCKPTR_Destroy_AUNETSELSOCKPTROsNet",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the NETSELSOCKPTR list, frees each node through 0x00646430, then destroys the explicit-list buckets through 0x00441890 and 0x00440e80 and returns nothing; an empty link skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETSELSOCKPTR@OsNet@@",
+          "detail": "Each live node is passed to 0x00646430 with the OsNet NETSELSOCKPTR RTTI tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0043fd00",
+      "size": 330,
+      "name": "TSExplicitList_NETSELSOCKPTR_Destroy_AVTSExplicitListUNETSELS",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the explicit-list vtable, drains bucket chains through 0x004417b0 and 0x00440d80, frees the bucket array through 0x00646430, unlinks the sentinel, and returns nothing; a null bucket pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UNETSELSOCKPTR@OsNet@@$0?CCCCCCCD@@@",
+          "detail": "0x00646430 frees the bucket block with the NETSELSOCKPTR explicit-list RTTI tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00441800",
+      "size": 139,
+      "name": "OsNet_FreeNETSELSOCKPTRChain",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the NETSELSOCKPTR chain at this+8, unlinks both embedded lists through 0x00441740, frees each node through 0x00646430, and returns nothing; an odd or null link stops the walk.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNETSELSOCKPTR@OsNet@@",
+          "detail": "0x00646430 is called with the OsNet NETSELSOCKPTR tag for every even nonzero node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004419a0",
+      "size": 150,
+      "name": "TNETADDR_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new TNETADDR count and reallocates count times 16 bytes through 0x00646320, copying kept 16-byte records when that returns 0 and 0x006462e0 is used instead, then frees the old block through 0x00646430; a null old block skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?ATNETADDR@@",
+          "detail": "Grow uses the TNETADDR RTTI tag and a 16-byte stride."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00443260",
+      "size": 25,
+      "name": "Texture_FreeFnPtrs_P6IXXZ",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the .P6IXXZ function-pointer block at DAT_008856bc through 0x00646430 and returns nothing; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".P6IXXZ",
+          "detail": "Same RTTI tag as Texture_RegisterFn_P6IXXZ; only 0x00646430 is called."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004432c0",
+      "size": 25,
+      "name": "Texture_FreeFnPtrs_P6IHXZ",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the .P6IHXZ function-pointer block at DAT_00885660 through 0x00646430 and returns nothing; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".P6IHXZ",
+          "detail": "Same RTTI tag as Texture_RegisterFn_P6IHXZ; only 0x00646430 is called."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00444d50",
+      "size": 67,
+      "name": "WowIni_AppendTrueFalse",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Appends the string true or false for the profile key through 0x00444790 with the replace flag clear and returns 1; a null profile or key calls 0x0064e850 with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "true",
+          "detail": "Writes true or false via 0x00444790 with the third argument 0, beside WowIni_GetInt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00444e40",
+      "size": 113,
+      "name": "WowIni_AppendI64d",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the 64-bit value with %I64d through 0x0064a7f0 and appends it through 0x00444790 with the replace flag clear, returning 1; a null profile or key calls 0x0064e850 with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%I64d",
+          "detail": "0x0064a7f0 formats %I64d and 0x00444790 is called with flag 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00444ff0",
+      "size": 67,
+      "name": "WowIni_SetTrueFalse",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the string true or false for the profile key through 0x00444790 with the replace flag set and returns 1; a null profile or key calls 0x0064e850 with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "false",
+          "detail": "Same true/false choice as the append variant, but 0x00444790 is called with flag 1 so prior values are cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004450b0",
+      "size": 113,
+      "name": "WowIni_SetI64d",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the 64-bit value with %I64d through 0x0064a7f0 and stores it through 0x00444790 with the replace flag set, returning 1; a null profile or key calls 0x0064e850 with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%I64d",
+          "detail": "0x0064a7f0 formats %I64d and 0x00444790 is called with flag 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00445260",
+      "size": 94,
+      "name": "WowIni_GetTrue",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the out byte, loads one profile value through 0x004452c0, sets the byte to 1 when 0x0064a4c0 matches true, and returns 1; a null argument calls 0x0064e850 with 0x57 and returns 0, and a missing value returns 0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "true",
+          "detail": "Uses the same 0x004452c0 lookup as WowIni_GetInt and compares the text with true."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00447900",
+      "size": 325,
+      "name": "CTextureHash_ShutdownManager",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Drains the global CTextureHash list through CTextureHash_FreeNameUnlink and 0x00646430, then clears the explicit-list buckets through 0x0044c780 and 0x0044c400 and returns nothing; an empty link skips that node.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCTextureHash@@",
+          "detail": "Each hash node is freed with the CTextureHash RTTI tag after CTextureHash_FreeNameUnlink."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00449550",
+      "size": 40,
+      "name": "Texture_BuildMipTgaName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Copies the source name through 0x0064a5a0, cuts it at the extension through 0x00449580, appends _mip%d.tga through 0x0064a760, and returns nothing; there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "_mip%d.tga",
+          "detail": "0x0064a760 writes the _mip%d.tga suffix after the copy and truncation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00449a10",
+      "size": 144,
+      "name": "HTEXTURE_NewAllocImage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates 0x15c bytes tagged HTEXTURE through 0x006462e0, constructs it through 0x00448190, stores the CMipBitsCache_Take result, copies the name TextureAllocImage, and passes the object to 0x0041af10; a null allocation is still written.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "TextureAllocImage",
+          "detail": "Name copied to the HTEXTURE object after CMipBitsCache_Take."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00449b30",
+      "size": 185,
+      "name": "HTEXTURE_NewUnique",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates 0x15c bytes tagged HTEXTURE through 0x006462e0, constructs it through 0x00448190, stores the 0x00448450 unique record, copies the name Unique Texture, and passes the object to 0x0041af10; a null allocation is still written.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Unique Texture",
+          "detail": "Name copied after 0x00448450 fills the unique-texture field."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044b4f0",
+      "size": 279,
+      "name": "CTexture_LogUnusedFormats",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Logs each unused texture bucket as Format, size, and a GxTex filter name through 0x0065ace0, adds byte size from 0x0044b610, then logs the separator lines and returns nothing; an empty bucket adds nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Format: %s Size: %dx%d Filter: %s",
+          "detail": "Per-entry log uses GxTex_Unknown as the format-name table base and 0x0044b610 for the byte count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044b6c0",
+      "size": 669,
+      "name": "CTexture_LogUsageReport",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Collects live CTexture objects, sorts them, logs each with the GxTex format line and character or creature buckets, prints the totals through 0x0065ace0, then calls 0x0044b4f0 and frees the pointer array; a null array skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "character",
+          "detail": "Category labels include character and creature; the line format uses GxTex_Nearest and GxTex_Unknown, then CTexture_LogUnusedFormats runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044c830",
+      "size": 133,
+      "name": "CTexturePtr_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new CTexture pointer count and reallocates count times 4 bytes through 0x00646320, copying kept pointers when 0x006462e0 is used instead, then frees the old block through 0x00646430; a null old block skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVCTexture@@",
+          "detail": "Allocation tag is the CTexture pointer RTTI and the stride is 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044ced0",
+      "size": 359,
+      "name": "FONTHASHOBJ_ShutdownList",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the global FONTHASHOBJ explicit list, frees each bucket through 0x0044dff0, frees the bucket array through 0x00646430, unlinks the sentinel, and returns nothing; a null bucket pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFONTHASHOBJ@@$0?CCCCCCCD@@@",
+          "detail": "0x00646430 frees the bucket block with the FONTHASHOBJ explicit-list RTTI tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00456c70",
+      "size": 359,
+      "name": "FOOTSTEPSNDCACHE_ShutdownList",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the global FOOTSTEPSNDCACHE explicit list, frees each bucket through 0x004598b0, frees the bucket array through 0x00646430, unlinks the sentinel, and returns nothing; a null bucket pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UFOOTSTEPSNDCACHE@@$0?CCCCCCCD@@@",
+          "detail": "0x00646430 frees the bucket block with the FOOTSTEPSNDCACHE explicit-list RTTI tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00456e20",
+      "size": 25,
+      "name": "AISOUNDDESC_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the global AISOUNDDESC block at DAT_00b05f38 through 0x00646430 and returns nothing; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUAISOUNDDESC@@",
+          "detail": "Only 0x00646430 runs, using the AISOUNDDESC RTTI tag."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

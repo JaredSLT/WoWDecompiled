@@ -1,0 +1,319 @@
+{
+  "batch": "wave8-07",
+  "functions": [
+    {
+      "addr": "0x005db900",
+      "size": 123,
+      "name": "Player_C_AreaTick",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "On every tenth call it looks up the mover guid or the active player and calls 0x0067e510 to refresh the area name, then returns 1; if neither lookup hits it returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the mover pair uses Player_C.cpp line 0xc0, then 0x0067e510."},
+        {"kind": "wiki", "at": "re7-bus.md", "detail": "0x00401ec0 is the category-5 dt handler and it calls 0x005db900."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dbb10",
+      "size": 387,
+      "name": "Player_C_QuestList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x185 as a quest-giver guid, title, emote delay, emote, and a byte count of id, icon, level, and title rows, passes the guid to igQuestListComplete, and returns 1; icon 3 or 4 calls 0x00500e90 and any other icon calls 0x00500e40.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "SMSG_QUESTGIVER_QUEST_LIST is opcode 0x185: guid, title, emote delay, emote, count, then quest rows."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The giver lookup asserts through Player_C.cpp before 0x0060bbc0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dbd50",
+      "size": 761,
+      "name": "Player_C_QuestDetails",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x188 quest details and, when the giver is a player and the guid at 0x00be0810 is nonzero, sends opcode 0x276 with that giver guid and byte 5 through TheSendFanIn and returns 1; otherwise 0x00500ef0 shows the details and it returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "SMSG_QUESTGIVER_QUEST_DETAILS is opcode 0x188: guid, quest id, title, details, objectives, and rewards."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dbd50 writes opcode 0x276, the guid pair, and byte 5."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dc050",
+      "size": 396,
+      "name": "Player_C_QuestRequestItems",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x18b request-items and passes the item rows to 0x00501070 with flag 1 only when four trailing dwords are all nonzero, otherwise flag 0, then returns 1; a giver lookup also calls 0x0060bbc0.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x18b calls 0x005dc050 and tests the four trailing dwords only for zero."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The giver lookup asserts through Player_C.cpp at line 0xaf8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dc1e0",
+      "size": 540,
+      "name": "Player_C_QuestOfferReward",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x18d offer-reward text, emotes, choice items, and reward items, calls 0x00500ef0 to present them, and returns 1; a successful giver lookup also calls 0x0060bb80.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "SMSG_QUESTGIVER_OFFER_REWARD is opcode 0x18d: npc, quest, title, text, emotes, items, copper, and spells."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The giver lookup asserts through Player_C.cpp at line 0xb20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dc9f0",
+      "size": 106,
+      "name": "Player_C_QuestGiverStatus",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads opcode 0x183 as a guid and a status dword and, when the object exists and bit 1 of the dword at template +0x234 is set, stores the status through 0x00607440, then returns 1; a miss or a clear bit skips that call.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "SMSG_QUESTGIVER_STATUS is opcode 0x183: guid and a uint32 status."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xbef before testing the quest-giver bit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dced0",
+      "size": 391,
+      "name": "Player_C_VendorItemCount",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads opcode 0x1a4 and, when the guid is the open vendor, writes one dword into the matching 0x1c-byte vendor row and refreshes quest item counts through 0x005dd060, then 0x004fae70 updates the merchant frame and it returns 1; a guid mismatch returns 1 immediately.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "A quest-cache miss allocates 8 bytes with the Player_C.cpp path and line 0xc96."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x005dd060 fires event 0x221, QUEST_WATCH_UPDATE, after the vendor count changes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dd860",
+      "size": 52,
+      "name": "Player_C_OnGuildId",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the completion flag is nonzero, looks up the player guid and calls 0x00607050, then returns; a clear flag or a failed lookup returns without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xf4a."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player values +0xc is PLAYER_GUILDID, the id the cache callers pass with this callback."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ddcf0",
+      "size": 141,
+      "name": "Player_C_OnInvSlotGuid",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Treats its offset as an inventory guid from byte 0x4a8 and, when that slot differs from the container array, calls 0x00495420, then calls 0x00703e50 for bank slots 39 through 68, and returns 1; a failed lookup returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Byte 0x4a8 of the player block is PLAYER_FIELD_INV_SLOT_HEAD, and each guid is 8 bytes."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The player lookup asserts through Player_C.cpp at line 0xee."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ddd80",
+      "size": 301,
+      "name": "Player_C_OnQuestLog",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Maps a player-field offset to one of 20 quest-log slots of 12 bytes at +0x28 and, when the quest id or the fail bit at byte +7 changes, looks the quest up through 0x00562a40, then calls 0x004e8be0 and returns 1; a failed player lookup returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_QUEST_LOG_1_1 is index 0xC6, 20 slots of three uint32s, and the state byte holds QUEST_STATE_FAIL 0x0002."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The player lookup asserts through Player_C.cpp at line 0xd63."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de090",
+      "size": 51,
+      "name": "Player_C_RefreshCharmSummon",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up and, on a hit, calls 0x00606e20, which re-resolves the charm guid at view +0 and the summon guid at view +8, then returns 1; a failed lookup returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xe47 before 0x00606e20."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The unit view starts at field index 6, so view +0 is UNIT_FIELD_CHARM and view +8 is UNIT_FIELD_SUMMON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de0d0",
+      "size": 166,
+      "name": "Player_C_OnFarSight",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the player up and reads PLAYER_FARSIGHT at values +0x830, calls 0x005ee270 when that object exists and 0x005ee590 when it does not, and both paths call 0x00703e50 before returning 1; a failed player lookup returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FARSIGHT is index 0x2C8, byte offset 0x830 in the player field block."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "Both lookups assert through Player_C.cpp, at lines 0xe59 and 0xe5d."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de180",
+      "size": 711,
+      "name": "Player_C_SkillIncreased",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the displayed skill at slot (offset minus 0x84c) divided by 12 differs from the new ushort, calls 0x005ed990 and formats the skill-increased text, then 0x004d7d40 and 0x004fca20 run and it returns 1; a failed lookup still calls those two and returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "Skill %d increased from %d to %d", "detail": "0x0063cd50 formats this text with the skill id, the new ushort, and the displayed value."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Skill current is the low int16 of word 1, at player-block byte 0x84c, and there are 128 groups of 12 bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de470",
+      "size": 56,
+      "name": "Player_C_RefreshSkillList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the player up and, on a hit, calls 0x005ed990 to fire the attack, defense, and ranged-power events, then 0x004d2cb0 rebuilds the skill list and the function returns 1; a failed lookup still calls 0x004d2cb0 and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xeb1 before 0x005ed990."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x005ed990 fires 0x14c UNIT_ATTACK, 0x14d UNIT_DEFENSE, and 0xa2 UNIT_RANGED_ATTACK_POWER."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de4e0",
+      "size": 113,
+      "name": "Player_C_OnRestState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00703e50, then if the player exists and the rest-state byte at values +0x1b is below 3 posts the message at 0x0080af50 unless it is 0x1d1 and calls 0x004b5390 unless the paired id is 0x32, and returns 1; a failed lookup returns 1.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_BYTES_2 byte 3 is the rest state, at player-block offset 0x1b."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The player lookup asserts through Player_C.cpp at line 0xed5."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005de560",
+      "size": 71,
+      "name": "Player_C_OnFieldBytes2",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the player up and passes the xor of values byte +0x10c1 and the new byte to 0x005f0d90, which calls 0x00468380, then returns 1; a failed lookup returns 1 without that call.",
+      "evidence": [
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FIELD_BYTES2 is index 0x4EC, so byte +0x10c1 is byte 1 of that field."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The player lookup asserts through Player_C.cpp at line 0xf38."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dea50",
+      "size": 391,
+      "name": "Player_C_InitLocalPlayer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Registers player field watchers through 0x005dd8a0, replays queued spell rows through 0x005e9c20, and fires action-bar event 0xd5 when 0x00468570 returns 0, then returns; a nonzero 0x00c4d75c calls 0x0048ecd0 instead of tearing the pending object down.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x00703f50 is called with 0xd5, which is ACTIONBAR_SLOT_CHANGED."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x005e9c20 applies the queued spell-book rows stored at 0x00c4d2a8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df730",
+      "size": 391,
+      "name": "Player_C_SpiritHealerConfirm",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "While PLAYER_FLAGS bit 4 is set and the healer is in range, a nonzero guid is stored and event 0x18c is fired through 0x00703f50, and a zero guid sends opcode 0x21c through TheSendFanIn; otherwise it returns without sending.",
+      "evidence": [
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_SPIRIT_HEALER_ACTIVATE is opcode 0x21c and carries one guid."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x18c is CONFIRM_XP_LOSS, fired when a new healer guid is stored."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df8c0",
+      "size": 143,
+      "name": "Player_C_SpiritHealerInRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the stored spirit-healer guid and returns 1 when the squared distance from virtual +0x14 is within the float at 0x00c4c28c, and returns 0 when the lookup fails or the healer is farther.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the guid at 0x00c4d798, the same pair 0x005df730 stores, asserts through Player_C.cpp at line 0x12eb."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_SPIRIT_HEALER_ACTIVATE is opcode 0x21c, the send 0x005df730 makes for this healer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005df980",
+      "size": 385,
+      "name": "Player_C_ConfirmTalentWipe",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Within range, a nonzero trainer guid and cost are stored and event 0x200 is fired, and a zero guid sends opcode 0x2aa through TheSendFanIn when coinage at values +0xf70 covers the cost; otherwise 0x00496720 posts message 0x25 and it returns.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x200 is CONFIRM_TALENT_WIPE."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005df980 writes opcode 0x2aa and the guid pair at 0x00c4d7a0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dfb10",
+      "size": 143,
+      "name": "Player_C_TalentWipeInRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the stored talent-wipe trainer guid and returns 1 when the squared distance from virtual +0x14 is within the float at 0x00c4c28c, and returns 0 when the lookup fails or the trainer is farther.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the guid at 0x00c4d7a0 asserts through Player_C.cpp at line 0x131c."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005df980 writes opcode 0x2aa from the guid pair at 0x00c4d7a0, which this distance test looks up."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dfba0",
+      "size": 385,
+      "name": "Player_C_ConfirmPetUnlearn",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Within range, a nonzero trainer guid and cost are stored and event 0x211 is fired, and a zero guid sends opcode 0x2f0 through TheSendFanIn when coinage at values +0xf70 covers the cost; otherwise 0x00496720 posts message 0x25 and it returns.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x211 is CONFIRM_PET_UNLEARN."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfba0 writes opcode 0x2f0 and the guid pair at 0x00c4d7b0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dfd30",
+      "size": 143,
+      "name": "Player_C_PetUnlearnInRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the stored pet-unlearn trainer guid and returns 1 when the squared distance from virtual +0x14 is within the float at 0x00c4c28c, and returns 0 when the lookup fails or the trainer is farther.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the guid at 0x00c4d7b0 asserts through Player_C.cpp at line 0x1344."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfba0 writes opcode 0x2f0 from the guid pair at 0x00c4d7b0, which this distance test looks up."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005dfdc0",
+      "size": 387,
+      "name": "Player_C_ConfirmBinder",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Within range, a nonzero innkeeper guid is stored and event 0x201 is fired with the area name, or 0x00703bf0 when no area row exists, and a zero guid sends opcode 0x1b5 through TheSendFanIn; out of range it returns without sending.",
+      "evidence": [
+        {"kind": "string", "at": "HOME_INN", "detail": "The function references HOME_INN while building the binder confirm."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x00703f50 is called with 0x201, which is CONFIRM_BINDER."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfdc0 writes opcode 0x1b5 and the guid pair at 0x00c4d7c0."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

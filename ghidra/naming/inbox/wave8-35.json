@@ -1,0 +1,439 @@
+{
+  "batch": "wave8-35",
+  "functions": [
+    {
+      "addr": "0x00459250",
+      "size": 29,
+      "name": "ObjectSound_PlayScale1",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00458870 with -1 and 1.0f and returns, so the sound play uses scale 1 and leaves the incoming sound id and position registers unchanged; it has no test and no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00459250",
+          "detail": "The only body is 0x00458870(0xffffffff, 0x3f800000)."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "CEffect_OnSndHit plays sound through 0x00458870 at scale 1, matching the 1.0f this wrapper always passes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00459e80",
+      "size": 150,
+      "name": "AISOUNDDESC_Resize16",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the new count and reallocates that many 16-byte AISOUNDDESC records through 0x00646320, or on a null result allocates with 0x006462e0, copies the lesser of the old and new counts, and frees the old block with 0x00646430.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUAISOUNDDESC@@",
+          "detail": "Both the realloc and the fallback alloc pass this RTTI and a size of count shifted left by 4, and the copy stride is 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a700",
+      "size": 17,
+      "name": "SoundProvider_StorePairAndApply",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the two SoundProviderPreferences ids at DAT_00b06028 and DAT_00b0602c, calls 0x0045a720 to apply the selected row, and returns with no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0045a700",
+          "detail": "The two stores are the pair 0x0045a720 indexes in the SoundProviderPreferences id table before applying or falling back."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a720",
+      "size": 91,
+      "name": "SoundProvider_ApplySelectedRow",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Selects DAT_00b06028 when DAT_00835a44 is below 1 and otherwise DAT_00b0602c, and when that SoundProviderPreferences row exists and DAT_00835a4c is set copies it with 0x0045a790 and applies it through thunk_FUN_007a5fa0; a missing row calls 0x0045a830, and a present row with reverb clear returns without applying.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0045a720",
+          "detail": "The id is accepted only when it is within DAT_00c0d8cc and the pointer at DAT_00c0d8c8 is nonzero; otherwise 0x0045a830 runs."
+        },
+        {
+          "kind": "wiki",
+          "at": "presentation.md",
+          "detail": "SoundReverb gates the apply path, and the no-row fallback writes flags 0x33F, which is the last argument of 0x0045a830."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0045a790",
+      "size": 158,
+      "name": "SoundProviderPreferences_CopyReverb",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies the SoundProviderPreferences reverb dwords from row offsets 0x8 through 0x5c into the destination, zeros the unused slots, and returns; it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0045a790",
+          "detail": "The only caller, 0x0045a720, uses this copy immediately before thunk_FUN_007a5fa0 when a SoundProviderPreferences row is live."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "SoundProviderPreferences is the EAX reverb row applied through FMOD when SoundReverb is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00460410",
+      "size": 6,
+      "name": "Music_SuspendByte",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the music-suspend byte at DAT_00b06cc8, which zone-intro and sound-id music both require to be clear, and has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00460410",
+          "detail": "The body is a single load of DAT_00b06cc8, the byte 0x004603b0 stores before it stops the live music channels."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00460420",
+      "size": 44,
+      "name": "ZoneMusic_ArmDelay3000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When DAT_00b06ccc and DAT_00b06cd0 are both null, calls 0x007a5700 and stores the 0x0042c010 clock plus 3000 at DAT_00836400; if either music channel is live it returns without writing the delay.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00460420",
+          "detail": "The stored deadline is thunk_FUN_0042b790 plus 3000, and 0x00460040 waits on DAT_00836400 before starting zone music."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "0x0042c010 is the millisecond clock, and that address is thunk_FUN_0042b790."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00460520",
+      "size": 110,
+      "name": "PlayMusic_BySoundId",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When 0x004614a0 is clear, DAT_00b06ccc is null, and the suspend byte is clear, starts a channel with 0x0045ce60 for the incoming sound id and, if that returns nonzero, fades a live DAT_00b06cd0 at 3.0f, stores the new channel there, and fades and clears DAT_00b06cc4; a gate failure or a zero channel returns without storing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00460520",
+          "detail": "0x0045ce60 is called as (0, sound id, -1, 1), and a nonzero result is stored at DAT_00b06cd0 after 0x007a5a10(0x40400000)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00460c50",
+      "size": 60,
+      "name": "SoundAmbience_SetRowAndRefresh",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the flag byte at DAT_00b06d44, writes the SoundAmbience row from DAT_00c0d8f0 when the id is within DAT_00c0d8f4 and otherwise writes 0, then calls 0x00460b00 on both paths and returns.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00460c50",
+          "detail": "DAT_00b06d20 receives the id-indexed row or 0, and 0x00460bd0 later reads that row's day or night sound id when this flag is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00461260",
+      "size": 33,
+      "name": "ZoneIntroMusic_StoreAndRefresh",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at DAT_00b06dcc, calls Player_TryPlayZoneIntroMusic at 0x00461290, then calls 0x004602e0 to select the ZoneMusic row, and returns with no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00461260",
+          "detail": "The stored id is cleared only by 0x00461240, which also stops the channel through 0x007a5700, and the second call is the ZoneMusic selector."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00461440",
+      "size": 54,
+      "name": "ZoneIntroMusicTable_CooldownAccepts",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns the row id with its low byte cleared when the id is not below DAT_00b06d58, returns 0 while the stamp is nonzero and the clock is still below that stamp plus the ZoneIntroMusicTable delay minutes times 60000, and otherwise returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "The minimum delay is the ZoneIntroMusicTable dword at record +0x10, times 60000, compared with the clock from 0x0042c010."
+        },
+        {
+          "kind": "call",
+          "at": "0x00461440",
+          "detail": "A zero stamp or an elapsed sum returns 1, and a stamp still inside record[4] * 60000 returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004614a0",
+      "size": 14,
+      "name": "ZoneIntroMusic_ChannelActive",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns whether the zone-intro channel dword at DAT_00b06dc8 is nonzero, and has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004614a0",
+          "detail": "Player_TryPlayZoneIntroMusic stores the 0x007a5450 channel at DAT_00b06dc8, and 0x00460520 skips while this compare is true."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004627c0",
+      "size": 108,
+      "name": "MapWaterSounds_UpdateFirstSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after 0x00462830 on the first of three nonzero slot pointers, calling 0x00462780(0) first when a channel is live on a different slot, and returns 0 after 0x00462780(0) when no slot is live.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "MapWaterSounds_UpdatePositions calls 0x004627c0 for the first sample groups and 0x00462780 for the rest."
+        },
+        {
+          "kind": "call",
+          "at": "0x004627c0",
+          "detail": "The scan is slots 1 through 3, and the stored active index at this+0x1a selects whether 0x00462780(0) runs before 0x00462830."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00462830",
+      "size": 300,
+      "name": "MapWaterSounds_UpdateSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Steps the slot through 0x00462960 and adds the incoming position; a live channel is moved with 0x007a5b10 and returns, otherwise a channel is started with 0x007a5680 only when DAT_008364e0 is below 1, the slot row is set, and 0x0045cda0 is nonzero, and a zero start leaves the slot index unset.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00462830",
+          "detail": "0x007a5680(8, 0, 1) supplies the channel, 0x00458da0 sets scale 1, and 0x00458ed0 takes the stepped position."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00462960",
+      "size": 223,
+      "name": "MapWaterSounds_StepSource",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Moves slot i's current triple at this plus i times 12 plus 0x1c toward the target at this plus i times 12 plus 0x40 by at most 1/6, copies the target when the squared length is at most 1/36, and returns with no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "The max step is the float at 0x00803568, bits 0x3e2aaaab, and the snap threshold is the float at 0x007ff9d0, bits 0x3ce38e39."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00463650",
+      "size": 39,
+      "name": "ObjectMgr_HashBucketByModulo",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Passes the key modulo the count at this+0x14, the pointer at this+0x10, and that count to 0x00463890 and returns that bucket address, with no failure path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00463650",
+          "detail": "0x00463890 returns index times stride plus the base, and 0x00463b30 returns this result under the critical section."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00463720",
+      "size": 41,
+      "name": "CObjectHeap_MoveSlot0xc",
+      "module": "WoW\\Source\\ObjectAlloc",
+      "confidence": "certain",
+      "summary": "Copies three dwords, twelve bytes, from the source slot onto the destination, clears the source's first two dwords so the pointer is not owned twice, leaves the third source dword intact, and returns with no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_ObjectAlloc.md",
+          "detail": "CObjectHeap::Grow0xc and CObjectHeap::Assign0xc move-copy each stride-0xc slot with this function."
+        },
+        {
+          "kind": "call",
+          "at": "0x00463720",
+          "detail": "The body copies three dwords and then stores 0 over the source's first two only."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00463b30",
+      "size": 51,
+      "name": "ObjectMgr_LockedHashBucket",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "evidenced",
+      "summary": "Enters the critical section through 0x006579b0, returns the 0x00463650 bucket for the key, and leaves the section through 0x006579c0, with no failure path around the lock.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00463b30",
+          "detail": "0x006579b0 is EnterCriticalSection and 0x006579c0 is LeaveCriticalSection, and the value between them is the modulo bucket."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_ObjectMgrClient.md",
+          "detail": "ObjectMgr_AllocSelfPlayer writes a dword at the pointer this function returns, plus 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00464920",
+      "size": 432,
+      "name": "ObjectMgr_ForgetObject",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up with 0x00464890 and, unless 0x00614f00 is set, logs the forget, calls virtual +4, frees mirror handlers with 0x00464c40, unlinks the object, and relinks it into the per-type list; a missing guid returns immediately, and a set 0x00614f00 calls 0x00614f50(1) and returns.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00464920",
+          "detail": "0x00464ad0 logs the forget, virtual +4 runs, and 0x00464c40 frees the handlers before the type-list relink."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_ObjectMgrClient.md",
+          "detail": "SMSG_DESTROY_OBJECT reads one guid and passes it to this function before the hash unlink and free."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00464ad0",
+      "size": 200,
+      "name": "ObjectMgr_LogForgetting",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up with RawGuidLookup and, for type masks 1, 3, 7, 9, 0x19, 0x21, 0x41, and 0x81, calls 0x0044cb20 with the matching Forgetting object, item, container, unit, player, game object, dynamic object, or corpse string; a miss or any other mask returns without logging.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Forgetting object",
+          "detail": "The eight Forgetting strings follow the same type order as the Creating strings, and each switch arm calls 0x0044cb20(0x20)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00464c40",
+      "size": 600,
+      "name": "Object_FreeMirrorHandlers",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Frees live CMirrorHandler nodes for the type id at +0x14 by calling 0x00464ec0 and 0x00646430: container 0x4a then item 0x2a, player 0x12a plus 0x31c for the active player then unit 0xb6, game object 0x14, dynamic object 10, or corpse 0x20, and always the six at +0x50; a handler whose low bit is set is skipped.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCMirrorHandler@@",
+          "detail": "Each live pointer whose low bit is clear is passed to 0x00464ec0(0) and then freed with this RTTI."
+        },
+        {
+          "kind": "call",
+          "at": "0x00464c40",
+          "detail": "TheActivePlayerGetter gates the extra 0x31c player handlers, and the trailing loop always covers six handlers at +0x50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00464ec0",
+      "size": 131,
+      "name": "CMirrorHandler_Destructor",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Unlinks the node at this+8 and, when the first dword is set, relinks that target through 0x00468b60, then if flag bit 0 is set deletes this through 0x00646430 with the delete tag and returns this.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "Flag bit 0 is the only path that passes this and the delete tag to 0x00646430; callers that pass 0 free the memory themselves."
+        },
+        {
+          "kind": "call",
+          "at": "0x00464ec0",
+          "detail": "0x00464c40 calls this with 0 immediately before freeing the same pointer as a CMirrorHandler."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004651a0",
+      "size": 370,
+      "name": "SMSG_UPDATE_OBJECT",
+      "module": "WoW\\Source\\ObjectMgrClient",
+      "confidence": "certain",
+      "summary": "Reads the object count and transport byte, forgets a leading out-of-range list through 0x00465ec0 when the next byte is 4, runs the rewound 0x00466010 pre-pass, then dispatches type bytes 0 through 5 to 0x00465330, 0x00465ea0, 0x00465c50, or 0x00465fd0, drains manager +0xb8 through virtual +0xc, and returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "Opcode 0xa9 is handled here, and type bytes 0 through 5 call 0x00465330, 0x00465ea0, 0x00465c50, and 0x00465fd0."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "SMSG_UPDATE_OBJECT is opcode 0x00a9 and begins with the object count and the transport byte."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00460c20",
+      "why": "thunk of unnamed 0x00460b00"
+    }
+  ]
+}

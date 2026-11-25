@@ -1,0 +1,327 @@
+{
+  "batch": "rdyf-026",
+  "functions": [
+    {
+      "addr": "0x0048db40",
+      "size": 249,
+      "name": "Lua_PushGxDeviceSevenValues",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the device through thunk_CGxDevice_ReturnPtr23c and pushes seven Lua values: nil or 1.0 for +0xa8, +0x98, +0x94, and +0xa4, the double at +0x20, nil or the uint at +0xac, and nil or 1.0 for +0xc4, then returns 7; a zero or -1 field selects Lua_lua_pushnil instead of lua_pushnumber.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0048db40",
+          "detail": "thunk_CGxDevice_ReturnPtr23c supplies the object; Lua_lua_pushnil or lua_pushnumber runs for +0xa8, +0x98, +0x94, +0xa4, +0x20, +0xac, and +0xc4, and the return is 7."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048df20",
+      "size": 8,
+      "name": "thunk_SendAreaSpiritHealerQueue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls SendAreaSpiritHealerQueue and returns 0; that callee sends the area-spirit queue when the corpse guid is set, and this wrapper stores nothing and has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0048df20",
+          "detail": "The body is one call of SendAreaSpiritHealerQueue and a return of 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493070",
+      "size": 28,
+      "name": "WorldFrame_ClearMouseoverReplaceTop",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls SimpleFrame_OrBit2AndClearMouseover340, then passes the world-frame pointer at DAT_00b4b2bc to CSimpleTop_Replace7cPostScaled400500c9 and returns; this function stores nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00493070",
+          "detail": "SimpleFrame_OrBit2AndClearMouseover340 runs, then CSimpleTop_Replace7cPostScaled400500c9 receives DAT_00b4b2bc."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "The world frame is the object stored at 0x00b4b2bc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a6390",
+      "size": 154,
+      "name": "WorldMapArea_CmpAreaTableName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Compares two WorldMapArea ids by the AreaTable locale string at row +0x2c, indexing DAT_00c0d5bc then DAT_00c0e048, and returns the SStr_CmpN result; a negative or out-of-range id, or a null row on either side, returns 0 without calling SStr_CmpN.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004a6390",
+          "detail": "SStr_CmpN is the only call and its result is returned when both AreaTable rows are non-null; otherwise the function returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_DB.md",
+          "detail": "0x0053eee0 is WorldMapArea_dbc_Unload and frees the id index, which this comparator reads at DAT_00c0d5bc."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-ui.md",
+          "detail": "AreaTable rows are the base at 0x00c0e048 bounded by 0x00c0e04c, and the locale string is row plus locale times 4 plus 0x2c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004a7a30",
+      "size": 68,
+      "name": "WorldMap_ClearThenProjectOverlay",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0 into both output pointers, and when the map argument is nonzero and DAT_00845070 is not negative calls WorldMap_ProjectOverlayPoint with those pointers; a zero map or a negative DAT_00845070 returns after the clears.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004a7a30",
+          "detail": "Both out-params are stored as 0, then WorldMap_ProjectOverlayPoint runs only if param_1 != 0 and DAT_00845070 >= 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004aaef0",
+      "size": 226,
+      "name": "NameCache_FormatNameAnd30Msg1bc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Queries the guid through NameCache_GetOrQuery, copies the record name and, when +0x30 is nonempty, appends DAT_00844808 and the non-space bytes at +0x30, then Player_C_FormatIndexedMessage formats index 0x1bc; a zero cache result skips the copy and the format.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004aaef0",
+          "detail": "NameCache_GetOrQuery gates SStr_CopyCapped, optional SStr_AppendCapped and SStr_Len, and Player_C_FormatIndexedMessage(0x1bc); a zero return skips those calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ad050",
+      "size": 299,
+      "name": "MailInfo_ReadResultAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the mail result through CDataStore_ReadU32 and on result 0 dispatches MailInfo_ClearItemLockAndSignal, Mail_Clear140MaybeDelete, Mail_Clear120MaybeDelete, MailInfo_OrFlag4AndSignal, or MailInfo_RemoveByIdAndSignal, otherwise formats an error via ClientResult_MapToErrorId or a fixed message id through Player_C_FormatIndexedMessage, then stores 0 at DAT_00b6efc8 and at DAT_00b6efac when the.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004ad050",
+          "detail": "Result 0 selects the mail clear or remove callees; other results select Player_C_FormatIndexedMessage; DAT_00b6efac is stored 0 when the action dword is 0, DAT_00b6efc8 is stored 0, then FrameScript_SignalEvent runs and the return is 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b3040",
+      "size": 121,
+      "name": "SkillLine_CmpLocaleName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Compares two SkillLine ids by the locale string at row +0xc through SStr_CmpN after indexing DAT_00c0d92c, returning that compare; a null first id returns -1, a null second id returns 1, and a missing row on either side returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004b3040",
+          "detail": "SStr_CmpN receives the two rows' locale strings at +0xc and its result is returned; null ids return -1 or 1 and a null row returns 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_DB.md",
+          "detail": "0x0053ce40 is SkillLine_FreeTable and frees the id index this comparator reads at DAT_00c0d92c."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables.md",
+          "detail": "SkillLine.dbc stores a localized display name after the id, category, and skill-cost fields."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b3c30",
+      "size": 119,
+      "name": "Locale204_ParseDigitsOrField74",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the locale string at this+0x204 plus DAT_00c0e080 times 4 with SStr_Len and ChatLanguage_IsDigit, accumulating a decimal value, and returns that value once a non-digit follows digits or the scan ends; an empty string or a zero total returns the dword at this+0x74.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004b3c30",
+          "detail": "SStr_Len sizes the string at +0x204 and ChatLanguage_IsDigit selects digits; a zero accumulation returns *(param_1+0x74)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b55c0",
+      "size": 153,
+      "name": "TutorialFlags_FillOnesAndSendFf",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls TutorialTimer_FreeAll, stores 0xffffffff through the tutorial bit arrays at DAT_00b711c4 and DAT_00b711f0 when their counts are nonzero, appends opcode 0xff through CDataStore_AppendU32, and sends it with TheSendFanIn, freeing the buffer only when the index is not -1; a zero count skips that array's fill.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004b55c0",
+          "detail": "Both tutorial arrays are filled with 0xffffffff, CDataStore_AppendU32 writes 0xff, and TheSendFanIn sends; CDataStore::FreeBuffer runs only when the buffer index is not -1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x00fe is written by 0x004b54c0, which ORs one bit into the same DAT_00b711c4 and DAT_00b711f0 tutorial arrays."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5660",
+      "size": 146,
+      "name": "TutorialFlags_FillZeroAndSend100",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores 0 through the tutorial bit arrays at DAT_00b711c4 and DAT_00b711f0 when their counts are nonzero, appends opcode 0x100 through CDataStore_AppendU32, and sends it with TheSendFanIn, freeing the buffer only when the index is not -1; a zero count skips that array's fill.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004b5660",
+          "detail": "Both tutorial arrays are filled with 0, CDataStore_AppendU32 writes 0x100, and TheSendFanIn sends; CDataStore::FreeBuffer runs only when the buffer index is not -1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x00fe is written by 0x004b54c0, which ORs one bit into the same DAT_00b711c4 and DAT_00b711f0 tutorial arrays."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6240",
+      "size": 107,
+      "name": "UIBindings_LoadFileAndMaybeHashes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the file argument is not -1, OsFile_GetFileSizeLow and OsFile_ReadFileRetry load the bytes and UIBindings_LoadBindLine parses them; a zero size or a failed read skips that parse, and param_3 equal to 2 then calls UIBindings_FillHashesFromFlags.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004b6240",
+          "detail": "OsFile_GetFileSizeLow and OsFile_ReadFileRetry gate UIBindings_LoadBindLine, and UIBindings_FillHashesFromFlags runs only when param_3 == 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bce00",
+      "size": 73,
+      "name": "PetInfo_PlaceThenGrabBarSlot",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Selects the pet-action dword at DAT_00b71438 for a slot below 10 when the pet guid is nonzero, otherwise uses 0, calls PetInfo_PlaceActionSend174 with 1, and on a nonzero return calls PetAction_CursorGrab with that action; a failed place skips the grab.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004bce00",
+          "detail": "PetInfo_PlaceActionSend174(1) gates PetAction_CursorGrab; a slot above 9 or a zero pet guid passes action 0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "The ten pet actions live at 0x00b71438 and the pet guid pair is 0x00b714a0 and 0x00b714a4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be4b0",
+      "size": 8,
+      "name": "thunk_PetInfo_SendGuidOpcode2ea",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PetInfo_SendGuidOpcode2ea and returns 0; that callee sends opcode 0x2ea with the pet guid, and this wrapper stores nothing and has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004be4b0",
+          "detail": "The body is one call of PetInfo_SendGuidOpcode2ea and a return of 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004be4c0",
+      "size": 8,
+      "name": "thunk_PetInfo_SendAbandon176AndStable26f",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PetInfo_SendAbandon176AndStable26f and returns 0; that callee sends the abandon and stable opcodes, and this wrapper stores nothing and has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x004be4c0",
+          "detail": "The body is one call of PetInfo_SendAbandon176AndStable26f and a return of 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0048c980",
+      "why": "Only calls Lua_lua_pushnil and returns 1, with no store or string that distinguishes it from the other nil pushers in this batch."
+    },
+    {
+      "addr": "0x0048c990",
+      "why": "Only calls Lua_lua_pushnil and returns 1, with no store or string that distinguishes it from the other nil pushers in this batch."
+    },
+    {
+      "addr": "0x0048d4b0",
+      "why": "Only calls Lua_lua_pushnil and returns 1, with no store or string that distinguishes it from the other nil pushers in this batch."
+    },
+    {
+      "addr": "0x0049fef0",
+      "why": "One-call thunk of EnableLogFile_Logs, and thunk_EnableLogFile_Logs is already used; the listing has no extra argument or store."
+    },
+    {
+      "addr": "0x004ac190",
+      "why": "Nullary call of FrameScript_SignalEvent; thunk_FrameScript_SignalEvent is already used and the listing has no event id or store."
+    },
+    {
+      "addr": "0x004bce70",
+      "why": "Nullary call of FrameScript_SignalEvent; thunk_FrameScript_SignalEvent is already used and the listing has no event id or store."
+    },
+    {
+      "addr": "0x004bd530",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other copies."
+    },
+    {
+      "addr": "0x004bd570",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other copies."
+    },
+    {
+      "addr": "0x004bd5b0",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other copies."
+    },
+    {
+      "addr": "0x004bd5f0",
+      "why": "Identical call of PetInfo_DispatchPetAction(0,0) with no store; the listing does not distinguish it from the other copies."
+    }
+  ]
+}

@@ -1,0 +1,303 @@
+{
+  "batch": "str-039",
+  "functions": [
+    {
+      "addr": "0x0063d910",
+      "size": 107,
+      "name": "CVar_DeleteWtfConfigFile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 after 0x0042a910 deletes the path when 0x0042a4e0 says it is a non-directory file, otherwise formats WTF\\%s and repeats that test, and returns 0 when neither path is a regular file.",
+      "evidence": [
+        {"kind": "string", "at": "WTF\\%s", "detail": "The second probe is built with WTF\\%s and passed to the same file-attribute test and delete call as the original path."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063d980",
+      "size": 357,
+      "name": "CVar_WriteDirtyConfigWtf",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 when the dirty byte is clear; otherwise clears it, opens WTF\\ plus the stored name through 0x0042a460, writes SET lines for registered cvars whose text differs from the default via 0x0042a5d0, and returns 0 if the open fails or a write reports zero bytes.",
+      "evidence": [
+        {"kind": "string", "at": "WTF\\", "detail": "The output path is WTF\\ joined with the stored config name before 0x0042a460."},
+        {"kind": "wiki", "at": "boot.md", "detail": "boot.md says 0x0063d980 writes Config.wtf back only when 0x00c4edd8 is set, as SET lines for cvars that differ from the default."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063daf0",
+      "size": 147,
+      "name": "CVar_Shutdown_cvar_reset",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Saves cvars through 0x0063d980, unregisters cvar_reset, cvar_default, and cvarlist through 0x0063fb40, then unlinks every CVar node with 0x0063e520 and returns nothing; a failed save is ignored and the clear still runs.",
+      "evidence": [
+        {"kind": "string", "at": "cvar_reset", "detail": "cvar_reset, cvar_default, and cvarlist are the command names passed into the unregister calls before the list walk."},
+        {"kind": "wiki", "at": "boot.md", "detail": "boot.md says shutdown reaches the config write through 0x0063daf0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063e5f0",
+      "size": 135,
+      "name": "TSExplicitList_CVar_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks each TSExplicitList<CVar> bucket, unlinks live nodes through 0x0063e6d0 and 0x0063e520, frees the bucket array with 0x00646430, and returns nothing; a null bucket pointer skips the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UCVar@@$0?CCCCCCCD@@@", "detail": "0x00646430 is called with the TSExplicitList<CVar> RTTI on the bucket array after the nodes are unlinked."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063e910",
+      "size": 176,
+      "name": "TSExplicitList_CVar_UnlinkBucket",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks every child of a CVar hash bucket and then the bucket head, and if the low flag bit is set frees the object with 0x00646430 and returns the pointer; a clear flag leaves the object allocated.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "The low bit of the second argument selects 0x00646430 with the delete tag after the intrusive links are cleared."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063ee10",
+      "size": 264,
+      "name": "TSExplicitList_CVar_Realloc0xc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the CVar list capacity and tries to resize the 12-byte bucket array with 0x00646320; when that returns null it allocates with 0x006462e0, moves list heads, unlinks the old nodes, frees the old array with 0x00646430, and returns nothing.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UCVar@@$0?CCCCCCCD@@@", "detail": "Both the resize and the fallback allocation pass the TSExplicitList<CVar> RTTI and a size of capacity times 0xc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0063fdc0",
+      "size": 777,
+      "name": "Console_PrintHelpCategories",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Prints Console help categories, starting at debug and graphics, through ConsoleClient_WriteLine when the argument is empty, otherwise lists Commands registered for the category or Help for command including No help yet, and always returns 1; a miss still returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "Console help categories: ", "detail": "An empty argument prints that heading, then category names from the debug table, then the help-usage line."},
+        {"kind": "string", "at": "No help yet", "detail": "A matched command prints Help for command and uses No help yet when the help pointer is null."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006401e0",
+      "size": 117,
+      "name": "CONSOLECOMMAND_FreeBothLists",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks the CONSOLECOMMAND chains at +0xc and +4 through 0x00640670, frees the record with 0x00646430, and returns nothing; a null head skips that chain.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUCONSOLECOMMAND@@", "detail": "0x00646430 receives the CONSOLECOMMAND RTTI after both intrusive lists are detached."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00640260",
+      "size": 185,
+      "name": "CONSOLECOMMAND_AllocAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a CONSOLECOMMAND of the requested size plus 0x24 with 0x006462e0, zeros its link fields, splices it into the caller list, and returns nothing; a null allocation links the caller's own sentinel instead of a new record.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUCONSOLECOMMAND@@", "detail": "0x006462e0 is called with the CONSOLECOMMAND RTTI and a size of the extra count plus 0x24."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00640320",
+      "size": 189,
+      "name": "TSExplicitList_CONSOLECOMMAND_Clear",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every CONSOLECOMMAND bucket node through 0x006404a0, resets each bucket with 0x006404e0, frees the bucket array with 0x00646430, stores zero counts, and returns nothing; a null array pointer skips the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UCONSOLECOMMAND@@$0?CCCCCCCD@@@", "detail": "The bucket array is released with the TSExplicitList<CONSOLECOMMAND> RTTI after the chains are emptied."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006403e0",
+      "size": 190,
+      "name": "TSExplicitList_CONSOLECOMMAND_ScalarDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the CONSOLECOMMAND hash chains through 0x006406a0 and 0x006404a0, frees buckets with 0x006405e0, and if the low flag bit is set deletes the object with 0x00646430 and returns the pointer; a clear flag does not free it.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "Bit 0 of the destructor flag selects 0x00646430 with the delete tag after 0x006405e0 frees the buckets."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006405e0",
+      "size": 135,
+      "name": "TSExplicitList_CONSOLECOMMAND_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks each CONSOLECOMMAND bucket's nodes through 0x006406a0 and 0x006404a0, frees the bucket array with 0x00646430, and returns nothing; a null array pointer skips the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UCONSOLECOMMAND@@$0?CCCCCCCD@@@", "detail": "0x00646430 is called with the TSExplicitList<CONSOLECOMMAND> RTTI on the bucket base."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00640b40",
+      "size": 264,
+      "name": "TSExplicitList_CONSOLECOMMAND_Realloc0xc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the CONSOLECOMMAND list capacity and tries to resize the 12-byte bucket array with 0x00646320; when that returns null it allocates with 0x006462e0, moves list heads, unlinks old nodes, frees the old array, and returns nothing.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UCONSOLECOMMAND@@$0?CCCCCCCD@@@", "detail": "Resize and fallback allocation both pass the TSExplicitList<CONSOLECOMMAND> RTTI and capacity times 0xc."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006419e0",
+      "size": 264,
+      "name": "Console_ConfirmFileOverwrite",
+      "module": "",
+      "confidence": "certain",
+      "summary": "While idle, n or any non-y character makes ConsoleClient_WriteLine print Canceled File Creation or the y-confirm abort text, stores state 4, and returns 0, while y prints Begin Typing the commands and stores state 1; in capture mode a terminator returns 1 and any other line is appended and returns 0.",
+      "evidence": [
+        {"kind": "string", "at": "Canceled File Creation", "detail": "A leading n while the state dword is 0 prints Canceled File Creation, sets state 4, and returns 0."},
+        {"kind": "string", "at": "Begin Typing the commands", "detail": "A leading y prints Begin Typing the commands and stores state 1."},
+        {"kind": "string", "at": "You must type 'y' to confirm overwrite. Process aborted!", "detail": "Any other first character in the idle state prints the overwrite warning and stores state 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00643bb0",
+      "size": 128,
+      "name": "TIMESTAMPSTRUCT_FreeGameTimeCbs",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks each GAMETIMECBSTRUCT on the TIMESTAMPSTRUCT and frees it with 0x00646430, drains the remaining chain through 0x00643fe0 and 0x00643f60, calls 0x00643c30, then frees the timestamp record and returns nothing; an empty chain skips those frees.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUGAMETIMECBSTRUCT@@", "detail": "Each node taken from +0x20 is freed with the GAMETIMECBSTRUCT RTTI."},
+        {"kind": "string", "at": ".?AUTIMESTAMPSTRUCT@@", "detail": "The record itself is then freed with the TIMESTAMPSTRUCT RTTI."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00643cb0",
+      "size": 91,
+      "name": "GAMETIMECBSTRUCT_UnlinkMaybeDelete",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Unlinks this GAMETIMECBSTRUCT node from its intrusive list and, when the low flag bit is set, frees it with 0x00646430 and returns the pointer; a clear flag only unlinks and returns the same pointer.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "Bit 0 selects 0x00646430 with the delete tag after the prev and next links are rewritten."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00643d10",
+      "size": 198,
+      "name": "TIMESTAMPSTRUCT_AllocAndLink",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Allocates a TIMESTAMPSTRUCT of the requested size plus 0x24 with 0x006462e0, initializes its inner list sentinel, splices it into the caller list, and returns nothing; a null allocation links the caller's own sentinel instead.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUTIMESTAMPSTRUCT@@", "detail": "0x006462e0 is called with the TIMESTAMPSTRUCT RTTI and a size of the extra count plus 0x24."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00643de0",
+      "size": 189,
+      "name": "TSExplicitList_TIMESTAMPSTRUCT_Clear",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks every TIMESTAMPSTRUCT bucket node through 0x00643fa0, resets each bucket with 0x006440b0, frees the bucket array with 0x00646430, stores zero counts, and returns nothing; a null array pointer skips the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UTIMESTAMPSTRUCT@@$0?CCCCCCCD@@@", "detail": "The bucket array is released with the TSExplicitList<TIMESTAMPSTRUCT> RTTI after the chains are emptied."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00643ea0",
+      "size": 190,
+      "name": "TSExplicitList_TIMESTAMPSTRUCT_ScalarDtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears the TIMESTAMPSTRUCT hash chains through 0x00644430 and 0x00643fa0, frees buckets with 0x006441b0, and if the low flag bit is set deletes the object with 0x00646430 and returns the pointer; a clear flag does not free it.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "Bit 0 of the destructor flag selects 0x00646430 with the delete tag after 0x006441b0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006441b0",
+      "size": 135,
+      "name": "TSExplicitList_TIMESTAMPSTRUCT_FreeBuckets",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Unlinks each TIMESTAMPSTRUCT bucket's nodes through 0x00644430 and 0x00643fa0, frees the bucket array with 0x00646430, and returns nothing; a null array pointer skips the free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AV?$TSExplicitList@UTIMESTAMPSTRUCT@@$0?CCCCCCCD@@@", "detail": "0x00646430 is called with the TSExplicitList<TIMESTAMPSTRUCT> RTTI on the bucket base."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006452d0",
+      "size": 57,
+      "name": "SMem3_ErrorString",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns the SMem3 text for 0x85100000, 0x8510007b, 0x8510007c, 0x8510007d, or 0x8510007e, and returns null for any other code; it has no callee and no other failure path.",
+      "evidence": [
+        {"kind": "string", "at": "SMem3: Break On AllocId", "detail": "Case 0x85100000 returns SMem3: Break On AllocId, and the four following SMem3 cases return the heap, pointer, startup, and leak texts."},
+        {"kind": "string", "at": "SMem3: Heap corrupt; block header has been overwritten", "detail": "Case 0x8510007b returns the heap-corrupt text."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00647610",
+      "size": 203,
+      "name": "ASYNCREAD_Enqueue",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Increments the file async count, allocates an ASYNCREAD of 0x18 bytes with 0x006462e0, links it on the global list, stores the file and three arguments, and signals 0x00659aa0 between 0x006579b0 and 0x006579c0; a null allocation is not guarded before the field stores.",
+      "evidence": [
+        {"kind": "string", "at": ".?AVASYNCREAD@@", "detail": "0x006462e0 allocates 0x18 bytes with the ASYNCREAD RTTI before the node is linked at DAT_00c52304."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648180",
+      "size": 725,
+      "name": "SFile_ResolvePathWithMpq",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Builds candidate paths and returns 1 after 0x00646d90 finds a file, storing 0, 1, or 2 when the .MPQ suffix matches, 4 when 0x00668460 succeeds, or 3 when 0x00654920 opens it, and returns 0 when every probe fails.",
+      "evidence": [
+        {"kind": "string", "at": ".MPQ", "detail": "One candidate appends .MPQ and, when 0x00646d90 reports the path present, stores kind 2 and returns 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00648730",
+      "size": 126,
+      "name": "SFile_CloseAndFreeFile",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the nested handles at +4, +0x3c, +0x40, and +8, calls SFile2_FreeFileObj, frees the object with 0x00646430, and returns 1; a null argument skips the frees and still returns 1.",
+      "evidence": [
+        {"kind": "string", "at": "delete", "detail": "After SFile2_FreeFileObj, 0x00646430 is called with the delete tag on the file object, and the nested object at +8 is freed the same way."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0063fdb0", "why": "thunk of unnamed 0x0063fdc0"}
+  ]
+}

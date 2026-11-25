@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-028",
+  "functions": [
+    {
+      "addr": "0x006f36e0",
+      "size": 56,
+      "name": "lua_tostring",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves a stack slot with Lua_index2adr and, when the tag is a string or luaV_tostring succeeds, returns the string payload at offset 0xc; a missing slot or a failed conversion returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f36e0",
+          "detail": "Lua_index2adr then luaV_tostring; tag 4 or a successful conversion returns the dword at string+0xc, else 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3740",
+      "size": 36,
+      "name": "lua_touserdata",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves a stack slot with Lua_index2adr and returns the light-userdata pointer for tag 2 or the userdata block plus 0x10 for tag 7; a null slot or any other tag returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f3740",
+          "detail": "Lua_index2adr; tag 2 returns the value pointer, tag 7 returns that pointer plus 0x10, otherwise 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f6d20",
+      "size": 80,
+      "name": "lstate_newstate",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates a thread with lstate_mallocstate, marks it tag 8, clears saved fields, and runs luaD_rawrunprotected; a non-zero status closes the state through lstate_close_state and returns 0, otherwise it returns the new state.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f6d20",
+          "detail": "lstate_mallocstate, Lua_Thread_ClearSavedFields, luaD_rawrunprotected; failure calls lstate_close_state and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7470",
+      "size": 38,
+      "name": "Lua_GC_MarkListAt18ClearBit0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the object list stored at offset 0x18, clears marked bit 0 on each node, and calls Lua_GC_MarkLinkGrayByType; the walk returns when the next pointer is null.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006f7470",
+          "detail": "List head is global+0x18; byte at node+5 is masked with 0xfe before Lua_GC_MarkLinkGrayByType."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7710",
+      "size": 157,
+      "name": "Lua_GC_MarkProtoRefs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the mark bit on a prototype source, string constants, child prototypes, and local names, and calls Lua_GC_MarkLinkGrayByType for each upvalue whose mark bits 0 and 4 are clear; it returns after the last upvalue.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7710",
+          "detail": "ORs bit 1 onto GC marks at proto+0x20, constants, children, and locvars; upvalues call Lua_GC_MarkLinkGrayByType when marked&0x11 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f77b0",
+      "size": 173,
+      "name": "Lua_GC_MarkClosureRefs",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a Lua closure marks the environment and prototype and each open upvalue through Lua_GC_MarkLinkGrayByType, and for a C closure marks each upvalue TValue the same way; an already-marked child is skipped and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f77b0",
+          "detail": "Byte at closure+6 selects the upvalue layout; unmarked collectable children go to Lua_GC_MarkLinkGrayByType."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7860",
+      "size": 153,
+      "name": "Lua_GC_MarkThreadStackShrink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Marks the thread global and live stack values with Lua_GC_MarkLinkGrayByType when their mark bits are clear, nils the unused tail, then calls luaD_shrinkCIAndStack; values at or below tag 3 are left unmarked and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7860",
+          "detail": "Lua_GC_MarkLinkGrayByType on tag>3 objects, nil stores of DAT_00ceeac0 above top, then luaD_shrinkCIAndStack."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7970",
+      "size": 84,
+      "name": "Lua_GC_NilUnmarkedHashKeys",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a table chain at offset 0x18 and, for every hash node where Lua_Node_IsMarkedOrNonGc returns 0, calls Lua_Node_NilDeadKey; marked or non-GC keys are left unchanged and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7970",
+          "detail": "Node count is 1<<sizebyte; Lua_Node_IsMarkedOrNonGc==0 selects Lua_Node_NilDeadKey."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7a20",
+      "size": 131,
+      "name": "Lua_GC_NilUnmarkedArrayAndKeys",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a table chain and nils each array slot where Lua_Node_IsMarkedOrNonGc returns 0, then calls Lua_Node_NilDeadKey for each unmarked hash node; marked slots are kept and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7a20",
+          "detail": "Array slots with Lua_Node_IsMarkedOrNonGc==0 are stored as tag 0; hash nodes then call Lua_Node_NilDeadKey."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7ba0",
+      "size": 39,
+      "name": "luaT_gettm",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up an event name with luaH_getstr and, when the result tag is nil, sets the matching bit in the table flags at offset 6 and returns 0; a present tag method returns that TValue.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7ba0",
+          "detail": "luaH_getstr; a nil tag ORs 1<<event into table+6 and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7bd0",
+      "size": 69,
+      "name": "luaT_gettmbyobj",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For a table or userdata tag, returns the event TValue from luaH_getstr on that object's metatable; any other tag skips the lookup and returns the nil object together with the type's global metatable slot.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7bd0",
+          "detail": "Tags 5 and 7 call luaH_getstr; other tags return DAT_00811bc0 and the metatable at global+0x80+tag*4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f9f60",
+      "size": 115,
+      "name": "luaF_close",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Closes open upvalues at offset 0x50 whose stack slot is at or above the given level by copying the value, unlinking the node, and linking it as type 10 through luaC_link; the loop stops when the list is empty or the slot is below the level.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f9f60",
+          "detail": "Copies four dwords from the open value, points the upvalue at the copy, and luaC_link(10)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa1a0",
+      "size": 163,
+      "name": "luaH_mainposition",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the main hash node for a key: booleans, light userdata, strings, and other pointers are masked into the node array, while a number key returns the node from Bias8015b8_Stride28Slot.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fa1a0",
+          "detail": "Tag switch; case 3 returns Bias8015b8_Stride28Slot, other tags return node base plus a masked index times 0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa700",
+      "size": 95,
+      "name": "luaH_getnum",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the array TValue when the integer key is inside the array; otherwise it chains from Bias8015b8_Stride28Slot until the number key matches and returns that value, or the nil object when the chain ends.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fa700",
+          "detail": "In-range key returns array-0x10+key*0x10; else Bias8015b8_Stride28Slot chain, miss returns DAT_00811bc0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006faa00",
+      "size": 245,
+      "name": "luaH_countLog2IntKeys",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts non-nil array slots into power-of-two bins and integer hash keys via luaH_arrayindex and Lua_luaO_log2, stores the total in the caller buffer, then calls Pow2Run_WriteGapOrClear; a negative array index is not binned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006faa00",
+          "detail": "luaH_arrayindex and Lua_luaO_log2 fill a 25-bin histogram; Pow2Run_WriteGapOrClear consumes it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb4c0",
+      "size": 42,
+      "name": "luaZ_lookahead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the next buffered input byte, or, when the buffer count is 0, calls luaZ_fill and returns 0xffffffff if the fill fails; a successful fill puts the byte back before returning it.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fb4c0",
+          "detail": "Empty buffer calls luaZ_fill; -1 returns 0xffffffff, else n and p are adjusted and the peeked byte is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb9e0",
+      "size": 40,
+      "name": "ldebug_syncCiPcSet32",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks call frames from the current CallInfo down to base_ci and refreshes each saved pc through ldebug_currentpc, then stores 1 at thread offset 0x32; the walk does not run when ci already equals base_ci.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006fb9e0",
+          "detail": "ldebug_currentpc on each 0x18-byte CallInfo from +0x14 down to +0x28, then byte at +0x32 is set to 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbef0",
+      "size": 35,
+      "name": "ldebug_currentline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the line-info entry at the pc from ldebug_currentpc, returns 0xffffffff when that pc is negative, and returns 0 when the prototype has no line-info array.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fbef0",
+          "detail": "ldebug_currentpc < 0 returns -1; otherwise lineinfo[pc] or 0 if the lineinfo pointer is null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fbf90",
+      "size": 103,
+      "name": "luaH_matchStringKeyChars",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans the hash nodes of the table at offset 0x48 and, when Lua_TValue_EqualTagAndValue matches and the key tag is a string, returns that string plus 0x10; if no node matches it returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fbf90",
+          "detail": "Lua_TValue_EqualTagAndValue on each node; a match with tag 4 returns key+0x10, else 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc460",
+      "size": 86,
+      "name": "ldebug_getfuncname",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 unless the caller frame is Lua and the instruction at ldebug_currentpc is opcode 0x19 or 0x1a; those CALL and TAILCALL opcodes return the name from ldebug_getobjname.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fc460",
+          "detail": "ldebug_currentpc selects the instruction; only opcodes 0x19 and 0x1a call ldebug_getobjname, otherwise 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00705730",
+      "size": 569,
+      "name": "FrameScriptObject_Variable_ResetBuckets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Relinks live FrameScript variable nodes, grows the bucket array with TSExplicitList_FrameScriptObject_Variable_Grow or destroys the tail with FrameScriptObject_Variable_ListDeletingDtor, then resets each slot through FrameScriptObject_Variable_UnlinkNodes; it returns after storing the new count minus one.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00705730",
+          "detail": "Grow, PoisonDddd_CircularSentinel, ListDeletingDtor, and UnlinkNodes; field +0x18 becomes the requested count and +0x24 becomes count-1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00705b30",
+      "size": 316,
+      "name": "FrameScriptObject_Variable_ResizeSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Grows the 12-byte variable slot vector through TSExplicitList_FrameScriptObject_Variable_SetCapacity and poisons new sentinels, or unlinks and splices the tail with FrameScriptObject_Variable_UnlinkNode and FrameScriptObject_Variable_NextLinkRaw; it stores the new size and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00705b30",
+          "detail": "SetCapacity when capacity is short; shrinking calls UnlinkNode and NextLinkRaw, then stores the size."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00706cd0",
+      "size": 36,
+      "name": "StoreFields1024_SetEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the two arguments at offsets 0x1024 and 0x1028 and then signals Import_SetEvent_2; it has no failure branch and returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00706cd0",
+          "detail": "Writes this+0x1024 and this+0x1028, then calls Import_SetEvent_2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00706d00",
+      "size": 14,
+      "name": "SSync_WaitOneInfinite",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Waits forever by calling SSync_WaitOne with 0xffffffff and returns void; there is no other branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00706d00",
+          "detail": "Single call SSync_WaitOne(0xffffffff)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0070b040",
+      "size": 145,
+      "name": "CacheSplitMod5Mod3Index",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When bits 0x18 of the field at offset 0x148 are clear it returns the index unchanged; if the cache at offset 0x14c is -1, SplitUint_Mod5Mod3Bits rebuilds the mixed-radix value, stores it, and returns it, otherwise the cached value is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0070b040",
+          "detail": "SplitUint_Mod5Mod3Bits fills the components; bits 8 and 0x10 force a 4, the product is cached at +0x14c+index*4."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

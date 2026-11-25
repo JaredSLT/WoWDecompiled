@@ -1,0 +1,475 @@
+{
+  "batch": "wave2-event",
+  "functions": [
+    {
+      "addr": "0x004219d0",
+      "size": 597,
+      "name": "EvtSched_Init",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "Rounds the count up to a power of two, saves the forced-run argument and the priority from 0064bbf0, allocates that many critical sections and a slot-pointer table through 006462e0, creates the first slot with 00421080, and starts one fewer EvtSched#%d threads; a zero return from 00659ac0 deletes that thread, and a null pointer table is still filled.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Event\\EvtSched.cpp",
+          "detail": "The critical-section array is allocated at line 0x302 and the slot-pointer table at line 0x303."
+        },
+        {
+          "kind": "string",
+          "at": "EvtSched#%d",
+          "detail": "Each started worker is named with this format and the descending count, and a failed 00659ac0 frees that thread with delete."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00421cb0",
+      "size": 580,
+      "name": "EvtSched_Shutdown",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "When the slot count is nonzero, waits forever on the worker threads through 00659a10, and if the forced-run flag is set starts one EvtShutdown thread per processor; it then frees both SThread pointer buffers through 004229c0 and deletes the thread objects, the slot table, and the critical sections, and a zero slot count returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "EvtShutdown",
+          "detail": "00659ac0 is called with procedure 0x00421f00 and this thread name, once per processor, only when 0x00883f0c is nonzero."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Event\\EvtSched.cpp",
+          "detail": "Each shutdown thread object is allocated at line 0x330 and deleted on a failed start."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422090",
+      "size": 516,
+      "name": "EvtContext_Create",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "Allocates a 0x214-byte context at EvtSched.cpp line 0x398, stores the idle time at +0x48 and +0x4c after replacing a value below 1 with 1, sets the interactive flag and load to 1000 or 1, registers nonzero handlers through 00424f00, and enqueues the object with 004222a0; bit 0 passes the formatted interactive and idleTime line to 00437300, and a null allocation still reaches 004222a0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Context: interactive = %u, idleTime = %u",
+          "detail": "Bit 0 formats this line from the interactive argument and the idle-time argument and passes the buffer to 00437300."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Event\\EvtSched.cpp",
+          "detail": "The 0x214-byte context is allocated at line 0x398, and the failure path still calls 004222a0 with a null object."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004222a0",
+      "size": 579,
+      "name": "EvtContext_Enqueue",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Selects the scheduler slot with the smallest load at +0x10, assigns a new id at +0xc when that field is 0, stores the 0042c010 tick as the due time when it differs, sifts the context into the slot heap, wakes with 00659aa0, and adds the +0x50 cost to the slot load; it returns that id, or 0 after virtual slot 0 with argument 1 when no slot exists and the context is non-null.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "loop.md",
+          "detail": "A scheduler slot keeps load at +0x10 and the due-time heap count at +0x28, and an interactive context costs 1000 while any other costs 1."
+        },
+        {
+          "kind": "field",
+          "at": "0x004222a0",
+          "detail": "The return is the id at context +0xc; with no slot and a non-null context, virtual slot 0 is called with 1 and the return is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422960",
+      "size": 16,
+      "name": "EvtTimerFree_Clear",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "structural",
+      "summary": "Zeros the four dwords of the free-index vector at context +0x1e4, whose count and pointer the timer schedulers read at +0x1e8 and +0x1ec, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00422960",
+          "detail": "The body zeros four dwords, and the constructor calls it on context +0x1e4, covering the free-list count at +0x1e8 and pointer at +0x1ec."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422990",
+      "size": 28,
+      "name": "EvtTimerHeap_Init",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Zeros the timer-heap header and stores the argument at the element-offset field, which the context constructor passes as 4 for the header at +0x1f4, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "loop.md",
+          "detail": "The timed-callback header is context +0x1f4, the count is +0x1f8, and the head pointer is +0x1fc."
+        },
+        {
+          "kind": "field",
+          "at": "0x00422990",
+          "detail": "The fifth dword receives the argument, and the constructor passes 4, which is the element offset used by the later heap sift."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004229b0",
+      "size": 16,
+      "name": "EvtTimerSlots_Clear",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "structural",
+      "summary": "Zeros the four dwords of the EvtTimer pointer vector at context +0x1d4, which the schedulers use as capacity, count, data, and quantum, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x004229b0",
+          "detail": "The body zeros four dwords, and the constructor calls it on context +0x1d4, the vector whose count and pointer the timer schedulers use."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004229c0",
+      "size": 23,
+      "name": "SThreadPtr_FreeBuffer",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Frees the SThread pointer buffer at +8 through 00646430 with the .PAVSThread@@ tag when that pointer is nonzero, does not clear the field, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVSThread@@",
+          "detail": "The free passes this tag, line 0xfffffffe, and flag 0 to 00646430."
+        },
+        {
+          "kind": "field",
+          "at": "0x004229c0",
+          "detail": "The pointer at +8 is freed only when it is nonzero, and the field is left unchanged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422d50",
+      "size": 33,
+      "name": "EvtHandlerList_Init",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Clears one category-handler head and makes the link at +4 point at itself, with the end mark at +8 equal to that address plus the low bit, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "loop.md",
+          "detail": "Handler lists start at context +0x5c and each category head is 0xc bytes, with the category index required to stay below 0x1d."
+        },
+        {
+          "kind": "field",
+          "at": "0x00422d50",
+          "detail": "The body clears the head, points +4 at itself, and stores that address with the low bit set at +8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422da0",
+      "size": 226,
+      "name": "SThreadPtr_Reserve",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "When capacity is below the count plus the added count, rounds that sum to the quantum if the third argument is nonzero and reallocates the SThread pointer buffer through 00646320, falling back to 006462e0 and freeing the old buffer; it does not change the count and returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVSThread@@",
+          "detail": "Both the 00646320 reallocation and the 006462e0 fallback use this tag."
+        },
+        {
+          "kind": "field",
+          "at": "0x00422da0",
+          "detail": "Shutdown passes added count 1 and a nonzero round flag before it stores each EvtShutdown thread pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422f80",
+      "size": 16,
+      "name": "EvtContext_ZeroAt4",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "structural",
+      "summary": "Zeros the two dwords at the new context plus 4, before the constructor stores the vtable and the id, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00422f80",
+          "detail": "The body zeros two dwords, and the context constructor calls it with the new allocation plus 4 before storing the vtable."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422f90",
+      "size": 12,
+      "name": "EvtHandlerList_Sentinel",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Points the handler-list link at +4 at itself and stores that address with the low bit set at +8, without changing the first dword, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00422f90",
+          "detail": "The body only rewrites +4 and +8, and the constructor's 0x1d-head loop calls it after storing 0 over the first dword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422fb0",
+      "size": 12,
+      "name": "EvtContext_Sentinel1C8",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "structural",
+      "summary": "On the three-dword list at context +0x1c8, points the link at +4 at itself and stores that address with the low bit set at +8, and returns nothing with no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "loop.md",
+          "detail": "Context +0x1d0 is one of the input-state mirror fields, and it is the third dword of the list this function links."
+        },
+        {
+          "kind": "field",
+          "at": "0x00422fb0",
+          "detail": "Called on context +0x1c8, it points +4 at itself and sets +8 to that address with the low bit set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00422ff0",
+      "size": 57,
+      "name": "SThreadPtr_GrowStep",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Returns the highest power of two not above a requested count that is below 0x40, or 1 when that count is 0, and for a count of at least 0x40 stores 0x40 at the vector +0xc and returns 0x40.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00422ff0",
+          "detail": "Init calls this when the SThread pointer vector's quantum is 0; a count of at least 0x40 is stored at +0xc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423030",
+      "size": 31,
+      "name": "SThreadPtr_CeilMultiple",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "structural",
+      "summary": "Returns the first count unchanged when it divides evenly by the second count, and otherwise returns the next higher multiple, with no test for a zero divisor.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x00423030",
+          "detail": "The only caller passes the needed SThread pointer count and the grow step, then passes this return to the resize."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00423050",
+      "size": 133,
+      "name": "SThreadPtr_Resize",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Stores the requested capacity and reallocates the SThread pointer buffer through 00646320, and when that returns null allocates with 006462e0, copies the old pointers, and frees the old buffer through 00646430; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAVSThread@@",
+          "detail": "The reallocation, the fallback allocation, and the free of the old buffer all pass this tag."
+        },
+        {
+          "kind": "field",
+          "at": "0x00423050",
+          "detail": "The first dword becomes the requested capacity, and a null 00646320 result is replaced by 006462e0 before the old pointers are copied."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004265b0",
+      "size": 268,
+      "name": "CObserver_EnsureTable",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "When +8 is null and the argument is nonzero, allocates 0x28 bytes through 006462e0 at CObserver.cpp line 0x89, skips the unlink walk because the new sentinel's low bit is set, stores 0xc at +4 and -1 at +0x24, and returns the table installed at +8; otherwise it returns the existing +8 pointer and does not allocate.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Event\\CObserver.cpp",
+          "detail": "The 0x28-byte table is allocated at line 0x89 only when +8 is null and the second argument is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00428960",
+      "size": 451,
+      "name": "EvtTimer_ScheduleSeconds",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "Sets the record due tick to the 0042c010 time minus the truncation through 0040a2b0 of the seconds float times -1000, stores that float at +0x14, and sifts the record into the timer heap, reinserting through 00428ee0 when it was already linked; it returns the slot index, or 0 when the context is null after 0064e850 of 0x57 or both call pointers are null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Event\\EvtTimer.cpp",
+          "detail": "A missing 0x38-byte record is allocated at line 0xd2 and stored in the slot before the due-time write."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00428960",
+          "detail": "The seconds float is multiplied by -1000 and truncated with 0040a2b0, then subtracted from the 0042c010 tick."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00428b30",
+      "size": 458,
+      "name": "EvtTimer_ScheduleDelay",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "Sets the record due tick to the 0042c010 time plus the millisecond delay and stores that delay times 0.001 at +0x14, then sifts the record into the timer heap, using 00421f40 and 00428ee0 when a linked record's due time changes; it returns the slot index, or 0 when the context is null after 0064e850 of 0x57 or both call pointers are null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Event\\EvtTimer.cpp",
+          "detail": "A missing 0x38-byte record is allocated at line 0xfd."
+        },
+        {
+          "kind": "field",
+          "at": "re8-transfer.md",
+          "detail": "The delay in edx is added to the current tick at record +0x10 and multiplied by 0.001 into record +0x14, and the returned value is the slot index."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00428d00",
+      "size": 467,
+      "name": "EvtTimer_ScheduleAt",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "Sets the record due tick to the absolute tick argument and stores that tick minus the 0042c010 time, times 0.001, at +0x14, then sifts the record into the timer heap, using 00421f40 and 00428ee0 when a linked record's due time changes; it returns the slot index, or 0 when the context is null after 0064e850 of 0x57 or both call pointers are null.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Event\\EvtTimer.cpp",
+          "detail": "A missing 0x38-byte record is allocated at line 0x127."
+        },
+        {
+          "kind": "callee",
+          "at": "0x00428d00",
+          "detail": "The due field at record +0x10 receives the edx tick itself, and the float at +0x14 is that tick minus the 0042c010 result, multiplied by 0.001."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00428ee0",
+      "size": 125,
+      "name": "EvtTimerHeap_Push",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "Increments the heap count, grows the pointer array by one through 00422b50, sifts the new element up with the comparator at the stored element offset, writes the element, and records its index and owner; it returns nothing and ignores the grow result.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00428ee0",
+          "detail": "The body calls 00422b50 with 1 and 1, increments the count at +4, and sifts the pushed element toward the root."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004290c0",
+      "size": 290,
+      "name": "EvtTimerPtr_EnsureIndex",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "evidenced",
+      "summary": "When the EvtTimer pointer count is at or below the index, raises capacity to at least index plus 1, reallocates through 00646320 and falls back to 006462e0, zero-fills the new entries when the third argument is nonzero, and sets the count to index plus 1; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAUEvtTimer@@",
+          "detail": "The reallocation, the fallback allocation, and the free of the old pointer buffer use this tag."
+        },
+        {
+          "kind": "field",
+          "at": "0x004290c0",
+          "detail": "Each timer scheduler calls this on the vector at context +0x1d4 when the free list is empty, with a nonzero fill argument."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b6c0",
+      "size": 42,
+      "name": "TimeManager_Init",
+      "module": "ENGINE\\Source\\Os\\W32",
+      "confidence": "certain",
+      "summary": "Allocates a 0x7e0-byte time object through 006462e0 at TimeManager.cpp line 0x98 with the zeroing flag, constructs it with 0042b7c0 when the pointer is nonzero, then calls Sleep(0) even when the allocation failed, and returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Os\\W32\\TimeManager.cpp",
+          "detail": "The allocation size is 0x7e0 at line 0x98 with flag 8, and a null return skips 0042b7c0."
+        },
+        {
+          "kind": "import",
+          "at": "0x0042b6c0",
+          "detail": "Sleep is called with 0 after the constructor attempt."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b7c0",
+      "size": 231,
+      "name": "TimeManager_Construct",
+      "module": "ENGINE\\Source\\Event",
+      "confidence": "certain",
+      "summary": "Reads CpuTicksPerSecond from Internal through 0064c350 and stores 1000000000 when that returns 0, sets the object scale to 0.001 and the tick multiplier to 1.0 with 0x00884c80 clear so 0042b750 uses GetTickCount, lets 0042b8b0 replace that multiplier when +0x20 is 0, starts the OsTime thread, and returns the object even if 00659ac0 fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "CpuTicksPerSecond",
+          "detail": "0064c350 reads this Internal value into 0x008332c0, and a zero return stores the 64-bit count 1000000000."
+        },
+        {
+          "kind": "string",
+          "at": "OsTime",
+          "detail": "00659ac0 starts the thread at object +4 with this name after 0042b8b0, and the return is not tested."
+        },
+        {
+          "kind": "field",
+          "at": "re6-pin.md",
+          "detail": "This function writes 1.0 over 0x008332c8 and 0 over both halves of 0x00884c88, then calls 0042b8b0; 0042b6c0 is the caller."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

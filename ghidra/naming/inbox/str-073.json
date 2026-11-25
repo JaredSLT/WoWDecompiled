@@ -1,0 +1,446 @@
+{
+  "batch": "str-073",
+  "functions": [
+    {
+      "addr": "0x00470160",
+      "size": 70,
+      "name": "CharCreate_AtexitFreeChrClasses",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, frees the character-create object at 0x00b42078 through 0x00476000 and frees the ChrClassesRec pointer block at 0x00b42084 through 0x00646430; a later call returns without either free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVChrClassesRec@@",
+          "detail": "0x00646430 releases 0x00b42084 with this tag after the once flag is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00470250",
+      "size": 71,
+      "name": "DictionaryRecord_AtexitFree",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, frees the DictionaryRecord block at 0x00b420cc and the .PBD block at 0x00b420c0 through 0x00646430 when each pointer is set; a later call returns without freeing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDictionaryRecord@@",
+          "detail": "The record block is released with this tag."
+        },
+        {
+          "kind": "string",
+          "at": ".PBD",
+          "detail": "The companion pointer block is released with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004711d0",
+      "size": 158,
+      "name": "CharCreate_SubmitNameOrOkay",
+      "module": "",
+      "confidence": "certain",
+      "summary": "When the name is non-null and 0x005abd50 returns 0x52, copies 0x30 name bytes plus create-object bytes and calls 0x0046b290; otherwise 0x005abd20 and 0x00703f50 signal OKAY and the name is not copied.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "OKAY",
+          "detail": "The non-0x52 path formats this literal through 0x00703f50."
+        },
+        {
+          "kind": "wiki",
+          "at": "re2-ui.md",
+          "detail": "The 0x52 path is the character-create name copied into the opcode 0x36 record."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004715d0",
+      "size": 79,
+      "name": "ChrClasses_PushNameOrNormal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Looks up the selected class through 0x00470ad0 and, when that index is inside the ChrClasses table at 0x00c0dee0, pushes one string with 0x006f3890 and returns 1; otherwise it still pushes NORMAL and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NORMAL",
+          "detail": "The out-of-range path pushes this fallback and still returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00471620",
+      "size": 89,
+      "name": "ChrClasses_PushCreateNameOrNormal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Uses the selected class and the create object at 0x00b42078, then pushes a ChrClasses string through 0x006f3890 and returns 1 when 0x00470ad0 hits a live row; otherwise it pushes NORMAL and returns 1.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "NORMAL",
+          "detail": "The failed row test still pushes this fallback and returns 1."
+        },
+        {
+          "kind": "callee",
+          "at": "NORMAL",
+          "detail": "This body is the longer sibling of 0x004715d0 and also reads the create object at 0x00b42078."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00471a70",
+      "size": 23,
+      "name": "ChrClassesRec_FreePointerBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the pointer block at this+8 through 0x00646430 when it is non-null and returns; a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVChrClassesRec@@",
+          "detail": "0x00646430 is called with the block and this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00471e30",
+      "size": 133,
+      "name": "ChrClassesRec_SetPointerCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and reallocates a ChrClassesRec pointer array of that many dwords through 0x00646320, or allocates and copies the old pointers through 0x006462e0 before freeing the old block; a null old block skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBVChrClassesRec@@",
+          "detail": "Both the realloc and the fresh allocation use this tag and a stride of 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00472030",
+      "size": 91,
+      "name": "CharacterSelectionDisplay_AtexitRelease",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, runs 0x00473700 once per glue character slot and frees the CharacterSelectionDisplay block at 0x00b42144; a later call returns without releasing.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCharacterSelectionDisplay@@",
+          "detail": "0x00646430 releases 0x00b42144 with this tag after the per-slot release."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004725f0",
+      "size": 335,
+      "name": "CharacterSelection_MoveWtfOnRename",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Finds the CharacterSelectionDisplay whose first two dwords match the guid, moves both WTF account paths through 0x0042a820, reloads AddOns.txt, copies the new name, and clears bit 0x4000; no matching slot returns before those calls.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "WTF\\Account\\%s\\%s\\%s",
+          "detail": "The realm-qualified old and new paths are both formatted with this pattern before 0x0042a820."
+        },
+        {
+          "kind": "string",
+          "at": "WTF\\Account\\%s\\%s",
+          "detail": "The account-level old and new character paths use this pattern, then ADDONSTATELIST_LoadAddOnsTxt runs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00473ad0",
+      "size": 241,
+      "name": "CharacterSelectionDisplay_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases slots from the new count through the old count, stores the new capacity, and reallocates 0x120-byte CharacterSelectionDisplay records, copying the overlap before freeing the old block; a null old block skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUCharacterSelectionDisplay@@",
+          "detail": "0x00646320 and 0x006462e0 size the block as capacity times 0x120 with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00474830",
+      "size": 83,
+      "name": "Prepatch_DeleteOrFlagWowPatchMpq",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 1 after removing a directory or deleting a file, but when the path is a file named wow-patch.mpq it only sets 0x00b42264 and does not delete; a non-matching file is deleted through 0x0042a910.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "wow-patch.mpq",
+          "detail": "A file whose name matches this string sets 0x00b42264 and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00474890",
+      "size": 315,
+      "name": "PrepatchLst_RunCommands",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns 0 when prepatch.lst cannot be read; otherwise walks each line, dispatches extract, execute, or delete, and returns the last command result after 0x006574b0 frees the text.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "prepatch.lst",
+          "detail": "0x00655540 opens this file and a null buffer returns 0."
+        },
+        {
+          "kind": "string",
+          "at": "delete ",
+          "detail": "A line with this prefix calls 0x00474830; extract and execute call 0x00474790 and 0x00474820."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004749f0",
+      "size": 191,
+      "name": "WowPatchMpq_RunPrepatchOnSignature",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Opens wow-patch.mpq and runs the prepatch list only when SFile_VerifySignatureFile reports 0 or a status above 4, then closes the archive; a failed open or any other status calls 0x00474ab0 and 0x0042a910.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "wow-patch.mpq",
+          "detail": "0x00655670 opens this archive before the status test."
+        },
+        {
+          "kind": "callee",
+          "at": "wow-patch.mpq",
+          "detail": "The prepatch list runs only when the reported status is 0 or greater than 4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004755b0",
+      "size": 23,
+      "name": "PBD_FreePointerBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the pointer block at this+8 through 0x00646430 when it is non-null and returns; a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBD",
+          "detail": "0x00646430 is called with the block and this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004755d0",
+      "size": 23,
+      "name": "DictionaryRecord_FreeBlock",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the DictionaryRecord block at this+8 through 0x00646430 when it is non-null and returns; a null block skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDictionaryRecord@@",
+          "detail": "0x00646430 is called with the block and this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004755f0",
+      "size": 133,
+      "name": "PBD_SetPointerCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Stores the new capacity and reallocates a .PBD pointer array of that many dwords, copying the old pointers if a fresh allocation is required, then frees the old block; a null old block skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PBD",
+          "detail": "0x00646320 and 0x006462e0 size the block as capacity times 4 with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00475680",
+      "size": 240,
+      "name": "DictionaryRecord_ReserveSlots",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If count plus the added amount exceeds capacity, rounds that sum when requested and reallocates 8-byte DictionaryRecord slots, copying the live prefix before freeing the old block; a large enough capacity returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUDictionaryRecord@@",
+          "detail": "The grown block is sized as slot count times 8 with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047aaa0",
+      "size": 359,
+      "name": "TSExplicitList_CACHEENTRY_Destroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Installs the CACHEENTRY list vtable, unlinks and releases every node through 0x0047b6f0 and 0x0047b530, frees the bucket array, and clears the list head; a null bucket skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@VCACHEENTRY@@$0?CCCCCCCD@@@",
+          "detail": "0x00646430 frees the bucket array with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0047fd40",
+      "size": 340,
+      "name": "TSFixedArray_Int_SetCapacity",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees inner integer arrays past the new count, stores that capacity, and reallocates 0xc-byte TSFixedArray records, copying kept integers through 0x0047fea0 before freeing the old block; a null old block skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSFixedArray@H@@",
+          "detail": "0x00646320 and 0x006462e0 size the block as capacity times 0xc with this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00484a50",
+      "size": 375,
+      "name": "TSExplicitList_SAVEDVARIABLE_AtexitDestroy",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, destroys the SAVEDVARIABLE explicit list by unlinking nodes, freeing the bucket array, and clearing the head; a later call returns without touching the list.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@USAVEDVARIABLE@@$0?CCCCCCCD@@@",
+          "detail": "0x00646430 frees the bucket array with this tag inside the once-flag path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00484c70",
+      "size": 25,
+      "name": "NearestUnitData_FreeGlobal",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the NearestUnitData block at 0x00b4b430 through 0x00646430 when it is non-null and returns; a null pointer skips the free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUNearestUnitData@@",
+          "detail": "0x00646430 is called with 0x00b4b430 and this tag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004884a0",
+      "size": 44,
+      "name": "GetBuildInfo",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Pushes 1.12.1, 5875, and Sep 19 2006 through 0x006f3890 and returns 3.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "1.12.1",
+          "detail": "The first 0x006f3890 push is this version string."
+        },
+        {
+          "kind": "string",
+          "at": "5875",
+          "detail": "The second push is this build and the third is Sep 19 2006, matching the return count of 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00488d70",
+      "size": 83,
+      "name": "smallCull_PushDetailSlot",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up smallCull, compares the float at the record plus 0x24 with the three slots at 0x00804524, pushes the matching index through 0x006f3810, and returns 1; the default slot is 2.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "smallCull",
+          "detail": "0x0063de30 is called with this cvar name before the slot compare."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-cvar.md",
+          "detail": "SetWorldDetail writes those three smallCull floats from the same table."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00488f00",
+      "size": 36,
+      "name": "farclip_PushStoredFloat",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up farclip, pushes the float at the record plus 0x24 through 0x006f3810, and returns 1; a missing record is not tested before that read.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "farclip",
+          "detail": "0x0063de30 is called with this cvar name and the float at plus 0x24 is pushed."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00488fb0",
+      "size": 42,
+      "name": "shadowLevel_PushStoredDelta",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up shadowLevel, pushes the constant at 0x008015b8 minus the integer at the record plus 0x28 through 0x006f3810, and returns 1; a missing record is not tested before that read.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "shadowLevel",
+          "detail": "0x0063de30 is called with this cvar name and the adjusted integer is pushed."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

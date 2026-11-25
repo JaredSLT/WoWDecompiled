@@ -1,0 +1,406 @@
+{
+  "batch": "rdyg-011",
+  "functions": [
+    {
+      "addr": "0x006f7510",
+      "size": 97,
+      "name": "Lua_GC_DrainGrayListByType",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks a gray GC list until the head is null, storing the type-specific next link and marking tables, closures, threads, or protos via luaC_traversetable, Lua_GC_MarkClosureRefs, Lua_GC_MarkThreadStackShrink, or Lua_GC_MarkProtoRefs; other tags are skipped and nothing is returned.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f7510",
+          "detail": "Type byte at +4 selects luaC_traversetable, Lua_GC_MarkClosureRefs, Lua_GC_MarkThreadStackShrink, or Lua_GC_MarkProtoRefs after the next gclist pointer is stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006f8330",
+      "size": 231,
+      "name": "luaV_equalval",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two Lua values by tag, returning pointer or number equality immediately, and for tables or userdata calls luaV_get_compTM with event 4 then luaV_callTMres and returns whether the call result is truthy, or false when no EQ metamethod exists.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006f8330",
+          "detail": "Cases 5 and 7 call luaV_get_compTM(...,4) and luaV_callTMres; nil returns true and other tags compare the value word."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006fa7a0",
+      "size": 90,
+      "name": "luaH_get_ByKeyType",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Indexes a Lua table by key tag: an integral number goes to luaH_getnum after TheTruncateItCalls, a string goes to luaH_getstr, and every other key falls through to luaH_get; the chosen callee writes the result and there is no separate error return.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006fa7a0",
+          "detail": "Tag 3 with a truncated double calls luaH_getnum, tag 4 calls luaH_getstr, otherwise luaH_get."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00702000",
+      "size": 168,
+      "name": "FrameScript_HashFindAndPushFour",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes a name with SStr_JenkinsHashNorm into the bucket mask at param_3+0x24, confirms the node with SStr_CmpN, and on a match calls luaH_getnum_CopyFourAdvanceTop with the stored id and returns 1; a mask of -1 or no equal name returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00702000",
+          "detail": "SStr_JenkinsHashNorm and SStr_CmpN select a node; luaH_getnum_CopyFourAdvanceTop runs only on a match before return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0071fba0",
+      "size": 109,
+      "name": "LuaPattern_CompileOrError",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a pcre_compile_Alt result and the pattern length, returning LuaPattern_ErrorCode when compilation yields null; otherwise it clears field +4, stores pcre_info into field +8, and returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0071fba0",
+          "detail": "pcre_compile_Alt failure returns LuaPattern_ErrorCode; success stores pcre_info and returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072a510",
+      "size": 195,
+      "name": "LCD_SelectKindFromFlagsAndTick",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the LCD handle and slot checks pass, tries LCD_FlagClearAndPtrSet for kinds 2, 1, and 0 and calls LCD_SetKindIfChanged, setting DAT_00874068 when kind 2 fails; kind 1 also requires a flag or ServerLink_TruncTickOrTsc past a threshold, and a failed gate returns without a kind change.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072a510",
+          "detail": "LCD_FlagClearAndPtrSet(2/1/0) then LCD_SetKindIfChanged; ServerLink_TruncTickOrTsc gates kind 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072cb10",
+      "size": 91,
+      "name": "CEzLcd_UpdateNodeTextOrCopyBuf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Finds an LCD node with CEzLcd_FindNodeByHandle and returns 0 after vtable+0x80 when vtable+0x5c is 1, or after LCD_BASE_CopyBuf60IfCmpDiff when that query is 0; a missing node or any other query returns 0x80004005.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072cb10",
+          "detail": "CEzLcd_FindNodeByHandle plus type 0 calls LCD_BASE_CopyBuf60IfCmpDiff; both handled paths return 0 and the miss returns 0x80004005."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d060",
+      "size": 108,
+      "name": "CEzLcd_SyncButtonsAndTickIfIdle",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field +0xb0 is clear and +0xb4 is set, copies four dwords from +0xb8 into +0xc8, calls LCD_SyncButtonsFromInvoke, then invokes vtable+0x70 with GetTickCount and tails into vtable+0x6c; otherwise it returns without those calls.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072d060",
+          "detail": "Idle gate stores the button block then LCD_SyncButtonsFromInvoke and GetTickCount before the +0x70/+0x6c calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072d980",
+      "size": 66,
+      "name": "LCD_CopyDibAndInvokeSlot9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads a context from vtable+0x6c on the object at +0x70, copies a DIB with thunk_thunk_LCDGfx_CopyDibIntoBuffer, and if that pointer is non-null and field +0x7c is not -1 calls ClsidServerBinary_InvokeSlot9 then LCD_OnCodeCallVtable; it always returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072d980",
+          "detail": "thunk_thunk_LCDGfx_CopyDibIntoBuffer gates ClsidServerBinary_InvokeSlot9 and LCD_OnCodeCallVtable; return is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072eec0",
+      "size": 321,
+      "name": "LCDStreamingText_TickScrollOrRelink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If field +0x58 is set, LCDStreamingText_RelinkFontOrStack clears it and returns; otherwise it advances the scroll state with GetTickCount and TheTruncateItCalls, calls LCDStreamingText_RepositionBASEChildren when the offset wraps, and always finishes with LCDGfx_ClipPaintChildList.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072eec0",
+          "detail": "Field +0x58 calls LCDStreamingText_RelinkFontOrStack; mode 1 may call LCDStreamingText_RepositionBASEChildren; LCDGfx_ClipPaintChildList is the common paint."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0072fa10",
+      "size": 580,
+      "name": "LCDText_FillMeasureAndDraw",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When vtable+0x58 is 2, fills two rects with the stock black brush; if a font is installed it sets map mode, background, font, and text color, measures UTF-8 via DecodeUtf8ToUtf16UntilNul and delayload_DrawTextExW, draws with LCDText_DrawWideAndInvert when vtable+0x30 is set, then restores GDI state.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0072fa10",
+          "detail": "LCDBitmap_ReadField14 supplies the HDC; DecodeUtf8ToUtf16UntilNul and delayload_DrawTextExW measure; LCDText_DrawWideAndInvert paints."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073fc0f",
+      "size": 40,
+      "name": "Crt_isdigit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the digit ctype bit for the character: Crt_IsCtypeMask with mask 4 when the locale counter is above 1, otherwise the low byte of the ctype table entry masked with 4.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0073fc0f",
+          "detail": "Crt_IsCtypeMask(param,4) or the ctype byte AND 4, which is the CRT digit class."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073fc64",
+      "size": 40,
+      "name": "Crt_isspace",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the space ctype bit for the character: Crt_IsCtypeMask with mask 8 when the locale counter is above 1, otherwise the low byte of the ctype table entry masked with 8.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0073fc64",
+          "detail": "Crt_IsCtypeMask(param,8) or the ctype byte AND 8, which is the CRT space class."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0073fce2",
+      "size": 46,
+      "name": "Crt_isprint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the print ctype class for the character: Crt_IsCtypeMask with mask 0x157 when the locale counter is above 1, otherwise the ctype word masked with 0x157.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0073fce2",
+          "detail": "Crt_IsCtypeMask(param,0x157) or the ctype word AND 0x157, the CRT _PRINT class."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0074006f",
+      "size": 14,
+      "name": "Crt_iswspace",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the wide space classification by calling Crt_iswctype with the character and mask 8, which is the only result and has no separate failure path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0074006f",
+          "detail": "Single call Crt_iswctype(param,8)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00744c8c",
+      "size": 304,
+      "name": "Crt_powhlp_ClassifyInf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Classifies pow of a non-finite exponent: writes 0 or an infinity whose sign Crt_DoubleEvenOddInt may flip and returns 0, writes a unit constant and returns 1 when the absolute base is 1, and returns 0 without a write when the exponent is not an infinity special case.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00744c8c",
+          "detail": "Crt_DoubleEvenOddInt selects the sign stored through param_4 for a negative-infinity exponent; other paths store 0, infinity, or the unit constant."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00745846",
+      "size": 55,
+      "name": "Crt_MapHexDigitChar",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the character unchanged when Crt_IsCtypeMask with mask 4 reports a digit, and otherwise returns (character with bit 0x20 cleared) minus 7 so A-F and a-f land just past the digit codes.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00745846",
+          "detail": "Crt_IsCtypeMask(param,4) keeps the char; a zero result returns (param & 0xffffffdf) - 7."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00746035",
+      "size": 117,
+      "name": "Crt_towlower",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns a wide character lowercased: 0xffff is unchanged, the C locale adds 0x20 for A-Z, and a set locale returns the original when Crt_iswctype says it is not upper or else the CRT_crtLCMapStringA result with map flag 0x100.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00746035",
+          "detail": "Crt_iswctype(param,1) skips non-upper bytes; CRT_crtLCMapStringA(...,0x100) supplies the lowercase word."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076b6a0",
+      "size": 76,
+      "name": "CSimpleFrame_OnShowSetStrataSlot1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On show, sets the child at +0xa4 field +0xd0 to 1 and calls its vtable+0x88, calls CSimpleFrame_SetStrataSlot1 with 4 when field +0xf8 is 0, and if a handler exists at +0x140 calls FrameScript_PushObjectCallHandler; it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0076b6a0",
+          "detail": "CSimpleFrame_SetStrataSlot1(4) when +0xf8 is 0; FrameScript_PushObjectCallHandler on +0x140."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076b6f0",
+      "size": 109,
+      "name": "CSimpleFrame_OnHideSetStrataSlot0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On hide, clears the child at +0xa4 field +0xd0 and calls its vtable+0x84, calls CSimpleFrame_SetStrataSlot0 with 4 when +0xf8 is 0, zeroes +0x100 and +0x104 when the argument is set, and calls FrameScript_PushObjectCallHandler if +0x148 is set.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0076b6f0",
+          "detail": "CSimpleFrame_SetStrataSlot0(4) when +0xf8 is 0; FrameScript_PushObjectCallHandler on +0x148."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0076c2e0",
+      "size": 57,
+      "name": "CSimpleFrame_SetShownFlagF8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the argument differs from field +0xf8 it stores it, then calls CSimpleFrame_SetStrataSlot1 when the new value is nonzero or CSimpleFrame_SetStrataSlot0 when the parent slot at +0x7c is not this frame; an equal value returns without a strata change.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0076c2e0",
+          "detail": "Nonzero +0xf8 calls CSimpleFrame_SetStrataSlot1(4); zero calls CSimpleFrame_SetStrataSlot0(4) unless parent +0x7c is this."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00770300",
+      "size": 91,
+      "name": "CSimpleFrame_SetTextureRefCC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Replaces the texture pointer at +0xcc, returning 1 immediately when CountDwordsBetweenPointers says the new pointer is the same object; otherwise Fastcall_AddRefOrNull and Fastcall_ReleaseAndDeleteAtZero swap it, CSimpleFrame_OrLayerBitIfC8 runs, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00770300",
+          "detail": "CountDwordsBetweenPointers early-outs; Fastcall_AddRefOrNull and Fastcall_ReleaseAndDeleteAtZero update +0xcc then CSimpleFrame_OrLayerBitIfC8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00770360",
+      "size": 58,
+      "name": "CSimpleFrame_SetSolidTextureCC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Creates a solid texture with Texture_GetOrCreateSolid, releases the previous pointer at +0xcc through Fastcall_ReleaseAndDeleteAtZero, stores the new pointer, calls CSimpleFrame_OrLayerBitIfC8, and returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00770360",
+          "detail": "Texture_GetOrCreateSolid supplies +0xcc; Fastcall_ReleaseAndDeleteAtZero drops the old pointer; CSimpleFrame_OrLayerBitIfC8 marks the layer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007703f0",
+      "size": 29,
+      "name": "CSimpleFrame_SetFieldD0OrLayer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the argument differs from field +0xd0, stores it and calls CSimpleFrame_OrLayerBitIfC8; an equal value returns without touching the layer bit.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x007703f0",
+          "detail": "Store of +0xd0 is followed by CSimpleFrame_OrLayerBitIfC8 only when the value changes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00772390",
+      "size": 38,
+      "name": "CSimpleFrame_ClearFlag100AndStride",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If bit 0x100 of field +0x120 is set, clears that bit and, when field +0xf8 is nonzero, calls SlotOwner_ClearStrideOrError57; if the bit is clear it returns without calling.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00772390",
+          "detail": "Clears +0x120 bit 0x100 then SlotOwner_ClearStrideOrError57 only when +0xf8 is nonzero."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

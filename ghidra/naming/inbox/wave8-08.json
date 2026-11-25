@@ -1,0 +1,328 @@
+{
+  "batch": "wave8-08",
+  "functions": [
+    {
+      "addr": "0x005dff50",
+      "size": 143,
+      "name": "Player_C_BinderInRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the binder guid at 0x00c4d7c0 and returns 1 when the squared distance from virtual +0x14 is below the float at 0x00c4c28c, and returns 0 when the lookup fails or the binder is farther.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the guid at 0x00c4d7c0 asserts through Player_C.cpp at line 0x1368."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005dfdc0 writes opcode 0x1b5 from the guid pair at 0x00c4d7c0, the pair this distance test looks up."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x201 is CONFIRM_BINDER, fired by the function that stores this guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0320",
+      "size": 193,
+      "name": "Player_C_WorldClickAction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid at 0x00c4da98 and returns 0 on a miss; click kind 4 transforms the point through 0x007c4a00 and 0x006102b0 stores a move, a cursor item calls 0x00495300, and otherwise a nonzero object at 0x00b4e2b8 calls igCharacterSelect, then it returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the guid at 0x00c4da98 asserts through Player_C.cpp at line 0x13b1 and a miss returns 0."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x123 is DELETE_ITEM_CONFIRM, the event the cursor-item arm fires."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0650",
+      "size": 203,
+      "name": "Player_C_ApplyGuildTabardTextures",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the completion flag is set and 0x00560e30 finds the guild, a player hit whose model at +0xd30 exists passes the five guild-cache dwords from 0x006d6d20 to 0x0047a610; a clear flag, a cache miss, or a missing model returns without loading.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the callback guid asserts through Player_C.cpp at line 0x1409."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "The guild cache keeps five unnamed uint32s at +0x2e4 through +0x2f4, the values 0x006d6d20 copies into 0x0047a610."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0830",
+      "size": 167,
+      "name": "Player_C_RefreshTabardModel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the model at +0xd30 exists, 0x0047a860 dirties it, then slot 18 is applied through 0x005e0720 when its inventory type is 0x13 and its display id is nonzero, and 0x00524e10 always runs before the return; a missing item skips the apply.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e0830", "detail": "The equipment guid at byte 0x90, slot 18, is looked up at line 0x1444 and applied only when 0x005d9ff0 returns 0x13."},
+        {"kind": "wiki", "at": "town.md", "detail": "Wire equipment slot 18 is the tabard."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Item-cache +0x2c is inventory type and +0x18 is the display id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e08e0",
+      "size": 185,
+      "name": "Player_C_ApplyEquippedTabard",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00607050, 0x00703e50, and 0x00515e50, then returns 1 only when slot 18 has inventory type 0x13 and a nonzero display id so 0x005e0720 applies it; a failed lookup or any other type returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the slot-18 guid asserts through Player_C.cpp at line 0x1458."},
+        {"kind": "wiki", "at": "town.md", "detail": "Wire equipment slot 18 is the tabard."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Item-cache +0x2c is inventory type and +0x18 is the display id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e0c40",
+      "size": 985,
+      "name": "Player_C_SendItemSwap",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "An empty source guid returns; when 0x005da2c0 is 0 and the force flag is 0, bonding 2 queues a pending record and fires event 0x120 without sending, and otherwise this player's slots below 23 or in 63-68 send CMSG_SWAP_INV_ITEM while other pairs send CMSG_SWAP_ITEM unless the destination bag is 0xff, then TheSendFanIn runs.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_SWAP_INV_ITEM is 0x010D and CMSG_SWAP_ITEM is 0x010C; direct slots are 0-22 and bank bags are 63-68."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x00703f50 is called with 0x120, EQUIP_BIND_CONFIRM."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Item-cache +0x194 is bonding, compared with 2 before the confirm is queued."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1400",
+      "size": 122,
+      "name": "Player_C_HasGearClassSubclass",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the 23 equipment guids at +0x1d38 and returns 1 when an item's cache class and subclass match the two arguments, and returns 0 when none match or every lookup fails.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "Each guid lookup asserts through Player_C.cpp at line 0x1588, and the loop stops at 0x17."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "Item-cache +0 is class and +4 is subclass, the two values compared with the arguments."},
+        {"kind": "wiki", "at": "town.md", "detail": "Wire slots 0 through 22 are the equipped gear and bags, 23 entries."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1480",
+      "size": 787,
+      "name": "Player_C_AutoEquipCursorItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Cursor mode 9 sends opcode 0x268 with the id from 0x00495170, or returns when that id is 0; an empty cursor returns, a player slot below 23 only plays the drop sound, and a clear force flag queues event 0x121 when bonding is 2, else class 6 sends 0x268 with the entry and other items send CMSG_AUTOEQUIP_ITEM through TheSendFanIn.",
+      "evidence": [
+        {"kind": "wiki", "at": "town.md", "detail": "CMSG_AUTOEQUIP_ITEM is 0x010A, a bag byte and a slot byte."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005e1480 writes opcode 0x268 as one uint32, and its other arm writes 0x010a and two bytes."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "0x00703f50 is called with 0x121, AUTOEQUIP_BIND_CONFIRM."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e17a0",
+      "size": 154,
+      "name": "Player_C_RetryAutoEquipOnCache",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the completion flag is set and the item cache hits, a cursor item whose entry matches and an existing active player cause 0x005e1480 to run with force 0; a clear flag, a cache miss, an entry mismatch, or no active player returns without equipping.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "0x00494c60 passes line 0x159c with the Player_C.cpp path while reading the cursor guid."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player lookup uses the Player_C.h path."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005e1480 writes opcode 0x010a and two bytes, the auto-equip send this cache callback retries."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1840",
+      "size": 163,
+      "name": "Player_C_CursorAutoEquipSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the container up and, when the slot guid is listed by 0x004bfd20, posts message 0x1b4 through 0x00496720 and returns; otherwise 0x00494b60 puts the item on the cursor and 0x005e1480 auto-equips it, and a failed lookup or an empty slot returns without equipping.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the container guid asserts through Player_C.cpp at line 0x15ec."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "0x005e1480 writes opcode 0x010a and two bytes after this function puts the item on the cursor."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e18f0",
+      "size": 225,
+      "name": "Player_C_SendAutostoreBankItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the container up and, when the slot guid is nonzero, writes CMSG_AUTOSTORE_BANK_ITEM with the bag byte from 0x005e13b0 and the slot, then TheSendFanIn; a failed lookup or an empty slot returns without sending.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the container guid asserts through Player_C.cpp at line 0x15ff."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_AUTOSTORE_BANK_ITEM is 0x0282, a bag byte and a slot byte."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e19e0",
+      "size": 225,
+      "name": "Player_C_SendAutobankItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the container up and, when the slot guid is nonzero, writes CMSG_AUTOBANK_ITEM with the bag byte from 0x005e13b0 and the slot, then TheSendFanIn; a failed lookup or an empty slot returns without sending.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup of the container guid asserts through Player_C.cpp at line 0x1613."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "CMSG_AUTOBANK_ITEM is 0x0283, a bag byte and a slot byte."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e1be0",
+      "size": 338,
+      "name": "Player_C_ResolvePendingItemSwap",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When the index is below the pending count, a zero flag clears both slot items through 0x00495420 and a nonzero flag calls 0x005e1840 or 0x005e0c40 with force 1, then the 0x20-byte record's guids are cleared and both slots become 0xffffffff; a high index returns without that.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The source and destination lookups assert through Player_C.cpp at lines 0x164b and 0x164f, and the record stride is 0x20."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "EquipCursorItem and EquipPendingItem reach 0x005e0c40, which writes 0x10d or 0x10c and calls 0x005ab630."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2660",
+      "size": 262,
+      "name": "Player_C_OnCharmSummonGuids",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 immediately unless the guid is the active player or 0x004918e0 is nonzero, then compares the two argument guids with UNIT_FIELD_CHARM and UNIT_FIELD_SUMMON, calling 0x0060c520 on a resolved object and 0x00493910 when a new guid misses, and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The player lookup asserts through Player_C.cpp at line 0xcdf, and the new and old guids use lines 0xceb and 0xcf3."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The unit view starts at field index 6, so view +0 is UNIT_FIELD_CHARM and view +8 is UNIT_FIELD_SUMMON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2770",
+      "size": 56,
+      "name": "Player_C_OnGuildIdEffects",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the player up and, on a hit, calls 0x005e08e0 and 0x0049ea90, which reads PLAYER_GUILDID, and returns 1; a failed lookup returns 1 without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xd0a before the two calls."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is index 0x0BF, player-block +0xc, the dword 0x0049ea90 tests."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e27d0",
+      "size": 51,
+      "name": "Player_C_RefreshCharmFromField",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up and, on a hit, calls 0x00606e20, which re-resolves UNIT_FIELD_SUMMON and UNIT_FIELD_CHARM, then returns 1; a failed lookup returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xd30 before 0x00606e20."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The unit view starts at field index 6, so view +0 is UNIT_FIELD_CHARM and view +8 is UNIT_FIELD_SUMMON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2810",
+      "size": 60,
+      "name": "Player_C_OnVisibleItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up and, on a hit, passes the byte offset to 0x005dee30, which selects the visible-item slot as (offset-0x118)/0x30 and updates that slot, then returns 1; a failed lookup returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e2810", "detail": "TheTypedLookup at line 0xd42 gates the call to 0x005dee30 with the handler offset."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_VISIBLE_ITEM_1_CREATOR is index 0x102, player-block byte 0x118, and each visible item is 12 fields."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2850",
+      "size": 57,
+      "name": "Player_C_OnPlayerFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the player up and, on a hit, passes the new dword to 0x005ee990, which xors it with PLAYER_FLAGS at values +8 and branches on the changed bits, then returns 1; a failed lookup returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xddc before 0x005ee990."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_FLAGS is index 0x0BE, the dword at player-block +8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2890",
+      "size": 303,
+      "name": "Player_C_OnGuildTimestamp",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the player up, compares PLAYER_GUILDID and PLAYER_GUILD_TIMESTAMP with the stored pairs, returns 1 when the pair is unchanged, and otherwise stores the pair and calls 0x00561d20 and 0x00560e30; a failed lookup returns 1 without the cache call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xdef before the pair at values +0xc and +0x24 is read."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is index 0x0BF and PLAYER_GUILD_TIMESTAMP is index 0x0C5."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "0x00561d20 is the guild-cache call made with ecx 0x00c0e1ec."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e29e0",
+      "size": 80,
+      "name": "Player_C_ApplyTabardForGuildId",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up and, when object type bit 4 is set and PLAYER_GUILDID equals the first argument, calls 0x005e08e0, then returns 1; a failed lookup, a non-player, or a different guild id returns 1 without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0x886 before the type and guild-id tests."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_GUILDID is index 0x0BF, player-block +0xc, compared with the first argument."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2a50",
+      "size": 59,
+      "name": "Player_C_RefreshCharmAfterSignal",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00491a00, then looks the guid up and, on a hit, calls 0x00606e20 to re-resolve the charm and summon, and returns 1; a failed lookup still returns 1 after 0x00491a00 has run.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "TheTypedLookup asserts through Player_C.cpp at line 0xe38 after 0x00491a00 and before 0x00606e20."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "The unit view starts at field index 6, so view +0 is UNIT_FIELD_CHARM and view +8 is UNIT_FIELD_SUMMON."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2a90",
+      "size": 513,
+      "name": "Player_C_OnDrunkBytes",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the player up, clamps the byte at values +0x1d to 100, and for the active player fires event 0x1c when the target passes 0x00606980, then a crossing of the three thresholds formats DRUNK_MESSAGE_SELF%d or DRUNK_MESSAGE_OTHER%d and displays it, and returns 1; a miss returns 1 with no message.",
+      "evidence": [
+        {"kind": "string", "at": "DRUNK_MESSAGE_SELF%d", "detail": "The active-player arm formats DRUNK_MESSAGE_SELF%d when a threshold is crossed."},
+        {"kind": "string", "at": "DRUNK_MESSAGE_OTHER%d", "detail": "Any other player formats DRUNK_MESSAGE_OTHER%d for the same crossing."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "PLAYER_BYTES_3 is index 0x0C3, so player-block +0x1d is byte 1 of that field."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e4f30",
+      "size": 288,
+      "name": "Player_C_OnItemExpireTime",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "GetInt64 reads the item guid; opcode 0x1ea stores one duration through 0x005d9c00, opcode 0x1eb stores a slot duration through 0x005d9cc0 or queues it with 0x005ebd40, and both return 1, while any other opcode returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The item lookup asserts through Player_C.cpp at line 0x392, and the fallback player lookup uses line 0x3ac."},
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.h", "detail": "The active-player fallback uses the Player_C.h path when the second guid misses."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e5050",
+      "size": 192,
+      "name": "Player_C_DispatchPetitionOpcode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Requires the active player and returns 0 on a miss, then returns the callee result for opcodes 0x1bc, 0x1bf, 0x1c1, 0x1c2, 0x1c5, and 0x2c1, and returns 0 for every other opcode.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\Player_C.cpp", "detail": "The active-player lookup asserts through Player_C.cpp at line 0x3c2 and a miss returns 0."},
+        {"kind": "wiki", "at": "services.md", "detail": "0x01BC, 0x01BF, 0x01C1, 0x01C2, 0x01C5, and 0x02C1 are the petition show-list, signatures, sign-results, decline, turn-in-results, and rename opcodes."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Dispatcher 0x005e5050 sends opcode 0x01bc to 0x005eeb80."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

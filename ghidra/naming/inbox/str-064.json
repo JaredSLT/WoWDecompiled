@@ -1,0 +1,256 @@
+{
+  "batch": "str-064",
+  "functions": [
+    {
+      "addr": "0x007af660",
+      "size": 105,
+      "name": "CLightning_ReleaseVectors",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the texture handle at +0x64 through 0x0041aed0 when it is set, then frees the buffers at +0x5c, the C2Vector at +0x50, and the two C3Vector blocks at +0x44 and +0x38, and returns nothing; a null pointer skips that free.",
+      "evidence": [{"kind": "string", "at": ".?AVC2Vector@NTempest@@", "detail": "0x00646430 frees +0x50 with .?AVC2Vector@NTempest@@ and +0x44 and +0x38 with .?AVC3Vector@NTempest@@ after the +0x64 release."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b0780",
+      "size": 103,
+      "name": "CLightning_FreePtrArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Walks the lightning count at +4 from the pointer array at +8, releases each even-aligned object through CLightning_ReleaseVectors, and deletes it, then frees +0x18 and the array tagged .PAVCLightning@@, and returns nothing; a null slot or buffer is skipped.",
+      "evidence": [{"kind": "string", "at": ".PAVCLightning@@", "detail": "After each element is deleted, 0x00646430 frees the pointer block at +8 with .PAVCLightning@@ and the block at +0x18 with an H tag."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b10d0",
+      "size": 158,
+      "name": "CParticleEmitter2_idx_InitPools",
+      "module": "",
+      "confidence": "certain",
+      "summary": "On the first call, either zeros the three pool handles when the shutdown byte is set and stores a count of 1, or creates the CParticleEmitter2_idx pool through 0x0058a160 and two more through 0x00589f80, then increments the count; it returns nothing and does not test a null pool.",
+      "evidence": [{"kind": "string", "at": "CParticleEmitter2_idx", "detail": "0x0058a160 is called with size 0x1bff0, flags 2, and the name CParticleEmitter2_idx, and the result is stored at DAT_00cf5b5c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b1470",
+      "size": 43,
+      "name": "CParticleEmitter2_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the CParticleEmitter2 release and, when the low flag bit is set and this is non-null, frees this with delete, then returns this; a clear flag leaves the object allocated.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x007b1b80 runs first, and 0x00646430 is called with delete only when flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b1b80",
+      "size": 229,
+      "name": "CParticleEmitter2_ReleaseParticles",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the emitter vtable, releases +0x1a0 and the two handles at +0x90 and +0x98, frees two index buffers, destroys each CParticle2_Model through 0x007b2220 and each CParticle2 through 0x007b1c70, frees both arrays, and returns nothing; a zero count skips the element loop.",
+      "evidence": [{"kind": "string", "at": ".?AVCParticle2_Model@@", "detail": "The model array at +0x4c is freed with .?AVCParticle2_Model@@ and the particle array at +0x3c with .?AVCParticle2@@."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b6050",
+      "size": 45,
+      "name": "CSortableParticleRecord_scalar_dtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Installs the vtable shared with the sortable-particle pool, releases that buffer through 0x007bfdf0, and deletes this when flag bit 0 is set, returning this; a clear flag does not free the object.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "The vtable store matches the object 0x007b0f00 tags while allocating .?AUCSortableParticleRecord@@, and delete is passed to 0x00646430 only if flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b6fc0",
+      "size": 165,
+      "name": "CRibbonEmitter_ReleaseGeometry",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Releases the texture list through 0x007b6f90, clears flag bit 1 at +0x148, drops the material and HTEXTURE arrays, frees +0x50, destroys each CRibbonVertex through 0x007b8380, frees that array and the block at +0xc, and returns nothing; a zero vertex count skips the loop.",
+      "evidence": [{"kind": "string", "at": ".?AUCRibbonVertex@@", "detail": "After 0x007b8340 and 0x007b8320, the vertex block at +0x40 is freed with .?AUCRibbonVertex@@."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8300",
+      "size": 29,
+      "name": "CRibbonEmitter_DecRefDelete",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the ribbon-emitter count at +0 and, when it hits zero, runs CRibbonEmitter_ReleaseGeometry and frees this with delete, then returns; a nonzero count leaves the object alive.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x00646430 receives delete only after the pre-decrement count is zero and 0x007b6fc0 has released the ribbon geometry."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8320",
+      "size": 23,
+      "name": "CRibbonMat_FreeStorage",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the CRibbonMat buffer at +8 when it is non-null and returns nothing; a null buffer skips 0x00646430.",
+      "evidence": [{"kind": "string", "at": ".?AUCRibbonMat@@", "detail": "0x00646430 is called with the pointer at +8 and the type .?AUCRibbonMat@@."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8340",
+      "size": 23,
+      "name": "HTEXTURE_FreePtrArray",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the HTEXTURE pointer array at +8 when it is non-null and returns nothing; a null pointer skips the free.",
+      "evidence": [{"kind": "string", "at": ".PAUHTEXTURE__@@", "detail": "0x00646430 is called with the pointer at +8 and the type .PAUHTEXTURE__@@."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b87f0",
+      "size": 43,
+      "name": "CParticleEmitter2_Plane_scalar_dtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the plane-emitter release, which restores the type-1 vtable and then CParticleEmitter2_ReleaseParticles, and deletes this when flag bit 0 is set, returning this; a clear flag does not free it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x007b8880 installs the vtable shared with the plane constructor before the base release, and delete is used only when flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8cd0",
+      "size": 43,
+      "name": "CParticleEmitter2_Sphere_scalar_dtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the sphere-emitter release, which restores the type-2 vtable and then CParticleEmitter2_ReleaseParticles, and deletes this when flag bit 0 is set, returning this; a clear flag does not free it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x007b8d60 installs the vtable shared with the sphere constructor before the base release, and delete is used only when flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b92a0",
+      "size": 43,
+      "name": "CParticleEmitter2_Spline_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the spline-emitter release and deletes this when flag bit 0 is set, returning this; a clear flag leaves the object allocated.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x007b94b0 frees the spline C3Vector storage before the base release, and delete follows only when flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007b94b0",
+      "size": 67,
+      "name": "CParticleEmitter2_Spline_Release",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Sets the spline vtable, frees the block at +0x2c8 and the C3Vector array at +0x2b8, then calls CParticleEmitter2_ReleaseParticles and returns nothing; a null buffer skips that free.",
+      "evidence": [{"kind": "string", "at": ".?AVC3Vector@NTempest@@", "detail": "0x00646430 frees +0x2b8 with .?AVC3Vector@NTempest@@ before 0x007b1b80 releases the particle arrays."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ba4e0",
+      "size": 109,
+      "name": "CParticleEmitter_FreeParticles",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Frees the buffers at +0x5c and +0x48, destroys each live CParticle through 0x007ba000, frees the particle array, and returns the last free result or the running index; a zero count skips the loop and a null array skips the final free.",
+      "evidence": [{"kind": "string", "at": ".?AVCParticle@@", "detail": "The array at +0x38 is passed to 0x00646430 with .?AVCParticle@@ after the per-element loop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ba810",
+      "size": 29,
+      "name": "CParticleEmitter_DecRefDelete",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Decrements the legacy emitter count at +0 and, at zero, frees its particles through CParticleEmitter_FreeParticles and deletes this, then returns; a nonzero count does not free it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "delete is passed to 0x00646430 only after the decremented count is zero and 0x007ba4e0 has run."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb650",
+      "size": 116,
+      "name": "Frame_Unlink4dc_scalar_dtor",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Runs the frame-base release at 0x00778850, unlinks the intrusive node at +0x4dc when its next pointer is set, and deletes this when flag bit 0 is set, returning this; an empty link or a clear flag skips that step.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "The node at +0x4dc is detached by rewriting both link words, and 0x00646430 then receives delete only if flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007cc380",
+      "size": 43,
+      "name": "NamePlateHealthBar_scalar_dtor",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Runs the nameplate health-bar release, which restores the vtables installed by NamePlateHealthBar_Construct, and deletes this when flag bit 0 is set, returning this; a clear flag does not free it.",
+      "evidence": [{"kind": "string", "at": "delete", "detail": "0x007cc3b0 stores the same vtables as the health-bar constructor before the base release, and delete is used only when flag bit 0 is set."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d3c50",
+      "size": 46,
+      "name": "sfnt_InvokeInterface10",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Looks up the sfnt module through 0x007ceed0 and, when that module and the interface at clazz+0x14 are present, returns the result of the method at +0x10; otherwise it returns 0.",
+      "evidence": [{"kind": "string", "at": "sfnt", "detail": "The sfnt name is the module key for 0x007ceed0, and a missing module or a null interface pointer returns 0 instead of the indirect call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d4730",
+      "size": 250,
+      "name": "sfnt_InitFaceFromTrueTag",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Loads the sfnt interface, checks the face size through 0x007cf230, and returns 2 when the module is missing or the tag at +0x94 is neither 0x10000 nor 0x74727565; a negative face index returns 0, and flag bit 0 then loads three tables, returning 1 if one fails, after 0x007d4ab0 installs the callbacks.",
+      "evidence": [{"kind": "string", "at": "sfnt", "detail": "0x007cef50 resolves the sfnt interface, and the dword at +0x94 must be 0x10000 or 0x74727565 before the table loads at 0x007d4830, 0x007d4960, and 0x007d4a10."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d8860",
+      "size": 187,
+      "name": "sfnt_LoadPsnamesCharmap",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Resolves the sfnt service into +0x210 and the psnames service into +0x214, calls the sfnt methods at +0x18 and +0x1c, stores the returned charmap fields, and forces the count at +0 to 1 when +0x8c is below 1, returning 3 when the sfnt service is missing and otherwise the method result.",
+      "evidence": [{"kind": "string", "at": "psnames", "detail": "sfnt is required first through 0x007cef50, psnames is loaded into +0x214, and a null sfnt service returns 3 before either method call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d8e00",
+      "size": 41,
+      "name": "cinu_LookupMappedValue",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks the cinu triple table and returns the third dword of the first row whose first field matches and whose second field matches or is -1, or returns 0 once the walk passes the end of the table.",
+      "evidence": [{"kind": "string", "at": "cinu", "detail": "The cinu tag belongs to this search of DAT_0081eb70, which stops at the end marker and returns 0 when no pair matches."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007da7d0",
+      "size": 58,
+      "name": "get_sfnt_OrGlyphName",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Compares the requested service id with get_sfnt and returns 0x007da810 on a match, otherwise compares glyph_name and returns 0x007da890 on a match, or returns 0 when neither id matches.",
+      "evidence": [{"kind": "string", "at": "get_sfnt", "detail": "Nine bytes are compared with get_sfnt first, then eleven bytes with glyph_name, and a failed second compare yields a null function pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007dc730",
+      "size": 282,
+      "name": "notdef_GlyphNameToCode",
+      "module": "",
+      "confidence": "certain",
+      "summary": "If the name begins with uni and four hex digits, returns that code; otherwise it cuts the name at the first dot, scans the .notdef and space name table, and returns the matching sid, or 0 after 0x408 misses.",
+      "evidence": [{"kind": "string", "at": ".notdef", "detail": "The uni prefix is tested as the bytes 0x75, 0x6e, 0x69, and the remaining names, including .notdef and space, are compared through the table at PTR_PTR_0087eea0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007dc9a0",
+      "size": 42,
+      "name": "notdef_IndexToGlyphName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the Macintosh glyph name for an index at or below 0x101 by indexing the name table through DAT_0081ed68, and returns the .notdef fallback name when the index is above 0x101.",
+      "evidence": [{"kind": "string", "at": ".notdef", "detail": "An index above 0x101 selects the name at the base sid in DAT_0081ed68, which is the .notdef slot, instead of the per-index map."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,168 @@
+{
+  "batch": "wave8-77",
+  "functions": [
+    {
+      "addr": "0x007c4b30",
+      "size": 78,
+      "name": "Movement_C_DeltaFromObjectFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the argument minus the facing from Movement_C_GetObjectFacing of the guid at +0x38 and +0x3c, wrapped by the turn constant at 0x00cf5d00, or the argument itself when that guid is zero; a result above the constant subtracts it and a result below the float at 0x007ffd74 adds it.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007c4b30", "detail": "A zero guid at +0x38 and +0x3c returns the argument; otherwise Movement_C_GetObjectFacing is subtracted and the difference is wrapped with the constant at 0x00cf5d00, which 0x007c5dd0 stores as twice the float at 0x0081d9d4."},
+        {"kind": "wiki", "at": "simulation.md", "detail": "Facing updates are wrapped into one turn, and live facing on the movement object is +0x1c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6a20",
+      "size": 41,
+      "name": "Movement_C_StoreSplineId28",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at spline +0x28 when the pointer at movement +0xa4 is set, then calls TaxiArcLength with 0 and 0 and returns; a null spline skips the store, and TaxiArcLength still runs with no failure test.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007c6a20", "detail": "The only store is the argument at (this+0xa4)+0x28 when that pointer is nonzero, followed by TaxiArcLength(0, 0)."},
+        {"kind": "wiki", "at": "movement.md", "detail": "CMSG_MOVE_SPLINE_DONE writes the dword at spline +0x28 after the shared movement block."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6b70",
+      "size": 37,
+      "name": "Movement_C_ClearForwardBack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after 0x007c6c00 clears bits 0x1, 0x2, and 0x8000 when the passed flags have bit 0x1 or 0x2 and jump bit 0x2000 at +0x40 is clear, and returns 0 when either test fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007c6b70", "detail": "Bits 0x3 of the argument and a clear bit 0x2000 at +0x40 are both required before 0x007c6c00; every other case returns 0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Forward is 0x1, back is 0x2, and jumping is 0x2000."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "0x007c6c00 masks +0x40 with 0xffff7ffc, clearing bits 0x1, 0x2, and 0x8000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6d00",
+      "size": 37,
+      "name": "Movement_C_ClearStrafe",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after 0x007c6ce0 clears bits 0x4, 0x8, and 0x10000 when the passed flags have bit 0x4 or 0x8 and jump bit 0x2000 at +0x40 is clear, and returns 0 when either test fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007c6d00", "detail": "Bits 0xc of the argument and a clear bit 0x2000 at +0x40 are both required before 0x007c6ce0; every other case returns 0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Strafe left is 0x4, strafe right is 0x8, and jumping is 0x2000."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "0x007c6ce0 masks +0x40 with 0xfffefff3, clearing bits 0x4, 0x8, and 0x10000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007c6eb0",
+      "size": 128,
+      "name": "Movement_C_SetWrappedFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Subtracts the guid-at-+0x38 facing, or the float at 0x007ffd74 when that guid is clear, wraps by the turn constant at 0x00cf5d00, and passes the result to 0x007c6f30, which stores +0x1c only when the change reaches 0x008026bc, calls 0x007c5cd0 only if jump bit 0x2000 is clear, and always clears turn bits 0x30.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007c6eb0", "detail": "Movement_C_GetObjectFacing is used only for a nonzero guid at +0x38 and +0x3c, and every path ends in 0x007c6f30."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Turn left is 0x10, turn right is 0x20, and jumping is 0x2000."},
+        {"kind": "wiki", "at": "simulation.md", "detail": "Live facing on the movement object is +0x1c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cb6d0",
+      "size": 373,
+      "name": "Nameplate_InitFromUnit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Copies the unit guid to +0x4e8, sets the name from 0x00609210 through 0x00771d80, fills health through 0x007cc3d0, anchors the frame with 0x00767c70 and SetAllPoints, clears the flash timer at +0x514, then applies the reaction color, level text, and raid-mark icon, and returns without a failure test.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007cb6d0", "detail": "The guid at the unit plus 8 is stored at +0x4e8 and +0x4ec, +0x514 is cleared, 0x007cc3d0 reads health at view +0x40 and max health at view +0x58, and 0x007cbaa0, 0x007cbb40, and 0x007cbe20 run after SetAllPoints. 0x006086e0 calls this when the unit first stores the frame at +0xe60."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "A unit name is not an update field; the async name query caches it at unit +0xb30, which 0x00609210 returns."},
+        {"kind": "wiki", "at": "re4-plate.md", "detail": "The CGNamePlateFrame constructor is 0x007cb250 and the type string is .?AVCGNamePlateFrame@@."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cba70",
+      "size": 40,
+      "name": "Nameplate_FlashRed5000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores 5000 at +0x514 and passes color 0xffff0000 to 0x0077f750, then returns; it does not test a null nameplate or any other failure.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007cba70", "detail": "The only stores are 5000 at +0x514 and the color 0xffff0000 passed to 0x0077f750. 0x007cb6d0 clears that timer, and 0x007cb850 and 0x007cb8b0 skip their color replace while it stays positive."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cbce0",
+      "size": 111,
+      "name": "Nameplate_ShownLevel",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns UNIT_FIELD_LEVEL at the unit view +0x70, subtracting TheTruncateItCalls and clamping to 1 when the level is positive, the other object is set, the byte at its field block +0xe68+0x1d is nonzero, and 0x00606980 returns nonzero; any failed check returns the raw level.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007cbce0", "detail": "The level is the int at (object+0x110)+0x70, and only the four-part gate subtracts TheTruncateItCalls and raises a result below 1 to 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View byte offset 0x70 is UNIT_FIELD_LEVEL, and a player keeps its field block pointer at +0xe68."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cbd50",
+      "size": 186,
+      "name": "Nameplate_LevelDiffColor",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the color for the second level minus the first: 0xffff1919 above 4, 0xffff7f3f above 2, 0xffffff00 above -3, 0xff3fb23f down through the gray threshold, and 0xff7f7f7f below it; the threshold is the table at 0x0081dda8 indexed by the first level divided by 5 when that index is below 20, else 12.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007cbd50", "detail": "The five colors are stored once at 0x00cf60ec through 0x00cf60fc, and the second level minus the first selects red, orange, yellow, green, or gray. 0x007cbb40 passes the result to 0x0077f750 for the nameplate level text."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_LEVEL is index 0x022, and a view byte offset is absolute index 6 plus that offset divided by 4, so view +0x70 is that level."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ccd30",
+      "size": 124,
+      "name": "WMOAreaTable_LocaleName",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Binary-searches the 0x50-byte WMOAreaTable rows through 0x007fd84f using 0x007ccdb0 and returns the locale string at row +0x2c plus the locale index times 4, or the empty string at 0x00882748 when the search misses; both paths call 0x00587070.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007ccd30", "detail": "0x007fd84f searches the rows at 0x00c0d5f0 with stride 0x50, and a hit returns the pointer at +0x2c plus 0x00c0e080 times 4."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "WMOAreaTable keys are WMO id, name set, and group id, the three dwords 0x007ccdb0 compares at +4, +8, and +0xc, followed by the localized area name."},
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "WMOAreaTable rows are 80 bytes, and the eight locale pointers occupy +0x2c through +0x48 or the empty string at 0x00882748."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4e10",
+      "size": 192,
+      "name": "SpellTarget_WriteCastBlock",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Writes the target-flag word at +0x14, then the packed guid for mask 0x8a02, the packed guid for mask 0x1010, three source floats for bit 0x20, three destination floats for bit 0x40, and 0x80 name bytes at +0x70 for bit 0x2000, skipping each group whose bit is clear, and returns with no failure test.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007e4e10", "detail": "0x00418130 writes the word at +0x14, and the five masks gate 0x00642ec0, the two xyz triplets, and 0x00418570 of +0x70 for 0x80 bytes."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "The uint16 at record +0x14 is the target-flag word this function writes, with guids for 0x8a02 and 0x1010, xyz for bits 0x20 and 0x40, and 0x80 bytes for bit 0x2000."},
+        {"kind": "wiki", "at": "combat.md", "detail": "The pending cast block keeps source and destination xyz at +0x30 and +0x3c and the 0x80-byte name at +0x70."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4ed0",
+      "size": 187,
+      "name": "SpellTarget_ReadCastBlock",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Reads the target-flag word at +0x14, then a packed guid into +0x18 for mask 0x8a02, a packed guid into +0x20 for mask 0x1010, three source floats at +0x30 for bit 0x20, three destination floats at +0x3c for bit 0x40, and 0x80 bytes at +0x70 for bit 0x2000, skipping a clear bit, and returns without testing a short read.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007e4ed0", "detail": "0x00418db0 reads the word at +0x14, GetFloat fills each xyz triplet, and 0x00419400 reads 0x80 bytes at +0x70 only for bit 0x2000."},
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "0x007e4ed0 is the reader of the same target-flag word and the same conditional guid, xyz, and name tails."},
+        {"kind": "wiki", "at": "combat.md", "detail": "Mask 0x20 is the source, mask 0x40 is the destination, and +0x70 is the 0x80-byte name on the pending cast block."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

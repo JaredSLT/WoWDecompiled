@@ -1,0 +1,239 @@
+{
+  "batch": "leafc-030",
+  "functions": [
+    {
+      "addr": "0x005cbe60",
+      "size": 41,
+      "name": "KERNNODE_PrevFromLink",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the previous-link word plus the offset, rebasing a negative offset from the node header, or the word masked with 0xfffffffe when the link is null or odd; there is no failure callee.",
+      "evidence": [{"kind": "return", "at": "0x005cbe60", "detail": "Even nonzero param_1[1] returns that word plus param_2, rebasing param_2 from *param_1+4 when param_2 is negative; otherwise returns param_1[1] & 0xfffffffe. Caller KERNNODE_UnlinkFree."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cc480",
+      "size": 25,
+      "name": "KERNNODE_NodeFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the node at *this plus the offset when the offset is nonzero, and returns the embedded link at this+1 when the offset is zero; there is no error path.",
+      "evidence": [{"kind": "return", "at": "0x005cc480", "detail": "Returns *param_1 + param_2 when param_2 is nonzero, else param_1 + 1. Callers include KERNNODE_HashDeletingDtor and TSExplicitList_KERNNODE_Realloc0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cc590",
+      "size": 77,
+      "name": "KERNNODE_UnlinkChainAt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While field 2 is a nonzero even offset, unlinks the node at base plus that offset by writing its neighbor links and storing both of that node's link words as 0, then returns; a null or odd field 2 skips the loop.",
+      "evidence": [{"kind": "store", "at": "0x005cc590", "detail": "Each visited node stores *node and node[1] as 0 after the neighbor write. Caller TSExplicitList_KERNNODE_Realloc0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cda00",
+      "size": 209,
+      "name": "CGxString_InitAllocated",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the allocated CGxString, stores the scale, color, and sentinel dwords including 0x80 at field 0x26, clears eight dwords at field 0x28, and returns this; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x005cda00", "detail": "Stores 0x3ca3d70a at fields 6 and 7, 0xffffffff at 0xb, 0xff000000 at 0xc, 0x3f800000 at 0xf and 0x10, and 0x80 at 0x26, then returns param_1. Caller CGxString_AllocFromPool."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cfca0",
+      "size": 33,
+      "name": "TEXTURECACHEROW_InitSentinel18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0x18 at field 0, points field 1 at itself, and stores that address ORed with 1 at field 2, then returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x005cfca0", "detail": "Self-link at param_1+1, count 0x18, and prev flagged with bit 0. Caller TEXTURECACHEROW_ResizeFor256Div."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005cfdc0",
+      "size": 46,
+      "name": "TEXTURECACHEROW_CopyHeaderInitSentinel",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the source's first two dwords, then stores a self-link at field 2 and that address ORed with 1 at field 3, and returns; there is no error path.",
+      "evidence": [{"kind": "store", "at": "0x005cfdc0", "detail": "*param_1 and param_1[1] come from the source; the sentinel pair is written at param_1+2. Caller TEXTURECACHEROW_ResizeFor256Div."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d0660",
+      "size": 60,
+      "name": "FACEDATA_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is nonzero, writes it back through the decoded neighbor and stores both link words as 0, then returns; a null node skips the stores.",
+      "evidence": [{"kind": "store", "at": "0x005d0660", "detail": "Neighbor next and prev are updated, then *param_1 and param_1[1] are stored 0. Callers include FACEDATA_ClearHash and TSExplicitList_FACEDATA_FreeArray."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d06a0",
+      "size": 136,
+      "name": "FACEDATA_UnlinkAllThenHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drains nonzero even links at field 2 by storing each node's two link words as 0, then unlinks the sentinel at field 1 and stores field 2 as 0; a null or odd head skips that clear.",
+      "evidence": [{"kind": "store", "at": "0x005d06a0", "detail": "Occupied nodes and then the field-1 link are spliced out and zeroed. Callers include FACEDATA_ClearHash and TSExplicitList_FACEDATA_DestroyStatic."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d0810",
+      "size": 25,
+      "name": "FACEDATA_NodeFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the node at *this plus the offset when the offset is nonzero, and returns the embedded link at this+1 when the offset is zero; there is no error path.",
+      "evidence": [{"kind": "return", "at": "0x005d0810", "detail": "Returns *param_1 + param_2 when param_2 is nonzero, else param_1 + 1. Callers include FACEDATA_HashDeletingDtor and TSExplicitList_FACEDATA_Realloc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d0830",
+      "size": 181,
+      "name": "HFACE_RelinkNodeBeforeOrAfter",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Unlinks the node selected by the first offset, then splices it after the destination when the third argument is not 1 or as that node's predecessor when it is 1, and returns; a null source skips the unlink stores.",
+      "evidence": [{"kind": "store", "at": "0x005d0830", "detail": "Source link words are zeroed, then either the destination next or the predecessor link is rewritten to the source offset. Caller HFACE_find_or_insert."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d0df0",
+      "size": 77,
+      "name": "FACEDATA_UnlinkChainAt2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While field 2 is a nonzero even offset, unlinks that node and stores both of its link words as 0, then returns; a null or odd field 2 does nothing.",
+      "evidence": [{"kind": "store", "at": "0x005d0df0", "detail": "Each visited node stores *node and node[1] as 0. Callers TSExplicitList_FACEDATA_Grow and TSExplicitList_FACEDATA_Realloc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1a40",
+      "size": 49,
+      "name": "ChecksumExecutables_ResetSha1State",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores two zero words and then the five SHA-1 initial state words, and returns; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x005d1a40", "detail": "Fields 0 and 1 are stored 0 and fields 2 through 6 receive the SHA-1 initial state. Caller ChecksumExecutables_WriteFileDigest."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d1db0",
+      "size": 43,
+      "name": "Grunt_Sha1StoreInitWords",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the five SHA-1 initial state words and two zero count words, and returns; there is no failure path.",
+      "evidence": [{"kind": "store", "at": "0x005d1db0", "detail": "Fields 0 through 4 receive the SHA-1 initial state and fields 5 and 6 are stored 0. Callers include Grunt_Sha1TwoStrings and SMSG_AUTH_CHALLENGE."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d4760",
+      "size": 6,
+      "name": "Player_ReadCoinageAdjust",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the coinage-adjust dword at DAT_00c4be70 and has no failure path.",
+      "evidence": [{"kind": "return", "at": "0x005d4760", "detail": "Returns DAT_00c4be70. Callers Player_C_OnCoinage, PickupTradeMoney, and TradeFrame_SetSession."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d6e20",
+      "size": 13,
+      "name": "Object_DynFlagsBit0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns bit 0 of the dword at the descriptor pointer plus 0x78, and has no failure path.",
+      "evidence": [{"kind": "return", "at": "0x005d6e20", "detail": "Returns *(uint *)(*(param_1 + 0x110) + 0x78) & 1. Callers include Corpse_C_OnDynFlagBit0 and Player_C_InteractUnit."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d7120",
+      "size": 42,
+      "name": "Unit_ChrRaceRecordPlus8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Indexes the byte at the descriptor plus 0x69 into the table at DAT_00c0dee0 and returns that row's dword at plus 8; an index above DAT_00c0dee4 or a null row returns 0.",
+      "evidence": [{"kind": "return", "at": "0x005d7120", "detail": "On a live row returns *(row + 8); otherwise returns 0. Callers UnitFactionGroup and Unit_C_FactionTemplateReaction."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005d8a90",
+      "size": 91,
+      "name": "InventoryIcon_LookupField6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the hash chain at DAT_00c4c210 masked by DAT_00c4c218 for a key match and returns that node's field 6; an unset mask, an odd or null link, or no match returns 0.",
+      "evidence": [{"kind": "return", "at": "0x005d8a90", "detail": "A node whose first dword equals the argument returns puVar1[6]; DAT_00c4c218 == -1 returns 0. Caller InventoryIcon_OrQuestionMark."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005da2c0",
+      "size": 103,
+      "name": "Item_C_BindBitOrSpell5c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the byte at the record plus 0x3c has bit 0 set, or when one of seven ids at plus 0x40 has a live row whose byte at plus 0x5c has bit 0 set; the virtual call's 0x2000 bit or a miss returns the low byte cleared.",
+      "evidence": [{"kind": "return", "at": "0x005da2c0", "detail": "Bit 0 at record +0x3c or spell-row +0x5c returns 1 in the low byte; otherwise the low byte is 0. Callers include Tooltip_SetItem and AuctionHouse_SetSellItem."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005daa60",
+      "size": 60,
+      "name": "INVENTORYART_UnlinkNode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node pointer is nonzero, writes it through the decoded neighbor and stores both link words as 0, then returns; a null node skips the stores.",
+      "evidence": [{"kind": "store", "at": "0x005daa60", "detail": "*param_1 and param_1[1] are stored 0 after the neighbor update. Callers include INVENTORYART_ClearHash and INVENTORYART_HashDeletingDtor."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005daaa0",
+      "size": 136,
+      "name": "INVENTORYART_UnlinkAllThenHead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drains nonzero even links at field 2 by storing each node's link words as 0, then unlinks the sentinel at field 1 and stores field 2 as 0; a null or odd head skips that clear.",
+      "evidence": [{"kind": "store", "at": "0x005daaa0", "detail": "Occupied nodes and then the field-1 link are spliced out and zeroed. Callers TSExplicitList_INVENTORYART_DestroyStatic and INVENTORYART_ClearHash."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005daf40",
+      "size": 25,
+      "name": "INVENTORYART_NodeFromOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the node at *this plus the offset when the offset is nonzero, and returns the embedded link at this+1 when the offset is zero; there is no error path.",
+      "evidence": [{"kind": "return", "at": "0x005daf40", "detail": "Returns *param_1 + param_2 when param_2 is nonzero, else param_1 + 1. Callers include INVENTORYART_HashDeletingDtor and TSExplicitList_INVENTORYART_Realloc0xc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005e13b0",
+      "size": 76,
+      "name": "Player_C_BagSlotIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the bag and slot pairs at this plus 0x1d3c up to the count at plus 0x1d38 and returns the matching index; a zero count or no match returns 0xff.",
+      "evidence": [{"kind": "return", "at": "0x005e13b0", "detail": "Equal bag and slot pair returns the running byte index; the loop end returns 0xff. Callers include Player_C_SendItemSwap and Player_C_AutoEquipCursorItem."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005ebce0",
+      "size": 11,
+      "name": "LootSlot_RecordDword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the first dword of the loot-slot record at DAT_00c4d4fc plus the index times 0x18, and has no failure path.",
+      "evidence": [{"kind": "return", "at": "0x005ebce0", "detail": "Returns *(DAT_00c4d4fc + param_1 * 0x18). Callers Player_C_PresentLootWindow and Player_C_LootSlot."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x005d52d0", "why": "listing is only an empty return"},
+    {"addr": "0x005d78e0", "why": "listing is only an empty return"}
+  ]
+}

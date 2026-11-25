@@ -1,0 +1,256 @@
+{
+  "batch": "str-102",
+  "functions": [
+    {
+      "addr": "0x006fed60",
+      "size": 21,
+      "name": "luaU_unexpectedEOZ",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports unexpected end of file in the chunk name through the run-error callee and does not return a loaded value.",
+      "evidence": [{"kind": "string", "at": "unexpected end of file in %s", "detail": "undump path formats that message with the chunk name and does not continue the load"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fed80",
+      "size": 52,
+      "name": "luaU_LoadInt",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Loads a 4-byte integer for the undumper and, when the value is negative, reports bad integer in the chunk name instead of returning it.",
+      "evidence": [{"kind": "string", "at": "bad integer in %s", "detail": "calls the 4-byte block loader then the run-error callee if the integer is negative"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff210",
+      "size": 334,
+      "name": "luaU_LoadHeader",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks a binary chunk header against version 5.0, type sizes, and the number format, reporting too new, too old, or unknown number format through the run-error callee.",
+      "evidence": [{"kind": "string", "at": "%s too new: read version %d.%d; expected at most %d.%d", "detail": "rejects a version byte above 0x50, below 0x50, or a number sample that fails the format test"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff360",
+      "size": 71,
+      "name": "luaU_badSignature",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reports bad signature in the chunk name when the header signature does not match, and returns without that error when it does.",
+      "evidence": [{"kind": "string", "at": "bad signature in %s", "detail": "mismatch of the loaded signature bytes takes the bad-signature error path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff3b0",
+      "size": 53,
+      "name": "luaU_CheckSize",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads one size byte and reports a virtual machine mismatch in the chunk when that byte differs from the expected size of the named type.",
+      "evidence": [{"kind": "string", "at": "virtual machine mismatch in %s: size of %s is %d but read %d", "detail": "compares the loaded byte with the caller size and errors only on inequality"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff400",
+      "size": 55,
+      "name": "luaX_init",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Interns each reserved word, including break, marks the string fixed, and stores its token index so those words are never collected.",
+      "evidence": [{"kind": "string", "at": "break", "detail": "loops 21 token strings, sets the fixed bit, and writes index plus one into the string"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff440",
+      "size": 49,
+      "name": "luaX_checklimit",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats too many of the given kind when the count exceeds the limit and then calls the syntax-error callee.",
+      "evidence": [{"kind": "string", "at": "too many %s (limit=%d)", "detail": "the compare against the limit is the only path into the format and error callees"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ff480",
+      "size": 76,
+      "name": "luaX_syntaxerror",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Formats the source, line, message, and nearby token into a fixed buffer and throws that syntax error.",
+      "evidence": [{"kind": "string", "at": "%s:%d: %s near `%s'", "detail": "fills an 80-byte buffer from the lexer source line then calls the throw callee"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ffc20",
+      "size": 65,
+      "name": "luaX_inclinenumber",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Consumes one input byte, increments the lexer line count, and rejects the chunk when lines exceed the limit.",
+      "evidence": [{"kind": "string", "at": "lines in a chunk", "detail": "passes that message and limit 0x7ffffffd to luaX_checklimit after the line increment"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006ffd20",
+      "size": 673,
+      "name": "luaX_read_numeral",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a numeric literal, including exponent digits, and reports ambiguous decimal-point concatenation or a malformed number when conversion fails.",
+      "evidence": [{"kind": "string", "at": "malformed number", "detail": "buffers digits and a dot, then lex-errors on a second dot or a failed number conversion"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00700010",
+      "size": 527,
+      "name": "luaX_read_long_string",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Reads a nested long bracket string or comment, counts lines, and on end of input reports an unfinished long string or unfinished long comment.",
+      "evidence": [{"kind": "string", "at": "unfinished long string", "detail": "balances bracket nesting and, when a result is requested, interns the body"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00700900",
+      "size": 75,
+      "name": "luaK_fixjump",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Patches a jump instruction's signed offset to the destination, or reports control structure too long when the offset exceeds the sBx range.",
+      "evidence": [{"kind": "string", "at": "control structure too long", "detail": "rejects an absolute offset above 0x1ffff before writing the shifted sBx field"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00700980",
+      "size": 37,
+      "name": "luaK_getjumpcontrol",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the code slot for a pc, or the previous instruction when that opcode's mode character is negative.",
+      "evidence": [{"kind": "string", "at": "$a $ a4A", "detail": "indexes the mode string by the low 6 bits of the previous instruction"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00700a50",
+      "size": 48,
+      "name": "luaK_checkstack",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Raises the prototype max stack to freereg plus the requested count, or reports function or expression too complex when that exceeds 249.",
+      "evidence": [{"kind": "string", "at": "function or expression too complex", "detail": "compares freereg plus n with byte 0x47 and errors above 0xf9"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00700ad0",
+      "size": 189,
+      "name": "luaK_addk",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Returns an existing constant index, or grows the constant table, copies the value, and records the new index, reporting constant table overflow on growth failure.",
+      "evidence": [{"kind": "string", "at": "constant table overflow", "detail": "luaM_growaux is called with limit 0x3ffff only when the constant is not already a number key"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00701820",
+      "size": 136,
+      "name": "luaK_code",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Appends one instruction and its source line, growing both arrays, and reports code size overflow if either growth fails.",
+      "evidence": [{"kind": "string", "at": "code size overflow", "detail": "luaM_growaux is used for the code vector and again for the lineinfo vector before pc increments"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007019f0",
+      "size": 69,
+      "name": "FrameScript_EventObject_FreeAll",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Clears every FrameScript_EventObject in the counted pool, then frees the backing allocation tagged with that class when the pointer is set.",
+      "evidence": [{"kind": "string", "at": ".?AVFrameScript_EventObject@@", "detail": "loops FrameScript_ClearEventObject over DAT_00ceef64 then passes the RTTI name to the free callee"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702280",
+      "size": 338,
+      "name": "EVENTLISTENERNODE_RemoveByName",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks this object's listener list, unlinks nodes whose name matches the argument, and frees each removed EVENTLISTENERNODE.",
+      "evidence": [{"kind": "string", "at": ".?AUEVENTLISTENERNODE@@", "detail": "name compare of zero is followed by unlink, a node callback, and free of that RTTI"}],
+      "page": ""
+    },
+    {
+      "addr": "0x007029f0",
+      "size": 65,
+      "name": "luaB_getmetatable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Accepts any value, pushes nil when it has no metatable, otherwise pushes the __metatable field, and returns one result.",
+      "evidence": [{"kind": "string", "at": "__metatable", "detail": "a failed getmetatable pushes nil and returns 1; success looks up __metatable and returns 1"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702a40",
+      "size": 123,
+      "name": "luaB_setmetatable",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Requires a nil or table metatable, errors if __metatable is set, otherwise assigns the metatable and returns one result.",
+      "evidence": [{"kind": "string", "at": "cannot change a protected metatable", "detail": "rejects a non-nil non-table argument, then errors when the __metatable field is present"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702af0",
+      "size": 168,
+      "name": "luaB_getfunc",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Pushes a function argument, or the function at a non-negative stack level, and errors on a negative level, an invalid level, or a tail call with no environment.",
+      "evidence": [{"kind": "string", "at": "no function environment for tail call at level %d", "detail": "a function type returns immediately; otherwise opt-level, getstack, and getinfo feed the three error strings"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702ba0",
+      "size": 55,
+      "name": "luaB_has_fenv",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Looks up the __fenv field on the current value and returns whether that field is present.",
+      "evidence": [{"kind": "string", "at": "__fenv", "detail": "pushes the six-character key, gets the table field, and returns true when the type is not nil"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702be0",
+      "size": 164,
+      "name": "luaB_setfenv",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Checks a table, resolves the target function, and refuses setfenv when __fenv protects the environment or the environment cannot be changed.",
+      "evidence": [{"kind": "string", "at": "`setfenv' cannot change a protected environment", "detail": "luaB_has_fenv true takes the protected-environment error; a failed set takes the second setfenv error"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702cd0",
+      "size": 198,
+      "name": "luaB_ipairs",
+      "module": "",
+      "confidence": "certain",
+      "summary": "For a fresh ipairs call returns the iterator, table, and zero; otherwise steps the integer index and returns the index and value, or no results at the end.",
+      "evidence": [{"kind": "string", "at": "ipairs", "detail": "requires a table, and the zero-start path returns 3 while a later raw get returns 0 or 2"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00702da0",
+      "size": 67,
+      "name": "luaB_next",
+      "module": "",
+      "confidence": "certain",
+      "summary": "Requires a table, steps its next pair, pushes nil, and returns three stack results.",
+      "evidence": [{"kind": "string", "at": "next", "detail": "checktype table is followed by the next primitive, a nil push, and return 3"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

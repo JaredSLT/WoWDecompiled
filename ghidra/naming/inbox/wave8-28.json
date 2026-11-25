@@ -1,0 +1,173 @@
+{
+  "batch": "wave8-28",
+  "functions": [
+    {
+      "addr": "0x00623640",
+      "size": 112,
+      "name": "UnitSound_C_PlaySwingHit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks up the hit guid and calls 0x00625460 with the off-hand bit and 0 when that object exists, then 0x00625400 selects a class-2 or class-4 item from the slot argument and a non-null item plays the swing through 0x00457dc0 with crit bit 0x80 and the position, while a null item or a clear DAT_00b06228 returns with no sound.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitSound_C.cpp",
+          "detail": "The hit guid is looked up at line 0x12e, then 0x00625460 takes hit-info bit 0x04 and 0x00625400 takes the slot argument."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "Hit info 0x04 is off hand and 0x80 is a crit, the two bits passed into the sound callees."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006247d0",
+      "size": 1217,
+      "name": "UnitCombat_C_HandleAnimEvent",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Handles one M2 event and returns: attack hits $AH0-$AH3 and $CAH call 0x00624530 for a resolved victim at +0x35e and clear both guids, $BWP sets +0x356 bit 0x4000, $DTH calls 0x006236e0, 0x00625c30, and 0x006005d0, $CPP plays 30, calls 0x0060ec00, or plays 24 unless the victim is dead or virtual +0xa4 returns 7, $CSS calls 0x00457f60 or 0x00459250, and any other id does none of this.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitCombat_C.cpp",
+          "detail": "The compared ids are the little-endian M2 tokens $AH0, $AH1, $AH2, $AH3, $CAH, $BWP, $DTH, $CPP, and $CSS."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-anim.md",
+          "detail": "0x005fe2f0 plays an animation id, 30 is Dodge, 24 is ShieldBlock, and 0x0060ec00 selects the parry id from the weapon subclass."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_DYNFLAG_DEAD is bit 0x20 of UNIT_DYNAMIC_FLAGS, the bit tested on the victim view before the $CPP animation."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00624e40",
+      "size": 223,
+      "name": "UnitCombat_C_StopAttack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears +0xc48 through +0xc54 and, when both guids at +0x35c and +0x35e are set, calls 0x006243e0 on the victim, then zeroes 0x3c dwords at +0x35c, while a nonzero stop dword and a nonzero passed guid set bit 0 at +0xc58 and store the facing from 0x0047f220 at +0xcac and either zero skips that store.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitCombat_C.cpp",
+          "detail": "The pending combat guids are cleared as 0x3c dwords after 0x006243e0, and 0x0047f220 is atan2 of the two positions."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_ATTACKSTOP is opcode 0x144 and carries two packed guids plus a uint32 that is usually 0, which is the stop dword tested here."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625010",
+      "size": 382,
+      "name": "UnitCombat_C_AddHitEffect90",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when 0x0060a390 has no visual row, uses attachment 0x10 when the facing dot product is below DAT_007ffd74 and 0x0f otherwise, takes the kit id from row +4, +8, +0xc, or +0x10, returns on a negative id, and for an in-range row allocates 0x90 bytes, lets 0x0061f490 construct a nonzero pointer, and adds the effect through 0x0061fdd0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitCombat_C.cpp",
+          "detail": "Line 0x2b5 allocates 0x90 bytes, and the kit index is 0xf or 0x10 from the facing dot product against the looked-up guid."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "A spell effect allocates 0x90 bytes and is constructed by 0x0061f490, the same pair used before 0x0061fdd0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625270",
+      "size": 391,
+      "name": "UnitCombat_C_ShowPvpCredit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Posts a PvP-credit line and returns, calling 0x00626850 and 0x00626960 for a zero guid when 0x00703bf0's text is nonempty, copying PVP_RANK_CIVILIAN when points are below 1, otherwise formatting PVP_RANK_%d_%d with FactionTemplate bit 4 as column 0 and bit 2 as column 1 before 0x00612bf0, 0x00626850, 0x00626960, and 0x006072e0, or returns on an empty string, a missing row, or another group.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "PVP_RANK_CIVILIAN",
+          "detail": "Points below 1 copy PVP_RANK_CIVILIAN; a positive count formats PVP_RANK_%d_%d. The function also references COMBATLOG_HONORGAIN, COMBATLOG_DISHONORGAIN, and COMBATLOG_HONORAWARD."
+        },
+        {
+          "kind": "assert",
+          "at": "PVP_RANK_%d_%d",
+          "detail": "The rank and the faction-group column are the two format arguments."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables.md",
+          "detail": "FactionTemplate is id, faction, flags, and faction group. The group dword at row +0xc supplies the rank-title column."
+        },
+        {
+          "kind": "wiki",
+          "at": "re4-actor.md",
+          "detail": "Unit +0x110 is the live field array plus 0x18, so view +0x74 is UNIT_FIELD_FACTIONTEMPLATE."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "0x00626960 fires event 0x21e, COMBAT_TEXT_UPDATE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006255b0",
+      "size": 1339,
+      "name": "UnitCombat_C_CombatOpcodeSwitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 for 0x144 and 0x1fc, returns 1 for 0x143 only when the attacker lookup hits, and returns 0 for 0x145, 0x146, 0x148, 0x149, 0x14a, and the default, with 0x143 storing the victim through 0x0047bf00, 0x144 calling 0x00624e40, 0x145 and 0x146 calling 0x005ecdb0, 0x148 and 0x149 calling 0x005ecac0, 0x14a applying the 0x00625c60 hit, and 0x1fc calling 0x00624f30 when the unit exists.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitCombat_C.cpp",
+          "detail": "The switch arms are 0x143, 0x144, 0x145, 0x146, 0x148, 0x149, 0x14a, and 0x1fc, and Player_C.h is the other assert path."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "0x143 is SMSG_ATTACKSTART, 0x144 is SMSG_ATTACKSTOP, 0x145 and 0x146 are the empty swing rejects, 0x148 and 0x149 are dead target and cannot attack, 0x14a is SMSG_ATTACKERSTATEUPDATE, and 0x1fc is environmental damage."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625c60",
+      "size": 444,
+      "name": "UnitCombat_C_ReadAttackerState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads an attacker-state hit, storing hit info at +0x10, two packed guids through 0x00642ed0, and damage at +0x14, filling school rows at +0x18, +0x54, +0x68, +0x7c, and +0x90 from the count, then state, two uint32s, and blocked at +0xb0, reading the extra block through +0xd8 when hit-info bit 0 is set, and 0x00625e20 sets state 5 when +8 exists, damage is 0, and blocked is nonzero.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Object\\ObjectClient\\UnitCombat_C.cpp",
+          "detail": "The school loop reads a uint32, a float, and three uint32s per count, and bit 0 of the dword at +0x10 gates the extra floats."
+        },
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "SMSG_ATTACKERSTATEUPDATE is hit info, two packed guids, total damage, a school count and rows, damage state, an unknown uint32, spell id, and blocked."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

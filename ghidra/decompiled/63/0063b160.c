@@ -1,0 +1,12 @@
+
+undefined4 gxVSync_Set(undefined4 param_1)
+
+{
+  int iVar1;
+  
+  iVar1 = SStr_AtoiSigned(param_1);
+  DAT_00c4ebc4 = iVar1 != 0;
+  ConsoleClient_WriteLine();
+  return 1;
+}
+

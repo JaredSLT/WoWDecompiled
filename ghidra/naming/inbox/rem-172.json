@@ -1,0 +1,256 @@
+{
+  "batch": "rem-172",
+  "functions": [
+    {
+      "addr": "0x006f1a90",
+      "size": 53,
+      "name": "FontFlags_OrOutlineNameMasks",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Walks three 8-byte records and, when SStr_FindSubstrStrnicmp finds that record's name in the flags text, ORs the record's mask into the result, which is 0 when no name matches.",
+      "evidence": [{"kind": "wiki", "at": "graphics.md", "detail": "graphics.md: 0x006f1a90 walks the three masks at 0x00811b10 (OUTLINE, THICKOUTLINE, MONOCHROME) and ORs a mask when the name is a substring of the flags text."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f35e0",
+      "size": 56,
+      "name": "Lua_lua_lessthan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when either Lua_index2adr result is null; otherwise returns the 0 or 1 result of FUN_006f8190, which compares equal-tag numbers and strings and falls through on any other pair.",
+      "evidence": [{"kind": "callee", "at": "0x006f35e0", "detail": "Two Lua_index2adr calls gate FUN_006f8190; a null index stores no comparison and returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4370",
+      "size": 65,
+      "name": "Lua_lua_dump_ZeroUpvalues",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 after Lua_ldump_luaU_dump when the value under the stack top has tag 6 and the closure bytes at +6 and +7 are both 0; any other tag or flag returns 0 without calling the dump.",
+      "evidence": [{"kind": "store", "at": "0x006f4370", "detail": "Compares the object at top-0x10 with tag 6 and closure bytes +6 and +7 with 0, then calls FUN_006fb600 and returns 1, else 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4c80",
+      "size": 68,
+      "name": "luaL_checknumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the number from FUN_006f3620; when that value equals the zero global and FUN_006f34d0 reports it is not a number, luaL_tag_error(3) is called and does not return.",
+      "evidence": [{"kind": "callee", "at": "0x006f4c80", "detail": "luaL_tag_error is called with 3 only on the zero and not-a-number path; otherwise the FUN_006f3620 value is returned."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4cd0",
+      "size": 42,
+      "name": "luaL_optnumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the default double when Lua_TypeFromIndex2adr is less than 1; otherwise returns the number from luaL_checknumber, which calls luaL_tag_error(3) if the value is zero and not a number.",
+      "evidence": [{"kind": "callee", "at": "0x006f4cd0", "detail": "Type under 1 returns the incoming double unchanged; any other type returns FUN_006f4c80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5610",
+      "size": 56,
+      "name": "Lua_lauxlib_getF",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the FILE flag at byte +0xc has bit 0x10 set; otherwise FUN_00740c97 reads 0x200 bytes into the buffer after the FILE pointer, stores that count, and the buffer pointer is returned only when the count is nonzero.",
+      "evidence": [{"kind": "store", "at": "0x006f5610", "detail": "Tests flag bit 0x10, calls FUN_00740c97 with count 1 and size 0x200, stores the count through the third pointer, and returns the buffer or 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb600",
+      "size": 52,
+      "name": "Lua_ldump_luaU_dump",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the two arguments in a local dump state, writes the header through Lua_ldump_DumpHeader, then writes the prototype through Lua_ldump_DumpFunction and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x006fb600", "detail": "Saves both parameters beside a local state, then calls FUN_006fb940 and FUN_006fb640 with that state."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb640",
+      "size": 135,
+      "name": "Lua_ldump_DumpFunction",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes one prototype by calling DumpString, one DumpInt, four DumpByte helpers, DumpLines, DumpLocals, DumpUpvalues, DumpConstants, and DumpCode in that order, and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x006fb640", "detail": "Call order is FUN_006fb730, FUN_006fb710, four FUN_006fb6d0, then FUN_006fb810, FUN_006fb7b0, FUN_006fb830, FUN_006fb870, and FUN_006fb790."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb730",
+      "size": 52,
+      "name": "Lua_ldump_DumpString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Always calls FUN_006fb770; when the string pointer is neither null nor -0x10 it also writes the bytes through CallFn4_WithArg_And_Field8, and both paths return void.",
+      "evidence": [{"kind": "store", "at": "0x006fb730", "detail": "The null and -0x10 tests skip CallFn4_WithArg_And_Field8; every other pointer writes param_2 after FUN_006fb770."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb790",
+      "size": 32,
+      "name": "Lua_ldump_DumpCode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the code vector as the last section of DumpFunction: FUN_006fb710 emits the count and CallFn4_WithArg_And_Field8 emits the block in param_2, then it returns void.",
+      "evidence": [{"kind": "callee", "at": "0x006fb790", "detail": "Only FUN_006fb710 and CallFn4_WithArg_And_Field8(param_2); DumpFunction calls this after DumpConstants."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb7b0",
+      "size": 96,
+      "name": "Lua_ldump_DumpLocals",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the local-variable count at field +0x38, writes it with FUN_006fb710, and for each entry calls DumpString then two more FUN_006fb710 writes, then returns void.",
+      "evidence": [{"kind": "store", "at": "0x006fb7b0", "detail": "The loop bound is the dword at param_1+0x38 and each step calls FUN_006fb730 once and FUN_006fb710 twice."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb810",
+      "size": 32,
+      "name": "Lua_ldump_DumpLines",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the line-info vector in the DumpFunction slot before locals: FUN_006fb710 emits the count and CallFn4_WithArg_And_Field8 emits the block in param_2, then it returns void.",
+      "evidence": [{"kind": "callee", "at": "0x006fb810", "detail": "Only FUN_006fb710 and CallFn4_WithArg_And_Field8(param_2); DumpFunction calls this after the four byte fields and before DumpLocals."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb830",
+      "size": 60,
+      "name": "Lua_ldump_DumpUpvalues",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the upvalue count at field +0x24, writes it with FUN_006fb710, and calls DumpString once per upvalue, then returns void.",
+      "evidence": [{"kind": "store", "at": "0x006fb830", "detail": "Loop bound is the dword at param_1+0x24; the body calls only FUN_006fb730."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb870",
+      "size": 163,
+      "name": "Lua_ldump_DumpConstants",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes the constant count at field +0x28, then each 0x10-byte value's tag via FUN_006fb6d0, a number through FUN_006fb920 when the tag is 3 or a string through DumpString when the tag is 4, then writes field +0x34 nested prototypes through DumpFunction.",
+      "evidence": [{"kind": "store", "at": "0x006fb870", "detail": "Counts come from +0x28 and +0x34; tag 3 calls FUN_006fb920 and tag 4 calls FUN_006fb730, and nested prototypes recurse through FUN_006fb640."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fb940",
+      "size": 160,
+      "name": "Lua_ldump_DumpHeader",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes param_1 through CallFn4_WithArg_And_Field8, then a byte, the constant 1 from FUN_006ff3f0, nine more bytes, and the double 0x417df5e7:0x689309b6 through FUN_006fb920, and returns void.",
+      "evidence": [{"kind": "store", "at": "0x006fb940", "detail": "FUN_006fb920 is called with the immediate pair 0x689309b6 and 0x417df5e7 after FUN_006ff3f0 returns 1 and the FUN_006fb6d0 byte writes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcd60",
+      "size": 232,
+      "name": "lparser_statement",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches the token at field +0x10 to break, do, for, function, if, repeat, return, while, local, or the default expression statement, and returns 1 only for break and return.",
+      "evidence": [{"kind": "callee", "at": "0x006fcd60", "detail": "Token 0x102 calls lparser_breakstat and returns 1; 0x111 calls FUN_006feae0 and returns 1; 0x115 calls lparser_whilestat and returns 0; the default calls FUN_006fe920 and returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcf20",
+      "size": 45,
+      "name": "lparser_block",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Opens a non-breakable block with lparser_enterblock(0), parses the body with lparser_chunk, then closes it with lparser_leaveblock and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x006fcf20", "detail": "The only calls are lparser_enterblock with 0, lparser_chunk, and FUN_006fcf80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fcf80",
+      "size": 68,
+      "name": "lparser_leaveblock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pops the block list at field +0x14, removes locals with lparser_removevars, emits luaK_code_LsField8 when the block upvalue slot is nonzero, stores freereg from field +0x34 into +0x24, and calls FUN_007009e0.",
+      "evidence": [{"kind": "store", "at": "0x006fcf80", "detail": "Stores the previous block pointer into +0x14 and copies +0x34 into +0x24 after the optional luaK_code_LsField8."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd240",
+      "size": 213,
+      "name": "lparser_simpleexp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a constructor, literal, function body, or prefix expression from the token at +0x10, then applies the same call, field, and index suffixes as primaryexp, and returns void when the suffix token does not continue.",
+      "evidence": [{"kind": "callee", "at": "0x006fd240", "detail": "Token 0x7b calls lparser constructor FUN_006fd430; 0x109 calls lparser_body; 0x11d calls luaK_addk_tag3; the default calls lparser_prefixexp and then the suffix callees."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd430",
+      "size": 334,
+      "name": "lparser_constructor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Emits a new table with luaK_code_LsField8, parses list and record fields until the closing brace checked by lparser_check_match, flushes with closelistfield and lastlistfield, then patches the array and hash sizes with HalveUntilLe7_OrShift3 and Lua_luaO_log2.",
+      "evidence": [{"kind": "callee", "at": "0x006fd430", "detail": "The instruction word is updated from FUN_006f5810 in bits 15..23 and from FUN_006f5830 in bits 6..12 after lparser_check_match of token 0x7b."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd690",
+      "size": 44,
+      "name": "lparser_yindex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Consumes the opening bracket with LuaLex_Lookahead, parses the index with lparser_subexpr_LimitNeg1, discharges it with FUN_00700ff0, then requires the closing bracket through lparser_check and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x006fd690", "detail": "The four calls are LuaLex_Lookahead, lparser_subexpr_LimitNeg1, FUN_00700ff0, and lparser_check."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd6c0",
+      "size": 72,
+      "name": "lparser_closelistfield",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the list expression kind is 0; otherwise FUN_00700cf0 discharges it, the kind is stored as 0, and when the pending count is 0x20 it emits luaK_code_LsField8_39, clears that count, and stores freereg from the table register plus one.",
+      "evidence": [{"kind": "store", "at": "0x006fd6c0", "detail": "Stores 0 into the expression kind and, only when slot +0x20 equals 0x20, stores 0 there and sets fs+0x24 to the table register plus 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fd710",
+      "size": 114,
+      "name": "lparser_lastlistfield",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns when no list items are pending; a kind of 0xc calls luaK_setcallreturns with -1, any other nonzero kind is discharged with FUN_00700cf0, then luaK_code_LsField8_39 is emitted and freereg is stored as the table register plus one.",
+      "evidence": [{"kind": "store", "at": "0x006fd710", "detail": "Kind 0xc selects luaK_setcallreturns(-1); both that path and the other path store fs+0x24 from the table register plus 1 after luaK_code_LsField8_39."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fdb00",
+      "size": 163,
+      "name": "lparser_primaryexp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a prefix expression, then loops on dot, bracket, colon, and call tokens, using field, yindex, funcargs, and the indexed and self callees, and returns when the token is not one of those suffixes.",
+      "evidence": [{"kind": "callee", "at": "0x006fdb00", "detail": "lparser_prefixexp runs first; token 0x2e calls FUN_006fdcb0, 0x5b calls lparser_yindex, 0x3a calls lparser_checkname_InitExpVK, and 0x28, 0x7b, and 0x11e call lparser_funcargs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fdcb0",
+      "size": 60,
+      "name": "lparser_field",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Discharges the table with FUN_00700fb0, skips the separator with LuaLex_Lookahead, reads the name through lparser_checkname_InitExpVK, and stores the indexed expression with FUN_00701410.",
+      "evidence": [{"kind": "callee", "at": "0x006fdcb0", "detail": "The only calls are FUN_00700fb0, LuaLex_Lookahead, lparser_checkname_InitExpVK, and FUN_00701410 on a local expdesc."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,146 @@
+{
+  "batch": "leafc-074",
+  "functions": [
+    {
+      "addr": "0x007d1a90",
+      "size": 55,
+      "name": "T1_ParseEncoding_EexecXor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "XORs each of param_2 bytes with the high byte of the running key and stores the updated key back, then returns void; a non-positive length writes nothing.",
+      "evidence": [{"kind": "store", "at": "0x007d1a90", "detail": "Stores (key>>8)^byte and advances the key by (byte+key)*-0x3193+0x58bf. Named caller is T1_ParseEncoding_notdef."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d1ad0",
+      "size": 92,
+      "name": "T1_ParseEncoding_ReadBinarySpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a leading digit, stores the parsed length in *param_2, the data start in *param_3, and advances the cursor by length+1, returning 1; otherwise stores 3 in the parser error field and returns 0.",
+      "evidence": [{"kind": "return", "at": "0x007d1ad0", "detail": "Returns 1 after the three parser callbacks, or stores param_1[3]=3 and returns 0 when the cursor is not a digit. Named caller is T1_ParseEncoding_notdef."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d2c30",
+      "size": 162,
+      "name": "T1_ParseDict_LoadKeyword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For field type 7 calls the reader and returns the parser error at param_2+0xc; otherwise selects the FontInfo or blend object from location 2 or 3 and returns the field or field-table loader, with no separate failure store.",
+      "evidence": [{"kind": "return", "at": "0x007d2c30", "detail": "Type 7 returns *(param_2+0xc); types 5 and 6 call param_2+0x40 and other types call param_2+0x3c. Named caller is T1_ParseDict_FontInfo."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007d2ce0",
+      "size": 52,
+      "name": "T1_OpenFace_ZeroFontRec",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes zero through 0x4f dwords, then stores zero at offsets 0x25, 0x17, 0x1b, 0x36, 0x29, 0x44 and the byte at 0x4e, and returns void with no failure path.",
+      "evidence": [{"kind": "store", "at": "0x007d2ce0", "detail": "Zero-fills 0x4f dwords then clears six extra slots and one trailing byte. Named caller is T1_OpenFace_notdef."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007debc0",
+      "size": 152,
+      "name": "CID_ParseDict_LoadKeyword",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For field type 7 calls the reader and returns the parser error; location 2 uses the object at +0xa4 and other non-zero locations use the indexed 0xf8-byte record, returning 3 when that index is negative, else the field or field-table loader result.",
+      "evidence": [{"kind": "return", "at": "0x007debc0", "detail": "Returns 3 when param_2+0x58 is negative; type 7 returns *(param_2+0xc); types 5 and 6 call +0x40 and others +0x3c. Named caller is CID_ParseDict_CIDFontName."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ebe80",
+      "size": 162,
+      "name": "Expat_DoProlog_ReportDefault",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the encoding flag at +0x48 is set, calls the default handler once with the raw span and returns; otherwise converts the span in a loop, stores the event cursors, and calls the handler until the input cursor reaches the end, with no error return.",
+      "evidence": [{"kind": "store", "at": "0x007ebe80", "detail": "Writes the convert cursor into the event-end and event-ptr slots around the handler at parser+0x50. Named caller is Expat_DoProlog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ebf30",
+      "size": 214,
+      "name": "Expat_DoProlog_DefineAttribute",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 if the attribute id is already stored, grows the default-attribute table from 8 or by doubling and returns 0 when that allocation fails, otherwise stores id, flag, and value, sets the tokenized byte when the flag is clear, increments the count, and returns 1.",
+      "evidence": [{"kind": "return", "at": "0x007ebf30", "detail": "Duplicate id returns 1; malloc and realloc failure return 0; success stores the 12-byte slot and increments the count. Named caller is Expat_DoProlog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ec930",
+      "size": 82,
+      "name": "Expat_DoProlog_NormalizePublicId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rewrites the string in place, collapsing CR, LF, and space runs to a single space, drops a trailing space, stores a terminating NUL, and returns void; an empty string only stores the NUL.",
+      "evidence": [{"kind": "store", "at": "0x007ec930", "detail": "Writes a space only when the previous kept byte is not already a space, then stores 0 at the end. Named caller is Expat_DoProlog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ed490",
+      "size": 78,
+      "name": "Expat_DoProlog_PoolClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Pushes every block on the head list onto the free list, stores null in the head and the three cursor slots, and returns void; an already empty free list just takes the head.",
+      "evidence": [{"kind": "store", "at": "0x007ed490", "detail": "Relinks *param_1 onto param_1[1], then writes 0 to *param_1 and slots 4, 3, and 2. Named caller is Expat_DoProlog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007ed890",
+      "size": 258,
+      "name": "Expat_DoProlog_NextScaffoldPart",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Allocates the scaffold index or grows the 0x1c-byte scaffold from 0x20 entries by doubling, links the new part under the current parent, stores zeros in its four child links, and returns the new index, or returns -1 when an allocation fails.",
+      "evidence": [{"kind": "return", "at": "0x007ed890", "detail": "Returns -1 when the index, initial 0x380-byte, or realloc call yields null; otherwise returns the pre-increment scaffCount. Named caller is Expat_DoProlog."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f8e90",
+      "size": 61,
+      "name": "XmlParseXmlDecl_ConvertOneByte",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls the encoding convert callback at +0x3c into a one-byte slot and returns that byte when the output cursor advances, or returns -1 when the cursor is unchanged.",
+      "evidence": [{"kind": "return", "at": "0x007f8e90", "detail": "Returns -1 if the convert output pointer stays at the one-byte slot, else returns that stored byte. Named caller is XmlParseXmlDecl_standalone."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007f8ed0",
+      "size": 39,
+      "name": "XmlParseXmlDecl_IsSpace",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the argument is tab, LF, CR, or space, and returns 0 for every other value, with no store and no other failure path.",
+      "evidence": [{"kind": "return", "at": "0x007f8ed0", "detail": "Cases 9, 10, 0xd, and 0x20 return 1; the default returns 0. Named caller is XmlParseXmlDecl_standalone."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007fa9c0",
+      "size": 37,
+      "name": "XmlRole_Common",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x3b without changing state when slot 4 is 0 and the token is 0x1c; otherwise stores the error handler into *param_1 and returns -1.",
+      "evidence": [{"kind": "return", "at": "0x007fa9c0", "detail": "Returns 0x3b for the param-entity token when param_1[4] is 0; else writes the handler and returns 0xffffffff. Named callers are the XmlRole prolog states."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007fbde0",
+      "size": 11,
+      "name": "Lua_lstrlib_PosRelat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the position unchanged when it is non-negative, and returns position plus length plus one when it is negative, with no error path.",
+      "evidence": [{"kind": "return", "at": "0x007fbde0", "detail": "Adds param_2+1 only when param_1 is negative, then returns param_1. Named caller is Lua_lstrlib_str_find."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

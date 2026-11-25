@@ -1,0 +1,256 @@
+{
+  "batch": "rem-058",
+  "functions": [
+    {
+      "addr": "0x006f34d0",
+      "size": 49,
+      "name": "lua_isnumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when Lua_index2adr yields a number or FUN_006f7c20 converts the value, and returns 0 when the slot is missing or that conversion fails.",
+      "evidence": [{"kind": "listing", "at": "0x006f34d0", "detail": "Returns 0 if Lua_index2adr is null or the tag is not 3 and FUN_006f7c20 returns 0; otherwise returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f3620",
+      "size": 51,
+      "name": "lua_tonumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the number at the indexed slot, or the double FUN_006f7c20 writes when the tag is not 3, and returns the zero at DAT_00802970 when the slot or conversion is missing.",
+      "evidence": [{"kind": "listing", "at": "0x006f3620", "detail": "Reads the double at the TObject plus 8 after Lua_index2adr, or after FUN_006f7c20, else returns the global zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4440",
+      "size": 8,
+      "name": "lua_error",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_006fc780 to raise the current error object and then returns 0, which is not reached when that callee longjmps.",
+      "evidence": [{"kind": "listing", "at": "0x006f4440", "detail": "One call to FUN_006fc780 followed by return 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4940",
+      "size": 55,
+      "name": "luaL_error",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a location prefix with luaG_addinfo, formats the message with lua_pushvfstring, joins them with lua_concat, and calls lua_error, which does not return.",
+      "evidence": [{"kind": "listing", "at": "0x006f4940", "detail": "Call order is luaG_addinfo, lua_pushvfstring on the vararg slot, lua_concat, then FUN_006f4440."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4ea0",
+      "size": 219,
+      "name": "luaL_setn",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the size number under the raw n field through luaV_settable_NilIndexPop when FUN_006f4f80 finds an existing n, otherwise writes it into the sizes table from luaL_getsizes and pops that table.",
+      "evidence": [{"kind": "listing", "at": "0x006f4ea0", "detail": "Pushes n, rawgets, and on a non-negative FUN_006f4f80 pushes n and the number then luaV_settable_NilIndexPop; the else path uses luaL_getsizes."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f4f80",
+      "size": 61,
+      "name": "luaL_checkint_Pop",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Truncates lua_tonumber through TheTruncateItCalls, forces the result to -1 when that value is 0 and lua_isnumber fails, pops the slot with Lua_lua_settop, and returns the integer.",
+      "evidence": [{"kind": "listing", "at": "0x006f4f80", "detail": "Calls FUN_006f3620 then TheTruncateItCalls; a zero result becomes -1 only when FUN_006f34d0 returns 0, then Lua_lua_settop."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5050",
+      "size": 200,
+      "name": "luaL_getn",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the integer n from the table or from the sizes table when FUN_006f4f80 is non-negative, otherwise counts raw array slots with luaH_getnum_CopyFourAdvanceTop until Lua_TypeFromIndex2adr sees nil and returns that count minus one.",
+      "evidence": [{"kind": "listing", "at": "0x006f5050", "detail": "Pushes the key 1, rawgets, and returns FUN_006f4f80 when it is non-negative; otherwise walks luaH_getnum until the type is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5310",
+      "size": 226,
+      "name": "luaL_ref_FreeList1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 after Lua_lua_settop when the value is nil, otherwise reuses the freelist integer at index 1 or allocates one past luaL_getn (at least 3) through luaL_setn, stores the value with lua_rawseti, and returns that reference.",
+      "evidence": [{"kind": "listing", "at": "0x006f5310", "detail": "Nil type returns -1; a zero truncated lua_tonumber of raw slot 1 grows via FUN_006f5050 and FUN_006f4ea0, else rawseti links the freelist at 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5900",
+      "size": 132,
+      "name": "luaO_str2d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses a string with FUN_00741e39, skips trailing ctype-8 spaces through Crt_IsCtypeMask, stores the double and returns 1 only when the scan ends at NUL, and returns 0 when no digits or trailing junk remain.",
+      "evidence": [{"kind": "listing", "at": "0x006f5900", "detail": "Returns 0 if the end pointer equals the start or the final byte is not 0; otherwise stores the double and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f5d80",
+      "size": 48,
+      "name": "luaD_throw",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the status at the error jmp buffer plus 0x44 and calls _longjmp with 1 when the state plus 0x58 is set, otherwise calls the panic at global plus 0x2c and FUN_0040a30d and returns the saved status.",
+      "evidence": [{"kind": "listing", "at": "0x006f5d80", "detail": "Nonzero state+0x58 writes param_2 at +0x44 and _longjmp(..., 1); the other arm calls the code pointer at global+0x2c then FUN_0040a30d."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f7c20",
+      "size": 81,
+      "name": "luaV_tonumber",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the original object when its tag is already 3, or writes tag 3 and the double from FUN_006f5900 into the destination and returns it, and returns 0 when the value is not a convertible string.",
+      "evidence": [{"kind": "listing", "at": "0x006f7c20", "detail": "Tag 4 calls FUN_006f5900 and on success stores tag 3 plus the parsed double; any other non-number returns null."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f8190",
+      "size": 126,
+      "name": "luaV_lessthan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when two numbers have the left value smaller or FUN_006f82a0 is negative for strings, returns the tag-method result from luaV_call_orderTM with event 0xb, and otherwise returns luaG_ordererror.",
+      "evidence": [{"kind": "listing", "at": "0x006f8190", "detail": "Equal tags: number compare returns 0 when the right double is less or equal; string uses FUN_006f82a0 < 0; else order TM 0xb then luaG_ordererror."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f82a0",
+      "size": 140,
+      "name": "luaV_strcmp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares two length-prefixed strings with FUN_0074210b and returns that nonzero result, or after an embedded NUL returns 1, -1, or continues, using the lengths stored at each string plus 0xc.",
+      "evidence": [{"kind": "listing", "at": "0x006f82a0", "detail": "Returns FUN_0074210b when nonzero; on equality, a segment length equal to the right length returns whether it differs from the left length, and the left-finished case returns -1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006f99e0",
+      "size": 159,
+      "name": "luaV_lessequal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the left number is less or equal or the string compare from FUN_006f82a0 is below 1, tries luaV_call_orderTM with event 0xc then the swapped event 0xb, and otherwise returns luaG_ordererror.",
+      "evidence": [{"kind": "listing", "at": "0x006f99e0", "detail": "Number path returns 0 only when the right double is strictly smaller; string path returns FUN_006f82a0 < 1; TM ids are 0xc then 0xb."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc780",
+      "size": 225,
+      "name": "luaG_errormsg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If an error function is installed, copies the message, calls it through luaD_call after luaD_growstack when needed, and always finishes in FUN_006f5d80, which longjmps instead of returning.",
+      "evidence": [{"kind": "listing", "at": "0x006fc780", "detail": "A non-function at the errfunc index calls FUN_006f5d80 immediately; otherwise it copies the message, may call luaD_growstack, calls luaD_call(1), then FUN_006f5d80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006fc870",
+      "size": 40,
+      "name": "luaG_runerror",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats the runtime message with luaO_pushvfstring, attaches the source location through luaG_addinfo_sds, and calls FUN_006fc780, which does not return to the caller.",
+      "evidence": [{"kind": "listing", "at": "0x006fc870", "detail": "Call order is luaO_pushvfstring on the vararg slot, luaG_addinfo_sds, then FUN_006fc780."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00704c70",
+      "size": 52,
+      "name": "FrameScript_LoadChunkAndRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Loads the chunk whose length SStr_Len measured, using the state from FrameScript_GetLuaState and Lua_LoadChunkSkipBom, returns the reference from FUN_006f5310 when the load status is 0, and returns -1 otherwise.",
+      "evidence": [{"kind": "listing", "at": "0x00704c70", "detail": "A nonzero Lua_LoadChunkSkipBom result returns 0xffffffff; success returns FUN_006f5310."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007063d0",
+      "size": 108,
+      "name": "FrameScript_NilGlobalsAndUnlinkVarChains",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FrameScript_SetGlobalNilByName four times while the step counter stays below 0x20, then calls each FrameScriptObject rawseti-unlink thunk in order and returns nothing, with no failure branch.",
+      "evidence": [{"kind": "listing", "at": "0x007063d0", "detail": "The loop adds 8 until 0x20 around FrameScript_SetGlobalNilByName, then calls the Alt3 through Alt13 unlink thunks and the unnamed object thunks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007074b0",
+      "size": 300,
+      "name": "M2Scene_TickEventsAndFlushCallbacks",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the delta is nonzero, advances the cache through M2Cache_SetFieldAndExpireIdle, ticks each model with M2Model_TickEvents, sorts the callback index with M2Scene_HeapSortByCmp, releases flagged models, stores 0 at plus 0x80, and returns nothing.",
+      "evidence": [{"kind": "listing", "at": "0x007074b0", "detail": "A zero param_2 returns immediately; otherwise it fills the index at plus 0x94, heap-sorts, calls M2Model_Release when slot plus 8 is set, and stores 0 at plus 0x80."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00707680",
+      "size": 4732,
+      "name": "M2Scene_DrawBuildBatches",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Increments the scene frame at plus 0x10, rebuilds the camera matrix, submits each live model through FUN_00714260, and sorts stride-0x40 batches with M2Scene_HeapSortByCmp; a failed FUN_00710450 skips that model and the function returns the batch result.",
+      "evidence": [{"kind": "wiki", "at": "re-draw.md", "detail": "re-draw.md identifies 0x00707680 as the 4732-byte M2 draw entry that builds 0x40-byte batch records and writes the main record plus 0x08 as 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0070a0f0",
+      "size": 312,
+      "name": "M2Scene_AccumLightsInCellGrid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Accumulates the light list at plus 0x18 through LightState_AccumOrInsertPoint, then walks the 64-by-64 cells around the camera floats and either accumulates or calls LightRec_SetEnabledAndLink, and returns nothing.",
+      "evidence": [{"kind": "listing", "at": "0x0070a0f0", "detail": "Four TheTruncateItCalls results are masked with 0x3f and index the grid at plus 0x1c; a matching owner calls LightState_AccumOrInsertPoint, otherwise LightRec_SetEnabledAndLink."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007103d0",
+      "size": 118,
+      "name": "CM2Model_RequireLoadedChildren",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when plus 0x10 stays clear after an optional FUN_00710520, returns 1 when children are already marked, and otherwise recursively requires each child through itself, stores 1 at plus 0x1e8, and returns 1.",
+      "evidence": [{"kind": "listing", "at": "0x007103d0", "detail": "A still-zero plus 0x10 returns 0; a nonzero second argument with plus 0x1e8 clear walks plus 0x1dc and plus 0x1e4, and a failed recursive call returns 0 before the store."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710450",
+      "size": 193,
+      "name": "CM2Model_RequireTexturesAndChildren",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the model is unloaded or FUN_0044acf0 rejects a texture slot, otherwise stores 1 at plus 0x14, recursively checks children when requested, stores 1 at plus 0x1ec, and returns 1.",
+      "evidence": [{"kind": "listing", "at": "0x00710450", "detail": "FUN_00710520 runs only when plus 0x10 is 0 and param_2 is set; a zero FUN_0044acf0 on a live slot returns 0 before plus 0x14 is stored."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710520",
+      "size": 54,
+      "name": "CM2Model_ReportStalled",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00443bd0 when the shared model block plus 0xc is nonzero, and when the message pointer is nonzero reports the stalled CM2Model text through FUN_004420b0, then returns nothing.",
+      "evidence": [{"kind": "listing", "at": "0x00710520", "detail": "The log call passes the CM2Model stalled format, the message argument, and the name at model plus 0x30 plus 0x20."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00710560",
+      "size": 64,
+      "name": "CM2Model_InvokeReadyCallbackChain",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While CM2Model_RequireLoadedChildren returns nonzero, calls the code pointer at plus 0x24, stores 0 there, and follows plus 0x1cc, returning immediately when the require fails or the chain ends.",
+      "evidence": [{"kind": "listing", "at": "0x00710560", "detail": "FUN_007103d0(0, 1) gates the loop; a null plus 0x24 skips the call, and a null plus 0x1cc ends the walk."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

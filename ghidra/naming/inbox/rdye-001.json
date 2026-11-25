@@ -1,0 +1,287 @@
+{
+  "batch": "rdye-001",
+  "functions": [
+    {
+      "addr": "0x004083c0",
+      "size": 58,
+      "name": "StoreDwordPlus2cIfFlagSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the global flag is zero the function returns without writing; otherwise ReturnDwordAtPlus2c runs and StoreDwordAtPlus2c writes the dword at plus 0x2c on both parameter paths, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004083c0",
+          "detail": "early return when DAT_00882be0 is 0; both branches call ReturnDwordAtPlus2c then StoreDwordAtPlus2c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00409bf2",
+      "size": 20,
+      "name": "thunk_Crt_MapX87ExceptionBits",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Crt_MapX87ExceptionBits and returns, with no local store and no error path of its own.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00409bf2",
+          "detail": "sole call is Crt_MapX87ExceptionBits then return"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00409c06",
+      "size": 53,
+      "name": "Crt_SetX87CwMasked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Crt_MapX87CwToAbstract supplies the current word, the function merges it as current cleared by param_2 then ored with param_1, Crt_MapAbstractToX87Cw stores that word, and the merged word is returned with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00409c06",
+          "detail": "uVar1 = Crt_MapX87CwToAbstract(); uVar1 = uVar1 & ~param_2 | param_1 & param_2; Crt_MapAbstractToX87Cw(uVar1); return uVar1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040a1e6",
+      "size": 146,
+      "name": "Crt_ClassifyDoubleClass",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the exponent is all ones, Crt_ClassifyDoubleInfOrNan selects the returned class 0x200, 4, 2, or 1; a zero exponent with a nonzero fraction returns 0x10 or 0x80 by sign, a zero value returns 0x20 or 0x40, and every other value returns 8 or 0x100, with no failing path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0040a1e6",
+          "detail": "special exponent calls Crt_ClassifyDoubleInfOrNan; denormal, zero, and finite returns differ by the sign bit"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040a3fb",
+      "size": 9,
+      "name": "Crt_LeaveLocaleLockSlot13",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Crt_SetLocale_LeaveLock with slot 13, which releases that lock, and returns void with no local error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0040a3fb",
+          "detail": "sole call Crt_SetLocale_LeaveLock(0xd)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040af43",
+      "size": 93,
+      "name": "Crt_HeapInit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "HeapCreate stores the heap handle, crt_select_MSVCRT_HEAP chooses mode 3 or 2, and Crt_SbhInitRegionTable or crt_sbh_new_region must return nonzero or HeapDestroy runs and the function returns 0; otherwise it returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040af43",
+          "detail": "DAT_00cf74e8 = HeapCreate; DAT_00cf74ec = crt_select_MSVCRT_HEAP; mode 3 calls Crt_SbhInitRegionTable(0x3f8), mode 2 calls crt_sbh_new_region, failure HeapDestroy"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c6e6",
+      "size": 193,
+      "name": "Crt_DoubleToFloat10StoreExp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A zero input stores exponent 0, a denormal shifts until the hidden bit and Crt_PackBiasedExpToFloat10 builds the value with a decreasing exponent, a normal value uses that callee with bias 0x3fe, *param_3 receives the exponent, and the float10 is returned with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0040c6e6",
+          "detail": "*param_3 = iVar4 after Crt_PackBiasedExpToFloat10 on the nonzero paths; return (float10)local_c"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c998",
+      "size": 691,
+      "name": "Crt_RaiseFloatException",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Packs status bits into an exception record, Crt_ReturnFpuStatusWord fills the operand flags, Crt_ReturnFpuStatusWordAlt runs, RaiseException is called with the chosen code, and the updated control word and second operand are stored back before a void return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0040c998",
+          "detail": "status masks into param_1, Crt_ReturnFpuStatusWord and Crt_ReturnFpuStatusWordAlt, RaiseException, then stores back into the control word and param_6"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040d08e",
+      "size": 17,
+      "name": "Crt_TestCtypeMask4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the argument with class 0 and mask 4 to Crt_TestCtypeOrClassMask, which performs the test, and returns void with no error path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0040d08e",
+          "detail": "sole call Crt_TestCtypeOrClassMask(param_1, 0, 4)"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040dffd",
+      "size": 809,
+      "name": "Crt_SbhFreeBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Coalesces a small-block header with neighboring free blocks and returns immediately when the size bit is odd; when a group count reaches zero, VirtualFree and HeapFree release it and Crt_Memmove_Alt slides the region table, then the function returns void.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0040dffd",
+          "detail": "odd local_8 returns; empty group uses VirtualFree, HeapFree, and Crt_Memmove_Alt"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040e326",
+      "size": 777,
+      "name": "Crt_SbhAllocBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Searches free-list bitmasks for a rounded block, calls Crt_SbhAllocRegion when no region has a bit set and Crt_SbhCommitGroup to commit a group, splits any remainder, and returns the user pointer or 0 if either callee fails.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0040e326",
+          "detail": "Crt_SbhAllocRegion failure returns 0; Crt_SbhCommitGroup result of -1 returns 0; success returns piVar11 + 1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f08d",
+      "size": 194,
+      "name": "Crt_SbhDecommitPages",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks region pages whose header is 0xf0 and VirtualFree decommits each until the requested count is met, then Crt_SbhFreeGroupHeader drops a region whose slots are all free, and the function returns void when the ring or the count is exhausted.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0040f08d",
+          "detail": "VirtualFree of 0x1000 pages marked 0xf0; Crt_SbhFreeGroupHeader when 0x400 slots are -1"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040f1eb",
+      "size": 520,
+      "name": "Crt_SbhAllocFromRegion",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Searches region freelists and returns the pointer from Crt_SbhAllocFromPage when a span fits; otherwise crt_sbh_new_region or VirtualAlloc plus _memset creates pages, and a failed region or allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0040f1eb",
+          "detail": "Crt_SbhAllocFromPage hit returns that pointer; crt_sbh_new_region 0 or VirtualAlloc mismatch returns 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0040faae",
+      "size": 86,
+      "name": "Crt_BitsetAddCarryDown",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds one bit at the selected index by calling Crt_Add12_StoreSumCarry and, while that callee returns a carry, adds one into each lower dword, returning void as soon as the carry is zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0040faae",
+          "detail": "Crt_Add12_StoreSumCarry on the bit word then on each lower dword until the carry result is 0"
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004104fb",
+      "size": 272,
+      "name": "Crt_LCMapStringA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the wide path is unavailable LCMapStringA maps the string and its length is returned; otherwise Crt_StrnlenStopAtNul bounds the input and kernel32_MultiByteToWideChar, kernel32_LCMapStringW, and the reverse conversion run after Crt_chkstk_Probe, returning 0 if any of those calls fails.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004104fb",
+          "detail": "LCMapStringA path returns its result; wide path uses Crt_StrnlenStopAtNul, MultiByteToWideChar, LCMapStringW, and chkstk, else 0"
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0040b9ff",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040bb4d",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040bc0d",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040bc88",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040bd36",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040bd95",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040bf58",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040bfb0",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040da4e",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    },
+    {
+      "addr": "0x0040dad7",
+      "why": "listing is only Crt_SetLocale_LeaveLock(9), identical to other sites, so no unique name without the address"
+    }
+  ]
+}

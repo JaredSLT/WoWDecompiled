@@ -1,0 +1,366 @@
+{
+  "batch": "rdyg-018",
+  "functions": [
+    {
+      "addr": "0x004cd8b0",
+      "size": 36,
+      "name": "AuctionBrowse_QsortRowsAndSignal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sorts the auction browse row pointers at 0x00b72278 by the count at 0x00b7261c through CRT_qsort, then calls FrameScript_SignalEvent and returns; a zero count still reaches both calls and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cd8b0",
+          "detail": "CRT_qsort is called on DAT_00b72278 with count DAT_00b7261c and width 4, then FrameScript_SignalEvent runs and the function returns."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x00b7261c is the auction browse-list count and the row pointers are at 0x00b72278."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cdcd0",
+      "size": 36,
+      "name": "AuctionOwned_QsortRowsAndSignal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sorts the owned-auction row pointers at 0x00b72340 by the count at 0x00b72624 through CRT_qsort, then signals event 0x1a9 through FrameScript_SignalEvent and returns; a zero count still reaches both calls and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cdcd0",
+          "detail": "CRT_qsort receives DAT_00b72340, DAT_00b72624, width 4, and comparator 0x004cdd00, then FrameScript_SignalEvent runs."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x004cdcd0 sets ecx to 0x1a9 and jumps to 0x00703e50 after the owned-list count at 0x00b72624."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x1a9 is AUCTION_OWNED_LIST_UPDATE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cddc0",
+      "size": 36,
+      "name": "AuctionBidder_QsortRowsAndSignal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Sorts the bidder-list row pointers at 0x00b72470 by the count at 0x00b7262c through CRT_qsort, then signals event 0x1aa through FrameScript_SignalEvent and returns; a zero count still reaches both calls and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cddc0",
+          "detail": "CRT_qsort receives DAT_00b72470, DAT_00b7262c, width 4, and comparator 0x004cddf0, then FrameScript_SignalEvent runs."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "0x004cddc0 sets ecx to 0x1aa and jumps to 0x00703e50; the bidder pointers are at 0x00b72470 and the count is 0x00b7262c."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x1aa is AUCTION_BIDDER_LIST_UPDATE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cfbb0",
+      "size": 70,
+      "name": "AuctionHouse_PushOneOrNilOnDeadline",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 after Lua_lua_pushnil when the deadline at 0x00b72638 is still after the tick from ServerLink_TruncTickOrTsc, and otherwise returns 1 after lua_pushnumber of 1.0, including when that deadline is 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004cfbb0",
+          "detail": "A nonzero DAT_00b72638 and a negative tick minus that dword calls Lua_lua_pushnil and returns 1; every other path calls lua_pushnumber with 1.0 and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d0f70",
+      "size": 53,
+      "name": "GuildRoster_StoreSelectionAndResort",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at 0x00b73124 when it differs, and when the member count at 0x00b73118 is nonzero sorts the rows at 0x00b72704 through CRT_qsort and calls GuildRoster_SignalUpdate198; an unchanged selection or a zero count returns without either call.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d0f70",
+          "detail": "DAT_00b73124 is written only when it differs from the argument, and CRT_qsort plus GuildRoster_SignalUpdate198 run only when DAT_00b73118 is nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004d0f70 returns when ecx equals 0x00b73124, otherwise stores ecx there, and a nonzero 0x00b73118 calls 0x0073f727 then jumps to 0x004d1160."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d0fb0",
+      "size": 119,
+      "name": "GuildRoster_ApplySortColumn",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Moves a matching key among the eight sort pairs at 0x00b72680 to slot 0, toggling its direction when it was already first, then always sorts the roster rows through CRT_qsort and calls GuildRoster_SignalUpdate198; a miss leaves the pairs unchanged and still makes both calls.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d0fb0",
+          "detail": "A match writes DAT_00b72680 and DAT_00b72684 and shifts earlier pairs down, then CRT_qsort uses DAT_00b72704 and DAT_00b73118 before GuildRoster_SignalUpdate198."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004d0fb0 takes the key in ecx, toggles slot 0 or rotates a later match to the front, then calls 0x0073f727 and jumps to 0x004d1160."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d10d0",
+      "size": 136,
+      "name": "GuildRoster_SendOpcode89IfDue",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns without a send when 0x00b73130 is still after the tick from ServerLink_TruncTickOrTsc; otherwise CDataStore_AppendU32 writes opcode 0x89, TheSendFanIn sends it, the deadline becomes that tick plus 10000, and a buffer id other than -1 is released by CDataStore::FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d10d0",
+          "detail": "The due path appends 0x89, calls TheSendFanIn, stores the tick plus 10000 at DAT_00b73130, and calls CDataStore::FreeBuffer only when local_10[0] is not -1."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GUILD_ROSTER is opcode 0x0089 and empty."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d2ed0",
+      "size": 295,
+      "name": "Player_C_FinishSkillListSort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies the skill count at 0x00b731b8 into 0x00b731c0, marks header and skill-row flags from the masks at 0x00b731c8 and 0x00b731cc, decrements the copied count for hidden rows, sorts both pointer tables through CRT_qsort, then calls FrameScript_SignalEvent and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d2ed0",
+          "detail": "DAT_00b731c0 starts as DAT_00b731b8 and shrinks when a matched row field +8 is 0; CRT_qsort runs on DAT_00b73170 and DAT_00b7318c before FrameScript_SignalEvent."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8410",
+      "size": 431,
+      "name": "Trainer_MarkRowsAndQsort",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Marks trainer service and skill-line flags from the masks at 0x00b73a1c and 0x00b73a24, shrinks the visible count at 0x00b73a18, and returns after CRT_qsort of the rows at 0x00b737b0 using the comparator selected by 0x00b73a08 being 1, 2, or any other value; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004d8410",
+          "detail": "DAT_00b73a18 is decremented for rows whose field +0x34 is cleared, and CRT_qsort uses 0x004d8850, 0x004d8760, or 0x004d85c0 according to DAT_00b73a08."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e2320",
+      "size": 258,
+      "name": "Gossip_SelectOptionOrEnterCode",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when 0x00bbb670 is set, the slot is outside 0..15, or the list id is -1; a coded option with a null string signals event 0x12a through FrameScript_SignalEventArgs and returns, and otherwise CDataStore_AppendU32 writes opcode 0x17c plus the list id, an optional string is appended, TheSendFanIn sends it, TextSlotTables_ClearIdFields runs, and a buffer id other than -1 is freed.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e2320",
+          "detail": "Bit 1 of the slot flags with a null second argument calls FrameScript_SignalEventArgs with 0x12a; the other path appends 0x17c, the guid, and the list id before TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_GOSSIP_SELECT_OPTION is 0x017C: guid, uint32 list id, and a C string only when the line was coded."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-events.md",
+          "detail": "Event 0x12a is GOSSIP_ENTER_CODE."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e4450",
+      "size": 50,
+      "name": "PlayerBuff_MsUntilExpiry",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Returns the stored buff expiry at 0x00bc5f68 minus the tick from ServerLink_TruncTickOrTsc when that difference is still positive, returns 0 when the tick has reached the expiry, and returns the high half of GetPlayerBuff_SlotPtr when the slot pointer is null or its index is negative.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e4450",
+          "detail": "GetPlayerBuff_SlotPtr supplies the index, ServerLink_TruncTickOrTsc supplies the tick, and a negative tick minus DAT_00bc5f68[index] returns that stored time minus the tick."
+        },
+        {
+          "kind": "wiki",
+          "at": "modules/WoW_Source_Object_ObjectClient.md",
+          "detail": "0x004e4390 stores the millisecond tick plus the duration at 0x00bc5f68 for a slot below 48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e55b0",
+      "size": 59,
+      "name": "ActionBar_Slot0EqualsAutoRepeat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true only when the slot is below 0x78, ActionBar_SpellFromSlotTag returns a nonzero spell, the slot is 0, and that spell equals Spell_C_GetAutoRepeatId; every other slot, a zero spell, or a mismatch returns false.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e55b0",
+          "detail": "The true return is Spell_C_GetAutoRepeatId compared with ActionBar_SpellFromSlotTag, and that compare is reached only when the slot argument is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5b80",
+      "size": 19,
+      "name": "ActionBar_RefreshItemCountsIfFlag",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ActionBar_RefreshItemCountSlots and returns when the second argument is nonzero, and returns without that call when the flag is zero.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e5b80",
+          "detail": "The only callee is ActionBar_RefreshItemCountSlots, and it runs only when param_2 is not 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e5d10",
+      "size": 72,
+      "name": "ActionBar_ZeroMacroIdMatch128",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks all 0x78 action slots at 0x00bc6980 and calls ActionBar_ZeroSlotAndCommit128 for each slot whose high nibble is 0x40000000 and whose remaining id equals the argument, then returns; a zero argument or a nonmatching slot does not call it.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e5d10",
+          "detail": "The mask test is (slot & 0xf0000000) == 0x40000000 and (slot & 0xbfffffff) == param_1, and only then is ActionBar_ZeroSlotAndCommit128 called."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004e88c0",
+      "size": 247,
+      "name": "LFG_SendQueryDwordsAndString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns without a send when the 12 bytes at 0x00bc70a0 already match and the string at 0x00bc6e98 matches or is absent; otherwise it stores the new dwords and string, CDataStore_AppendU32 writes opcode 0x200 and the three dwords, the string is appended, TheSendFanIn sends the buffer, and a buffer id other than -1 is freed.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004e88c0",
+          "detail": "Changed dwords are written at DAT_00bc70a0, a differing string is copied to DAT_00bc6e98 through SStr_CopyCapped, and the send path appends 0x200 before TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0d30",
+      "size": 218,
+      "name": "Macro_RebuildSortedSlotTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the 0x24 macro slot dwords at 0x00bdcc60, collects nodes from the list at 0x00bdcc44 for two groups, sorts each group through CRT_qsort, stores each node's dword at +0x18 back into that table, then calls FrameScript_SignalEvent and returns; Crt_chkstk_Probe only probes the stack.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004f0d30",
+          "detail": "The 0x24-dword clear is DAT_00bdcc60, CRT_qsort orders the collected nodes, and each stored value is the dword at node +0x18 before FrameScript_SignalEvent."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004fbcc0",
+      "size": 53,
+      "name": "MerchantFrame_ArmRepairCursor",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 without further calls when IsTargeting is nonzero or MerchantFrame_CanRepair returns 0; otherwise it plays INTERFACESOUND_CURSORDROPOBJECT, calls InterfaceCursor_SetMode and GxPalette_StoreBe2c2cThenBlit, and still returns 0.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x004fbcc0",
+          "detail": "IsTargeting and MerchantFrame_CanRepair gate the three cursor calls, and every path returns 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004cb3b0",
+      "why": "The listing only calls FrameScript_SignalEvent when the second argument is nonzero and stores nothing, so it is not distinct from the other flag wrappers in this batch."
+    },
+    {
+      "addr": "0x004cba50",
+      "why": "The listing only calls FrameScript_SignalEvent when the second argument is nonzero and stores nothing, so it is not distinct from the other flag wrappers in this batch."
+    },
+    {
+      "addr": "0x004ce2f0",
+      "why": "The listing only calls FrameScript_SignalEvent when the second argument is nonzero and stores nothing, so it is not distinct from the other flag wrappers in this batch."
+    },
+    {
+      "addr": "0x004cf290",
+      "why": "The listing only calls FrameScript_SignalEvent when the second argument is nonzero and stores nothing, so it is not distinct from the other flag wrappers in this batch."
+    },
+    {
+      "addr": "0x004cf2b0",
+      "why": "The listing only calls FrameScript_SignalEvent when the second argument is nonzero and stores nothing, so it is not distinct from the other flag wrappers in this batch."
+    },
+    {
+      "addr": "0x004cf2d0",
+      "why": "The listing only calls FrameScript_SignalEvent when the second argument is nonzero and stores nothing, so it is not distinct from the other flag wrappers in this batch."
+    },
+    {
+      "addr": "0x004e5de0",
+      "why": "ActionBar_CommitSlotOpcode128 is reached only when ActionBar_SpellFromSlotTag equals the argument and that argument is also 0, which the outer nonzero test already excludes, so the listing does not show a real match."
+    },
+    {
+      "addr": "0x004fb570",
+      "why": "The listing only calls FrameScript_SignalEvent and returns, with no store, argument, or event id."
+    }
+  ]
+}

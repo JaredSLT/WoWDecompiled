@@ -1,0 +1,520 @@
+{
+  "batch": "wave8-11",
+  "functions": [
+    {
+      "addr": "0x00403ca0",
+      "size": 555,
+      "name": "Client_ReportTrackedObjects",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source",
+      "confidence": "certain",
+      "summary": "Returns 1 after formatting build 5875, and when 0x00467d10 and the player lookup and 0x00403f50 are nonzero appends Local Player, the tracked targets, and Cursor Item through 0x00403f70 plus addon names under Add Ons:; a zero from 0x00467d10, a missing player, or a zero from 0x00403f50 skips that dump.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "boot.md",
+          "detail": "boot.md names 0x00403ca0 as the report callback whose strings are the Client.cpp labels."
+        },
+        {
+          "kind": "string",
+          "at": "Local Player",
+          "detail": "The player lookup is followed by Attacking Target, Current Object Track, Interact Target, Locked Target, Last Enemy Target, and Cursor Item."
+        },
+        {
+          "kind": "string",
+          "at": "Add Ons: ",
+          "detail": "A nonzero 0x0051def0 count writes that label and then each addon name from 0x0051df00 when 0x0051e6f0 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00404a60",
+      "size": 685,
+      "name": "port",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the player exists but the argument has no token, returns 1 after 0x0063cb50 when parsed x y fails 0x00404d10, and otherwise returns 1 after 0x005379a0 sends opcode 9 plus the C string for a non-numeric argument or opcode 0xC6 plus four floats, allocating 0x28 bytes when DAT_008827c8 is empty; a missing player returns 1 with no send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x00c6 is written at this address as four floats and sent through 0x005379a0."
+        },
+        {
+          "kind": "call",
+          "at": "0x00404a60",
+          "detail": "A first character that is not a digit and not '-' takes opcode 9 and 0x00418430; the numeric arm parses x y z and facing and rejects a failed 0x00404d10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00405000",
+      "size": 533,
+      "name": "setrawpos",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the player exists but the argument is not a number or dash or a coordinate token is empty, returns 1 after 0x0063cb50 when x y fails 0x00404d10, and otherwise returns 1 after 0x005379a0 sends opcode 0xE1 and four floats, allocating 0x28 bytes when DAT_008827c8 is empty; a missing player returns 1 with no send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x00e1 is written at this address as four floats and sent through 0x005379a0."
+        },
+        {
+          "kind": "call",
+          "at": "0x00405000",
+          "detail": "Unlike the opcode 9 arm of 0x00404a60, a non-numeric argument returns 0 before any float send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00461290",
+      "size": 431,
+      "name": "Player_TryPlayZoneIntroMusic",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the ZoneIntroMusicTable row is missing, 0x00460410 is set, DAT_00b06d9c is set, player flag bit 4 makes 0x007a5700 run, the 0x00461440 cooldown fails, 0x0045cda0 is 0, or 0x007a5450 or 0x007a5ac0 fails, and returns 1 when a lower-priority channel is already playing or the new channel starts.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-device.md",
+          "detail": "0x00461440 is the ZoneIntroMusicTable cooldown and is called only from this 431-byte function."
+        },
+        {
+          "kind": "call",
+          "at": "0x00461290",
+          "detail": "A successful 0x007a5450 of channel type 6 stores the row priority and the clock stamp, then 0x00458da0 and 0x007a5ac0 decide the final 1 or the 0x007a5700 failure."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00462b50",
+      "size": 646,
+      "name": "MapWaterSounds_UpdatePositions",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns after 0x006723f0 samples twelve positions at radius 9 onto the MapWaterSounds object and the first groups call 0x004627c0 while the rest call 0x00462780, then clears bit 0 of DAT_00b2326c; a clear dword at the cvar object +0x28, DAT_00835a44 of at least 1, or a missing player movement field skips the sample.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "MapWaterSounds is stored at object 0x00b2306c, and this function requires the dword at that object +0x28."
+        },
+        {
+          "kind": "call",
+          "at": "0x00462b50",
+          "detail": "0x006723f0 is called with 0x41100000, the samples are binned by fours, and 0x004627c0 runs only while fewer than two groups have started."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00480610",
+      "size": 353,
+      "name": "Player_UnitPassesPickMask",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when bit 0x20 is clear and the unit is local or shares the charmed-by guid, when one of bits 0x10000, 0x20000, and 0x40000 is set and its check in 0x00606c20, 0x006066f0, or 0x00606980 fails, when the dead or alive bit does not match health, or when IsTargeting is set and unit-flag bit 8 is set, and returns 1 otherwise.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00480610",
+          "detail": "Health at view +0x40 selects bit 0x200000 when below 1 and bit 0x100000 otherwise, and a zero result of that mask returns 0."
+        },
+        {
+          "kind": "string",
+          "at": "..\\Object/ObjectClient/Player_C.h",
+          "detail": "The unit view, charmed-by guid, and flag tests are asserted from Player_C.h."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00481050",
+      "size": 318,
+      "name": "WorldFrame_BuildPickMask",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the cursor pick mask, ORing 0x5c when a player exists and IsTargeting is clear, plus 1 or 3 from the looked-up object flags, and while IsTargeting is set ORs the bits chosen by 0x006e6320, 0x006e62d0, 0x006e6180, and the later target-type tests; a failed lookup adds none of those extra bits.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "The mask is built for the WorldFrame pick path and starts from IsTargeting."
+        },
+        {
+          "kind": "call",
+          "at": "0x00481050",
+          "detail": "With IsTargeting clear the player arm ORs 0x5c, and the targeting arm maps each 0x006e6xxx test onto a distinct bit."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00481f60",
+      "size": 301,
+      "name": "Player_DispatchClickByPickCode",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the result of 0x00492d30 when the player is missing, the charmed-by guid at view +0x10 is set, or the code at this +0x350 is 0, returns 0x00492c90 for code 1 and 0x00492ce0 for code 2, and returns 0 when the code is any other value.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00481f60",
+          "detail": "Code 1 reaches 0x00492c90, which can clear the selection through 0x00493540, and code 2 reaches 0x00492ce0."
+        },
+        {
+          "kind": "string",
+          "at": "..\\Object/ObjectClient/Player_C.h",
+          "detail": "The charmed-by guid test uses the player view asserted from Player_C.h."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00482200",
+      "size": 1241,
+      "name": "Player_ClickUnitOrPlayer",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the player is missing, calls 0x00523c20 on the quest, loot, hostile, and friendly-flag paths, including the 0x005ee5a0 path when player +0x71c bit 0 is set, and calls 0x00523d30 when the squared distance and those gates do not take a click.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00482200",
+          "detail": "0x00606880 splits friendly clicks from the hostile quest, loot-flag, and 0x00606980 attack tests, and the fall-through is 0x00523d30."
+        },
+        {
+          "kind": "string",
+          "at": "..\\Object/ObjectClient/Player_C.h",
+          "detail": "The click is asserted from Player_C.h and uses the unit view health and flag fields."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00482740",
+      "size": 394,
+      "name": "Player_ClickCorpse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when the player is missing, calls 0x00523c20 after 0x005ec110 and 0x0041f8f0 when 0x005d6e20 is nonzero, calls 0x005efe00 and 0x00523c20 when corpse flag bit 5 and DAT_00b700e8 are set and 0x006067d0 is clear, and otherwise calls 0x00523d30.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00482740",
+          "detail": "A clear return from 0x006067d0 takes 0x005efe00 and 0x00523c20, and a nonzero return falls through to 0x00523d30."
+        },
+        {
+          "kind": "string",
+          "at": "..\\Object/ObjectClient/Player_C.h",
+          "detail": "The corpse guid compare against player +0x74a is asserted from Player_C.h."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004828d0",
+      "size": 309,
+      "name": "WorldFrame_ClickWorldObject",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns after 0x00482090 of a zero guid when this +0x38c bit 1 is set or virtual +0x54 fails, dispatches type 3 to 0x00523c20, types 9 and 0x19 to 0x00482200, type 0x21 to 0x004826e0, and type 0x81 to 0x00482740, and while IsTargeting calls 0x006e6460 then 0x00523c20 before storing the clicked guid.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\WorldFrame.cpp",
+          "detail": "The click object is switched by the type word at object +8 +8 inside WorldFrame.cpp."
+        },
+        {
+          "kind": "call",
+          "at": "0x004828d0",
+          "detail": "A failed player or object lookup calls 0x00482090 of a zero guid and 0x00523d30 and returns, while the default type calls 0x00523d30 and then stores the clicked guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004897b0",
+      "size": 311,
+      "name": "GameUI_SendDestroyCursorItem",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x00496720 of 0x152 when the cursor item virtual result has bit 0x20, and otherwise returns 0 after TheSendFanIn of opcode 0x111, the bag byte, the slot byte, and the dword at DAT_00b4b40c, then 0x00495190 and 0x004953e0; a missing player or an empty cursor guid skips the send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Writer 0x004897b0 is reached from DeleteCursorItem and writes opcode 0x111, one byte, one byte, and one dword."
+        },
+        {
+          "kind": "string",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp",
+          "detail": "The cursor guid comes from 0x00494c80 and the item lookup is asserted from GameUI.cpp."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00489b50",
+      "size": 45,
+      "name": "AttackTarget",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x006131a0 of a zero guid, which copies the locked target and sends opcode 0x141 through 0x005ecb70, or calls 0x005ecac0 when 0x0060ecb0 is set, while 0x00612df0 raises 0x00496720 with 0xa8, 0xa0, or 0xa1 and skips the send; a missing player skips the call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "AttackTarget sends CMSG_ATTACKSWING 0x0141 with the target guid."
+        },
+        {
+          "kind": "call",
+          "at": "0x00489b50",
+          "detail": "The only callee is 0x006131a0 of a zero guid, and that guid is filled from DAT_00b4e2d8 before the swing send."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048a040",
+      "size": 43,
+      "name": "Player_AutoEquipCursorItem",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005e1480 of 0, which sends opcode 0x10A as bag and slot or opcode 0x268 as one uint32 through TheSendFanIn and then 0x00495190, and sends nothing when the cursor guid is empty or the cursor guid is already that equipment slot; a missing player skips the call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "town.md",
+          "detail": "CMSG_AUTOEQUIP_ITEM 0x010A is the source bag and slot."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "0x005e1480 writes opcode 0x0268 as one uint32, and its other arm writes opcode 0x010a and two bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048a070",
+      "size": 41,
+      "name": "Player_ToggleSheath",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005eb480 cycles the sheath dword at +0xd40 through 0x00611cf0, which sends opcode 0x1E0 with 0, 1, or 2, and that callee returns before the send when the unit is not local, health is below 1, 0x0047bf60 is set, or the unit is mounted; a missing player skips the call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_SETSHEATHED 0x01E0 is a uint32: 0 unarmed, 1 melee, 2 ranged."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048a070",
+          "detail": "The only callee is 0x005eb480, and its 0x00611cf0 arguments are those three sheath values chosen from +0xd40 and the equipped weapons."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048a970",
+      "size": 41,
+      "name": "Player_SendRepopRequest",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x005e0ae0 sends empty opcode 0x15A through TheSendFanIn when 0x00605f30 is nonzero, and sends nothing when that check returns 0; a missing player skips the call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_REPOP_REQUEST 0x015A is empty and releases the spirit."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048a970",
+          "detail": "The only callee is 0x005e0ae0, whose send is gated by 0x00605f30 and writes no body after the opcode."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048a9a0",
+      "size": 43,
+      "name": "Player_SendResurrectResponse1",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005ded80 of 1 sends opcode 0x15C, the pending guid at DAT_00c4d760, and status byte 1 through TheSendFanIn and then clears that guid, and sends nothing when the guid is zero; a missing player skips the call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_RESURRECT_RESPONSE 0x015C is the guid and a uint8 status."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048a9a0",
+          "detail": "The status byte passed to 0x005ded80 is 1, and a zero pending guid skips 0x00418190."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048a9d0",
+      "size": 43,
+      "name": "Player_SendResurrectResponse0",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after 0x005ded80 of 0 sends opcode 0x15C, the pending guid at DAT_00c4d760, and status byte 0 through TheSendFanIn and then clears that guid, and sends nothing when the guid is zero; a missing player skips the call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_RESURRECT_RESPONSE 0x015C is the guid and a uint8 status."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048a9d0",
+          "detail": "The status byte passed to 0x005ded80 is 0, and a zero pending guid skips 0x00418190."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048aa80",
+      "size": 41,
+      "name": "Player_SendGroupAccept",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x005e96c0 sends empty opcode 0x72 through TheSendFanIn, and a missing player skips that send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GROUP_ACCEPT is 0x0072 and empty."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048aa80",
+          "detail": "The only callee is 0x005e96c0, which writes opcode 0x72 and no further body."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048aab0",
+      "size": 41,
+      "name": "Player_SendGroupDecline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x005e9720 sends empty opcode 0x73 through TheSendFanIn, and a missing player skips that send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GROUP_DECLINE is 0x0073 and empty."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048aab0",
+          "detail": "The only callee is 0x005e9720, which writes opcode 0x73 and no further body."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048aae0",
+      "size": 41,
+      "name": "Player_SendGuildAccept",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x005e9870 sends empty opcode 0x84 through TheSendFanIn, and a missing player skips that send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GUILD_ACCEPT is 0x0084 and empty."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048aae0",
+          "detail": "The only callee is 0x005e9870, which writes opcode 0x84 and no further body."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048ab10",
+      "size": 41,
+      "name": "Player_SendGuildDecline",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x005e98e0 sends empty opcode 0x85 through TheSendFanIn, and a missing player skips that send.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_GUILD_DECLINE is 0x0085 and empty."
+        },
+        {
+          "kind": "call",
+          "at": "0x0048ab10",
+          "detail": "The only callee is 0x005e98e0, which writes opcode 0x85 and no further body."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048ac80",
+      "size": 228,
+      "name": "Player_PushDeadSpellOrUnknown",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after 0x006f37f0 pushes nil when the player is missing or health is at least 1, and when dead pushes a spell-row string through 0x006f3890 for an in-range id at +0xe68+0x1030, the string UNKNOWN when that id is out of range, the 0x005d8bc0 result when the id is 0 and 0x005ed630 is set, or nil when that call is clear.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "UNKNOWN",
+          "detail": "The out-of-range id arm calls 0x006f3890 with UNKNOWN and still returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "Spell rows are the table at 0x00c0d788, which this function indexes with the id at player +0xe68+0x1030."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-script-ret.md",
+          "detail": "0x006f3890 pushes a string, or nil when the pointer is null, and 0x006f37f0 pushes nil."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048ad70",
+      "size": 285,
+      "name": "Player_SendSpellIdOrAbortCast",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 after TheSendFanIn of empty opcode 0x2B3 when the dword at player +0xe68+0x1030 is nonzero, or after AbortCast of 0x1c and 0x005d8d00 of a zero guid when that dword is 0 and 0x005ed630 is nonzero, and does neither when the player is missing or both of those checks are clear.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0048ad70",
+          "detail": "The nonzero id arm writes opcode 0x2B3 and calls TheSendFanIn with no further body, and the zero-id arm calls AbortCast before 0x005d8d00."
+        },
+        {
+          "kind": "string",
+          "at": "..\\Object/ObjectClient/Player_C.h",
+          "detail": "The id read at player +0xe68+0x1030 is the same field the dead spell-string push tests."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

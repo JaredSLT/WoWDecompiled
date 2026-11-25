@@ -1,0 +1,239 @@
+{
+  "batch": "rem-085",
+  "functions": [
+    {
+      "addr": "0x00443360",
+      "size": 435,
+      "name": "SFile_ReadQueueWorker_Mark28",
+      "module": "",
+      "confidence": "structural",
+      "summary": "After thunk_Import_TlsSetValue, waits on SSync_WaitOne and, unless the zero-timeout wait is 0, unlinks a DAT_00885690 node, retries FUN_00648460 ten times with Import_Sleep, and on failure copies a name through SFile_CopyField10Or0c, then stores 1 at the node plus 0x28 and returns 0 only after Import_SetEvent_2 when the wait is 0.",
+      "evidence": [{"kind": "store", "at": "0x00443360", "detail": "Stores 1 at puVar2+10 after relinking the node, and returns 0 when SSync_WaitOne(0) is 0 following Import_SetEvent_2; FUN_00648460 is the read that can fail into SFile_CopyField10Or0c."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444990",
+      "size": 146,
+      "name": "WowIni_WriteSections",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Asks FUN_00446a20 for a 0x1000 buffer, walks the odd-tagged links at field 0x14, emits each section through FUN_00444a80, and returns the bool from FUN_00444a30; SMem3_FreeLockedAlways1 is the release callee when that path runs.",
+      "evidence": [{"kind": "callee", "at": "0x00444990", "detail": "FUN_00446a20(0x1000), FUN_00444a80 on the link walk, and the returned value is FUN_00444a30; SMem3_FreeLockedAlways1 is also a callee."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444a30",
+      "size": 80,
+      "name": "WowIni_FlushBuffer",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Opens through FUN_0073f333 with the mode at DAT_00835140, writes the buffer at param_2+8 and the count at param_2+4 via FUN_0073f574, closes with FUN_0073f285, and returns false when open fails, close returns nonzero, or the written count does not equal the stored size.",
+      "evidence": [{"kind": "callee", "at": "0x00444a30", "detail": "Returns false if FUN_0073f333 is 0 or FUN_0073f285 is nonzero, else whether FUN_0073f574 equals *(param_2+4)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444a80",
+      "size": 95,
+      "name": "WowIni_EmitSectionBracket",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends the section title at field 0x14 through FUN_00444ae0 using the format at 0x00835148, walks the odd-tagged list at field 0x24 calling FUN_00444bc0 for each key, then appends DAT_00835144 and returns; an empty list skips FUN_00444bc0.",
+      "evidence": [{"kind": "callee", "at": "0x00444a80", "detail": "FUN_00444ae0(param_2, s___s__00835148, *(param_1+0x14)) then FUN_00444bc0, then FUN_00444ae0 of DAT_00835144."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444ae0",
+      "size": 212,
+      "name": "WowIni_AppendFmtGrow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats into DAT_008856f0 through FUN_0073f6ad, grows the destination with FUN_00446a20 when the length at param_2[1] plus the written count exceeds *param_2, copies those bytes, and stores the new length; a format count below 1 returns without growing, and a 0x100 count is clamped to 0xff with a NUL at DAT_008857ef.",
+      "evidence": [{"kind": "store", "at": "0x00444ae0", "detail": "FUN_0073f6ad writes DAT_008856f0; param_2[1] increases by that count after the copy, and FUN_00446a20 runs only when *param_2 is smaller than the new end."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444bc0",
+      "size": 374,
+      "name": "WowIni_EmitKeyEqualsValues",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Appends the key at field 0x14 through FUN_00444ae0 with DAT_00835150, then each string at field 0x20, wrapping a value in 0x22 quotes when SStr_Chr is nonzero and inserting 0x2c between values, and finishes with DAT_00835144; FUN_00446a20 grows the buffer and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x00444bc0", "detail": "Stores byte 0x22 around a value when SStr_Chr is nonzero, stores 0x2c between remaining values, and calls FUN_00444ae0 for the key format and the trailing DAT_00835144."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444da0",
+      "size": 109,
+      "name": "WowIni_AppendInt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats param_4 with DAT_00835154 into a 256-byte buffer through FUN_0064a7f0 and passes that text to FUN_00444790 with the replace flag 0, returning 1; a null profile or key calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00444da0", "detail": "FUN_0064a7f0(local_104, 0x100, DAT_00835154, param_4) then FUN_00444790(param_3, local_104, 0, 0) returns 1; else SErr_SetCachedError(0x57) returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444ec0",
+      "size": 114,
+      "name": "WowIni_AppendFloat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Widens the float to double, formats it with DAT_00835160 through FUN_0064a7f0 into a 256-byte buffer, and appends that text through FUN_00444790 with the replace flag 0, returning 1; a null profile or key calls SErr_SetCachedError and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00444ec0", "detail": "FUN_0064a7f0 uses DAT_00835160 and (double)param_4, then FUN_00444790(param_3, local_104, 0, 0) returns 1; the null path calls SErr_SetCachedError and returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444f40",
+      "size": 98,
+      "name": "WowIni_AppendFixed1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a fixed-point string with FormatFloatFixedOrInf(1, 0xffffffff) into the 256-byte buffer and appends it through FUN_00444790 with the replace flag 0, returning 1; a null profile or key calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00444f40", "detail": "FormatFloatFixedOrInf(1, 0xffffffff) then FUN_00444790(param_3, local_104, 0, 0) returns 1; else SErr_SetCachedError(0x57) returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00444fb0",
+      "size": 57,
+      "name": "WowIni_AppendString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the caller string to FUN_00444790 with the replace flag 0 and returns 1 when the profile, key, and text are all nonzero; any null argument calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00444fb0", "detail": "FUN_00444790(param_3, param_4, 0, 0) returns 1; SErr_SetCachedError(0x57) returns 0 when param_2, param_3, or param_4 is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445040",
+      "size": 109,
+      "name": "WowIni_SetInt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Formats param_4 with DAT_00835154 into a 256-byte buffer through FUN_0064a7f0 and stores it through FUN_00444790 with the replace flag 1, returning 1; a null profile or key calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00445040", "detail": "FUN_0064a7f0(local_104, 0x100, DAT_00835154, param_4) then FUN_00444790(param_3, local_104, 1, 0) returns 1; else SErr_SetCachedError(0x57) returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445130",
+      "size": 114,
+      "name": "WowIni_SetFloat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Widens the float to double, formats it with DAT_00835160 through FUN_0064a7f0, and stores that text through FUN_00444790 with the replace flag 1, returning 1; a null profile or key calls SErr_SetCachedError and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00445130", "detail": "FUN_0064a7f0 uses DAT_00835160 and (double)param_4, then FUN_00444790(param_3, local_104, 1, 0) returns 1; the null path calls SErr_SetCachedError and returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004451b0",
+      "size": 98,
+      "name": "WowIni_SetFixed1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds a fixed-point string with FormatFloatFixedOrInf(1, 0xffffffff) into the 256-byte buffer and stores it through FUN_00444790 with the replace flag 1, returning 1; a null profile or key calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x004451b0", "detail": "FormatFloatFixedOrInf(1, 0xffffffff) then FUN_00444790(param_3, local_104, 1, 0) returns 1; else SErr_SetCachedError(0x57) returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445220",
+      "size": 57,
+      "name": "WowIni_SetString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the caller string to FUN_00444790 with the replace flag 1 and returns 1 when the profile, key, and text are all nonzero; any null argument calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00445220", "detail": "FUN_00444790(param_3, param_4, 1, 0) returns 1; SErr_SetCachedError(0x57) returns 0 when param_2, param_3, or param_4 is 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004454b0",
+      "size": 91,
+      "name": "WowIni_GetI64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the 8-byte out value, loads one profile string through FUN_004452c0, stores the 64-bit result of FUN_0064acd0, and returns 1; a null argument calls SErr_SetCachedError(0x57) and returns 0, and a missing string returns 0 without storing.",
+      "evidence": [{"kind": "store", "at": "0x004454b0", "detail": "Zeros both dwords of param_4, then *param_4 = FUN_0064acd0(FUN_004452c0(...)) and returns 1; SErr_SetCachedError(0x57) returns 0 on a null pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445510",
+      "size": 81,
+      "name": "WowIni_GetFloat",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores 0.0 in the out float, loads one profile string through FUN_004452c0, stores the float from FUN_0064aaa0, and returns 1; a null argument calls SErr_SetCachedError(0x57) and returns 0, and a missing string returns 0 leaving the zero.",
+      "evidence": [{"kind": "store", "at": "0x00445510", "detail": "*param_4 = 0.0 then *param_4 = (float)FUN_0064aaa0(FUN_004452c0(...)) returns 1; SErr_SetCachedError(0x57) returns 0 on a null pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445570",
+      "size": 89,
+      "name": "WowIni_GetFixed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores DAT_00cf0a3c in the out dword, loads one profile string through FUN_004452c0, replaces that dword with the first word from FUN_007614b0, and returns 1; a null argument calls SErr_SetCachedError(0x57) and returns 0, and a missing string returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00445570", "detail": "*param_4 = DAT_00cf0a3c, then *param_4 = *FUN_007614b0() after FUN_004452c0 and returns 1; SErr_SetCachedError(0x57) returns 0 on a null pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445630",
+      "size": 43,
+      "name": "WowIni_GetValueAt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer from FUN_004452c0 for the key and index when the profile and key are nonzero; a null profile or key calls SErr_SetCachedError(0x57) and returns 0, and FUN_004452c0 itself returns 0 when the index is missing.",
+      "evidence": [{"kind": "callee", "at": "0x00445630", "detail": "Returns FUN_004452c0(param_3, param_4) when param_2 and param_3 are nonzero; else SErr_SetCachedError(0x57) returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445660",
+      "size": 37,
+      "name": "WowIni_GetValueCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the value count from FUN_00445690 when the profile and key are nonzero; a null profile or key calls SErr_SetCachedError(0x57) and returns 0, and FUN_00445690 returns 0 when the entry is missing.",
+      "evidence": [{"kind": "callee", "at": "0x00445660", "detail": "Returns FUN_00445690(param_3) when param_2 and param_3 are nonzero; else SErr_SetCachedError(0x57) returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445690",
+      "size": 29,
+      "name": "WowIni_ValueCountField1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up the entry through FUN_004452f0 and returns the dword at field 0x1c, which is the value count used by the indexed load; a null lookup returns 0 and there is no error call.",
+      "evidence": [{"kind": "store", "at": "0x00445690", "detail": "If FUN_004452f0 is nonzero, returns *(iVar1+0x1c); otherwise returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004456b0",
+      "size": 123,
+      "name": "WowIni_FindValueIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks value indexes from 0 through FUN_004452c0 and returns the first index whose text matches param_4 under FUN_0064a4c0, or -1 when a slot is missing; a null profile, key, or text calls SErr_SetCachedError(0x57) and returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x004456b0", "detail": "FUN_0064a4c0(iVar1, param_4, 0x7fffffff) equal to 0 returns iVar2; a null FUN_004452c0 returns -1; SErr_SetCachedError(0x57) returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445730",
+      "size": 223,
+      "name": "WowIni_ForEachMatchedValue",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Hashes the name with SStr_JenkinsHashNorm, finds the bucket at field 0x24 masked by field 0x2c, and when the name matches calls the callback once per even link at field 9 then returns; a mask of -1 or a miss calls SErr_SetCachedError(0x57) and returns without calling the callback.",
+      "evidence": [{"kind": "callee", "at": "0x00445730", "detail": "SStr_JenkinsHashNorm selects the bucket, FUN_0064a4c0 confirms the name, then (*param_3)(param_4) runs per link; SErr_SetCachedError(0x57) is the miss path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00445860",
+      "size": 158,
+      "name": "WowIni_HasHashedName",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns false after SErr_SetCachedError(0x57) when the object is null; otherwise hashes the name with SStr_JenkinsHashNorm, walks the field 0x24 bucket masked by field 0x2c, and returns whether FUN_0064a4c0 finds a matching node, or false when the mask is -1.",
+      "evidence": [{"kind": "callee", "at": "0x00445860", "detail": "SErr_SetCachedError(0x57) returns false on a null object; SStr_JenkinsHashNorm and FUN_0064a4c0 decide the bool return puVar3 != 0."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004432b0", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x00444d40", "why": "thunk of unnamed 0x00444540"}
+  ]
+}

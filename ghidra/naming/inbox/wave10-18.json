@@ -1,0 +1,296 @@
+{
+  "batch": "wave10-18",
+  "functions": [
+    {
+      "addr": "0x00526a20",
+      "size": 41,
+      "name": "DIRTYFACE_BacklinkSlot",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns the decoded DIRTYFACE back-link, adding the delta when the word is even and nonzero and replacing a negative delta with this minus the next node's back-link, or the word with bit 0 cleared when it is odd or zero; the insert path writes through that pointer, and there is no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00526a20", "detail": "An even nonzero back-link is returned plus the delta, a negative delta is recomputed from this and the next node's back-link, and any other word is returned with bit 0 cleared."},
+        {"kind": "assert", "at": "0x00526a20", "detail": "The DIRTYFACE insert calls this with a negative delta and again with DAT_00c0cdcc, then stores the new node through the returned pointer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00526a50",
+      "size": 60,
+      "name": "DIRTYFACE_UnlinkLink",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When the next pointer is nonzero, writes it into the resolved back-link slot and writes the back-link word into the next node's back-link, then clears both words and returns; a null next pointer returns without a write, and the second DIRTYFACE free loop calls this before the type free.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00526a50", "detail": "A clear low bit treats the back-link as an offset from this, a set bit uses that word with bit 0 cleared, and both link words are then stored as 0."},
+        {"kind": "assert", "at": "0x00526a50", "detail": "The free loop on the second DIRTYFACE list calls this and then frees the node with the DIRTYFACE type."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00529240",
+      "size": 357,
+      "name": "Tooltip_Construct",
+      "module": "..\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_00769090, zeroes the fields through plus 0x116 including the two seven-dword blocks and the 0xffffffff at plus 0x10a, installs vtables PTR_FUN_00808f60 and PTR_FUN_00808f30, and returns this; the Tooltip.h allocator returns 0 when the 0x460 allocation fails and never reaches this call.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00529240", "detail": "After FUN_00769090 the first dword becomes PTR_FUN_00808f60, the dword at plus 0x24 becomes PTR_FUN_00808f30, and the function returns this."},
+        {"kind": "assert", "at": "0x00529240", "detail": "The only caller allocates 0x460 with Tooltip.h line 0x53 and calls this only when that allocation is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d3f60",
+      "size": 12,
+      "name": "TradeFrame_PartnerGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the partner guid in DAT_00c4bed0 and DAT_00c4bed4 with no test and no callee; TradeFrame passes that guid to lookup, and the clear path stores zero in both halves.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d3f60", "detail": "The only result is the pair DAT_00c4bed4 and DAT_00c4bed0, with no test and no callee."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Trade status 1 stores the partner guid at 0x00c4bed0 and 0x00c4bed4, and every status then enters 0x004bf720."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d3f70",
+      "size": 6,
+      "name": "TradeFrame_RequestFlag",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the trade-request flag at DAT_00c4bec8 with no test and no callee; the initiate send stores 1 there and the clear path stores 0, and TradeFrame status 1 skips the begin path when the flag is already set.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d3f70", "detail": "The only result is DAT_00c4bec8, with no test and no callee."},
+        {"kind": "wiki", "at": "services.md", "detail": "CMSG_INITIATE_TRADE is opcode 0x0116 and carries one guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d3f80",
+      "size": 27,
+      "name": "TradeFrame_RequestReady",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the request flag at DAT_00c4bec8 and the pointer stored at DAT_00c4becc are both nonzero, and otherwise returns 0; TradeFrame places the cursor item only after a 1, and there is no callee.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d3f80", "detail": "Both DAT_00c4bec8 and DAT_00c4becc must be nonzero to return 1, and either zero returns 0."},
+        {"kind": "assert", "at": "0x005d3f80", "detail": "TradeFrame calls this before copying the cursor guid into a trade slot, and a 0 skips that copy."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d4150",
+      "size": 98,
+      "name": "TradeFrame_SendBlocked",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Hands opcode 0x118 to the writer through FUN_00418190 and TheSendFanIn, then frees the buffer through CDataStore_FreeBuffer when the slot is not -1, and returns nothing; TradeFrame status 1 calls it when the begin gates fail or the looked-up cvar value at plus 0x28 is nonzero, and that cvar path also raises ERR_TRADE_BLOCKED_S.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d4150", "detail": "FUN_00418190 receives 0x118, TheSendFanIn follows, and CDataStore_FreeBuffer runs only when the local slot is not -1."},
+        {"kind": "assert", "at": "0x005d4150", "detail": "TradeFrame status 1 calls this on the failed begin gates and on a nonzero cvar value at plus 0x28, and the cvar path then calls FUN_00496720 with 0xbb."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d41c0",
+      "size": 98,
+      "name": "TradeFrame_SendListed",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Hands opcode 0x119 to the writer through FUN_00418190 and TheSendFanIn, then frees the buffer through CDataStore_FreeBuffer when the slot is not -1, and returns nothing; TradeFrame status 1 calls it and returns when the 0x19-slot guid scan hits the partner, and a miss continues toward begin trade.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d41c0", "detail": "FUN_00418190 receives 0x119, TheSendFanIn follows, and CDataStore_FreeBuffer runs only when the local slot is not -1."},
+        {"kind": "assert", "at": "0x005d41c0", "detail": "TradeFrame status 1 calls this only after the 0x19-pair guid scan returns nonzero, and ChatFrame returns before display on the same scan."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005da500",
+      "size": 101,
+      "name": "Item_C_AreaNonzero",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when FUN_0055ba30 yields an item record whose area dword at plus 0x1c8 is nonzero, and returns 0 when the record is missing or that dword is 0; auction then reports ERR_AUCTION_CONJURED_ITEM and mail reports ERR_MAIL_CONJURED_ITEM.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005da500", "detail": "FUN_0055ba30 is called with the item id at this plus 8 plus 0xc, and the return is 1 only when that record's dword at plus 0x1c8 is nonzero."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "On the item record, plus 0x1c8 is area and plus 0x1cc is map, after max durability."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005da570",
+      "size": 101,
+      "name": "Item_C_MapNonzero",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when FUN_0055ba30 yields an item record whose map dword at plus 0x1cc is nonzero, and returns 0 when the record is missing or that dword is 0; auction then reports ERR_AUCTION_CONJURED_ITEM and mail reports ERR_MAIL_CONJURED_ITEM.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005da570", "detail": "FUN_0055ba30 is called with the item id at this plus 8 plus 0xc, and the return is 1 only when that record's dword at plus 0x1cc is nonzero."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "On the item record, plus 0x1cc is map, the dword after area and before bag family."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ec8e0",
+      "size": 12,
+      "name": "WorldFrame_ExchangeFlag",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Stores the argument in DAT_00c4d74c and returns the previous value, with no callee; WorldFrame calls it when the camera guid is the active player, and the later unit test returns 0 for that player only while the stored value is 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ec8e0", "detail": "The previous DAT_00c4d74c is returned and the argument replaces it, with no test and no callee."},
+        {"kind": "assert", "at": "0x005ec8e0", "detail": "WorldFrame calls this only when the guid at the camera plus 0x88 matches the active player, and a mismatch skips the exchange."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed210",
+      "size": 154,
+      "name": "Minimap_TrackCreature",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when UNIT_FIELD_BYTES_1 visibility bit 1 and PLAYER_FIELD_BYTES bit 1 are both set, or UNIT_DYNAMIC_FLAGS bit 1 is set, or the FUN_00605570 index bit is set in PLAYER_TRACK_CREATURES for the active player; a zero index returns 0, a non-player guid forces that mask to 0, and MinimapFrame drops the blip on 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ed210", "detail": "The view tests are byte plus 0x213 bit 1 and dword plus 0x224 bit 1, and the track mask is the player-field dword at plus 0xe50 only when this guid is the active player."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View plus 0x213 is byte 3 of UNIT_FIELD_BYTES_1, view plus 0x224 is UNIT_DYNAMIC_FLAGS, and player-field plus 0xe50 is PLAYER_TRACK_CREATURES."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ed2b0",
+      "size": 126,
+      "name": "Minimap_TrackResource",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when strategy virtual plus 0x14 is nonzero, FUN_005f8180 returns a Lock.dbc row, and one of eight slots has type 2 with its index bit set in PLAYER_TRACK_RESOURCES; a failed virtual, a missing row, a non-player guid, or no matching slot returns 0, and MinimapFrame drops a game object on 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005ed2b0", "detail": "FUN_005f8800 must return nonzero, then a type dword of 2 at the Lock row and a set bit in the mask at player-field plus 0xe54 return 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Player-field plus 0xe54 is PLAYER_TRACK_RESOURCES, the mask used when this guid is the active player."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f5950",
+      "size": 32,
+      "name": "GameObject_PageMaterial",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the dword FUN_005f8150 reads from the array at plus 0x214 at the index FUN_00621b00 returns, or 0 when that array is missing or the index is not below 0x18; ItemText and Quest use it as a PageTextMaterial id for a game object and push nil when the row is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f5950", "detail": "The result callers keep is the return of FUN_005f8150 after FUN_00621b00, and that read is 0 when plus 0x214 is null or the index is not below 0x18."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "PageTextMaterial has two columns: an id and a name string."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8c30",
+      "size": 11,
+      "name": "GameObject_C_StrategyV7c",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Jumps to the strategy virtual at plus 0x7c of the object at plus 0x210 and does not return locally; GameUI calls it for a looked-up object whose type bit 5 is set, and a null strategy is not tested.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f8c30", "detail": "The body is an indirect jump through the virtual at plus 0x7c of the pointer at plus 0x210, with no null test."},
+        {"kind": "assert", "at": "0x005f8c30", "detail": "GameUI calls this after storing the mouse guid when the looked-up object's type bit 5 is set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8c40",
+      "size": 14,
+      "name": "GameObject_C_StrategyV80",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Jumps to the strategy virtual at plus 0x80 of the object at plus 0x210 and does not return locally; GameUI calls it after a lookup of type 0x1929 hits, and a null strategy is not tested.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f8c40", "detail": "The body is an indirect jump through the virtual at plus 0x80 of the pointer at plus 0x210, with no null test."},
+        {"kind": "assert", "at": "0x005f8c40", "detail": "GameUI calls this only after TheTypedLookup with type 0x1929 returns nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8c90",
+      "size": 18,
+      "name": "GameObject_StepTint",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Calls the color-byte step at 0x0069e770 when the pointer at plus 0xe0 is nonzero and otherwise returns without that call; WorldFrame calls it for a looked-up object whose type bit 5 is set, and the callee steps the bytes at its plus 0x9c toward plus 0xf4.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f8c90", "detail": "A zero dword at plus 0xe0 returns before thunk_FUN_0069e770, and a nonzero dword is the only path that calls it."},
+        {"kind": "assert", "at": "0x005f8c90", "detail": "WorldFrame calls this with the object at plus 0x65bc when the looked-up object's type bit 5 is set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00600cb0",
+      "size": 19,
+      "name": "Camera_WrapFacing",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns the float from FUN_007c4ae0 on the object at plus 0xc98, which adds that object's guid facing and wraps it, or returns the incoming angle when the guid is zero; Camera stores the result after the camera-guid lookup hits, and a missed lookup never calls this.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00600cb0", "detail": "The only call is FUN_007c4ae0 with the pointer at this plus 0xc98, and that return is the result."},
+        {"kind": "assert", "at": "0x00600cb0", "detail": "FUN_007c4ae0 adds Movement_C_GetObjectFacing of the guid at plus 0x38 and wraps by DAT_00cf5d00, and a zero guid returns the incoming angle."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605600",
+      "size": 17,
+      "name": "Unit_PetPersonalityId",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the dword at the creature cache plus 0x24, or 0 when the cache pointer at plus 0xb30 is null; GetPetHappiness uses that dword as a PetPersonality.dbc row id and falls back to row 1 when the indexed row is missing.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00605600", "detail": "A null pointer at plus 0xb30 returns 0, and otherwise the result is the dword at that cache plus 0x24."},
+        {"kind": "wiki", "at": "re7-fields.md", "detail": "0x00605600 returns the creature-cache dword at plus 0x24, and GetPetHappiness uses it as a PetPersonality.dbc row id."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00608a90",
+      "size": 42,
+      "name": "Unit_ApplyRaidIcon",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "When plus 0xe60 is nonzero, FUN_004bb190 finds this guid in the eight raid-target slots and FUN_007cbe20 sets or clears the icon UV at plus 0x4f8; a zero at plus 0xe60 returns before either call, and slot 8, the miss, is the clear path inside FUN_007cbe20.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00608a90", "detail": "A zero dword at plus 0xe60 returns immediately, and a nonzero dword passes this guid to FUN_004bb190 and then to FUN_007cbe20."},
+        {"kind": "assert", "at": "0x00608a90", "detail": "FUN_004bb190 returns the matching slot 0 through 7 or 8 when the guid is absent, and FUN_007cbe20 clears the texture flag at plus 0x4f8 for an index of 8 or more."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060dcb0",
+      "size": 39,
+      "name": "Movement_InputStartStrafe",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_0060e990, which can end the live interaction through FUN_0060fb60 or call FUN_0048f200, then queues strafe type 3 or 4 through FUN_00617890 and returns nothing; a clear interaction still falls through to that queue, and InputControl starts it when the strafe score becomes nonzero.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0060dcb0", "detail": "FUN_0060e990 is called with 1 and 0, then FUN_00617890, whose queued type is 4 minus a nonzero second argument."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Strafe left is flag 0x00000004 and strafe right is 0x00000008."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060dd00",
+      "size": 114,
+      "name": "Movement_InputStartTurn",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "When UNIT_CHANNEL_SPELL is in range, the row at DAT_00c0d788 has flag 0x4000, and FUN_006103a0 is nonzero, hands opcode 0x13b and one uint32 to the writer through FUN_006e9b70; it then always calls FUN_0060e990 and queues turn type 8 or 9 through FUN_00617ca0, and a failed spell test skips only the send.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0060dd00", "detail": "The send runs only for an in-range channel spell whose row flag 0x4000 is set and whose FUN_006103a0 result is nonzero, and the turn queue runs on every path."},
+        {"kind": "wiki", "at": "re7-sends.md", "detail": "Opcode 0x013b is written by 0x006e9b70 with one uint32."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "View plus 0x228 is UNIT_CHANNEL_SPELL, the index tested before the send."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x0060dce0", "why": "thunk of unnamed 0x00617bd0"},
+    {"addr": "0x0060dd80", "why": "thunk of unnamed 0x00617d40"}
+  ]
+}

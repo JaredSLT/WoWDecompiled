@@ -1,0 +1,215 @@
+{
+  "batch": "wave11-01",
+  "functions": [
+    {
+      "addr": "0x00401570",
+      "size": 646,
+      "name": "Client_InitRuntime",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores its three arguments at +8, +0xc, and +0x10 of the object from 0x004818f0, runs the Client.cpp startup including UnitSelectTexture_blp, DAMAGE_TEXT_FONT, ClientMovement_txt, and violenceLevel, calls the line 0x891 object, and sets DAT_00882734; it returns nothing, and a failed 0x28 or 4-byte 0x006462e0 stores null and still finishes.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00401570", "detail": "The body stores three dwords through 0x004818f0, calls UnitSelectTexture_blp, DAMAGE_TEXT_FONT, ClientMovement_txt, and violenceLevel, then sets DAT_00882734 to 1."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\WoW\\Source\\Client.cpp", "detail": "The 4-byte object pushed onto the handler list is allocated at Client.cpp line 0x891."},
+        {"kind": "wiki", "at": "re-ui.md", "detail": "0x0046b930 calls this with three dwords from the selected character record at 0x00b41df4 after EnterWorld has stored that record."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00444010",
+      "size": 82,
+      "name": "WowIni_AllocChunk",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates at least four payload bytes plus a 0x14 header through 0x006462e0 at Profile.cpp line 0x52, stores the requested size at +0xc, zeroes the other header fields, and returns the block whose text begins at +0x14; a failed allocation returns null after writing that size through address 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00444010", "detail": "The allocation size is the argument raised to at least 4, plus 0x14, and +0xc receives the original argument."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Profile.cpp", "detail": "The chunk allocation is asserted at Profile.cpp line 0x52."},
+        {"kind": "wiki", "at": "boot.md", "detail": "Profile.cpp parses Wow.ini as bracket sections and key=value text, and WowIni_Load feeds file bytes to the parser that allocates these chunks."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004442c0",
+      "size": 214,
+      "name": "WowIni_Construct",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates the 0x3c profile object through 0x006462e0 at Profile.cpp line 0x1fe, sets the vtables at +0 and +8, forces +0xc to 0xc and +0x2c to -1, initializes both list sentinels, and returns the object; a failed allocation returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x004442c0", "detail": "A null result from 0x006462e0 returns 0; otherwise the object is published with the final vtable after the list at +0x14 is reset."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Profile.cpp", "detail": "The 0x3c allocation is asserted at Profile.cpp line 0x1fe."},
+        {"kind": "wiki", "at": "boot.md", "detail": "Startup constructs this object immediately before loading Wow.ini and reading Region, Language, and Country."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0044cb40",
+      "size": 72,
+      "name": "SysMessage_FlushStatus",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when 0x0041a150 finds an empty CStatus link; otherwise concatenates the entries with CStatus::ConcatText, returns the result of 0x0044cb20, and frees the text through 0x00646430 at SysMessage.cpp line 0xae, and 0x0044cb20 records 0x57 and returns 0 unless its first argument is nonzero and its second is below 4.",
+      "evidence": [
+        {"kind": "assert", "at": "0x0044cb40", "detail": "An empty status returns 1 before CStatus::ConcatText; the concatenated buffer is freed at line 0xae and the return is the 0x0044cb20 result."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\SysMessage.cpp", "detail": "The concatenated status text is freed with SysMessage.cpp line 0xae."},
+        {"kind": "wiki", "at": "re-data.md", "detail": "0x0044cb20 is the SysMessage gate beside the four colour records, and it rejects a channel that is not below 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ae010",
+      "size": 382,
+      "name": "GfxSingleton_Create",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Returns DAT_00cf575c when it is already set; otherwise allocates 0x40 bytes through 0x006462e0 at GfxSingletonManager.cpp line 0x23, zeroes sixteen dwords, seeds CRndSeed_SetSeed from two _rand results, writes 128 floats at DAT_00cf58f0, calls 0x007b10d0, and returns the singleton, or returns null when that allocation fails after the float fill still runs.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007ae010", "detail": "The global is created once, seeded through CRndSeed_SetSeed, filled with 0x200 bytes of floats, then passed to 0x007b10d0."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\GfxSingletonManager.cpp", "detail": "The 0x40 singleton is allocated at GfxSingletonManager.cpp line 0x23."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ae2d0",
+      "size": 277,
+      "name": "GfxSingleton_AddLegacyEmitter",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "When 0x006462e0 of 0x68 bytes at GfxSingletonManager.cpp line 0x69 succeeds, constructs a CParticleEmitter through 0x007ba430, then always takes the pointer from 0x007ba800, grows the CParticleEmitter pointer array, and stores it; the function returns nothing, and a failed allocation skips only the constructor.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007ae2d0", "detail": "The 0x68 allocation is constructed only when nonzero, while 0x007ba800 and the append run on both paths."},
+        {"kind": "string", "at": ".PAVCParticleEmitter@@", "detail": "The grown pointer array is tagged .PAVCParticleEmitter@@."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\GfxSingletonManager.cpp", "detail": "The emitter allocation is asserted at GfxSingletonManager.cpp line 0x69."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ae3f0",
+      "size": 290,
+      "name": "GfxSingleton_AddPlaneEmitter",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates a 0x2a0 plane emitter at GfxSingletonManager.cpp line 0x72, uses 0x007b8770 when that allocation succeeds and 0 otherwise, calls 0x007b5e40, grows the CParticleEmitter2 array at +0x10, appends the pointer, and returns it.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007ae3f0", "detail": "A failed 0x2a0 allocation stores 0, and both paths still call 0x007b5e40 and append the pointer that is returned."},
+        {"kind": "string", "at": ".PAVCParticleEmitter2@@", "detail": "The pointer array grown at +0x10 is tagged .PAVCParticleEmitter2@@."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "A 0x2a0 spawn object is the plane emitter, and 0x007b8770 sets the emitter type field to 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ae520",
+      "size": 290,
+      "name": "GfxSingleton_AddSphereEmitter",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates a 0x2a4 sphere emitter at GfxSingletonManager.cpp line 0x7c, uses 0x007b8c50 when that allocation succeeds and 0 otherwise, calls 0x007b5e40, grows the CParticleEmitter2 array at +0x10, appends the pointer, and returns it.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007ae520", "detail": "A failed 0x2a4 allocation stores 0, and both paths still call 0x007b5e40 and append the pointer that is returned."},
+        {"kind": "string", "at": ".PAVCParticleEmitter2@@", "detail": "The pointer array grown at +0x10 is tagged .PAVCParticleEmitter2@@."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "A 0x2a4 spawn object is the sphere emitter, and 0x007b8c50 sets the emitter type field to 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ae650",
+      "size": 290,
+      "name": "GfxSingleton_AddSplineEmitter",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates a 0x2d0 spline emitter at GfxSingletonManager.cpp line 0x86, uses 0x007b91e0 when that allocation succeeds and 0 otherwise, calls 0x007b5e40, grows the CParticleEmitter2 array at +0x10, appends the pointer, and returns it.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007ae650", "detail": "A failed 0x2d0 allocation stores 0, and both paths still call 0x007b5e40 and append the pointer that is returned."},
+        {"kind": "string", "at": ".PAVCParticleEmitter2@@", "detail": "The pointer array grown at +0x10 is tagged .PAVCParticleEmitter2@@."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "A 0x2d0 spawn object is the spline emitter, with its second base at +0x2a8, and 0x007b91e0 sets the type field to 3."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aed90",
+      "size": 288,
+      "name": "GfxSingleton_AddRibbonEmitter",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "When 0x006462e0 of 0x168 bytes at GfxSingletonManager.cpp line 0x148 succeeds, constructs a CRibbonEmitter through 0x007b7070, then always takes the pointer from 0x007b82f0, grows the CRibbonEmitter array, and appends it; it returns nothing, and a failed allocation skips only the constructor.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007aed90", "detail": "The 0x168 constructor runs only after a nonzero allocation, while 0x007b82f0 and the append run either way."},
+        {"kind": "string", "at": ".PAVCRibbonEmitter@@", "detail": "The grown pointer array is tagged .PAVCRibbonEmitter@@."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "A ribbon emitter object is 0x168 bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007aeeb0",
+      "size": 196,
+      "name": "RibbonEmitter_Create",
+      "module": "..\\Services",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x0064e850 records 0x57 when the source is null; otherwise allocates 0x168 bytes at RibbonEmitter.h line 100, builds the emitter with 0x007b71f0, grows the array through 0x007af530, appends that pointer, and returns it, including 0 when the allocation fails.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007aeeb0", "detail": "A null source records 0x57 and returns 0; a nonzero source is passed to 0x007b71f0 and the returned pointer is appended."},
+        {"kind": "string", "at": "..\\Services/RibbonEmitter.h", "detail": "The 0x168 emitter is allocated with RibbonEmitter.h line 100."},
+        {"kind": "wiki", "at": "world.md", "detail": "Ribbon emitters are the RibbonEmitter.h objects paired with lightning in the world particle set."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b07f0",
+      "size": 340,
+      "name": "Lightning_AcquireSlot",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "certain",
+      "summary": "Returns a lightning slot index, allocating a 0x74 object through 0x006462e0 at Lightning.cpp line 0x139 and 0x007af600 when the free list is empty, or else popping a free index; it copies two vec3s and scalars, sets the texture through 0x007b0700, stores two dwords through 0x007b09c0, and a failed allocation appends a null slot that the position write then uses.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007b07f0", "detail": "An empty free list at +0x14 allocates and appends; a nonempty list reuses the last free index, then both paths write the two vec3s and call 0x007b0700 and 0x007b09c0."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\Lightning.cpp", "detail": "The 0x74 lightning object is allocated at Lightning.cpp line 0x139."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Lightning objects are 0x74 bytes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b87b0",
+      "size": 56,
+      "name": "ParticleSystem2_CopyPlane",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x2a0 bytes through 0x006462e0 at ParticleSystem2.h line 0x245 and returns the plane copy built by 0x007b8820 from the two arguments; a failed allocation skips that call and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007b87b0", "detail": "The only success path returns 0x007b8820, and a null allocation returns 0."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\ParticleSystem2.h", "detail": "The 0x2a0 copy is allocated at ParticleSystem2.h line 0x245."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Spawn shape 0x2a0 is the plane emitter, and 0x007b8820 copies the four tail dwords from the source at +0x290."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b8c90",
+      "size": 56,
+      "name": "ParticleSystem2_CopySphere",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x2a4 bytes through 0x006462e0 at ParticleSystem2.h line 0x271 and returns the sphere copy built by 0x007b8d00 from the two arguments; a failed allocation skips that call and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007b8c90", "detail": "The only success path returns 0x007b8d00, and a null allocation returns 0."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\ParticleSystem2.h", "detail": "The 0x2a4 copy is allocated at ParticleSystem2.h line 0x271."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Spawn shape 0x2a4 is the sphere emitter, and 0x007b8d00 copies the sphere tail including the dword at source +0x2a0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007b9260",
+      "size": 56,
+      "name": "ParticleSystem2_CopySpline",
+      "module": "ENGINE\\Source\\Services",
+      "confidence": "evidenced",
+      "summary": "Allocates 0x2d0 bytes through 0x006462e0 at ParticleSystem2.h line 0x29d and returns the spline copy built by 0x007b92d0, including its point array, from the two arguments; a failed allocation skips that call and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x007b9260", "detail": "The only success path returns 0x007b92d0, and a null allocation returns 0."},
+        {"kind": "string", "at": "E:\\build\\buildWoW\\ENGINE\\Source\\Services\\ParticleSystem2.h", "detail": "The 0x2d0 copy is allocated at ParticleSystem2.h line 0x29d."},
+        {"kind": "wiki", "at": "formats-more.md", "detail": "Spawn shape 0x2d0 is the spline emitter, and 0x007b92d0 copies the point vectors that follow the second base."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

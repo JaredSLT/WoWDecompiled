@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-006",
+  "functions": [
+    {
+      "addr": "0x00506a60",
+      "size": 45,
+      "name": "CSimpleFrame_LinkBatchIfRegion0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls CSimpleFrame_CallLayerRegion28 with the region, and when that region is 0 also calls CSimpleBatchedTexture_LinkRenderCallback, then returns nothing; a nonzero region skips the link and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00506a60",
+          "detail": "CSimpleFrame_CallLayerRegion28 always runs; CSimpleBatchedTexture_LinkRenderCallback runs only when the region argument is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050ab50",
+      "size": 27,
+      "name": "thunk_Mat33_StoreThreeAngleProduct",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards three arguments to Mat33_StoreThreeAngleProduct and returns nothing; that callee is the only write and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050ab50",
+          "detail": "The body is one call to Mat33_StoreThreeAngleProduct with the three incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050ab70",
+      "size": 406,
+      "name": "ViewProj_StoreAspect44ProjLookAt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the viewport aspect at field 0x44, builds a perspective matrix through Mat44_StorePerspectiveOrError57 and forwards it with CGxDevice_ForwardArgAt70, then builds a look-at through Mat44_LookAtFromEyeTargetUp and forwards it with CGxDevice_ForwardArgAt74, returning nothing; there is no separate failure return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0050ab70",
+          "detail": "Field 0x44 receives the height-over-width aspect before Mat44_StorePerspectiveOrError57, and Mat44_LookAtFromEyeTargetUp is the second matrix write."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050ca50",
+      "size": 53,
+      "name": "CameraClip_ReleaseModel48",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0x48 is set, clears bit 2 of the flags at 0x90, releases field 0x50 through Fastcall_ReleaseAndDeleteAtZero when that slot is set, then calls M2Model_Release and stores 0 at 0x48, returning nothing; a zero field 0x48 returns without either release.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0050ca50",
+          "detail": "The flags at 0x90 lose bit 2, field 0x50 is cleared after Fastcall_ReleaseAndDeleteAtZero, and field 0x48 is cleared after M2Model_Release."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050dbc0",
+      "size": 508,
+      "name": "CameraClip_StorePitchFromRowOrClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Selects a pitch row from unit flags and, when the row scale is large enough, calls CameraClip_WrapAndStorePitch108 and may store a clamped value at field 0x1ac; otherwise it copies field 0x108 into 0x1b0 or clears 0x1a8, 0x1ac, and flag bit 0x10000000, then returns nothing, and a failed gate or a zero wrap result returns early.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050dbc0",
+          "detail": "CameraClip_WrapAndStorePitch108 is the only callee and a zero result returns before the 0x1ac store; the other path stores 0x108, 0x1b0, 0x1a8, and 0x1ac."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0050f880",
+      "size": 101,
+      "name": "CameraClip_ChooseSlotStoreFc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Picks field 0x124 when the target flags match, otherwise field 0x120 or 0x11c by comparing field 0x198 with the global threshold, then passes that value to CameraClip_StoreFieldFcIfMoved and returns nothing; there is no separate failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0050f880",
+          "detail": "The chosen dword from 0x11c, 0x120, or 0x124 is the first argument of CameraClip_StoreFieldFcIfMoved."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511040",
+      "size": 161,
+      "name": "CameraClip_SetFlag100ThenSmooth",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets or clears flag bit 0x100 from the argument, then uses FollowMode_GateFlag100 to push or pop yaw through CameraClip_PushYawFacing or CameraClip_PopYawFacing and updates bit 0x2000, and always finishes by calling CameraClip_BeginSmooth with the tick from Client_GetTickPtr, returning nothing; a gate that already matches the bit skips the push or pop.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00511040",
+          "detail": "Flag 0x90 loses bit 0x4000 first, then bit 0x100 follows the argument and bit 0x2000 follows FollowMode_GateFlag100 before CameraClip_BeginSmooth."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051bbb0",
+      "size": 209,
+      "name": "CMirrorHandler_PushBe1198Sizes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the 0xb6 slots at DAT_00be1198 and, for each live slot, calls CMirrorHandler_PushLookedUpField with a size chosen by index, then pushes two more records when bit 4 of the record flags is set, returning nothing; a zero slot is skipped.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0051bbb0",
+          "detail": "CMirrorHandler_PushLookedUpField receives sizes 8, 4, 0xd8, 0x30, or 0x1c by index, plus 0x390 and 0xf0 when flag bit 4 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0051bdb0",
+      "size": 134,
+      "name": "CMirrorHandler_DropBe1198Matches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the same 0xb6 slots and calls CMirrorHandler_DropLookedUpMatch on each live slot, then drops two extra matches when bit 4 of the record flags is set, returning nothing; a zero slot is skipped.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0051bdb0",
+          "detail": "CMirrorHandler_DropLookedUpMatch is the only callee, once per live DAT_00be1198 slot and twice more when flag bit 4 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00523bf0",
+      "size": 25,
+      "name": "GxPalette_ClearBe2c48ThenBlit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00be2c48 is nonzero, stores 0 there and calls CGxDevice_BlitPalette4k, then returns; a zero flag returns without the blit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00523bf0",
+          "detail": "DAT_00be2c48 is cleared immediately before the only call, CGxDevice_BlitPalette4k."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00523c20",
+      "size": 20,
+      "name": "GxPalette_StoreBe2c2cThenBlit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00be2c2c differs from the argument, stores the argument there and calls CGxDevice_BlitPalette4k, then returns; an equal value returns without the blit.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00523c20",
+          "detail": "DAT_00be2c2c receives the argument only when it changed, and that store is what gates CGxDevice_BlitPalette4k."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005379a0",
+      "size": 139,
+      "name": "NetClient_SendBufIfState6",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0x70 is 6 and the buffer length is nonzero, WowConnection_SendHeaderCipher sends that buffer and the byte counts at DAT_00c0d45c and field 0x1ab4 grow by the length; if byte 0x120 is clear, NetClient_ReturnField48 is stored at 0x128 and CritSec_StoreByte120ClearFlags runs with 1, otherwise the function returns without that arming, and any other state or a zero length returns without.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005379a0",
+          "detail": "WowConnection_SendHeaderCipher runs only for state 6 and a nonzero length, then CritSec_StoreByte120ClearFlags(1) runs only when byte 0x120 is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00538020",
+      "size": 16,
+      "name": "NetClient_ReplaceSingletonIf1ad8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When field 0x1ad8 is nonzero, calls ObjectMgr_ReplaceSingletonKeepPrev and returns; a zero field returns without that replace.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00538020",
+          "detail": "ObjectMgr_ReplaceSingletonKeepPrev is the only callee and it is gated by the dword at field 0x1ad8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00554ff0",
+      "size": 239,
+      "name": "NetClient_RegisterHandlerZero14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls NetClient_RegisterOpcodeHandler fourteen times with argument 0 and returns nothing; that callee is the only write and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00554ff0",
+          "detail": "Fourteen identical calls pass 0 to NetClient_RegisterOpcodeHandler."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00555630",
+      "size": 140,
+      "name": "ClientServices_ClearConnSlots14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ClientServices_ClearConnIndexedSlots fourteen times and returns nothing; that callee is the only write and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x00555630",
+          "detail": "Fourteen calls to ClientServices_ClearConnIndexedSlots and no other callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058a140",
+      "size": 24,
+      "name": "thunk_GxPoolSlot_ResizeStoreDims",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards three arguments to GxPoolSlot_ResizeStoreDims and returns nothing; that callee is the only write and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058a140",
+          "detail": "The body is one call to GxPoolSlot_ResizeStoreDims with the three incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058a380",
+      "size": 66,
+      "name": "CEffect_FillCch65IfEd2c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00c0ed2c is nonzero, calls thunk_CEffect_FillCch65_Forward3 with DAT_00c0ed30, 0, DAT_00c0ed28, and the count minus one, then returns; a zero count returns without that fill.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058a380",
+          "detail": "thunk_CEffect_FillCch65_Forward3 is the only callee and it is gated by DAT_00c0ed2c, passing that count minus one."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058a7c0",
+      "size": 54,
+      "name": "CGxDevice_LoadDeclRow10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Passes the dword at DAT_00809c04 plus the index times 0x10 to thunk_CGxDevice_StoreDeclRecordsDirty, then calls thunk_CGxDevice_MergeMaskInvalidateDecl and CGxDevice_StoreDeclIndexFromTable, and returns nothing; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058a7c0",
+          "detail": "The row stride is 0x10 into DAT_00809c04, then the three callees run in order ending at CGxDevice_StoreDeclIndexFromTable."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058a980",
+      "size": 164,
+      "name": "CGxDevice_PackFlagsClampAc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Packs seven flag bits and a shifted index into the caller dword, clamps the index to the device field 0xac read through thunk_CGxDevice_ReturnPtr23c, stores the packed word, and returns that pointer; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0058a980",
+          "detail": "The out dword starts at 0 and is masked with bits 0 through 8, and thunk_CGxDevice_ReturnPtr23c supplies the cap at field 0xac."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058aa30",
+      "size": 185,
+      "name": "CGxDevice_AllocTexB8OrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the out pointer, checks power-of-two sizes and format caps through thunk_CGxDevice_ReturnPtr23c, and on success returns the result of the device call at vtable 0xb8; any failed check calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058aa30",
+          "detail": "thunk_CGxDevice_ReturnPtr23c supplies the caps, the success path is vtable offset 0xb8, and the failure path is SErr_SetCachedError(0x57) then 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058ab10",
+      "size": 289,
+      "name": "CGxDevice_AllocTexB4OrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the out pointer, checks a type index below 4 and the matching device caps through thunk_CGxDevice_ReturnPtr23c, and on success returns the result of the device call at vtable 0xb4; any failed check calls SErr_SetCachedError with 0x57 and returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058ab10",
+          "detail": "Caps come from thunk_CGxDevice_ReturnPtr23c at fields 0x50 and 0x60 plus the type index, success is vtable 0xb4, and failure is SErr_SetCachedError(0x57) then 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058acd0",
+      "size": 39,
+      "name": "CGxDevice_ExpandRectOrErr57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the device pointer is 0, calls SErr_SetCachedError with 0x57 and returns; otherwise it forwards the pointer and the two extra arguments to CGxDevice_ExpandRectOrFull and returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058acd0",
+          "detail": "A null first argument is SErr_SetCachedError(0x57); a non-null pointer is passed to CGxDevice_ExpandRectOrFull."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b200",
+      "size": 13,
+      "name": "thunk_thunk_GxMatrixRecord_PushCopySlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards one argument to thunk_GxMatrixRecord_PushCopySlot and returns nothing; that callee is the only write and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058b200",
+          "detail": "The body is one call to thunk_GxMatrixRecord_PushCopySlot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b210",
+      "size": 14,
+      "name": "thunk_GxMatrixRecord_PushThenCopy16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards two arguments to GxMatrixRecord_PushThenCopy16 and returns nothing; that callee is the only write and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058b210",
+          "detail": "The body is one call to GxMatrixRecord_PushThenCopy16 with both incoming arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0058b220",
+      "size": 13,
+      "name": "thunk_thunk_GxMatrixRecord_PopIndex",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards one argument to thunk_GxMatrixRecord_PopIndex and returns nothing; that callee is the only write and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x0058b220",
+          "detail": "The body is one call to thunk_GxMatrixRecord_PopIndex."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

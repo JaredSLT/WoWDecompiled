@@ -1,0 +1,395 @@
+{
+  "batch": "leafr-036",
+  "functions": [
+    {
+      "addr": "0x0067d820",
+      "size": 29,
+      "name": "StoreGlobals_80ff98_And_80ff94",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores global DAT_0080ff98 through the first pointer and DAT_0080ff94 through the second, then returns void; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0067d820",
+          "detail": "*param_1 = DAT_0080ff98; *param_2 = DAT_0080ff94."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006817c0",
+      "size": 236,
+      "name": "SkipIf_c7b748_LinkBucket_c7bd64_Store78",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If this equals DAT_00c7b748 it returns without writing; otherwise it stores a camera-plane depth at this+0x78, clamps a 32-bucket index, returns with only that store when the index is above 31, and otherwise unlinks then inserts the node into the DAT_00c7bd64 list with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006817c0",
+          "detail": "Writes float at +0x78, then splices the node into DAT_00c7bd64/DAT_00c7bd68 unless the rounded bucket is above 31."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006818b0",
+      "size": 186,
+      "name": "LinkFloat3Bucket_c7bd50_OrReturnPast31",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rounds a float3 against the camera plane into a bucket 0..31 and, if the index is above 31, returns without linking; otherwise it unlinks any previous node and inserts into the DAT_00c7bd50 chain, using the bucket head itself when the object pointer is 0, with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006818b0",
+          "detail": "Early return when the rounded index is above 31; otherwise writes the link pair and DAT_00c7bd50[bucket]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00681970",
+      "size": 194,
+      "name": "LinkFloat3SlotBucket_c7bd74_OrReturnPast31",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Rounds a float3 into a bucket 0..31 and returns with no write when the index is above 31; otherwise it unlinks and inserts into the DAT_00c7bd74 row selected by (slot + bucket*9), using the row head when the object pointer is 0, and returns void with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00681970",
+          "detail": "Index is (param_2 + bucket*9)*0xc into DAT_00c7bd74; return if bucket > 31 before any store."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00681a40",
+      "size": 269,
+      "name": "Store78_LinkBucket_c7bda0_OrReturnPast31",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a camera-plane depth at this+0x78, then returns if the rounded bucket is above 31; otherwise it unlinks the old node and links it into the DAT_00c7bda0 bucket, writing the relative next with the low bit masked, and returns void with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00681a40",
+          "detail": "Writes +0x78 first; on bucket 0..31 splices into DAT_00c7bda0 and stores param_1 into DAT_00c7bda8[bucket]."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00687420",
+      "size": 60,
+      "name": "UnlinkRelativePair_IfFirstSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node\u2019s first dword is 0 it returns without writing; otherwise it splices the node out of a relative link pair, stores 0 into both dwords, and returns void with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00687420",
+          "detail": "When *param_1 != 0, repairs the neighbor link then sets *param_1 and param_1[1] to 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006876b0",
+      "size": 41,
+      "name": "RelLinkNext_Off16c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the node\u2019s second dword with the low bit cleared when that word is odd or zero; when it is a nonzero even relative pointer it adds the supplied delta, substituting the node\u2019s own back-offset if the delta is negative, and returns that sum with no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006876b0",
+          "detail": "Returns param_1[1]+delta when (param_1[1] & 1)==0 and nonzero, else param_1[1] & 0xfffffffe; negative delta is replaced from *param_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006876e0",
+      "size": 41,
+      "name": "RelLinkNext_OffFc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the link word at node+4 plus a delta when that word is nonzero and even, replacing a negative delta with the node\u2019s header back-offset; otherwise it returns the word masked with 0xfffffffe, with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x006876e0",
+          "detail": "Same relative-next adjust: add param_2, or return uVar1 & 0xfffffffe when the low bit is set or the word is 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00687710",
+      "size": 25,
+      "name": "LinkBaseOrNodePlus1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the pointer at *this plus param_2 when param_2 is nonzero, and otherwise returns this+4; there is no store, no callee, and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00687710",
+          "detail": "if (param_2 != 0) return *param_1 + param_2; else return param_1 + 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00687760",
+      "size": 41,
+      "name": "RelLinkNext_OffCc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns node[1] plus the adjusted delta when node[1] is nonzero and even, using the object header to fix a negative delta, and otherwise returns node[1] with the low bit cleared; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00687760",
+          "detail": "Returns uVar1+param_2 for a relative next, else uVar1 & 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00687790",
+      "size": 41,
+      "name": "RelLinkNext_SlotHead80",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the second link dword plus param_2 when that dword is a nonzero even relative pointer, rewriting a negative param_2 from the pointed header, and otherwise returns that dword masked by 0xfffffffe; no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00687790",
+          "detail": "if ((uVar1 & 1)==0 && uVar1!=0) return uVar1+param_2; else return uVar1 & 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00687860",
+      "size": 41,
+      "name": "RelLinkNext_OffD4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the relative next at node+4 added to param_2 when the next is nonzero and even, with a negative param_2 replaced by the distance back to the object header, and otherwise returns the next with bit 0 cleared; no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00687860",
+          "detail": "Reads param_1[1]; adds param_2 or returns the value masked with 0xfffffffe."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00687980",
+      "size": 33,
+      "name": "ZeroHead_SelfLinkOr1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros the first three dwords, then points the second dword at itself and stores that address with bit 0 set into the third dword, and returns void; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00687980",
+          "detail": "param_1[0]=0; param_1[1]=&param_1[1]; param_1[2]=that address | 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00688070",
+      "size": 12,
+      "name": "SentinelLink_SelfOr1_ForB8Pools",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores this+4 into the dword at this+4 and stores that same address with bit 0 set at this+8, forming a self sentinel, then returns void with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00688070",
+          "detail": "uVar1=param_1+4; *uVar1=uVar1; *(param_1+8)=uVar1|1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006880a0",
+      "size": 12,
+      "name": "SentinelLink_SelfOr1_For80Pools",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a self-pointer at this+4 and that pointer ORed with 1 at this+8, then returns void; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006880a0",
+          "detail": "*(param_1+4)=param_1+4; *(param_1+8)=(param_1+4)|1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068a1a0",
+      "size": 67,
+      "name": "AdvanceSpan_Return0IfPastEnd",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds param_2 into the float at this+0xc and returns 0 when that value exceeds the end at this+0x30; otherwise it stores the scaled position at this+0x14, the start at this+0x10, and a reciprocal fade at this+8, and returns 1, with no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0068a1a0",
+          "detail": "Returns 0 if (this+0xc)+param_2 > *(this+0x30); else writes +0x14, +0x10, and +8 and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068a1f0",
+      "size": 101,
+      "name": "StoreSpanOriginScale_AndReciprocals",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies a float3 to this+0x20, stores the two scales and three extra parameters through this+0x3c, zeros this+0xc and this+0x14, stores DAT_007ff9d8 divided by each scale at this+0x18 and this+0x1c, and stores the negated first scale at this+0x10; returns void with no callee and no zero-scale check.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068a1f0",
+          "detail": "Writes +0x20..+0x3c from the arguments, +0x18 and +0x1c as reciprocals, and +0x10 as -param_3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068adc0",
+      "size": 328,
+      "name": "UpdateNearestNibbleDeltas_IfCloser",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the grid width at this+0x100 is 0 it returns without writing; otherwise it walks each cell nibble, skips 0xf, and when the squared delta to param_2 is smaller than the slot in param_5 it stores 1 in param_3, the delta vector in param_4, and the new distance in param_5, then returns void with no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068adc0",
+          "detail": "For nibble != 0xf, if dist2 < param_5[nibble] writes param_3[nibble]=1, the xyz delta, and param_5[nibble]=dist2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068c8e0",
+      "size": 69,
+      "name": "ZeroFields_Through408_51Triplets",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros this+4, this+8, this+0x20 through this+0x30, then 0x51 three-float groups from this+0x34, then this+0x400, this+0x404, and the word at this+0x408, and returns void with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068c8e0",
+          "detail": "Clears the header fields, 81 triplets, and the dword pair plus word at +0x400."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068c930",
+      "size": 120,
+      "name": "UnlinkTwoPairs_At20_And28",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the link at this+0x28 is set it splices that node out and zeros both words, then does the same for the link at this+0x20, and returns void; a zero first dword skips that pair, and there is no callee.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068c930",
+          "detail": "Unlinks and clears the pairs at +0x28/+0x2c and +0x20/+0x24 when the head dword is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068cec0",
+      "size": 833,
+      "name": "EmitCellTris_ReturnFlag_OrSetOverflowBit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Classifies the rectangle of cell corners, and for each occupied cell whose corner mask is clear it takes a record from the DAT_00c5a474 pool and writes three indices; if either pool is full it sets bit 0 of DAT_00c63258 and skips the write, then returns the low byte set when any cell was accepted, with no callee.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0068cec0",
+          "detail": "Returns local_5 in the low byte; DAT_00c63258 |= 1 when DAT_00c5a474 or DAT_00c63190 would pass 0x1f or the index cursor would pass 0xc000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068d540",
+      "size": 330,
+      "name": "FillNineByNineHeights_FromChild74",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills the 9 by 9 float triplets at this+0x34 with scaled column and row coordinates and a height taken from this+0xc minus the child float at this+0x1c+0x74, stepping 8 bytes for 0x288 bytes, then returns void with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068d540",
+          "detail": "Each triplet is (row*fVar4, col*fVar3, sample[4] - child+0x74) across 9 columns until uVar8 reaches 0x288."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068df40",
+      "size": 43,
+      "name": "CopySixDwords_FromChild44_ThenOverwrite2And5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Copies six dwords from the child at this+0x1c plus 0x44 into the output, then overwrites output slots 2 and 5 with this+4 and this+8, and returns void with no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068df40",
+          "detail": "Six-dword copy from *(param_1+0x1c)+0x44, then param_2[2]=*(param_1+4) and param_2[5]=*(param_1+8)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0068e670",
+      "size": 16,
+      "name": "StoreParam_AtThis_Fa18",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores param_2 into the dword at this+0xfa18 and returns void; there is no callee and no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0068e670",
+          "detail": "*(param_1 + 0xfa18) = param_2."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x0068ac60",
+      "why": "listing is only an empty return"
+    }
+  ]
+}

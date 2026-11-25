@@ -1,0 +1,282 @@
+{
+  "batch": "wave11-07",
+  "functions": [
+    {
+      "addr": "0x005d4780",
+      "size": 61,
+      "name": "Trade_C_Init",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeros the trade globals at 0x00c4bec8, 0x00c4becc, 0x00c4bed0, and 0x00c4bed4, registers two handlers through 0x005ab650, and returns; neither registration is checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d4780", "detail": "The body clears 0x00c4bec8, 0x00c4becc, 0x00c4bed0, and 0x00c4bed4, then calls 0x005ab650 twice."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x0120 at 0x005d47c0 stores the partner guid at 0x00c4bed0 and 0x00c4bed4."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "InitiateTrade stores 1 at 0x00c4bec8 through 0x005d3fb0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d5f60",
+      "size": 53,
+      "name": "Corpse_C_RegisterFields",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers two size-4 corpse field callbacks, 0x005d5fa0 and 0x005d5fe0, through 0x00468070 and returns; the registrations are not checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d5f60", "detail": "Both calls pass size 4 and flag 0 to 0x00468070, with callbacks 0x005d5fa0 and 0x005d5fe0."},
+        {"kind": "wiki", "at": "appendix-modules.md", "detail": "ObjectClient includes Corpse_C.cpp, the unit asserted by callbacks 0x005d5fa0 and 0x005d5fe0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005d9360",
+      "size": 154,
+      "name": "Item_C_RegisterFields",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers six item field callbacks through 0x00468070 with sizes 4, 0x14, 0x54, 4, 2, and 4, and returns; none of the registrations is checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005d9360", "detail": "The six 0x00468070 calls use callbacks 0x005d9400, 0x005d9540, 0x005d95a0, 0x005d95e0, 0x005d96e0, and 0x005d97c0."},
+        {"kind": "wiki", "at": "appendix-modules.md", "detail": "ObjectClient includes Item_C.cpp, the unit asserted by the six registered callbacks."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2030",
+      "size": 73,
+      "name": "Player_C_Init",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005e3010, zeros sixteen dwords at 0x00c4d4a0 and four dwords at 0x00c4d760, sets 0x00c4d74c to 1, then calls 0x005e2490, 0x0062f860, 0x00468580, and 0x005e2080, and returns; none of those calls is checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e2030", "detail": "The stores and the five calls are the whole body, and 0x00468580's return is unused."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x005e2080 stores the area-trigger index and schedules the AreaTriggerCheck timer."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2490",
+      "size": 101,
+      "name": "Player_C_RegisterCVars",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Registers CombatModeMaxDistance, guildMemberNotify, and autoClearAFK through CVar_find_or_insert and returns; the first return is discarded, and the other two are stored at 0x00c4d3c4 and 0x00c4d68c.",
+      "evidence": [
+        {"kind": "string", "at": "CombatModeMaxDistance", "detail": "The first CVar_find_or_insert uses category 3 and discards its return."},
+        {"kind": "string", "at": "guildMemberNotify", "detail": "The second call uses category 4 and stores the cvar at 0x00c4d3c4."},
+        {"kind": "string", "at": "autoClearAFK", "detail": "The third call uses category 4 and stores the cvar at 0x00c4d68c."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "Those three names, categories, and stored addresses match this registration."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2510",
+      "size": 321,
+      "name": "Player_C_RegisterFields",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeros five player globals, calls 0x005e2ca0 and 0x005ecdb0, registers each set bit of mask 0x7c3fd as a 0x30-byte field plus nine more callbacks through 0x00468070, and returns; a clear mask bit skips that slot.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e2510", "detail": "The loop steps 0x30 from 0x118 while below 0x568 and registers 0x005e2810 only when the bit of 0x7c3fd is set."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "The spell walk stores effect 0x1a at 0x00c4d688 and a single-bit subclass index into 0x00c4d738 when the dword at +0xe8 is 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2ca0",
+      "size": 264,
+      "name": "Player_C_IndexWeaponSubclassSpells",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns immediately when 0x005e2db0 returns 0; otherwise frees or grows the spell-id array through 0x00423510 or 0x00429340 when the count changes, then stores one passive effect-0x1a id and each single-bit class-2 spell chosen by 0x005e2e10.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e2ca0", "detail": "Passive bit 0x40 at spell +0x18 gates the effect-0x1a store at 0x00c4d688 and the class-2 single-bit store into 0x00c4d738."},
+        {"kind": "wiki", "at": "re7-spell.md", "detail": "The same walk stores effect 0x1a at 0x00c4d688 and a single-bit +0xec index into 0x00c4d738 when +0xe8 is 2."},
+        {"kind": "wiki", "at": "re7-dbc.md", "detail": "Spell.dbc records are 692 bytes, the stride used by this walk."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2db0",
+      "size": 93,
+      "name": "Player_C_MaxWeaponSubclass",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Walks ItemSubClass rows whose class id is 2, writes one past the highest subclass through the out pointer, and returns 1 when any such row exists; a zero row count still writes 1 and returns 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e2db0", "detail": "The walk uses stride 0x74, tests the first dword for 2, and tracks the maximum dword at +4."},
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "ItemSubClass records use stride 0x74."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e2e10",
+      "size": 72,
+      "name": "Player_C_SingleBitIndex",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Returns 1 only when the mask is a single set bit and otherwise returns 0, and writes the lowest set bit through a non-null out pointer, or 0xffffffff when the mask is 0.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e2e10", "detail": "A zero mask or a mask that shares bits with mask-1 forces the 0 return, and a null out pointer skips the store."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005e3010",
+      "size": 2211,
+      "name": "Player_C_RegisterOpcodes",
+      "module": "WoW\\Source",
+      "confidence": "structural",
+      "summary": "Registers 130 handlers through 0x005ab650 and returns; the opcode values are not present in the listing and no call is checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005e3010", "detail": "The body is 130 calls to 0x005ab650 and a return."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "0x005ab650 registers an opcode handler, with the opcode in ecx."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8820",
+      "size": 156,
+      "name": "GameObject_C_Init",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers three handlers through 0x005ab650 and four size-4 game-object field callbacks through 0x00468070, then returns; none of the registrations is checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x005f8820", "detail": "The field callbacks are 0x005f89e0, 0x005f8a30, 0x005f8a80, and 0x005f8ae0, each with size 4."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "0x005ab650 is the opcode-handler registrar used by the first three calls."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006033c0",
+      "size": 1595,
+      "name": "Unit_C_Init",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers 81 handlers through 0x005ab650, initializes sound, spells, combat, and fields, loads ShadowBlob_blp, copies EnvironmentalDamage kits for enum ids under 6 into 0x00c4d8e4, stores showfootprintparticles from CVar_find_or_insert, registers the two automove turn-speed cvars, and calls 0x0061cbf0; it returns nothing, and a failed allocation there stores null.",
+      "evidence": [
+        {"kind": "string", "at": "showfootprintparticles", "detail": "CVar_find_or_insert stores this cvar at 0x00c4d948 with flag 1 and category 1."},
+        {"kind": "string", "at": "automoveturnspeedwide", "detail": "One category-5 CVar_find_or_insert call registers this name and discards the return."},
+        {"kind": "string", "at": "automoveturnspeednarrow", "detail": "The following category-5 CVar_find_or_insert call registers this name and discards the return."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "EnvironmentalDamage columns are id, enum id, and visual kit id, and the copy keeps enum ids below 6."},
+        {"kind": "wiki", "at": "re7-dbc.md", "detail": "EnvironmentalDamage.dbc is 3 columns and 12-byte rows, the stride of that copy."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00603a60",
+      "size": 119,
+      "name": "Unit_C_CacheEmoteFlagRows",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Walks Emotes rows from the end and keeps one row pointer for flags bits 0x8, 0x10, 0x20, 0x40, and 0x100 at 0x00c4d95c through 0x00c4d96c, so the earliest matching row wins, and returns; a zero count skips the walk.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00603a60", "detail": "Flags are read at row +0xc on a 0x1c-byte stride, and each matching bit overwrites one of the five slots."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "Emotes places flags in the fourth column, which is row +0xc."},
+        {"kind": "wiki", "at": "re7-dbc.md", "detail": "Emotes.dbc rows are 28 bytes, matching the walk stride."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006041f0",
+      "size": 698,
+      "name": "Unit_C_RegisterFields",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers 75 unit field callbacks through 0x00468070, three of size 4, one of size 0xd8, forty-eight of size 1, and twenty-three more, and returns; none of the registrations is checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006041f0", "detail": "The first loop runs three times, the size-1 loop runs 0x30 times, and 23 further 0x00468070 calls follow."},
+        {"kind": "wiki", "at": "appendix-modules.md", "detail": "ObjectClient includes Unit_C.cpp, the unit asserted by the registered field callbacks."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623110",
+      "size": 140,
+      "name": "UnitSound_C_Init",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Loads the death-thud tables through 0x006231a0, calls 0x00458be0, stores FootstepSounds from CVar_find_or_insert at 0x00c4e140 and thunk_FUN_0042b790 at 0x00c4e0e4, then stores the SoundEntries id of SpiritWolf (DONOTRENAME) when 0x0064a480 returns 0; a zero count or no match returns without that id.",
+      "evidence": [
+        {"kind": "string", "at": "FootstepSounds", "detail": "CVar_find_or_insert uses category 5 and stores the cvar at 0x00c4e140."},
+        {"kind": "string", "at": "SpiritWolf (DONOTRENAME)", "detail": "0x0064a480 compares SoundEntries name bytes at row +8, and a zero result stores the row id at 0x00c4e0c8."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "FootstepSounds is stored at 0x00c4e140 with category 5."},
+        {"kind": "wiki", "at": "re7-dbc.md", "detail": "SoundEntries.dbc rows are 116 bytes, the stride of this name scan."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006231a0",
+      "size": 226,
+      "name": "UnitSound_C_LoadDeathThud",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Resizes five arrays at 0x00c4e0f8 to one past DAT_00c0d674 through 0x00623dd0, or destroys them through 0x00623d90 when that count is 0, then copies DeathThudLookups sound ids for a size class under 5, and returns; a zero lookup count skips the copy.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006231a0", "detail": "A size class below 5 and an index at or below DAT_00c0d674 store the dwords at +0xc and +0x10 into that size-class array."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "DeathThudLookups columns are id, size class, terrain-type sound, sound entry, and sound entry water."},
+        {"kind": "wiki", "at": "re7-dbc.md", "detail": "DeathThudLookups.dbc rows are 20 bytes, the stride of this walk."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623d90",
+      "size": 56,
+      "name": "DEATTHUDSOUNDINFO_Array_Destroy",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Frees the buffer at +8 through 0x00646430 when it is nonzero, frees this object when bit 0 of the flag is set, and returns the object; a null buffer skips the first free.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUDEATTHUDSOUNDINFO@@", "detail": "The buffer free passes this type string and tag 0xfffffffe to 0x00646430."},
+        {"kind": "string", "at": "delete", "detail": "Bit 0 of the flag frees the object with this tag and 0xffffffff."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623dd0",
+      "size": 144,
+      "name": "DEATTHUDSOUNDINFO_Array_Resize",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Stores the new count, tries to grow the 8-byte records through 0x00646320, and when that returns 0 allocates with 0x006462e0, copies the shorter old span, and frees the old buffer through 0x00646430; a successful grow returns without copying.",
+      "evidence": [
+        {"kind": "string", "at": ".?AUDEATTHUDSOUNDINFO@@", "detail": "The grow, the fresh allocation, and the old-buffer free all use this type string."},
+        {"kind": "assert", "at": "0x00623dd0", "detail": "Each record is 8 bytes, and the copy runs only after 0x00646320 returns 0 and the old buffer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00625520",
+      "size": 141,
+      "name": "UnitCombat_C_Init",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Registers eight handlers through 0x005ab650, calls 0x00626d00, and returns; none of the registrations is checked.",
+      "evidence": [
+        {"kind": "assert", "at": "0x00625520", "detail": "Eight 0x005ab650 calls precede the call to 0x00626d00."},
+        {"kind": "wiki", "at": "re7-opcodes.md", "detail": "0x005ab650 is the opcode-handler registrar used by those eight calls."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00626d00",
+      "size": 204,
+      "name": "UnitCombatLog_C_Init",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00630150 and 0x00637e10, registers each nonempty slot in the ten-entry table at 0x008629e0 and CombatDeathLogRange through CVar_find_or_insert, registers six handlers through 0x005ab650, and returns; an empty name or a zero value skips that slot.",
+      "evidence": [
+        {"kind": "string", "at": "CombatDeathLogRange", "detail": "The direct CVar_find_or_insert call after the table walk uses category 5."},
+        {"kind": "assert", "at": "0x00626d00", "detail": "The table walk steps 8 from 0 through 0x50 and skips a null name, an empty name, or a zero value dword."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "Seven combat-log range names come from that table walk, and CombatDeathLogRange is registered separately."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x005d52d0", "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."},
+    {"addr": "0x005d78e0", "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."},
+    {"addr": "0x0062f860", "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."},
+    {"addr": "0x00630150", "why": "The listing is one call to 0x005ab650 and the opcode is not shown, so the handler cannot be named from this body."}
+  ]
+}

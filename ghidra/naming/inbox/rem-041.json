@@ -1,0 +1,256 @@
+{
+  "batch": "rem-041",
+  "functions": [
+    {
+      "addr": "0x005fbe00",
+      "size": 116,
+      "name": "Unit_C_RefreshSpawnAurasAnimAndDeathThud",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears movement bit E4, refreshes listener, auras, plate, and quest state, then selects an anim through Unit_C_SelectAnimThenPlayOrCamera; if health at +0x110 is below 1 and +0xcb4 is 0 it stores ServerLink_TruncTickOrTsc there and Unit_C_PlayDeathThud runs, otherwise it returns after only arming the liquid timer.",
+      "evidence": [{"kind": "callee", "at": "0x005fbe00", "detail": "Calls Movement_C_ClearBit1AtE4, Unit_C_ApplyOccupiedAuraSlots, Player_C_RefreshPlateMask, then stores tick at +0xcb4 and calls Unit_C_PlayDeathThud only when health < 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fbe80",
+      "size": 196,
+      "name": "Unit_C_FadeoutFieldE0OrUnlinkLight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If field +0xe0 is set, Unit_C_HasDisplayExtra and CharacterBaseSkin_RebuildSections decide the path: failure calls CMapLight_UnlinkBothListsThenRelease and zeros +0xe0, success runs virtual +0x3c then SWModelFadeout_Push of field +0xfc and zeros +0xe0; a zero +0xe0 returns immediately.",
+      "evidence": [{"kind": "callee", "at": "0x005fbe80", "detail": "Stores 0 at param_1[0x38] after either CMapLight_UnlinkBothListsThenRelease or SWModelFadeout_Push."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fcd20",
+      "size": 145,
+      "name": "Unit_C_PlayTableAnimIfNotCurrent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Looks up a table row for the index and, when its anim id is in 0..0xcf and differs from Unit_C_CurrentAnimIdOrMinus1, calls Unit_C_PlayAnimIdOrStorePending unless the id is not 0xc0 or 200 and Unit_Return1OrGuidNonZeroIfFlagOff returns nonzero or the unit is already flagged at +0x228 or +0xd58 bit 0x400.",
+      "evidence": [{"kind": "callee", "at": "0x005fcd20", "detail": "Returns without play when FUN_005fdb50 matches *(row+8); otherwise FUN_005fe2f0 receives that anim id."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fce30",
+      "size": 146,
+      "name": "Unit_C_Return1IfNotCastOrRangedAnim",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 only when unit flags +0x9e8 or +0xd58 allow a sheath change, spell bits do not block, and Unit_C_IsEmoteAnim, Unit_C_IsSpellCastAnim, Unit_C_IsThrownAnim, Unit_C_IsBowAnim, and Unit_C_IsRifleAnim are all false with +0xd58 bits 0xc clear; any of those callees or the flag gate returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x005fce30", "detail": "Return value flips to 0 as soon as Unit_C_IsEmoteAnim, Unit_C_IsSpellCastAnim, Unit_C_IsThrownAnim, Unit_C_IsBowAnim, or Unit_C_IsRifleAnim is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fcff0",
+      "size": 92,
+      "name": "Unit_C_StoreDeathAnimIfDead",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If Unit_C_IsDeadForAnim is false, returns whether the mask has only bit 0; if dead and Unit_C_IsDeathAnim of the current id is false and mask bit 1 is set, stores anim 6 or 0x84 from unit-flag bit 0x200000 and returns true, otherwise returns true without a store.",
+      "evidence": [{"kind": "callee", "at": "0x005fcff0", "detail": "Store *param_3 = 6 or 0x84 only after Unit_C_IsDeadForAnim is nonzero and Unit_C_IsDeathAnim is zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fd050",
+      "size": 163,
+      "name": "Unit_C_StoreSubmergedAnimIfStand9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns true immediately when +0xd58 bit 8 is set; if bit 0x40 is set, the mount slot is empty, and virtual +0xa4 is stand state 9, it picks anim 0xc9, 0xca, or 0x7f, and FUN_00711960 plus a differing Unit_C_CurrentAnimIdOrMinus1 with mask bit 2 stores that id, else returns whether the mask is only bits 0..1.",
+      "evidence": [{"kind": "callee", "at": "0x005fd050", "detail": "Writes *param_3 to 0xc9, 0xca, or 0x7f only when FUN_00711960 accepts the stand-9 id and FUN_005fdb50 differs."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fd260",
+      "size": 115,
+      "name": "Unit_C_StoreLootAnim32IfAllowed",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the mount slot is empty, +0xd58 bit 0x40 is set, and both Unit_C_Bit10At110A0OrQword1d28 and Unit_C_CanPlayLootAnim succeed, returns true and, if mask bit 8 is set and the current anim is neither 0xbc nor 0x32, stores 0x32; otherwise returns whether the mask has no bits above 0xf.",
+      "evidence": [{"kind": "callee", "at": "0x005fd260", "detail": "Store of 0x32 happens only after Unit_C_CanPlayLootAnim returns nonzero and FUN_005fdb50 is not 0xbc or 0x32."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fd3f0",
+      "size": 99,
+      "name": "Unit_C_StoreSheathAnimBOrC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If Unit_C_Return1IfNotCastOrRangedAnim returns 0, returns whether the mask has no bits above 0x7f; if +0xd58 bits 0x70 and mask bit 0x40 are set, stores anim 0xc unless unit-flag bit 0x10 or +0xd58 bit 0x800 is set, in which case it stores 0xb, and returns true.",
+      "evidence": [{"kind": "callee", "at": "0x005fd3f0", "detail": "Anim store of 0xb versus 0xc is gated by FUN_005fce30 and unit flags at +0x9e8 and +0xd58."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fd8b0",
+      "size": 292,
+      "name": "Unit_C_SelectFirstMatchingAnimId",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Starts from anim 0xd0 and returns the first id stored by Unit_C_StoreDeathAnimIfDead, Unit_C_StoreSubmergedAnimIfStand9, Unit_C_SelectMoveAnimId, loot, blood, guid-gate, sheath, ranged, stand, or field-238 selectors; flying flags force 0xd0, and Unit_C_StoreIdleAnim runs only when both +0xd64 and +0xd68 are -1.",
+      "evidence": [{"kind": "callee", "at": "0x005fd8b0", "detail": "Returned local_8 is overwritten by the first selector that returns nonzero, else stays 0xd0 or the idle store."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fd9e0",
+      "size": 161,
+      "name": "Unit_C_SelectAnimThenPlayOrCamera",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately if a model exists but FUN_007103d0 fails; otherwise Unit_C_SelectFirstMatchingAnimId supplies the id and, unless it is 0xd0, Unit_C_PlayAnimIdOrStorePending plays it and may copy it to +0xd68, then anim 0x87 with the camera guid calls GameUI_SetCameraSubject and virtual +0xa4 is stored at +0xc1c.",
+      "evidence": [{"kind": "callee", "at": "0x005fd9e0", "detail": "FUN_005fd8b0 result is passed to FUN_005fe2f0 unless it equals 0xd0; GameUI_SetCameraSubject runs only for current anim 0x87."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fdb50",
+      "size": 74,
+      "name": "Unit_C_CurrentAnimIdOrMinus1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns -1 when the model pointer at +0xd8 is null or FUN_007103d0 fails; otherwise returns FUN_00712090 of the queued slot +0xd5c when that slot is not -1 and the callee is not -1, and falls back to FUN_00712090 of -1.",
+      "evidence": [{"kind": "callee", "at": "0x005fdb50", "detail": "Both success returns are the value from FUN_00712090; the error path returns -1 before that call."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fdba0",
+      "size": 474,
+      "name": "Unit_C_CommandAnimAndOrD58",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adjusts the anim record for guid, cast, melee, death, and sequence mismatch, then CommandOpcode plays it unless the id is -1 or the queued slot is missing; afterward ORs +0xd58 with 4, 8, 0x40000, or 0x80000 for anims 0x27, 0x7f, 0xc0/200, and 0x79, and may set bit 0x2000 for melee or spell.",
+      "evidence": [{"kind": "callee", "at": "0x005fdba0", "detail": "CommandOpcode is the play call; the following switch stores flag bits into +0xd58 from the anim id."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fdf80",
+      "size": 506,
+      "name": "Unit_C_ApplySheathFromCurrentAnim",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads the current anim and calls FUN_00611cf0 with sheath state 0, 1, or 2 from anim flags, melee combat, a ranged-hold test, the active-player check, and the byte at +0x278; out-of-range ids, anim flag bit 4, a live mount, or a matching sheath byte return without a further call.",
+      "evidence": [{"kind": "callee", "at": "0x005fdf80", "detail": "FUN_00611cf0 arguments change with Unit_C_IsMeleeCombatAnim, Unit_C_IsRangedHoldAnim, and Unit_C_IsActivePlayer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fe1f0",
+      "size": 250,
+      "name": "Unit_C_FillThreeAnimSlots",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeros three 7-dword anim records, fills the mount slot via FUN_00711fe0 only when +0xdc is live, always fills the second slot with FUN_00711fe0 of -1, and fills the third from +0xd5c or marks it finished; a finished slot is rewritten to anim -1, variation -1, time 0, and speed 1.",
+      "evidence": [{"kind": "callee", "at": "0x005fe1f0", "detail": "FUN_00711fe0 writes the slot; a nonzero dword at offset 6 then stores -1,-1,0,0x3f800000."}],
+      "page": ""
+    },
+    {
+      "addr": "0x005fe2f0",
+      "size": 2370,
+      "name": "Unit_C_PlayAnimIdOrStorePending",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns on movement-bit or missing-model gates, storing the requested id at +0xd64 when the model is not ready and -1 once it is; otherwise it builds three slots, scales locomotion speed, and Unit_C_CommandAnimAndOrD58 plus Unit_C_ApplySheathFromCurrentAnim commit the play, skipping death and flagged early-outs.",
+      "evidence": [{"kind": "callee", "at": "0x005fe2f0", "detail": "Stores param_2 or -1 at param_1[0x359]; FUN_005fdba0 and FUN_005fdf80 run only after the model and flag gates pass."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00602c40",
+      "size": 32,
+      "name": "Unit_C_PlayAnim28IfAliveFlag4000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If unit flags at +0x9e8 have bit 0x4000 and health at +0x110 is above 0, calls Unit_C_PlayAnimIdOrStorePending with anim 0x28; otherwise returns without a play.",
+      "evidence": [{"kind": "callee", "at": "0x00602c40", "detail": "Sole callee FUN_005fe2f0 is invoked with constant 0x28 only under flag 0x4000 and positive health."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00602c60",
+      "size": 104,
+      "name": "Unit_C_Play27OrBbOnMoveNibble",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On a move-mask change, returns if the low nibble is unchanged and bit 0x4000 is clear; if swim bit 0x200000 is clear it plays anim 0x27 when unit flags have no low nibble, or 0xbb when bits 2 and 0x100 are clear, and otherwise Unit_C_SelectAnimThenPlayOrCamera with -1 refreshes the anim.",
+      "evidence": [{"kind": "callee", "at": "0x00602c60", "detail": "FUN_005fe2f0 gets 0x27 or 0xbb; the fallback callee is FUN_005fd9e0(0xffffffff)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00602d00",
+      "size": 299,
+      "name": "Unit_C_FallGapPitchOrSendC9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Runs the move-nibble anim update, then MoveGap_7cMinus18PlusA0 and Unit_C_AllowsWidePitch choose virtual +0x88 with argument 0xc or, when the gap is large and the unit is not dead, argument 2 plus Unit_C_LogEnvDmgAndPlayVisual; a large gap also clears bit 0x80 and returns 1 only if Unit_C_SendMoveStoreC70ThenFanIn of 0xc9 succeeds, else 0.",
+      "evidence": [{"kind": "callee", "at": "0x00602d00", "detail": "Return is 1 only when FUN_00600a30 returns nonzero after the pitch and dead checks; otherwise 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006030c0",
+      "size": 321,
+      "name": "Unit_C_UpdateFallSpeedAt9a4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when movement flags have bit 0x400; otherwise compares the incoming speed with field +0x29c, calls the fall or slide helpers when swim bit 0x200000 and WalkSlide_ReturnIfFallExceeds78 allow it, and on a threshold cross stores the speed at +0x9a4 after FUN_005fa760(0xc9).",
+      "evidence": [{"kind": "callee", "at": "0x006030c0", "detail": "Stores param_4 at param_1[0x269] only on the non-swim path after FUN_005fa760(0xc9)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x006074c0",
+      "size": 162,
+      "name": "Unit_C_LinkModelAtBone1dOr12",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If +0xb2c and model +0xd8 are set and FUN_007103d0 succeeds, unlinks an existing field-1cc node, then M2Model_LinkAt1ccAndIncRef attaches at bone 0x1d when a mount passes FUN_00712cb0 or else bone 0x12, after which the scale helper and Unit_C_QueueAnimIdBeOr0 run; a failed bone lookup returns first.",
+      "evidence": [{"kind": "callee", "at": "0x006074c0", "detail": "Bone id passed to M2Model_LinkAt1ccAndIncRef is 0x1d or 0x12 depending on FUN_00712cb0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00607570",
+      "size": 326,
+      "name": "Unit_C_ScaleLinkedModelBy1d0Len",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When +0xb2c and M2Model_GetField1cc are set, returns if the mount model fails FUN_007103d0; if the base model is live, LoadDwordAt1d0 and FUN_00712de0 produce a vector whose length, when above the epsilon, becomes the uniform scale that M2Model_StoreMatrixAtBc writes.",
+      "evidence": [{"kind": "callee", "at": "0x00607570", "detail": "M2Model_StoreMatrixAtBc receives a diagonal of 1/length computed from the FUN_00712de0 vector."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00607710",
+      "size": 235,
+      "name": "Unit_C_SetLiquidBits20Or40AtC58",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears bits 0x60 at +0xc58, then Liquid_CopySurfaceIfBit20 sets bit 0x20 and stores time+10000 at +0xc18 when the unit is above the surface, else FUN_0067e9c0 sets bit 0x40 with the same timer, and if both fail only the timer is stored.",
+      "evidence": [{"kind": "callee", "at": "0x00607710", "detail": "Bit 0x20 follows Liquid_CopySurfaceIfBit20; bit 0x40 follows FUN_0067e9c0; both paths store param_2+10000 at field 0x306."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00607a00",
+      "size": 604,
+      "name": "Unit_C_CreateMountModelAndAnim5b",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the mount slot is empty, looks up the display row and M2Scene_CreateModel builds it, stores scale fields, links it at bone 0, and CommandOpcode plays anim 0x5b before writing the scale matrix, white color, and zero highlight; bad display indexes return early, then Unit_C_SelectAnimThenPlayOrCamera and a matching camera guid call GameUI_SetCameraSubject.",
+      "evidence": [{"kind": "callee", "at": "0x00607a00", "detail": "M2Scene_CreateModel and CommandOpcode(0x5b) run only inside the empty-mount branch; stores include +0x9c, +0xcc0, and +0xb44."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00607ce0",
+      "size": 181,
+      "name": "Unit_C_ClearMountModelAndAnim",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the mount pointer at +0xdc is set, unlinks field 1cc, clears the model through FUN_00613d80, CommandOpcode resets the anim, Unit_C_SelectAnimThenPlayOrCamera refreshes, +0xb44 is zeroed, and a camera-subject guid match calls GameUI_SetCameraSubject; a null mount returns immediately.",
+      "evidence": [{"kind": "callee", "at": "0x00607ce0", "detail": "Stores 0 at +0xb44 after CommandOpcode and FUN_005fd9e0; M2SceneNode_UnlinkAndRelease runs only when +0xdc is nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00607da0",
+      "size": 256,
+      "name": "Unit_C_ApplyBakedSkinOrReturn0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 if a pending bake at +0xccc has a model that fails FUN_007103d0; otherwise Unit_C_ApplyBakedNpcTextures runs and the pending slots are cleared, param 2 with Unit_C_CacheFlagBit20 links the model, and the function returns 1 only when ModelGate_ArgLowBit and CharacterBaseSkin_RebuildSections both succeed.",
+      "evidence": [{"kind": "callee", "at": "0x00607da0", "detail": "Return is 0 when FUN_007103d0, ModelGate_ArgLowBit, or CharacterBaseSkin_RebuildSections fails, else 1."}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

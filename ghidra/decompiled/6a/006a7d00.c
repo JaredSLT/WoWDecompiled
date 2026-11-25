@@ -1,0 +1,84 @@
+
+undefined4 * __fastcall SentinelCap14_CtorOr40IdentityVtable(undefined4 *param_1)
+
+{
+  undefined4 local_10;
+  undefined4 local_c;
+  undefined4 local_8;
+  
+  SentinelListCap14_Ctor();
+  InitLinkHeadZeroAndSentinel();
+  param_1[0x1f] = 0x7c;
+  SetPlus4SelfAndPlus8Or1();
+  param_1[0x27] = 0;
+  param_1[0x28] = 0;
+  param_1[0x2a] = 0;
+  param_1[0x2b] = 0;
+  param_1[0x2c] = 0;
+  *param_1 = &PTR_FUN_00810824;
+  param_1[0x22] = 0;
+  param_1[0x23] = 0;
+  param_1[0x24] = param_1[0x24] & 0xffffc0c0;
+  param_1[0x26] = 0;
+  param_1[0x29] = 0;
+  param_1[0x25] = 1;
+  SegmentCount_Splat3(0);
+  param_1[0x2a] = local_10;
+  param_1[0x2b] = local_c;
+  param_1[0x2c] = local_8;
+  param_1[0x2e] = 0;
+  param_1[0x2f] = 0;
+  param_1[0x30] = 0;
+  param_1[0x31] = 0;
+  param_1[0x32] = 0;
+  param_1[0x34] = 0;
+  param_1[0x35] = 0;
+  param_1[0x36] = 0;
+  param_1[0x37] = 0;
+  param_1[0x39] = 0;
+  param_1[0x3a] = 0;
+  param_1[0x3b] = 0;
+  param_1[0x3c] = 0;
+  param_1[0x3e] = 0;
+  param_1[0x3f] = 0;
+  param_1[0x40] = 0;
+  param_1[0x41] = 0;
+  param_1[0x33] = 0x3f800000;
+  param_1[0x38] = 0x3f800000;
+  param_1[0x3d] = 0x3f800000;
+  param_1[0x42] = 0x3f800000;
+  param_1[0x43] = 0x3f800000;
+  param_1[0x44] = 0;
+  param_1[0x45] = 0;
+  param_1[0x46] = 0;
+  param_1[0x47] = 0;
+  param_1[0x48] = 0x3f800000;
+  param_1[0x49] = 0;
+  param_1[0x4a] = 0;
+  param_1[0x4b] = 0;
+  param_1[0x4c] = 0;
+  param_1[0x4d] = 0x3f800000;
+  param_1[0x4e] = 0;
+  param_1[0x4f] = 0;
+  param_1[0x50] = 0;
+  param_1[0x51] = 0;
+  param_1[0x52] = 0x3f800000;
+  param_1[0x53] = 0;
+  param_1[0x54] = 0;
+  param_1[0x55] = 0;
+  SegmentCount_Splat3(0);
+  param_1[0x5b] = 0;
+  param_1[0x5c] = 0;
+  *param_1 = &PTR_FUN_00810a74;
+  param_1[0x22] = 0;
+  param_1[0x5a] = 0;
+  param_1[0x5d] = 0;
+  param_1[0x5e] = 0;
+  param_1[0x60] = 0;
+  param_1[0x61] = 0;
+  param_1[0x62] = 0;
+  param_1[100] = 0;
+  param_1[2] = param_1[2] | 0x40;
+  return param_1;
+}
+

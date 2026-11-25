@@ -1,0 +1,159 @@
+{
+  "batch": "wave8-59",
+  "functions": [
+    {
+      "addr": "0x00602b20",
+      "size": 54,
+      "name": "Unit_C_TurnUnlessFlag40000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when bit 0x40000 of UNIT_FIELD_FLAGS at view +0xa0 is set, and otherwise returns 0x00617cf0, which sets movement turn-left 0x10 or turn-right 0x20; the set-bit path does not call it.",
+      "evidence": [
+        {"kind": "call", "at": "0x00602b20", "detail": "Bit 0x40000 at the dword loaded from this +0x110 +0xa0 returns 0 before 0x00617cf0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit view +0xa0 is UNIT_FIELD_FLAGS, index 0x02E."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Turn left is movement flag 0x10 and turn right is 0x20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602b80",
+      "size": 54,
+      "name": "Unit_C_PitchUnlessFlag40000",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when bit 0x40000 of UNIT_FIELD_FLAGS at view +0xa0 is set, and otherwise returns 0x0061a290, which sets pitch-up 0x40 or pitch-down 0x80 only while movement flag 0x200000 is set; a clear swim bit leaves the flags unchanged and the unit-flag path never calls it.",
+      "evidence": [
+        {"kind": "call", "at": "0x00602b80", "detail": "Bit 0x40000 at view +0xa0 returns 0 before 0x0061a290."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Unit view +0xa0 is UNIT_FIELD_FLAGS."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Pitch up is 0x40, pitch down is 0x80, and pitch opcodes do not apply when swimming flag 0x200000 is clear."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00602fb0",
+      "size": 268,
+      "name": "Unit_C_TeleportAckC7",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Reads a movement block through 0x0047eba0, and when 0x00468570 returns 0 calls 0x0060e990 and 0x00618720 to apply it and returns; otherwise writes opcode 0xC7, the guid at this +8, and both arguments, TheSendFanIn sends the buffer, and a handle other than -1 is freed.",
+      "evidence": [
+        {"kind": "call", "at": "0x00602fb0", "detail": "A zero return from 0x00468570 applies the block and returns; the other path writes 199, the two dwords at this +8, and the two arguments, then calls TheSendFanIn."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Teleport ack is opcode 0x00C7."},
+        {"kind": "call", "at": "0x00602fb0", "detail": "The packet vtable cleanup is the callee CDataStore_FreeBuffer, and it runs only when the local handle is not -1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605650",
+      "size": 142,
+      "name": "Unit_C_SurfaceOverHalfHeight",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when 0x00670630 writes a surface float and that float minus Z from virtual +0x14 is greater than half the float at this +0xa5c; a failed query leaves the difference at 0 and returns 0, as does a difference at or below that half.",
+      "evidence": [
+        {"kind": "call", "at": "0x00605650", "detail": "0x00670630's float is subtracted from the Z at the vector from virtual +0x14, then compared with this +0xa5c times the constant at 0x007ffa24."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "The dword at 0x007ffa24 is float bits 0x3f000000, which is 0.5."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006056e0",
+      "size": 43,
+      "name": "Unit_C_Apply13cState",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls virtual +0x88 with 8 and 0 when the argument is 0, and calls 0x00623a40 with 0 when the argument is 2, which stores that state at +0xb24 if the model checks pass; any other argument returns without either call.",
+      "evidence": [
+        {"kind": "call", "at": "0x006056e0", "detail": "Argument 0 calls the virtual at +0x88 with 8 and 0; argument 2 calls 0x00623a40 with 0; every other value returns."},
+        {"kind": "wiki", "at": "re7-packets.md", "detail": "Opcode 0x013c calls 0x006056e0, and that body uses virtual +0x88 for 0 and 0x00623a40 for 2."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605710",
+      "size": 107,
+      "name": "Unit_C_SetChannelObject",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Stores the list's first guid at UNIT_FIELD_CHANNEL_OBJECT when it is nonzero, differs from view +0x38, the spell id is in range, the row exists, and bit 0x4 of the row +0x1c is set, then always calls 0x00605780 and 0x0060d1c0 and returns; a failed test skips only the store.",
+      "evidence": [
+        {"kind": "wiki", "at": "re-combat.md", "detail": "0x00605710 is 107 bytes and writes the first guid at view +0x38 only under those tests, then calls 0x00605780 and 0x0060d1c0 either way."},
+        {"kind": "wiki", "at": "re2-fields.md", "detail": "View +0x38 and +0x3c are UNIT_FIELD_CHANNEL_OBJECT, and the spell-row test is bit 0x4 at record +0x1c."},
+        {"kind": "call", "at": "0x00605710", "detail": "The two calls run after the conditional store, and the function returns nothing."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605780",
+      "size": 216,
+      "name": "Unit_C_CopyChannelGuids",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "certain",
+      "summary": "Clears the count at +0xd48 and copies every 8-byte guid in the list except this object's guid at +8 into +0xd4c, calling 0x00613750 when the count exceeds capacity; a zero count returns without a copy, and a null slot skips that store.",
+      "evidence": [
+        {"kind": "wiki", "at": "re7-flags.md", "detail": "0x00605780 stores 0 at +0xd48, skips guids equal to the pair at object +8, copies mismatches, and grows through 0x00613750."},
+        {"kind": "call", "at": "0x00605780", "detail": "A zero count ends the walk immediately; the copy writes both dwords only when the destination pointer is nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605860",
+      "size": 254,
+      "name": "Unit_C_OnDeath",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the guids at +0xc48 and +0xc50, calls 0x00625190, and calls AbortCast with 0x65 when IsCasting reports this guid; object-type bit 0x10 calls 0x005e99b0 first, the active-player guid also calls igCharacterSelect and 0x006ea080, and it returns nothing.",
+      "evidence": [
+        {"kind": "call", "at": "0x00605860", "detail": "IsCasting must be nonzero and the caster guid must match this +8 before AbortCast(0x65); the active-player compare uses 0x00b4e2d8 and 0x00b4e2dc."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "Object type bit 0x10 is a player, and UNIT_FIELD_HEALTH is view +0x40."},
+        {"kind": "call", "at": "0x00605860", "detail": "0x006046f0 calls this only when health at view +0x40 is below 1 and the previous value is above 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00605da0",
+      "size": 139,
+      "name": "Unit_C_RefreshVirtualWeapon",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls virtual +0x98 for the slot and, on a record, passes the slot, the 0x00860a50 entry, the byte at +4, whether +0xd40 is 0, and whether +3 is 0x0e to virtual +0x9c and 0x0047a0c0, then 0x00608d60 reloads slots 0 and 1; a null record calls 0x0047a310(0,0), which returns without a component.",
+      "evidence": [
+        {"kind": "call", "at": "0x00605da0", "detail": "A zero virtual +0x98 result calls 0x0047a310(0,0) and returns; a record continues through virtual +0x9c, 0x0047a0c0, and 0x00608d60."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_VIRTUAL_ITEM_SLOT_DISPLAY is three ints at index 0x025, and UNIT_VIRTUAL_ITEM_INFO follows it."},
+        {"kind": "call", "at": "0x00605da0", "detail": "0x00604cc0 passes the slot as the field pointer minus 0x7c, shifted right by 2, after a successful lookup."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006064c0",
+      "size": 101,
+      "name": "Unit_C_FactionTemplateReaction",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0x00606640's 1, 4, or 3 for the FactionTemplate rows of the dword at view +0x74 and of the id from 0x005d7120, and returns 3 when either id is out of range or the row is null so that 0x00606640 is not called.",
+      "evidence": [
+        {"kind": "call", "at": "0x006064c0", "detail": "Both ids are indexed in the table at 0x00c0dd3c, and either null row returns 3 before 0x00606640."},
+        {"kind": "wiki", "at": "tables.md", "detail": "FactionTemplate is id, faction, flags, faction group, friend group, enemy group, four enemies, and four friends, and update index 0x23 is that id."},
+        {"kind": "wiki", "at": "re-ui.md", "detail": "0x00c0dee0 and 0x00c0dee4 are the ChrRaces row base and count used to resolve a race byte."},
+        {"kind": "call", "at": "0x006064c0", "detail": "0x005d7120 reads the byte at view +0x69, indexes ChrRaces, and returns the dword at that row +8."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00602ac0", "why": "thunk of unnamed 0x00617b60"},
+    {"addr": "0x00602ae0", "why": "thunk of unnamed 0x00617c10"},
+    {"addr": "0x00602b00", "why": "thunk of unnamed 0x00617970"},
+    {"addr": "0x00602b60", "why": "thunk of unnamed 0x00617d80"},
+    {"addr": "0x00602bc0", "why": "thunk of unnamed 0x0061a320"},
+    {"addr": "0x00602be0", "why": "thunk of unnamed 0x0061a190"},
+    {"addr": "0x00602c00", "why": "thunk of unnamed 0x0061a1f0"},
+    {"addr": "0x00602c20", "why": "thunk of unnamed 0x0061a750"},
+    {"addr": "0x00602e30", "why": "thunk of unnamed 0x00617e30"},
+    {"addr": "0x00602e50", "why": "listing is only a return of 0"},
+    {"addr": "0x00602e60", "why": "thunk of unnamed 0x00619c50"},
+    {"addr": "0x00602ef0", "why": "thunk of unnamed 0x00619910"},
+    {"addr": "0x00602f10", "why": "thunk of unnamed 0x00619960"},
+    {"addr": "0x00602f90", "why": "thunk of unnamed 0x006186b0"}
+  ]
+}

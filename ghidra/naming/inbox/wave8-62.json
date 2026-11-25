@@ -1,0 +1,316 @@
+{
+  "batch": "wave8-62",
+  "functions": [
+    {
+      "addr": "0x0060e860",
+      "size": 32,
+      "name": "Unit_C_SetInputSwim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "ORs input flag 0x200000, the swimming bit, into the control from 0x005143e0 through 0x00515090 at the passed timestamp and returns; that bit misses the spell-cancel mask inside 0x00515090, so the call still completes the input update.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060e860", "detail": "The flag passed to 0x00515090 is 0x200000 with value 1, and 0x005143e0 returns the input control."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Movement flag 0x00200000 is swimming, and pitch opcode 0x00DB does not apply while that bit is clear."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e880",
+      "size": 32,
+      "name": "Unit_C_ClearInputSwim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears input flag 0x200000 through 0x00515090 at the passed timestamp and returns; 0x005143e0 only supplies the input control, and this bit does not take the spell-cancel test inside 0x00515090.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060e880", "detail": "The flag passed to 0x00515090 is 0x200000 with value 0."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Movement flag 0x00200000 is swimming."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e8a0",
+      "size": 65,
+      "name": "Unit_C_PostMovePitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When 0x005144e0 allows control, sets bit 0 of DAT_00c4da48, posts move-event 0x11 so pitch is written at movement +0x20 and opcode 0xDB can send, then clears the bit and returns; a zero from 0x005144e0 returns without posting pitch.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060e8a0", "detail": "0x0060de70 runs only after 0x005144e0, and that path queues move-event type 0x11."},
+        {"kind": "wiki", "at": "movement.md", "detail": "Opcode 0x00DB is a pitch opcode and returns without applying when swimming bit 0x00200000 is clear."},
+        {"kind": "wiki", "at": "simulation.md", "detail": "Live pitch on the movement object is +0x20."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e8f0",
+      "size": 40,
+      "name": "Unit_C_HoldInteractFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Stores the facing argument at DAT_00c4d8c4 and sets input flag 0x800000 through 0x00515090 at the timestamp, then returns; the camera uses that stored facing while controller bit 0x100 is set, and this bit does not cancel a spell inside 0x00515090.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060e8f0", "detail": "The second argument is stored at DAT_00c4d8c4 before 0x00515090 is called with flag 0x800000 and value 1."},
+        {"kind": "wiki", "at": "movement.md", "detail": "The immediate 0x00800000 is the can-fly value and is not applied by a direct store to movement flags at +0x40."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e920",
+      "size": 32,
+      "name": "Unit_C_ClearFacingHold",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears input flag 0x800000 through 0x00515090 at the passed timestamp and returns; the facing previously stored at DAT_00c4d8c4 is left in place, and this bit does not take the spell-cancel test inside 0x00515090.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060e920", "detail": "The flag passed to 0x00515090 is 0x800000 with value 0, and DAT_00c4d8c4 is not written."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e940",
+      "size": 65,
+      "name": "Unit_C_PostMoveFacing",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When 0x005144e0 allows control, sets bit 0 of DAT_00c4da48, posts move-event 0x10 after 0x007c4b30 adjusts a transport facing, writing facing at movement +0x1c and sending opcode 0xDA, then clears the bit and returns; a zero from 0x005144e0 skips the post.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060e940", "detail": "0x0060de00 runs only after 0x005144e0, and that path queues move-event type 0x10."},
+        {"kind": "wiki", "at": "simulation.md", "detail": "Live facing on the movement object is +0x1c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e9f0",
+      "size": 61,
+      "name": "Unit_C_ShapeshiftBit0Clear",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 when the shapeshift byte at descriptor +0x212 is 0, and otherwise returns 1 when bit 0 of the SpellShapeshiftForm flags at row +0x2c is clear; an id above DAT_00c0d778 still evaluates that bit through a null row.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060e9f0", "detail": "The byte at descriptor +0x212 indexes DAT_00c0d774, and the return is the inverse of bit 0 at row +0x2c."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_BYTES_1 byte 2 is the shapeshift form."},
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "SpellShapeshiftForm raw fields continue at +0x28 through +0x34."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ea70",
+      "size": 386,
+      "name": "Unit_C_PlayHitReactAnim",
+      "module": "WoW\\Source\\Magic\\MagicClient",
+      "confidence": "evidenced",
+      "summary": "Plays hit-react id 8 or 9 from 0x0047bf60, or 10 CombatCritical when the second argument is nonzero, through CommandOpcode after 0x00711a20 accepts it, and returns; a failed 0x00605f90, a missing model from 0x007103d0, 0x006125f0, or an effect bit at +0x2c skips the play.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060ea70", "detail": "A zero second argument selects 8 or 9 from 0x0047bf60, and a nonzero argument selects 10, then CommandOpcode plays it at rate 1 when 0x00711a20 leaves a nonzero result."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "Animation id 10 is CombatCritical."},
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "A nonzero return from 0x0060f510 calls 0x0060ea70 with 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ec00",
+      "size": 130,
+      "name": "Unit_C_PlayWeaponParry",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Plays the class-2 weapon parry through 0x005fe2f0, using 21, 22, 23, or 20 from the subclass byte, and returns; a failed 0x00605f90, a missing model from 0x007103d0, 0x006125f0, or a virtual item that is not class 2 returns without a play.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060ec00", "detail": "Virtual +0x98 must return class byte 2, and the subclass byte selects 0x15, 0x16, 0x17, or 0x14 for 0x005fe2f0."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "0x0060ec00 selects Parry1H 21, Parry2H 22, Parry2HL 23, or ParryUnarmed 20 from the weapon subclass."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060f510",
+      "size": 19,
+      "name": "Unit_C_AnimIdIs8To10",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 1 when the animation id is 8, 9, or 10, and returns 0 for every other id, with no callee.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060f510", "detail": "The only test accepts an id above 7 and below 11."},
+        {"kind": "wiki", "at": "re7-anim.md", "detail": "Animation id 10 is CombatCritical."},
+        {"kind": "wiki", "at": "re8-anim.md", "detail": "0x0060f510 is called with the animation id, and a nonzero return leads to 0x0060ea70."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060f7f0",
+      "size": 52,
+      "name": "Unit_C_ProjectNameplatePoint",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Fills the anchor through 0x00608640, adds the float at 0x0080abfc to Z, and leaves the screen projection from 0x00483ee0 in the out pointer; there is no separate failure branch before that projection.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060f7f0", "detail": "0x00608640 fills the point, the float at 0x0080abfc is added to Z, and 0x00483ee0 receives that point."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "0x0060f7f0 adds bits 0x3f2aaaab to the third float and calls 0x00483ee0, apart from the glue nameplate slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060f940",
+      "size": 186,
+      "name": "Unit_C_LeaveInteractRange",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For modes 4 and 10 ends the interaction through 0x0060fb60, for modes 5, 6, 7, and 9 copies the target guid into a pending slot before that same end, and for every other mode stops forward movement through 0x0060e7f0, then returns.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060f940", "detail": "DAT_00c4d888 selects 0x0060fb60 for modes 4, 5, 6, 7, 9, and 10, and the default calls 0x0060e7f0 with the tick from 0x0042c010."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060fcc0",
+      "size": 459,
+      "name": "Unit_C_ChaseOrFaceAttack",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When distance is at least the combined UNIT_FIELD_COMBATREACH, minimum 5, traces the point and starts mode 10 through 0x00611130, and when closer starts mode 2 through 0x006100a0 with the facing from 0x0047f220; a zero from 0x0060f900 skips the mode start.",
+      "evidence": [
+        {"kind": "call", "at": "0x0060fcc0", "detail": "The far arm calls 0x006721b0 with 0x100111 and then 0x00611130 with mode 10; the near arm calls 0x006100a0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_COMBATREACH is index 0x082, the float summed from both descriptors at +0x1f0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006100a0",
+      "size": 85,
+      "name": "Unit_C_BeginMode2Face",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When 0x0060f900 accepts the living controlled mover, starts interaction mode 2 through 0x00611130 with a zero guid, a zero point, and the facing argument, and returns; a zero from 0x0060f900 returns without that call.",
+      "evidence": [
+        {"kind": "call", "at": "0x006100a0", "detail": "0x00611130 is called with mode 2 only after 0x0060f900 returns nonzero."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006102b0",
+      "size": 73,
+      "name": "Unit_C_BeginClickMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When 0x0060f900 accepts the living controlled mover, starts interaction mode 4 through 0x00611130 with a zero guid and the world point, and returns; a zero from 0x0060f900 returns without storing the click move.",
+      "evidence": [
+        {"kind": "call", "at": "0x006102b0", "detail": "0x00611130 is called with mode 4 and the point argument only after 0x0060f900 returns nonzero."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "FollowUnit uses mode 3, and mode 4 is the separate point move stored by this function."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006103d0",
+      "size": 327,
+      "name": "Unit_C_StepAutoMoveTurn",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Holds the target facing through 0x0060e8f0, steps toward it at the cached automoveturnspeedwide or automoveturnspeednarrow rate, posts the step through 0x0060e940, and returns 1; a wrapped delta already inside tolerance returns 0 without 0x0060e940.",
+      "evidence": [
+        {"kind": "string", "at": "automoveturnspeedwide", "detail": "The cached rate is filled from this cvar, or from automoveturnspeednarrow, through 0x0063de30 after a 180 default."},
+        {"kind": "string", "at": "automoveturnspeednarrow", "detail": "Both turn-speed cvars are referenced by this function."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "automoveturnspeedwide defaults to 1200 and automoveturnspeednarrow defaults to 800."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00610520",
+      "size": 389,
+      "name": "Unit_C_StepSwimPitch",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Sets the swimming input bit through 0x0060e860, snaps pitch to 0 through 0x0060e8a0 and returns 0 when the probe matches, or lerps unit +0x9c8 toward the target, posts it, writes the out byte, and returns 1; an already-matched pitch returns 0 without 0x0060e8a0.",
+      "evidence": [
+        {"kind": "call", "at": "0x00610520", "detail": "0x0060e860 runs on both arms, 0x0060e8a0 posts the pitch, and the low byte is 0 when the pitch is snapped or already matched."},
+        {"kind": "wiki", "at": "simulation.md", "detail": "Live pitch is movement +0x20, and the swimming flag is what includes pitch in the velocity basis."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006106b0",
+      "size": 1695,
+      "name": "Unit_C_TickInteraction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Ticks the active interaction and returns: a failed 0x00610e40 or a closer chase point ends it through 0x0060fb60, 0x006103d0 steps facing and 0x00610520 steps swim pitch, and 0x0060e790 or 0x0060e7f0 starts or stops forward when the later range tests pass.",
+      "evidence": [
+        {"kind": "call", "at": "0x006106b0", "detail": "0x00610e40 failure calls 0x0060fb60 immediately, and the continuing path calls 0x006103d0, 0x00610520, 0x0060e790, and 0x0060e7f0."},
+        {"kind": "wiki", "at": "re7-script-ret.md", "detail": "Mode 3 is the FollowUnit interaction stored at DAT_00c4d888, which this tick switches on."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00610d50",
+      "size": 65,
+      "name": "Unit_C_PointsInsideTol",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the squared distance between the two points is strictly below the square of the float at 0x0080c4dc, and returns 0 when the distance is greater or equal, with no callee.",
+      "evidence": [
+        {"kind": "call", "at": "0x00610d50", "detail": "The compare is distance squared against the square of the float at 0x0080c4dc, and only the strict-below arm returns 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00610da0",
+      "size": 154,
+      "name": "Unit_C_PitchFromPoints",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the below-target constant or the above-target constant when the horizontal delta is inside tolerance, and otherwise returns the pitch angle from 0x007405a0.",
+      "evidence": [
+        {"kind": "call", "at": "0x00610da0", "detail": "A tiny horizontal component returns the constant at 0x0080c5e4 or 0x00808acc from the Z order, and every other direction calls 0x007405a0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00611400",
+      "size": 388,
+      "name": "Unit_C_PulseMoveDestTrace",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "For interaction modes 4 and 10, traces a time-pulsed box around the destination at DAT_00c4d890 through 0x006d7330 with mask 0x200122 and returns; any other mode returns before 0x00615070 and that trace.",
+      "evidence": [
+        {"kind": "call", "at": "0x00611400", "detail": "DAT_00c4d888 must be 4 or 10, the sine radius expands the point from 0x007c4930, and 0x006d7330 is called with 0x3f000000 and 0x200122."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006122e0",
+      "size": 16,
+      "name": "Unit_C_FlashNameplateRed",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the pointer at +0xe60 is nonzero, 0x007cba70 stores 5000 at that object's +0x514 and 0x0077f750 applies color 0xffff0000, then returns; a null pointer returns without either call.",
+      "evidence": [
+        {"kind": "call", "at": "0x006122e0", "detail": "The call of 0x007cba70 is skipped when +0xe60 is 0, and 0x007cba70 stores 5000 at +0x514 before 0x0077f750 with 0xffff0000."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00612320",
+      "size": 155,
+      "name": "Unit_C_DropAuraSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Clears a live aura slot below 0x31 through 0x005ff290, calls 0x0062b480 with 0 and with 1 only for slots 0x20 through 0x2f, and on the controlled player 0x0050d320 drops the camera offset when an effect at spell +0x16c is 0x4c; a null slot pointer skips the clear.",
+      "evidence": [
+        {"kind": "call", "at": "0x00612320", "detail": "0x005ff290 receives the slot, 0x0062b480 receives 0, and effect 0x4c on the controlled player calls 0x0050d320 with 0."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURA is 48 ints, and the slot index walked with this function stays below 0x30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006123f0",
+      "size": 92,
+      "name": "Unit_C_GainAuraSlot",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Stores the spell through 0x005ff0c0, applies the slot through 0x005ff350, and calls 0x0062b480 with 1 and with the 0x20-through-0x2f flag, then returns; 0x005ff350 returns before the apply when the slot index is above 0x30.",
+      "evidence": [
+        {"kind": "call", "at": "0x006123f0", "detail": "0x005ff0c0 and 0x005ff350 run before 0x0062b480, whose second shown argument is 1."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_AURA is 48 ints at view +0xa4, the field 0x005ff350 reads for the slot."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,288 @@
+{
+  "batch": "wave11-08",
+  "functions": [
+    {
+      "addr": "0x006c5d70",
+      "size": 108,
+      "name": "GameTime_RegisterHandlers",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Calls FUN_005ab650 five times, so HandlerRegistration runs for each, then writes 0 to the four time-changed callback dwords at 0x00ce85a8 and returns; the body has no failure branch.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006c5d70", "detail": "Five calls to FUN_005ab650 are followed by stores of 0 to 0x00ce85a8, 0x00ce85ac, 0x00ce85b0, and 0x00ce85b4."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "The lighting bridge fires the four callbacks in the table at 0x00ce85a8 with stride 4."},
+        {"kind": "wiki", "at": "gaps.md", "detail": "0x005ab650 registers a handler through 0x00537a60."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c63a0",
+      "size": 41,
+      "name": "CopperSilverGold_InitScales",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Writes 1, 100, and 10000 into the coin divisors at 0x00ce86c4 that the splitter at 0x006c6260 reads by index, sets 0x00ce86d0 to 1, and returns; this function calls nothing and has no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006c63a0", "detail": "0x00ce86c4 is set to 1, each following dword through 0x00ce86cc is the previous value times 100, and 0x00ce86d0 is then set to 1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006c7470",
+      "size": 324,
+      "name": "PlayerName_Init",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Calls FUN_006c7630, skips FUN_005c1ae0 when FUN_00704350 returns 0, stores the FUN_005c1d60 font in DAT_00ce8734, registers the five UnitName cvars through CVar_find_or_insert with callback FUN_006c75c0, stores the UI-RaidTargetingIcons texture from FUN_00449d90 in DAT_00ce878c, and returns.",
+      "evidence": [
+        {"kind": "assert", "at": "UNIT_NAME_FONT", "detail": "The font path runs FUN_005c1ae0 only when FUN_00704350 is nonzero, then always stores FUN_005c1d60 in DAT_00ce8734."},
+        {"kind": "assert", "at": "UnitNameOwn", "detail": "Five CVar_find_or_insert calls use callback FUN_006c75c0 and sixth arguments 1, 2, 4, 0x10, and 0x20."},
+        {"kind": "assert", "at": "Interface\\TargetingFrame\\UI-RaidTargetingIcons", "detail": "FUN_0058a980 and FUN_00449d90 produce the texture stored in DAT_00ce878c, then FUN_00419e30 runs."},
+        {"kind": "wiki", "at": "re-world.md", "detail": "Init is 0x006c7470 and registers callback 0x006c75c0 through 0x0063db90."},
+        {"kind": "wiki", "at": "re7-cvars.md", "detail": "UnitNameOwn, UnitNameNPC, UnitNamePlayer, UnitNamePlayerGuild, and UnitNamePlayerPVPTitle use callback 0x006c75c0, and the sixth argument is a per-name bit."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dda50",
+      "size": 392,
+      "name": "SkillDBC_BuildHashIndexes",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Groups stride-0x20 SkillRaceClassInfo rows by the dword at plus 4 into nodes from FUN_006debe0, groups stride-0x14 SkillCostsData rows the same way through FUN_006dee80, and for each stride-8 CharBaseInfo row whose race byte has a ChrRaces row calls FUN_006ddbe0 on every stride-0x3c SkillLineAbility row, then returns; a nonpositive count skips a pass and a 0 from FUN_006ddbe0 is ignored.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dda50", "detail": "The three passes use DAT_00c0d910 stride 0x20, DAT_00c0d960 stride 0x14, and DAT_00c0df8c stride 8 with DAT_00c0d94c stride 0x3c."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "SkillRaceClassInfo is 8 fields and SkillCostsData is 5 fields, matching the 0x20 and 0x14 strides, and the SkillRaceClassInfo key at plus 4 is the skill id."},
+        {"kind": "wiki", "at": "re-ui.md", "detail": "0x00c0dee0 and 0x00c0dee4 are the ChrRaces row base and count tested before the SkillLineAbility pass."},
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "SkillLineAbility copies 60 raw bytes, the stride used for DAT_00c0d94c."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006ddbe0",
+      "size": 483,
+      "name": "SkillLineAbility_HashInsert",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns 0 if FUN_006ddf90 misses the SkillRaceClassInfo row for the dword at record plus 4 or FUN_006dddd0 returns 0 on the dwords at plus 0xc through plus 0x18; otherwise stores the dword at plus 8 as the hash key and the record at node plus 0x18 and returns 1, and a chain past 13 calls FUN_006dfc80 before the insert.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006ddbe0", "detail": "The hash mask is DAT_00ceac10 and the buckets are DAT_00ceac08. Failure returns 0 before any node is linked."},
+        {"kind": "wiki", "at": "re7-dbc-cols.md", "detail": "The record is a 60-byte SkillLineAbility row, and plus 4 is the key FUN_006ddf90 looks up in the SkillRaceClassInfo index."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006debe0",
+      "size": 372,
+      "name": "SkillRaceClassInfo_HashNew",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns the node from virtual plus 4. A mask of -1 becomes 3 and FUN_006df6f0 builds 4 buckets; when the probe count passes 13 and the mask is below 0x1fff, FUN_006df410 runs with mask times 2 plus 2 and the key is masked again. A live previous link is detached through FUN_006df3e0, and there is no separate failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006debe0", "detail": "0x006dda50 calls this with the SkillRaceClassInfo dword at row plus 4 and then stores the row pointer at the returned node plus 0x18."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "SkillRaceClassInfo field 2, at plus 4, is the skill id grouped into these nodes."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dee80",
+      "size": 372,
+      "name": "SkillCostsData_HashNew",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Returns the node from virtual plus 4. A mask of -1 becomes 3 and FUN_006dfb40 builds 4 buckets; when the probe count passes 13 and the mask is below 0x1fff, FUN_006df860 runs with mask times 2 plus 2 and the key is masked again. A live previous link is detached through FUN_006df830, and there is no separate failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dee80", "detail": "0x006dda50 calls this with the SkillCostsData dword at row plus 4 and stores the row pointer at the returned node plus 0x18."},
+        {"kind": "wiki", "at": "tables-rest.md", "detail": "SkillCostsData is id, skill-costs id, and three costs, so plus 4 is the skill-costs id used as the key."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006df410",
+      "size": 491,
+      "name": "SkillRaceClassInfo_HashRehash",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Resizes the SkillRaceClassInfo bucket array to the argument, growing through FUN_006e00a0 and FUN_006df600 or destroying spare buckets through FUN_006df630, resets each kept bucket with FUN_006df6e0, stores the argument minus 1 as the mask, calls FUN_006ded60, and returns; an old mask of -1 skips the unlink loop.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006df410", "detail": "The only caller is SkillRaceClassInfo_HashNew, which passes mask times 2 plus 2 after a chain longer than 13."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006df600",
+      "size": 33,
+      "name": "SkillRaceClassInfo_HashInitBucket",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Fills a new SkillRaceClassInfo bucket with 0xdddddddd, a self-pointer at plus 4, and that pointer with bit 0 set at plus 8, and returns; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006df600", "detail": "SkillRaceClassInfo_HashRehash calls this for each bucket added when the array grows."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006df630",
+      "size": 176,
+      "name": "SkillRaceClassInfo_HashFreeBucket",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Unlinks every SkillRaceClassInfo bucket node whose link bit 0 is clear, and when the flag low bit is set and the pointer is non-null frees it through FUN_00646430 with the delete tag, then returns the pointer; a null pointer skips that free.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "FUN_00646430 receives the bucket and this delete tag only when the flag low bit is set."},
+        {"kind": "assert", "at": "0x006df630", "detail": "SkillRaceClassInfo_HashRehash calls this with 0 while shrinking, so the unlink runs and the free is skipped."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006df6e0",
+      "size": 12,
+      "name": "SkillRaceClassInfo_HashInitLink",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores a self-pointer at the SkillRaceClassInfo bucket plus 4 and that address with bit 0 set at plus 8, and returns; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006df6e0", "detail": "SkillRaceClassInfo_HashRehash calls this after setting a kept bucket's first dword to 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006df6f0",
+      "size": 316,
+      "name": "SkillRaceClassInfo_HashGrow",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Sets the SkillRaceClassInfo bucket count to the argument. Growth past capacity calls FUN_006e0500 and fills each new 12-byte slot with 0xdddddddd and a tagged self-link; shrinking unlinks nodes through FUN_006df240 and FUN_006df3e0. The count is stored either way, and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006df6f0", "detail": "SkillRaceClassInfo_HashNew calls this with 4 when the mask is still -1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006df860",
+      "size": 491,
+      "name": "SkillCostsData_HashRehash",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Resizes the SkillCostsData bucket array to the argument, growing through FUN_006e0230 and FUN_006dfa50 or destroying spare buckets through FUN_006dfa80, resets each kept bucket with FUN_006dfb30, stores the argument minus 1 as the mask, calls FUN_006df000, and returns; an old mask of -1 skips the unlink loop.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006df860", "detail": "The only caller is SkillCostsData_HashNew, which passes mask times 2 plus 2 after a chain longer than 13."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dfa50",
+      "size": 33,
+      "name": "SkillCostsData_HashInitBucket",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Fills a new SkillCostsData bucket with 0xdddddddd, a self-pointer at plus 4, and that pointer with bit 0 set at plus 8, and returns; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dfa50", "detail": "SkillCostsData_HashRehash calls this for each bucket added when the array grows."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dfa80",
+      "size": 176,
+      "name": "SkillCostsData_HashFreeBucket",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Unlinks every SkillCostsData bucket node whose link bit 0 is clear, and when the flag low bit is set and the pointer is non-null frees it through FUN_00646430 with the delete tag, then returns the pointer; a null pointer skips that free.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "FUN_00646430 receives the bucket and this delete tag only when the flag low bit is set."},
+        {"kind": "assert", "at": "0x006dfa80", "detail": "SkillCostsData_HashRehash calls this with 0 while shrinking, so the unlink runs and the free is skipped."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dfb30",
+      "size": 12,
+      "name": "SkillCostsData_HashInitLink",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores a self-pointer at the SkillCostsData bucket plus 4 and that address with bit 0 set at plus 8, and returns; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dfb30", "detail": "SkillCostsData_HashRehash calls this after setting a kept bucket's first dword to 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dfb40",
+      "size": 316,
+      "name": "SkillCostsData_HashGrow",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Sets the SkillCostsData bucket count to the argument. Growth past capacity calls FUN_006e0610 and fills each new 12-byte slot with 0xdddddddd and a tagged self-link; shrinking unlinks nodes through FUN_006df2a0 and FUN_006df830. The count is stored either way, and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dfb40", "detail": "SkillCostsData_HashNew calls this with 4 when the mask is still -1."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dfc80",
+      "size": 491,
+      "name": "SkillLineAbility_HashRehash",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Resizes the SkillLineAbility bucket array to the argument, growing through FUN_006e03c0 and FUN_006dfe70 or destroying spare buckets through FUN_006dfea0, resets each kept bucket with FUN_006dff50, stores the argument minus 1 as the mask, calls FUN_006df120, and returns; an old mask of -1 skips the unlink loop.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dfc80", "detail": "The only caller is SkillLineAbility_HashInsert, which passes the mask times 2 plus 2 after a chain longer than 13."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dfe70",
+      "size": 33,
+      "name": "SkillLineAbility_HashInitBucket",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Fills a new SkillLineAbility bucket with 0xdddddddd, a self-pointer at plus 4, and that pointer with bit 0 set at plus 8, and returns; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dfe70", "detail": "SkillLineAbility_HashRehash calls this for each bucket added when the array grows."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dfea0",
+      "size": 176,
+      "name": "SkillLineAbility_HashFreeBucket",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Unlinks every SkillLineAbility bucket node whose link bit 0 is clear, and when the flag low bit is set and the pointer is non-null frees it through FUN_00646430 with the delete tag, then returns the pointer; a null pointer skips that free.",
+      "evidence": [
+        {"kind": "assert", "at": "delete", "detail": "FUN_00646430 receives the bucket and this delete tag only when the flag low bit is set."},
+        {"kind": "assert", "at": "0x006dfea0", "detail": "SkillLineAbility_HashRehash calls this with 0 while shrinking, so the unlink runs and the free is skipped."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dff50",
+      "size": 12,
+      "name": "SkillLineAbility_HashInitLink",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores a self-pointer at the SkillLineAbility bucket plus 4 and that address with bit 0 set at plus 8, and returns; there is no callee and no failure path.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dff50", "detail": "SkillLineAbility_HashInsert and SkillLineAbility_HashRehash both call this to reset a bucket whose first dword is not 4."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006dff60",
+      "size": 316,
+      "name": "SkillLineAbility_HashGrow",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Sets the SkillLineAbility bucket count to the argument. Growth past capacity calls FUN_006e0720 and fills each new 12-byte slot with 0xdddddddd and a tagged self-link; shrinking unlinks nodes through FUN_006df330 and FUN_006df300. The count is stored either way, and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "0x006dff60", "detail": "SkillLineAbility_HashInsert calls this with 4 when DAT_00ceac10 is still -1."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00637e10", "why": "thunk of unnamed 0x005ab650"},
+    {"addr": "0x006c68e0", "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."}
+  ]
+}

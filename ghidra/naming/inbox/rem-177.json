@@ -1,0 +1,212 @@
+{
+  "batch": "rem-177",
+  "functions": [
+    {
+      "addr": "0x0072687a",
+      "size": 158,
+      "name": "pcre_match_RestoreOffsetsAfterOpcodeA",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves three offset slots from esi+8, writes the subject-relative ebx into the reverse slot, and calls FUN_00724970 with tail 2 while the opcode byte stays 'A', then restores the saved slots. It returns the first nonzero FUN_00724970 result, or 0 after the restore.",
+      "evidence": [{"kind": "store", "at": "0x0072687a", "detail": "Stores ebp+0x18, ebp-0x1c, and esi+0x54 into ebp+0xc, overwrites the reverse offset with ebx minus esi+0x40, and loops FUN_00724970(..., 2) while *edi == 'A' before restoring the three slots."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00726a7a",
+      "size": 170,
+      "name": "pcre_match_OpcodeD_MergeFlag12",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the byte at esi+3 is 0x12 it ORs byte esi+4 into ebp+0x10 with the low three flag bits cleared, then if the opcode is 'D' it tries FUN_00724970 with tail 0 and then 2, otherwise tail 2 and then 0. It returns the first nonzero match result, or 0 when both calls fail.",
+      "evidence": [{"kind": "store", "at": "0x00726a7a", "detail": "Stores esi+3 at ebp+0xc; on byte 0x12 stores (esi[4] | flags & 0xfffffff8) at ebp+0x10; FUN_00724970 tail order is 0 then 2 when *esi == 'D', else 2 then 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00726b24",
+      "size": 102,
+      "name": "pcre_match_OpcodeD_Tail0Then2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the opcode byte is 'D' it calls FUN_00724970 with the ebp-0x20 subject slot and tail 0, then tail 2; otherwise it tries tail 2 and then tail 0. It returns the first nonzero result, or 0 when both calls return 0.",
+      "evidence": [{"kind": "callee", "at": "0x00726b24", "detail": "No flag merge; FUN_00724970 uses ebp-0x20, and the tail order is 0 then 2 when *edi == 'D', else 2 then 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00726ba1",
+      "size": 246,
+      "name": "pcre_match_RepeatWhileEqualBytes",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When ebp-0x28 is 0 it advances while pcre_equal_bytes is nonzero, returns 0 if the pointer never moved, then backtracks with FUN_00724970 tail 0; otherwise it matches first and repeats pcre_equal_bytes forward. FUN_00724970 supplies the nonzero result, and a failed span returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00726ba1", "detail": "pcre_equal_bytes gates the span; FUN_00724970(..., 0) is the backtrack or forward step, and a pointer below the saved ebp+0x18 start returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00726c97",
+      "size": 877,
+      "name": "pcre_match_BitmapClassCode3b",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scans a bitmap class at ebp-0x10, decoding UTF-8 when match field 0x28 is set and treating a codepoint at or above 0x100 as a miss only when ebp-0x14 is 0x3b, then steps with FUN_00724970 tail 0. Minimize versus maximize follows ebp-0x28; a failed class bit or an empty backtrack returns 0, otherwise the match code.",
+      "evidence": [{"kind": "store", "at": "0x00726c97", "detail": "Tests 1 << (byte & 7) against the map at ebp-0x10; codepoints >= 0x100 compare ebp-0x14 to 0x3b; FUN_00724970(..., 0) is the result, and a clear class bit returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00727004",
+      "size": 491,
+      "name": "pcre_match_RepeatXclass",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks UTF-8 or single bytes while pcre_xclass_has_char is nonzero, then calls FUN_00724970 with tail 0, backtracking a codepoint when ebp-0x28 is 0 and advancing when it is not. pcre_xclass_has_char stops the scan; FUN_00724970's nonzero code is returned, and a failed class or a finished walk returns 0.",
+      "evidence": [{"kind": "callee", "at": "0x00727004", "detail": "pcre_xclass_has_char gates each character; FUN_00724970(..., 0) changes the result; ebp-0x28 selects backtrack versus forward, and a zero class test returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007271ef",
+      "size": 268,
+      "name": "pcre_match_RepeatMemcmpSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Compares a span of length ebp-0x18 against the bytes at ebp-0x24 and, when ebp-0x28 is 0, backtracks that length through FUN_00724970 tail 0, otherwise matches then repeats the compare. A short or unequal span returns 0; otherwise it returns the first nonzero FUN_00724970 result.",
+      "evidence": [{"kind": "callee", "at": "0x007271ef", "detail": "Byte compare uses length ebp-0x18 and pointer ebp-0x24; FUN_00724970(..., 0) is the result, and a failed compare or a pointer below ebp+0x18 returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007272fb",
+      "size": 109,
+      "name": "pcre_match_RepeatCaselessTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves the subject pointer at ebp+0x18 and scans while the caseless table at esi+0x14 maps the byte to param_1, returning 0 if the pointer did not advance, then walks backward calling FUN_00724970 with tail 0. It returns the first nonzero match code, or 0 when the saved start is passed.",
+      "evidence": [{"kind": "store", "at": "0x007272fb", "detail": "Stores ebx at ebp+0x18 and compares param_1 to esi+0x14[*ebx]; FUN_00724970(..., 0) is called while walking back to that saved pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00727368",
+      "size": 91,
+      "name": "pcre_match_RepeatRawByte",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves the subject pointer at ebp+0x18 and scans while the raw byte equals param_2 and the index stays below param_1, returning 0 if the pointer did not advance, then walks backward through FUN_00724970 with tail 0. It returns that call's first nonzero code, or 0 after the saved start.",
+      "evidence": [{"kind": "store", "at": "0x00727368", "detail": "Stores ebx at ebp+0x18 and compares param_2 to *ebx with no caseless table; FUN_00724970(..., 0) walks back to the saved pointer."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007273c3",
+      "size": 100,
+      "name": "pcre_match_MinScanCaselessNe",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00724970 with no extra tail, and while the index at ebp-4 is below ebp-0xc and the subject is inside esi+0x44 advances one byte when the caseless table at esi+0x14 differs from ebp-0x14, counting at ebp-4. It returns the first nonzero FUN_00724970 result, or 0 when the scan stops.",
+      "evidence": [{"kind": "callee", "at": "0x007273c3", "detail": "FUN_00724970() is invoked before the loop and after each byte whose esi+0x14 mapping is not ebp-0x14; a stop or a match limit returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00727427",
+      "size": 404,
+      "name": "pcre_match_MaxScanCaselessUtf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maximizes a caseless not-equal scan: without UTF it stops when esi+0x14 maps the byte to ebp-0x14, and with field 0x28 set it decodes UTF-8 and maps codepoints below 0x100 through that table, then backtracks with FUN_00724970 tail 0. A pointer that never advances returns 0; otherwise the match code is returned.",
+      "evidence": [{"kind": "store", "at": "0x00727427", "detail": "Stores ebx at ebp+0x18; field esi+0x28 selects UTF decode via DAT_00812600 and DAT_008125e8; stop compares ebp-0x14 to the caseless table byte, then FUN_00724970(..., 0) backtracks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007275bb",
+      "size": 117,
+      "name": "pcre_match_MinScanByteNe",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00724970 with the subject and option slots and no tail constant, then advances one raw byte and increments ebp-4 while the byte is not ebp-0x14 and the subject stays inside esi+0x44. It returns the first nonzero FUN_00724970 result, or 0 when the byte matches or the limit is hit.",
+      "evidence": [{"kind": "callee", "at": "0x007275bb", "detail": "FUN_00724970(ebp+8, esi, ebp+0x10, ebp+0x14) runs each step; the loop continues only while the raw byte is not ebp-0x14."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00727630",
+      "size": 371,
+      "name": "pcre_match_MaxScanCodepointEq",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maximizes until the raw byte, or the UTF-8 codepoint when esi+0x28 is set, equals ebp-0x14, then calls FUN_00724970 with tail 0 and steps back one codepoint while that call returns 0. A scan that does not move forward returns 0; a nonzero FUN_00724970 result is returned.",
+      "evidence": [{"kind": "store", "at": "0x00727630", "detail": "Stores ebx at ebp+0x18; UTF length is kept at ebp-0x20 using DAT_00812600; the stop test is equality with ebp-0x14 and does not use the caseless table; FUN_00724970(..., 0) backtracks."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00727893",
+      "size": 212,
+      "name": "pcre_match_MinTypeOpcode5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Minimizes a type repeat by calling FUN_00724970, then accepting one byte according to opcode ebp-0x10: cases 5 through 10 test ctype bits 4, 1, and 0x10 at esi+0x18, case 0xb rejects newline 10 unless option bit 4 is set, and case 0xc accepts any byte. An unknown opcode returns -0xe; a failed class returns 0; otherwise the match code is returned.",
+      "evidence": [{"kind": "callee", "at": "0x00727893", "detail": "Switch on ebp-0x10 cases 5-0xc uses ctype bits 4, 1, and 0x10 and newline 10; default returns -0xe; FUN_00724970 changes the continuing result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00727967",
+      "size": 1820,
+      "name": "pcre_match_MaxTypeOpcode5",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maximizes the same type opcodes 5 through 0xc, using UTF-8 decoding when esi+0x28 is set and a byte scan otherwise, then backtracks one character through FUN_00724970 tail 0. An unknown opcode returns -0xe, a scan that does not advance returns 0, and a nonzero FUN_00724970 result is returned.",
+      "evidence": [{"kind": "callee", "at": "0x00727967", "detail": "Switch on ebp-0x10 cases 5-0xc tests ctype bits 4, 1, and 0x10 or newline 10, with UTF when esi+0x28 is set; default returns -0xe; FUN_00724970(..., 0) is the backtrack result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007284c0",
+      "size": 10,
+      "name": "StaticInit_Inc_DAT_00c2a3c4_return_if_one",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Inc_DAT_00c2a3c4_return_if_one and then FUN_007284f0 and returns void. Neither result is stored, so there is no local failure path.",
+      "evidence": [{"kind": "callee", "at": "0x007284c0", "detail": "The body calls Inc_DAT_00c2a3c4_return_if_one and then FUN_007284f0, with no store and no test of either result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00728f00",
+      "size": 10,
+      "name": "StaticInit_Clear_DAT_00cf063c_0640_0644",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Clear_DAT_00cf063c_0640_0644 and then FUN_00728f30 and returns void. Neither result is stored, so there is no local failure path.",
+      "evidence": [{"kind": "callee", "at": "0x00728f00", "detail": "The body calls Clear_DAT_00cf063c_0640_0644 and then FUN_00728f30, with no store and no test of either result."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072b670",
+      "size": 77,
+      "name": "LCD_StoreTickPlus_DAT_00874064",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When DAT_00cf06e4, thunk_CEzLcd_HandleIsSet, and LCD_SlotIndexIsValid are all nonzero it calls FUN_0072b4d0 and LCD_SetKindIfChanged, stores ServerLink_TruncTickOrTsc plus DAT_00874064 in DAT_00cf0708, and clears DAT_00874068. If any gate fails it returns without those stores.",
+      "evidence": [{"kind": "store", "at": "0x0072b670", "detail": "Gated by DAT_00cf06e4, thunk_CEzLcd_HandleIsSet, and LCD_SlotIndexIsValid; stores the tick callee plus DAT_00874064 at DAT_00cf0708 and writes 0 to DAT_00874068 after FUN_0072b4d0 and LCD_SetKindIfChanged."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072c510",
+      "size": 137,
+      "name": "Dtor_PTR_FUN_008037f4_FlushStormLog",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Installs vtable PTR_FUN_008037f4 and, when field 0x14 is nonzero, walks the even list at field 0xc calling FUN_0065ace0 then StormLog_FlushCloseFreeSlot on that slot, then CStatus_Dtor_UnlinkList. An odd or null list pointer skips the walk, and the function returns void.",
+      "evidence": [{"kind": "store", "at": "0x0072c510", "detail": "Stores PTR_FUN_008037f4, walks field 0xc with FUN_0065ace0 when field 0x14 is nonzero, then StormLog_FlushCloseFreeSlot and CStatus_Dtor_UnlinkList."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0072c5a0",
+      "size": 10,
+      "name": "StaticInit_Inc_DAT_00c2a3c4_ReturnIfOne_lf2_344",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Inc_DAT_00c2a3c4_ReturnIfOne_lf2_344 and then FUN_0072c5d0 and returns void. Neither result is stored, so there is no local failure path.",
+      "evidence": [{"kind": "callee", "at": "0x0072c5a0", "detail": "The body calls Inc_DAT_00c2a3c4_ReturnIfOne_lf2_344 and then FUN_0072c5d0, with no store and no test of either result."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x007284f0", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x00728f30", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x00728fa0", "why": "only calls unnamed 0x00728fb0 and unnamed 0x00728fc0, with no store"},
+    {"addr": "0x00728fc0", "why": "thunk of unnamed 0x00409aef"},
+    {"addr": "0x0072c5d0", "why": "thunk of unnamed 0x00409aef"}
+  ]
+}

@@ -1,0 +1,379 @@
+{
+  "batch": "wave8-42",
+  "functions": [
+    {
+      "addr": "0x004c65b0",
+      "size": 491,
+      "name": "WorldStateHash_Resize",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Resets links through 0x004c6880, unlinks WORLDSTATE nodes while the mask at +0x24 is not -1, grows or shrinks the bucket count at +0x18 to the argument through 0x004c69d0, 0x004c67a0, and 0x004c67d0, sets any bucket whose first dword is not 4 back to 4, stores size-1 as the mask, and calls 0x004c5f50; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c65b0",
+          "detail": "The count at +0x18 becomes the argument, the mask at +0x24 becomes that size minus 1, and buckets whose first dword is not 4 are reset after 0x004c69d0, 0x004c67a0, and 0x004c67d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c67a0",
+      "size": 33,
+      "name": "WorldStateList_InitEmpty",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Writes 0xdddddddd at +0, points the link at +4 at itself, and stores that address with bit 0 set at +8, leaving an empty WORLDSTATE list header, then returns; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004c67a0",
+          "detail": "The only stores are 0xdddddddd at the first dword and a self-link at +4 and +8 with the end bit set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c67d0",
+      "size": 176,
+      "name": "WorldStateList_Destroy",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node while the link at +8 has bit 0 clear and is nonzero, clears the head at +4, and when bit 0 of the flag is set frees this through 0x00646430 with the delete string, then returns this; a clear flag skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 is called with the delete string only when bit 0 of the flag is set and this is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c6880",
+      "size": 12,
+      "name": "WorldStateList_ResetLinks",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Points the dword at +4 at itself and stores that address with bit 0 set at +8, resetting a WORLDSTATE list header without writing +0, then returns; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004c6880",
+          "detail": "The two stores make +4 a self-pointer and +8 that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c6890",
+      "size": 316,
+      "name": "WorldStateListArray_SetCount",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte WORLDSTATE list count to the argument, rounding a past-capacity grow by the stored step or the top power of two under 0x15 and calling 0x004c6b10, then initializes new heads or unlinks extras through 0x004c6410 and 0x004c6580; an equal count only stores the count.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c6890",
+          "detail": "Growth past capacity calls 0x004c6b10 after the 0x15 step, new slots are initialized inline, and a shrink unlinks through 0x004c6410 and 0x004c6580 before storing the count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c69d0",
+      "size": 319,
+      "name": "WorldStateExplicitList_Grow",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Grows TSExplicitList<WORLDSTATE> capacity by the added count, rounding to the step when the third argument is nonzero, and if that exceeds capacity reallocates count times 0xc through 0x00646320, using 0x006462e0, a copy, and 0x00646430 when that returns 0; a fit returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UWORLDSTATE@@$0?CCCCCCCD@@@",
+          "detail": "Both 0x00646320 and the 0x006462e0 fallback allocate count times 0xc with this RTTI, and 0x00646430 frees the old block on the fallback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c6b10",
+      "size": 264,
+      "name": "WorldStateExplicitList_Realloc",
+      "module": "WoW\\Source\\Object\\ObjectClient+WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Sets TSExplicitList<WORLDSTATE> capacity to the argument and reallocates that many 0xc-byte lists through 0x00646320, and on a zero result allocates with 0x006462e0, moves live links through 0x004c6450 and 0x004c6410, and frees the old block with 0x00646430; a successful resize skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UWORLDSTATE@@$0?CCCCCCCD@@@",
+          "detail": "The requested count times 0xc is passed to 0x00646320 and, if that returns 0, to 0x006462e0, both with this RTTI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c6d30",
+      "size": 171,
+      "name": "InvAlertStatus_Alloc0x30",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Passes the active player guid to 0x004c6fb0, and when the stored count is not 0xc reallocates 0x30 bytes for twelve INV_ALERT_STATUS values through 0x00646320, using 0x006462e0 and 0x00646430 if that returns 0, then calls 0x004c7ee0; a count of 0xc skips the allocation.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AW4INV_ALERT_STATUS@@",
+          "detail": "The realloc is 0x30 bytes with this enum RTTI, the count is set to 0xc, and 0x004c7ee0 runs after 0x004c6fb0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c6fb0",
+      "size": 79,
+      "name": "InvAlert_BindFieldCallbacks",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When either guid half is nonzero, calls 0x00467e70 with 8 and 0x004c7000 and again with 4 and 0x004c70b0, then returns; both halves zero skips those calls and there is no other failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c6fb0",
+          "detail": "The nonzero-guid path is two 0x00467e70 calls, distinguished by 8 with 0x004c7000 and 4 with 0x004c70b0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9a60",
+      "size": 27,
+      "name": "PaperDollInfoFrame_Unregister0xd8",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0xd8, clearing the PaperDollInfoFrame script bindings registered by 0x004c9a30, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c9a60",
+          "detail": "The loop adds 8 and stops at 0xd8, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004c9a30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9ff0",
+      "size": 116,
+      "name": "MeetingStone_SendJoin",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x292 and the two guid halves through 0x00418190 and 0x00418370, sends that meeting-stone join with TheSendFanIn, and if the buffer id is not -1 calls the cleanup pointer at 0x007ff9e8; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "Join opcode 0x0292 carries a guid, matching 0x00418190(0x292) followed by 0x00418370 of the two halves and TheSendFanIn."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ca5f0",
+      "size": 24,
+      "name": "MeetingStoneInfo_Unregister0x18",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0x18, clearing the three MeetingStoneInfo script bindings registered by 0x004ca5d0, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ca5f0",
+          "detail": "The loop adds 8 and stops at 0x18, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004ca5d0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004caab0",
+      "size": 42,
+      "name": "StableInfo_ZeroCurrentPet0x19",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Zeros the 0x19 dwords of the current stable-pet record at 0x00b72058 and clears the stable npc guid, count, and mode at 0x00b72240 through 0x00b72250, then returns; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004caab0",
+          "detail": "The loop stores 0 through 0x19 dwords at 0x00b72058, then clears 0x00b72240, 0x00b72244, 0x00b72248, 0x00b7224c, and 0x00b72250."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cbbf0",
+      "size": 24,
+      "name": "StableInfo_Unregister0x68",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0x68, clearing the StableInfo script bindings registered by 0x004cbbd0, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004cbbf0",
+          "detail": "The loop adds 8 and stops at 0x68, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004cbbd0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004cc280",
+      "size": 101,
+      "name": "AuctionHouse_ClearSession",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x004cd640 to drop a pending auction item, then zeros the auctioneer guid and the list counters and stores 0xffffffff in the three selected-item dwords, and returns; 0x004cd640 itself returns at once when that item guid is already zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004cc280",
+          "detail": "0x004cd640 runs first, then 0x00b725f8 through 0x00b7264c are cleared and 0x00849058, 0x0084905c, and 0x00849060 are set to 0xffffffff."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d0410",
+      "size": 27,
+      "name": "AuctionHouse_Unregister0xb8",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0xb8, clearing the AuctionHouse script bindings registered by 0x004d03e0, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d0410",
+          "detail": "The loop adds 8 and stops at 0xb8, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004d03e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d2450",
+      "size": 27,
+      "name": "GuildInfo_Unregister0x100",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0x100, clearing the GuildInfo script bindings registered by 0x004d2420, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d2450",
+          "detail": "The loop adds 8 and stops at 0x100, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004d2420."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d2c90",
+      "size": 5,
+      "name": "thunk_Player_C_RebuildSkillList",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Jumps to Player_C_RebuildSkillList at 0x004d2cb0 and adds no arguments or failure path of its own.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004d2c90",
+          "detail": "Five-byte thunk_FUN_004d2cb0 jumps to Player_C_RebuildSkillList and has no other callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4100",
+      "size": 24,
+      "name": "SkillInfo_Unregister0x68",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0x68, clearing the SkillInfo script bindings registered by 0x004d40e0, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d4100",
+          "detail": "The loop adds 8 and stops at 0x68, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004d40e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4d20",
+      "size": 24,
+      "name": "DuelInfo_Unregister0x20",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0x20, clearing the DuelInfo script bindings registered by 0x004d4d00, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d4d20",
+          "detail": "The loop adds 8 and stops at 0x20, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004d4d00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d6c70",
+      "size": 24,
+      "name": "ReputationInfo_Unregister0x60",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Calls 0x00704160 once per 8-byte step until 0x60, clearing the ReputationInfo script bindings registered by 0x004d6c50, and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d6c70",
+          "detail": "The loop adds 8 and stops at 0x60, and each step calls 0x00704160, the nil counterpart of the registrar at 0x004d6c50."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d7110",
+      "size": 57,
+      "name": "PlayerForcedReaction_GrowStep0x20",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the count is 0, otherwise the greatest power of two at most the count when the count is below 0x20, and when the count is at least 0x20 stores 0x20 at +0xc and returns 0x20; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x004d7110",
+          "detail": "Below 0x20 the loop keeps the highest set bit and a zero result returns 1; at or above 0x20 the dword at +0xc and the return value are 0x20."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d7150",
+      "size": 144,
+      "name": "PlayerForcedReaction_Realloc",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Sets PlayerForcedReaction capacity to the argument and reallocates that many 8-byte pairs through 0x00646320, and on a zero result allocates with 0x006462e0, copies the overlapping pairs, and frees the old block with 0x00646430; a successful resize skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUPlayerForcedReaction@@",
+          "detail": "The byte count is the argument times 8 and both 0x00646320 and 0x006462e0 receive this RTTI."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004d47c0",
+      "why": "The listing is only a return, so it shows no object, movement, missile, or spell behavior."
+    }
+  ]
+}

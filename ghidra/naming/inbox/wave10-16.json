@@ -1,0 +1,379 @@
+{
+  "batch": "wave10-16",
+  "functions": [
+    {
+      "addr": "0x0050fc30",
+      "size": 43,
+      "name": "CameraClip_ViewAllowsSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns true when cameraCustomViewSmoothing at +0x28 is nonzero, and otherwise returns whether 0x0050fbc0 matches the stored view triple for the passed index; a mismatch from that callee returns false.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The dword tested at +0x28 is cameraCustomViewSmoothing. A zero value falls through to the view-triple compare."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005102b0",
+      "size": 294,
+      "name": "CameraClip_AddYaw",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Adds the argument through 0x00455b30 to the yaw target at +0x210, the smooth start at +0x214, and the live yaw at +0xf0, then unwraps the last two toward +0x210, and returns with no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005102b0",
+          "detail": "CameraClip_PushYawFacing and CameraClip_PopYawFacing pass the heading delta here, and CameraClip_OnMouseLook adds the mouse yaw delta through the same call."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005105e0",
+      "size": 166,
+      "name": "CameraClip_BobbingAllowed",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns camera flag bit 0x200 when the distance is within the limit, the target is a unit, flag bit 0x8 is clear, cameraBobbing is on, and the movement and descriptor gates pass; any failed test returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The enable value at +0x28 is cameraBobbing. Movement bits 0x00200000 and 0x00002000 are swimming and jumping."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00510690",
+      "size": 91,
+      "name": "CameraClip_PivotCollisionHold",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns camera flag bits 0x30000 when the target is a unit, cameraPivot is on, the movement low nibble is clear, and pitch at +0xf4 is not positive; any failed test returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The enable value at +0x28 is cameraPivot. CameraClip_PitchOffsetNeedsClear treats a nonzero result as a reason not to clear +0x104."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00510940",
+      "size": 31,
+      "name": "CameraClip_SmoothingAllowed",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns false when camera flag bit 0x20 is set, and otherwise returns whether 0x0050fc30 accepts the view index at +0xac; a zero from that callee returns false.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00510940",
+          "detail": "CameraClip_BeginSmooth returns before starting any channel when this result is zero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511010",
+      "size": 43,
+      "name": "CameraClip_TrackHoldsOffset",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns false when camera flag bit 0x100 is clear; when cameraSmoothTrackingStyle is zero it returns true, and otherwise returns whether the follow dword from 0x0060f8f0 is zero.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "The style value at +0x28 is cameraSmoothTrackingStyle. Flag bit 0x100 selects the Track smooth reason in CameraClip_BeginSmooth."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005111b0",
+      "size": 20,
+      "name": "CameraClip_LeaveFearYaw",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Calls CameraClip_PopYawFacing and clears camera flag bits 0x1000 and 0x4000, then returns; this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "Clearing bit 0x1000 drops the Fear row that CameraClip_BeginSmooth selects from camera flag bit 0x1000."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005111d0",
+      "size": 32,
+      "name": "CameraClip_EnterFearYaw",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Calls CameraClip_PushYawFacing, clears camera flag bit 0x4000, sets bit 0x1000, and returns; this function has no failure path.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "Bit 0x1000 is the Fear smooth reason in CameraClip_BeginSmooth, the same row as cameraSmoothFearDelay."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005111f0",
+      "size": 87,
+      "name": "CameraClip_SyncFearYaw",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "When the argument is nonzero and flag bit 0x1000 is clear, calls 0x005111d0 and CameraClip_BeginSmooth with the pointer from 0x005143e0, and when the argument is zero while that bit is set calls 0x005111b0 and BeginSmooth; a mode that already matches returns without those calls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005111f0",
+          "detail": "The camera update passes 1 only for a unit that is not on its own movement source and whose descriptor bit 0x00100000 is clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005112d0",
+      "size": 803,
+      "name": "CameraClip_TickMoveAxes",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Sets camera flag bit 0x40 and integrates the six armed move axes with the distance, yaw, and pitch speed cvars, calling 0x0050fd90 when a scheduled stop is due, and skips a channel whose elapsed time is negative.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-cvars.md",
+          "detail": "Channels 0 and 1 use cameraDistanceMoveSpeed, 2 and 3 use cameraYawMoveSpeed, and 4 and 5 use cameraPitchMoveSpeed, clamped by cameraDistanceMax times cameraDistanceMaxFactor."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511610",
+      "size": 194,
+      "name": "CameraClip_AddShakeAxis",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Scales a sine of phase, frequency, and amplitude, applies an exponential decay when the style is 1, and adds that offset on axis 0 or 1 in the heading plane or on axis 2 as height; any other axis returns without writing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00511610",
+          "detail": "CameraClip_TickShakes calls this once for the strongest live CameraShake sample on an axis."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005116e0",
+      "size": 123,
+      "name": "CameraClip_ShakeInRange",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 0 when the squared distance between the two points exceeds the outer limit, scales the amplitude through 0x0073f940 when it exceeds the inner limit, and otherwise returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005116e0",
+          "detail": "CameraClip_TickShakes passes the camera position, the shake origin, and the amplitude, and drops the sample when this returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00511a80",
+      "size": 65,
+      "name": "CameraClip_SyncLiquidClass",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Reads the liquid class from 0x00672470 and, only when flag bit 2 is clear or +0x250 differs, calls 0x00458650, sets bit 2, and stores the class; a matching class returns without that call.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re-draw.md",
+          "detail": "0x00672470 returns the liquid-class dword, which is 0, 1, 2, 3, or 0xf when the camera is not in a liquid cell."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512120",
+      "size": 218,
+      "name": "CameraClip_SmoothDistance",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 1 when distance smoothing already matches the target and style, returns 0 when live distance +0xec is already there, and otherwise stores the style floats and returns the 0 or 1 from 0x00512200 after TheTruncateItCalls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512120",
+          "detail": "Flag bit 0x4000000 and the target at +0x198 mark an in-progress distance smooth. CameraClip_BeginSmooth and CameraClip_SetView both call this."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512200",
+      "size": 98,
+      "name": "CameraClip_StoreDistanceSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 0 when live distance +0xec is already within epsilon of the target, and otherwise stores the start, target, time, and duration, sets flag bit 0x4000000, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512200",
+          "detail": "The only caller is 0x00512120. There is no further callee on the already-there path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512830",
+      "size": 329,
+      "name": "CameraClip_SmoothPitch",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unwraps live pitch +0xf4 toward the target, returns 1 when pitch smoothing already matches that target and style, returns 0 when the pitch is already there, and otherwise returns the 0 or 1 from 0x00512980 after TheTruncateItCalls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512830",
+          "detail": "Flag bit 0x2000000 and the target at +0x1e0 mark an in-progress pitch smooth."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512980",
+      "size": 194,
+      "name": "CameraClip_StorePitchSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unwraps live pitch +0xf4 toward the target and returns 0 when it is already within epsilon, and otherwise stores the start, target, time, and duration, sets flag bit 0x2000000, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512980",
+          "detail": "The only caller is 0x00512830. The already-there path returns 0 without setting the flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512a50",
+      "size": 329,
+      "name": "CameraClip_SmoothPitchOffset",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unwraps the pitch offset at +0x104 toward the target, returns 1 when that smooth already matches the target and style, returns 0 when the offset is already there, and otherwise returns the 0 or 1 from 0x00512ba0 after TheTruncateItCalls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512a50",
+          "detail": "Flag bit 0x8000000 and the target at +0x1f8 mark an in-progress pitch-offset smooth."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512ba0",
+      "size": 194,
+      "name": "CameraClip_StorePitchOffsetSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unwraps the pitch offset at +0x104 toward the target and returns 0 when it is already within epsilon, and otherwise stores the start, target, time, and duration, sets flag bit 0x8000000, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512ba0",
+          "detail": "The only caller is 0x00512a50. The already-there path returns 0 without setting the flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512c70",
+      "size": 329,
+      "name": "CameraClip_SmoothYaw",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unwraps live yaw +0xf0 toward the target, returns 1 when yaw smoothing already matches that target and style, returns 0 when the yaw is already there, and otherwise returns the 0 or 1 from 0x00512dc0 after TheTruncateItCalls.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512c70",
+          "detail": "Flag bit 0x1000000 and the target at +0x210 mark an in-progress yaw smooth."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00512dc0",
+      "size": 194,
+      "name": "CameraClip_StoreYawSmooth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Unwraps live yaw +0xf0 toward the target and returns 0 when it is already within epsilon, and otherwise stores the start, target, time, and duration, sets flag bit 0x1000000, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00512dc0",
+          "detail": "The only caller is 0x00512c70. The already-there path returns 0 without setting the flag."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005143c0",
+      "size": 25,
+      "name": "InputControl_Construct",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Zeros the flag dword and the slots at +0x14 and +0x18, stores the tick from 0x0042c010 in the first field, and returns this pointer; the failed 0x1c allocation path is in the caller.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005143c0",
+          "detail": "The allocator stores the returned pointer in the input-control global when the 0x1c allocation succeeds and stores 0 when it fails."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00514560",
+      "size": 75,
+      "name": "InputControl_TurnStrafeAllowed",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 0 when 0x005144e0 returns 0, and otherwise returns 1 only when health is positive, movement flags lack 0x1200, and the stand-state byte is not 7; any failed test returns 0.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "Byte 0 of UNIT_FIELD_BYTES_1 is stand state and 7 is dead. Movement mask 0x1200 is root or on transport, and a true result lets the input tick run turn and strafe."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00510750",
+      "why": "The listing is only a return of 0 and does not show a specific behavior."
+    }
+  ]
+}

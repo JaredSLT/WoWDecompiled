@@ -1,0 +1,434 @@
+{
+  "batch": "wave8-03",
+  "functions": [
+    {
+      "addr": "0x005f2f80",
+      "size": 226,
+      "name": "GameObject_C_CanPlayerUse",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when the active player may use this game object: type 6 needs a lock row and a reaction from 0x005f7fd0 of at most 1, every other type needs a reaction of at least 2, flags at view +0xc must exclude 0x11, 0x00614f40 must be clear, and flag bit 2 requires dynamic bit 0 at view +0x34; every other path returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f2f80",
+          "detail": "Active-player lookup at line 0x84, then type 6 at view +0x3c, reaction from 0x005f7fd0, and GAMEOBJECT_FLAGS at view +0xc."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "View +0x110 is the field array plus 0x18, so +0x3c is GAMEOBJECT_TYPE_ID and +0xc is GAMEOBJECT_FLAGS."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f40e0",
+      "size": 63,
+      "name": "GameObject_C_ClearQueuedAnim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "If the queued anim id at strategy +0x14 is not -1, 1, 3, or 6, calls 0x00468410 with the game-object guid so a flagged object is refreshed, then stores -1 at +0x14 and returns.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f40e0",
+          "detail": "Compares the dword at +0x14 with -1, 3, 1, and 6, then calls 0x00468410 with the guid at the object +8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4120",
+      "size": 193,
+      "name": "GameObject_C_OnAnimComplete",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears the queued anim at strategy +0x14, and from the current anim at +0x10 either replays state virtual +0x28, plays the model sound through 0x005f3930, or requests anim 3, 1, or 6 through virtual +0x88, then calls 0x00468410 unless the old queued id was -1, 1, 3, or 6.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f4120",
+          "detail": "Switch on strategy +0x10 calls virtual +0x28, 0x005f3930, or virtual +0x88 with 3, 1, or 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f4fb0",
+      "size": 233,
+      "name": "GameObject_C_DetachRiders589",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the rider list at +0x1c, calls 0x00511da0 when a rider guid matches the client object +0x88, updates every rider through 0x00617ac0 or 0x00617b00 and 0x00617100, unlinks with 0x00630920 when +0x10 is set, and releases that model through 0x005f4950; the object lookup assert is line 0x589.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f4fb0",
+          "detail": "TheTypedLookup of each rider uses line 0x589, then 0x00630920 and thunk 0x005f4950 run when +0x10 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f50a0",
+      "size": 1118,
+      "name": "GameObject_MoTransport_UpdateHeading",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Samples the moTransport path for the time argument, stores fpatan heading at strategy +0x50, orients passengers, and when the segment at +0x58 changes while the local rider is aboard and +0x54 was not -1 calls TheWorldEnterVariant and Teardown; an unchanged pose returns after writing the segment.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f50a0",
+          "detail": "Writes facing at +0x50 from fpatan and the byte at +0x5c, which only the 0x60 moTransport strategy covers."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Kind 15 is moTransport, built by 0x005f4ab0 into the child at +0x210, and its tick updates heading."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f5dd0",
+      "size": 233,
+      "name": "GameObject_C_DetachRiders728",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Walks the rider list at +0x1c the same way as the line-0x589 copy, calls 0x00511da0 for the client guid at +0x88, updates riders through 0x00617ac0 or 0x00617b00 and 0x00617100, unlinks with 0x00630920, and releases the model through 0x005f4950; its lookup assert is line 0x728.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f5dd0",
+          "detail": "Same rider walk as 0x005f4fb0, but TheTypedLookup is called with line 0x728."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f5f10",
+      "size": 841,
+      "name": "GameObject_Transport_NormalizeMove",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Adds the 0x005f6280 offset to GAMEOBJECT_POS and, when the step is above the epsilon, normalizes that direction, moves each passenger through 0x006343b0, and stores speed at +0x38 as distance over the second argument times the constant at 0x00801360; a near-zero step only refreshes passengers flagged 0x8000000 or returns 0 when no model is present.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f5f10",
+          "detail": "Reads position at view +0x24 and writes the previous position at strategy +0x2c, the slot the transport builder fills."
+        },
+        {
+          "kind": "wiki",
+          "at": "world.md",
+          "detail": "Kind 11 is transport and its per-frame slot normalizes movement."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f6710",
+      "size": 73,
+      "name": "GameObject_C_IsChannelObject",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active player is missing or UNIT_FIELD_CHANNEL_OBJECT at that player's view +0x38 does not equal this game object's guid, and the 73-byte body has no further call, so a match is the only other exit.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f6710",
+          "detail": "Active-player lookup at line 0x807, then compares view +0x38 and +0x3c with the guid at object +8."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_CHANNEL_OBJECT is index 0x014, which is view byte offset 0x38."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f69d0",
+      "size": 308,
+      "name": "GameObject_C_MeetingStoneJoin",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Returns 0 after 0x00496720 reports must-be-leader, group-full, invalid-level, or no-raid-group when the leader guid, the four stored guids, UNIT_FIELD_LEVEL versus the template data, or the raid flag fails, and otherwise sends opcode 0x292 with this game object's guid through 0x004c9ff0 and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f69d0",
+          "detail": "Errors 0x1b1, 0x1ae, 0x1b0, and 0x1b2 are the meeting-stone strings, and success calls 0x004c9ff0."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "Opcode 0x292 is the meeting-stone join and its body is a guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f6f30",
+      "size": 1946,
+      "name": "GameObject_C_ConstructByType",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Builds the game object on vtable 0x0080c330, zeros 0x14 nodes at +0x118, and from GAMEOBJECT_TYPE_ID at view +0x3c allocates a strategy of 0x10, 0x14, 0x1c, 0x4c, 0x5c, or 0x60 bytes stored at +0x210, or logs BADBASEGAMEOBJECT and stores 0x00c4d840 when that type is missing or above 0x1e.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "BADBASEGAMEOBJECT|%d",
+          "detail": "The default arm formats this string with the type id and stores 0x00c4d840 at +0x210."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "Constructor dispatch case 5 calls 0x005f6f30 and pairs the game object with vtable 0x0080c330."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f78a0",
+      "size": 107,
+      "name": "GameObject_C_BindQueriedTemplate",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid in the second argument at line 0x95f, queries the cache through 0x00558560, and on a nonzero row calls 0x005f7fb0 to store it at object +0x214 and invoke strategy virtual +0x60; a zero row returns without storing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f78a0",
+          "detail": "TheTypedLookup uses line 0x95f, then 0x00558560 and 0x005f7fb0, which writes the row at +0x214."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f7da0",
+      "size": 66,
+      "name": "GameObject_C_ModelCallback30",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid in the last two arguments at line 0x970 and, when the object exists, forwards the first four arguments to the strategy at +0x210 through virtual +0x30; a miss returns without that call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f7da0",
+          "detail": "TheTypedLookup line 0x970 guards the call through the strategy vtable slot +0x30."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f7df0",
+      "size": 66,
+      "name": "GameObject_C_ModelCallbackFlag",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks up the guid at line 0x982 and calls strategy virtual +0x34 when the second argument is nonzero, otherwise virtual +0x38; a miss returns without either call.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f7df0",
+          "detail": "A nonzero second argument selects vtable +0x34 and zero selects +0x38 on the strategy at +0x210."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f7fd0",
+      "size": 95,
+      "name": "GameObject_C_GetReaction",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the creator reaction from 0x006061e0 when CREATED_BY at the view resolves, otherwise the faction reaction from 0x00606530 when GAMEOBJECT_FACTION at view +0x38 is nonzero, and otherwise returns 3.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f7fd0",
+          "detail": "Looks up the guid at the view start with line 0xb21, then calls 0x006061e0 or, if view +0x38 is nonzero, 0x00606530."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_FACTION is the field at view byte offset 0x38."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8260",
+      "size": 359,
+      "name": "GameObject_C_SpellMatchesLock",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 1 when one of the spell row's three effects is 0x21 and matches a type-2 lock slot, or 0x3b and matches a type-1 lock slot whose index equals the looked-up object's entry, and 0x005f81d0 accepts that slot; otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f8260",
+          "detail": "The lock row comes from 0x005f8180, effect 0x21 tests slot type 2, and effect 0x3b tests slot type 1 after a lookup at line 0xbbc."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f83d0",
+      "size": 515,
+      "name": "GameObject_C_PlayerMeetsLock",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when the active player is missing or when a type-2 lock slot is covered by a known open-lock spell whose skill meets the requirement, using five times GAMEOBJECT_LEVEL when that requirement is 0, or a type-1 slot's item is found, and returns 1 when a slot was present but unmet.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f83d0",
+          "detail": "Active-player lookup at line 0xbd1, then lock types 2 and 1, spell effect 0x21, and level at view +0x40 times 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f88c0",
+      "size": 104,
+      "name": "GameObject_C_Opcode1DF_PageText",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Opcode 0x1df reads one guid, looks the game object up at line 0x3b, and on a hit calls the ItemTextFrame setter 0x004e32e0 with that object's guid; a miss skips the call, and every path returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-opcodes.md",
+          "detail": "Opcode 0x1df is registered to handler 0x5f88c0 from 0x5f8820."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005f88c0",
+          "detail": "Reads a guid, looks up line 0x3b, and passes the object guid to 0x004e32e0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8930",
+      "size": 92,
+      "name": "GameObject_C_OpcodeB3_CustomAnim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Opcode 0xb3 reads a guid and a dword, looks the game object up at line 0x52, and when that dword is below 4 calls 0x005f8c50 with the dword plus 2 so the strategy plays that custom anim; a larger dword or a miss skips the call, and every path returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0xb3 is 0x005f8930: a dword below 4 calls 0x005f8c50 with that dword plus 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8990",
+      "size": 67,
+      "name": "GameObject_C_Opcode215_PlayAnim",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Opcode 0x215 reads a guid, looks the game object up at line 0x6e, and on a hit calls 0x005f8c50 with 6 so the strategy plays anim-table entry 0xc; a miss skips the call, and every path returns 1.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-packets.md",
+          "detail": "Opcode 0x215 is 0x005f8990 and a nonzero lookup calls 0x005f8c50 with 6."
+        },
+        {
+          "kind": "wiki",
+          "at": "re9-anim.md",
+          "detail": "0x005f8c50 passes the dword at 0x0080b0e0 plus the index times 4 into strategy virtual +0x3c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f89e0",
+      "size": 67,
+      "name": "GameObject_C_OnStateField",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Looks the guid up at line 0x9c5 and, when a strategy exists at +0x210, passes GAMEOBJECT_STATE from view +0x20 to 0x005f8bd0, which stores a changed value at +0x27c and calls strategy virtual +0x28; returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f89e0",
+          "detail": "TheTypedLookup line 0x9c5, then 0x005f8bd0 receives the dword at view +0x20."
+        },
+        {
+          "kind": "wiki",
+          "at": "re-combat.md",
+          "detail": "0x005f8bd0 stores a changed GAMEOBJECT_STATE at object +0x27c and calls strategy virtual +0x28."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8a30",
+      "size": 72,
+      "name": "GameObject_C_OnFlagsField",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x9d6 and, when a strategy exists at +0x210, calls 0x005f8ba0 with GAMEOBJECT_FLAGS at view +0xc xor the third argument, which enters strategy virtual +0x20, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f8a30",
+          "detail": "TheTypedLookup line 0x9d6, then xor of view +0xc with the third argument is passed to 0x005f8ba0."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_FLAGS is the field at view byte offset 0x0c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8a80",
+      "size": 87,
+      "name": "GameObject_C_ApplyArtKit",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Looks the guid up at line 0x9e7 and, when 0x00614eb0 reports a loaded model, calls 0x005f7b00 to apply the three texture strings and four attach models of the GameObjectArtKit row; a missing model skips that call, and the function returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f8a80",
+          "detail": "TheTypedLookup line 0x9e7, then 0x00614eb0 gates the call to 0x005f7b00."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "GameObjectArtKit is an id, three texture strings, and four attach-model strings, the layout 0x005f7b00 reads."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f8ae0",
+      "size": 57,
+      "name": "GameObject_C_CallStrategyV24",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Looks the guid up at line 0x9f8 and, when the strategy pointer at +0x210 is nonzero, calls 0x005f8bc0, which jumps to that strategy's virtual +0x24, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f8ae0",
+          "detail": "TheTypedLookup line 0x9f8, then a nonzero strategy at +0x210 selects 0x005f8bc0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

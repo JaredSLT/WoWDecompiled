@@ -1,0 +1,364 @@
+{
+  "batch": "wave11-05",
+  "functions": [
+    {
+      "addr": "0x004b21c0",
+      "size": 288,
+      "name": "SpellBook_PrepareTables",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores the spell count at 0x00c0d78c plus one at 0x00b710f0, resizes known-spell bits through 0x00429340 or 0x00423510, resizes the spell-id table at 0x00b700ac to 0x00c0db4c plus one through 0x00646320 with a 0x006462e0 fallback or 0x004088f0 when empty, then 0x004b23a0 and 0x004b2f70 clear both books; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004b21c0",
+          "detail": "The bit count is (spell count>>5)+1 via 0x00429340 or 0x00423510, and the dword table at 0x00b700ac is resized to 0x00c0db4c+1 via 0x00646320, 0x006462e0, and 0x00646430, or freed via 0x004088f0."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-spell.md",
+          "detail": "0x00c0d78c is the spell-record count, and 0x00b700f0 and 0x00b6f098 are the player and pet spell-id slot tables cleared by the two trailing calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b5330",
+      "size": 70,
+      "name": "Tutorial_ClearBitsets",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "When 0x00b711b8 is nonzero, zeroes the tutorial bit words at 0x00b711c4 for the count at 0x00b711c0, and when 0x00b711e4 is nonzero zeroes the second vector at 0x00b711f0 for the count at 0x00b711ec, then calls 0x005ab650 once and returns; a zero gate skips that vector.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004b5330",
+          "detail": "Each nonzero gate zeroes that many dwords at its pointer, and the only callee is one 0x005ab650."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-update.md",
+          "detail": "0x00b711c4 is the tutorial pointer and 0x00b711b8 gates its use."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bc690",
+      "size": 93,
+      "name": "PetInfo_ClearTarget",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes the pet guid at 0x00b714a0 and 0x00b714a4 and the target fields at 0x00b714a8 and 0x00b714ac, then calls 0x005ab650 four times and returns; there is no other store or failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004bc690",
+          "detail": "The four dwords are stored as 0 before four 0x005ab650 calls."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c1c20",
+      "size": 13,
+      "name": "LootFrame_ClearLootGuid",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores 0 at the loot guid halves 0x00b71b48 and 0x00b71b4c and returns; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c1c20",
+          "detail": "The only stores are 0 at 0x00b71b48 and 0x00b71b4c."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-sends.md",
+          "detail": "Opcode 0x02a3 sends the pair at 0x00b71b48 and 0x00b71b4c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c5590",
+      "size": 21,
+      "name": "WorldStateUI_InitFilter",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores -1 at 0x00b71e84 and 0 at 0x00b71ea8, the map and area keys later loaded by 0x004c5650 before the WorldStateUI row walk, and returns; it calls nothing and does not rebuild the list.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c5590",
+          "detail": "The body stores 0xffffffff at 0x00b71e84 and 0 at 0x00b71ea8."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "0x004c5650 stores its ecx at 0x00b71e84 and edx at 0x00b71ea8, then calls 0x004c56e0 over WorldStateUI rows."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9ee0",
+      "size": 96,
+      "name": "MeetingStone_ClearIndex",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Stores 0 at the MeetingStone selection 0x00b72038, then calls 0x005ab650 five times and returns; this function has no bounds check or other failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004c9ee0",
+          "detail": "0x00b72038 is cleared, then 0x005ab650 runs five times; 0x004ca070 bounds-checks that dword while asserting MeetingStoneInfo.cpp."
+        },
+        {
+          "kind": "wiki",
+          "at": "appendix-modules.md",
+          "detail": "MeetingStoneInfo.cpp is the Ui module that owns this selection."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d0a00",
+      "size": 102,
+      "name": "GuildInfo_ResetRoster",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Calls 0x005ab650 once, zeroes the guild member and rights dwords at 0x00b73118 through 0x00b7312c, sets the selected rank at 0x0084966c to -1, zeroes 0x00b73130, and writes eight index-and-zero sort pairs at 0x00b72680, then returns.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004d0a00",
+          "detail": "After one 0x005ab650, six roster dwords are cleared, 0x0084966c becomes -1, and slots 0 through 7 at 0x00b72680 are written as (index, 0)."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Opcode 0x008a stores the member count at 0x00b73118 and the rights count at 0x00b73120, and the roster sort uses eight key records."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004db340",
+      "size": 616,
+      "name": "TaxiMap_BuildPathIndex",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes guid halves 0x00bb4ab8 and 0x00bb4abc, 0x10000 dwords at 0x00b73a60, and 0x00bb4aa8, writes 16-byte path records into the 0x100-stride table at 0x00b7365c, then hashes 36-byte path-node runs by the dword at +4, growing through 0x004ddf80 and 0x004ddca0 past chain length 0xd and inserting with 0x004dda70; a missing node skips that slot and it returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004db340",
+          "detail": "Path rows use stride 0x10 and node ids at +4 and +8; path-node rows use stride 0x24 and the key at +4, with bucket growth through 0x004ddf80 and 0x004ddca0."
+        },
+        {
+          "kind": "wiki",
+          "at": "tables-rest.md",
+          "detail": "TaxiPath rows are id, from node, to node, and cost; TaxiPathNode rows carry the path id."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-dbc.md",
+          "detail": "TaxiPath rows are 16 bytes and TaxiPathNode rows are 36 bytes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dda70",
+      "size": 181,
+      "name": "TaxiPathNodesClient_SpliceNode",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Unlinks the TAXIPATHNODESCLIENT node selected by the second argument and splices it before the fourth, or as the list head when the third argument is 1, then returns; a null current link skips the unlink and there is no callee or failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004dda70",
+          "detail": "An even nonzero back-link is retargeted, the old next and previous are cleared, and a third argument of 1 publishes the node as the head."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ddb30",
+      "size": 77,
+      "name": "TaxiPathNodesClient_UnlinkChain",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Unlinks every TAXIPATHNODESCLIENT node while the link at +8 is nonzero and bit 0 is clear, then returns; a null or odd link stops the walk, and there is no callee or failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ddb30",
+          "detail": "Each even nonzero link has its neighbors spliced together and its own two link words cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ddca0",
+      "size": 491,
+      "name": "TaxiPathNodesClient_HashResize",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Resets three list headers through 0x004ddf70, unlinks live bucket chains through 0x004dda10, grows or shrinks the count at +0x18 to the argument through 0x004de0c0, 0x004dde90, and 0x004ddec0, resets any bucket whose first dword is not 4, stores size-1 at +0x24, and calls 0x004dd710; it returns nothing.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ddca0",
+          "detail": "The count at +0x18 becomes the argument, the mask at +0x24 becomes that size minus 1, and buckets whose first dword is not 4 are reset after 0x004de0c0, 0x004dde90, and 0x004ddec0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dde90",
+      "size": 33,
+      "name": "TaxiPathNodesClient_ListInitEmpty",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Writes 0xdddddddd at +0, points the link at +4 at itself, and stores that address with bit 0 set at +8, leaving an empty TAXIPATHNODESCLIENT list header, then returns; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004dde90",
+          "detail": "The only stores are 0xdddddddd at the first dword and a self-link at +4 and +8 with the end bit set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ddec0",
+      "size": 176,
+      "name": "TaxiPathNodesClient_ListDestroy",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node while the link at +8 has bit 0 clear and is nonzero, clears the head at +4, and when bit 0 of the flag is set frees this through 0x00646430 with the delete string, then returns this; a clear flag skips that free.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "delete",
+          "detail": "0x00646430 is called with the delete string only when bit 0 of the flag is set and this is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ddf70",
+      "size": 12,
+      "name": "TaxiPathNodesClient_ResetLinks",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Points the dword at +4 at itself and stores that address with bit 0 set at +8, resetting a TAXIPATHNODESCLIENT list header without writing +0, then returns; it calls nothing and has no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ddf70",
+          "detail": "The two stores make +4 a self-pointer and +8 that address with bit 0 set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004ddf80",
+      "size": 316,
+      "name": "TaxiPathNodesClient_SetCount",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Sets the 0xc-byte TAXIPATHNODESCLIENT list count to the argument, rounding a past-capacity grow by the stored step or the top power of two under 0x15 and calling 0x004de200, then initializes new heads or unlinks extras through 0x004dda10 and 0x004ddc70; an equal count only stores the count.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004ddf80",
+          "detail": "Growth past capacity calls 0x004de200 after the 0x15 step, new slots are initialized inline, and a shrink unlinks through 0x004dda10 and 0x004ddc70 before storing the count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004de0c0",
+      "size": 319,
+      "name": "TaxiPathNodesClient_Grow",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Grows TSExplicitList of TAXIPATHNODESCLIENT by the added count, rounding to the step when the third argument is nonzero, and reallocates count times 0xc through 0x00646320 when capacity is exceeded, using 0x006462e0, a copy, and 0x00646430 when that returns 0; a fit returns without allocating.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UTAXIPATHNODESCLIENT@@$0?CCCCCCCD@@@",
+          "detail": "Both 0x00646320 and the 0x006462e0 fallback allocate count times 0xc with this RTTI, and 0x00646430 frees the old block on the fallback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004de200",
+      "size": 264,
+      "name": "TaxiPathNodesClient_Realloc",
+      "module": "WoW\\Source",
+      "confidence": "certain",
+      "summary": "Sets TAXIPATHNODESCLIENT list capacity to the argument after unlinking dropped slots through 0x004ddb30 and 0x004dda10, reallocates that many 0xc-byte slots through 0x00646320, and on a zero result uses 0x006462e0, copies links, and frees the old block with 0x00646430; a successful resize skips the copy.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AV?$TSExplicitList@UTAXIPATHNODESCLIENT@@$0?CCCCCCCD@@@",
+          "detail": "The requested count times 0xc is passed to 0x00646320 and, if that returns 0, to 0x006462e0, both with this RTTI."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004de390",
+      "size": 102,
+      "name": "QuestLog_ClearState",
+      "module": "WoW\\Source",
+      "confidence": "evidenced",
+      "summary": "Zeroes 0xa0 quest rows at 0x00bb71c0, the watch list at 0x00bb70a0, the counts at 0x00bb7478 and 0x00bb7488, the selection at 0x00bb7480, and the timer gate at 0x00bb749c, then calls 0x005ab650 once and returns; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x004de390",
+          "detail": "0xa0 dwords at 0x00bb71c0 are cleared, then the watch, selection, count, and timer dwords, and one 0x005ab650 runs."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "The quest watch appends at count times 4 plus 0x00bb70a0 while 0x00bb7488 is below 5, and 0x00bb749c gates the quest-log timer send."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x004c3d20",
+      "why": "The listing only calls the opcode registrar 0x005ab650 twice and shows no opcode, handler, store, or service."
+    },
+    {
+      "addr": "0x004c4be0",
+      "why": "The listing only calls the opcode registrar 0x005ab650 twice and shows no opcode, handler, store, or service."
+    },
+    {
+      "addr": "0x004c6d10",
+      "why": "The listing only calls the opcode registrar 0x005ab650 once and shows no opcode, handler, store, or service."
+    },
+    {
+      "addr": "0x004caa80",
+      "why": "The listing only calls the opcode registrar 0x005ab650 twice and shows no opcode, handler, store, or service."
+    },
+    {
+      "addr": "0x004d4710",
+      "why": "The listing only calls the opcode registrar 0x005ab650 six times and shows no opcode, handler, store, or service."
+    },
+    {
+      "addr": "0x004d7340",
+      "why": "The listing is only a return, and rea__binary_session is not available in this worker, so no further body was recovered."
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-020",
+  "functions": [
+    {
+      "addr": "0x0060d040",
+      "size": 213,
+      "name": "Unit_C_ClearMatchedInteraction",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the id matches this+0xc8c, clears that slot and bit 0x400 of this+0xd58; if the fourth argument is set, Unit_C_EndInteraction and Player_C_ReleaseLoot run after Unit_C_FollowInteraction, Unit_LocalMatchesStateMask, and Unit_C_DecRefEffectAtB4c and this+0xd48 is zeroed, otherwise it returns without those calls.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0060d040",
+          "detail": "On id match, stores 0 at this+0xc8c, clears 0x400 in this+0xd58, and on the fourth flag stores 0 at this+0xd48 then calls Unit_C_EndInteraction and Player_C_ReleaseLoot."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060e990",
+      "size": 87,
+      "name": "Unit_C_EndLocalAndReleaseLoot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the first argument is set and Unit_IsLocalPlayerNotStateC is true while the global flag bit is clear, Unit_C_EndInteraction(0,1) runs; if the second argument is clear and Unit_C_IsActivePlayer plus Unit_C_Bit10At110A0OrQword1d28 are true, Player_C_ReleaseLoot(0) releases loot, and it returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0060e990",
+          "detail": "Unit_C_EndInteraction(0,1) when the first flag, Unit_IsLocalPlayerNotStateC, and a clear global bit agree; Player_C_ReleaseLoot(0) when the second flag is clear and the two unit checks pass."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0060ecb0",
+      "size": 24,
+      "name": "Guid_ReadQwordNonZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when Guid_ReadQword is nonzero and 0 otherwise; that callee is the only value that changes the result, and there is no other error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0060ecb0",
+          "detail": "Calls Guid_ReadQword and returns 1 if the qword is nonzero, else 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006115e0",
+      "size": 128,
+      "name": "Unit_LocalStateTransformOrWrapD9a8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If Unit_IsLocalPlayerNotStateC is false it returns unchanged; when the local state dword is 4, Vec3_TransformMat4Copy writes the first argument, and when the state is 2 or 8 it adds the float into DAT_00c4d9a8 and wraps that store, with no separate error return.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006115e0",
+          "detail": "After Unit_IsLocalPlayerNotStateC, state 4 calls Vec3_TransformMat4Copy; state 2 or 8 adds the float argument into DAT_00c4d9a8 and wraps it."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00614120",
+      "size": 43,
+      "name": "CEffect_DrainListAtB4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "While this+0xb4 is nonzero, CEffect_UnlinkAt88 then CEffect_DecRefAt84 drain that effect slot and the loop rereads this+0xb4; it returns void as soon as the slot is already zero.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00614120",
+          "detail": "Loops while this+0xb4 is nonzero, calling CEffect_UnlinkAt88 and CEffect_DecRefAt84 and rereading this+0xb4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00614550",
+      "size": 138,
+      "name": "Object_C_OrHighlightFromDayNight",
+      "module": "",
+      "confidence": "structural",
+      "summary": "ORs one shifted by the byte argument into this+0xb8, scales the three day-night bytes from WorldFrame_FillDayNight_Ptr, and Object_C_StoreHighlightVec190 stores that vector; returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00614550",
+          "detail": "ORs 1<<byte into this+0xb8, scales bytes at day-night+0x178..0x17a, then Object_C_StoreHighlightVec190."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615020",
+      "size": 12,
+      "name": "thunk_ObjectMgr_WalkChainAcUntilVisitor0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "One-call thunk of ObjectMgr_WalkChainAcUntilVisitor0; that callee performs the chain walk and this function returns void with no other path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00615020",
+          "detail": "Calls ObjectMgr_WalkChainAcUntilVisitor0 and returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615070",
+      "size": 139,
+      "name": "Mat4_IdentityYawFromCameraFacing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes a 4x4 identity into the argument, copies the camera point with WorldFrame_Copy65b8Vec3, takes Facing_Atan2FromPoints, and Mat4_ApplyAxisAngleProduct applies the negated yaw about Z; returns void.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00615070",
+          "detail": "Stores 1 on the 4x4 diagonal and 0 elsewhere, then WorldFrame_Copy65b8Vec3, Facing_Atan2FromPoints, and Mat4_ApplyAxisAngleProduct with the negated angle and Z axis."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615820",
+      "size": 191,
+      "name": "CPlayerMoveEvent_InsertByTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the move-event chain at this+4 and, when the incoming time is earlier, CPlayerMoveEvent_ResolveLink unlinks the old link and the node is spliced before the later event; otherwise it is appended, and the function returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00615820",
+          "detail": "Compares node+8 times on the this+4 chain and calls CPlayerMoveEvent_ResolveLink before splicing the incoming node."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615910",
+      "size": 161,
+      "name": "Movement_RelinkPendingEvent",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Movement_PendingEventPtr selects the pending node, falling back to this+4 and DAT_00c4db8c, unlinks both occupied links, then splices the pending node onto DAT_00c4db8c; returns void and skips a link that is already null.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00615910",
+          "detail": "Movement_PendingEventPtr supplies the node; both links are cleared when occupied, then the node is stored as DAT_00c4db8c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006159c0",
+      "size": 133,
+      "name": "Movement_UnlinkEventOrError57",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the node is non-null, is not the DAT_00c4db88 sentinel, and its first dword matches that sentinel, unlinks it from the event list and returns; otherwise SErr_SetCachedError(0x57) records the failure and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006159c0",
+          "detail": "Unlinks the node when *node equals DAT_00c4db88 and the pointer is not that sentinel; else SErr_SetCachedError(0x57)."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00615b80",
+      "size": 59,
+      "name": "Unit_C_StampField130Plus500",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the guid at *(this+0x15c)+8 matches the two global guid dwords, ObjectMgr_GetFieldD4OrZero supplies the object and this stores the argument plus 500 at that object's +0x130; a mismatched guid returns without a store.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00615b80",
+          "detail": "On guid match, stores argument+500 at the object+0x130 returned by the object-field callee."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00616bf0",
+      "size": 191,
+      "name": "Movement_PosFiniteInMapRange",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 only when Port_MapXY_IsFiniteDouble accepts all three floats at +0x10, +0x14, and +0x18 and the two adjusted components fall inside the map range; otherwise returns 0.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00616bf0",
+          "detail": "Port_MapXY_IsFiniteDouble is called on the three floats at +0x10,+0x14,+0x18; both adjusted components must sit in range or the function returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619030",
+      "size": 90,
+      "name": "Movement_SetFacingIfEventMatches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When Movement_PendingEventPtr is set, the event byte at +0x4c is set, the event code is not 0x26, and the guid pair matches, Movement_C_SetFacingOverSpan applies the facing and returns; otherwise it stores 0 at +0x148 and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00619030",
+          "detail": "Movement_C_SetFacingOverSpan runs only when the pending event, byte +0x4c, code not 0x26, and matching guid dwords all hold; else stores 0 at +0x148."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006191c0",
+      "size": 178,
+      "name": "Movement_LerpPosByPendingTime",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If Movement_PendingEventPtr is null or the remaining time is negative, stores 0 at +0x14c and returns 0; otherwise it blends the output vector toward the event point by remaining over the span and returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x006191c0",
+          "detail": "Movement_PendingEventPtr gates the path; failure stores 0 at +0x14c and returns 0, success writes the lerped xyz and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00619ca0",
+      "size": 151,
+      "name": "Object_RelinkNodeAt118",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If this+4 is already nonzero it returns; otherwise ObjectMgr_GetFieldD4OrZero yields the object, the node is unlinked from the chain at object+0x118 and relinked onto object+0x11c, and object+0x120 stores this.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x00619ca0",
+          "detail": "When this+4 is 0 and the object callee is nonzero, unlinks the node at object+0x118+this and stores this at object+0x120 after linking onto +0x11c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006230c0",
+      "size": 10,
+      "name": "DEATTHUDSOUNDINFO_ClearFiveAndZeroCf55fc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls DEATTHUDSOUNDINFO_ClearFive then Zero_DAT_00cf55fc and returns void; those two callees are the only stores and there is no error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006230c0",
+          "detail": "Calls DEATTHUDSOUNDINFO_ClearFive then Zero_DAT_00cf55fc and returns."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623520",
+      "size": 238,
+      "name": "Check_MulHiLeTable626d4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether GuildTabardEmblem_MulHiU32 is less than or equal to the dword at DAT_008626d4 indexed by the argument; that callee supplies the compared value after the dword pair at DAT_00882664 and DAT_00882668 is updated, and there is no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00623520",
+          "detail": "Returns GuildTabardEmblem_MulHiU32() <= dword at DAT_008626d4 + argument*4 after updating DAT_00882664 and DAT_00882668."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00623b10",
+      "size": 69,
+      "name": "Unit_C_AnimFromFlagBit20",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For arguments 0 and 1 returns 11 when Unit_C_CacheFlagBit20 is set and 5 when it is clear; for 2, 3, and 9 returns 12 or 7 the same way; any other argument returns 0 without calling the flag check.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00623b10",
+          "detail": "Unit_C_CacheFlagBit20 selects 11 versus 5 for cases 0 and 1, and 12 versus 7 for cases 2, 3, and 9; default returns 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00624370",
+      "size": 112,
+      "name": "Unit_C_SendAttackStop",
+      "module": "",
+      "confidence": "certain",
+      "summary": "CDataStore_AppendU32 writes empty opcode 0x142, TheSendFanIn sends CMSG_ATTACKSTOP, this stores 1 at this+0xc54, and CDataStore::FreeBuffer runs when the local handle is not -1; returns void.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "combat.md",
+          "detail": "CMSG_ATTACKSTOP is 0x0142 and empty; CDataStore_AppendU32(0x142), TheSendFanIn, then store 1 at this+0xc54."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0062f940",
+      "size": 238,
+      "name": "Check_MulHiLeTable6424c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether GuildTabardEmblem_MulHiU32 is less than or equal to the dword at DAT_0086424c indexed by the argument; that callee supplies the compared value after the dword pair at DAT_00882664 and DAT_00882668 is updated, and there is no separate error path.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x0062f940",
+          "detail": "Returns GuildTabardEmblem_MulHiU32() <= dword at DAT_0086424c + argument*4 after updating DAT_00882664 and DAT_00882668."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006309f0",
+      "size": 49,
+      "name": "CameraClip_SetAttachIfCameraGuid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "WorldFrame_GetCamera must match both guid halves at camera+0x88 and +0x8c; only then CameraClip_SetAttachGuid stores the two arguments, otherwise the function returns without calling that setter.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006309f0",
+          "detail": "CameraClip_SetAttachGuid(param_3, param_4) only when WorldFrame_GetCamera +0x88/+0x8c equal the first two arguments."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x006318c0",
+      "size": 797,
+      "name": "Collide_ClipPolyByPlane",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clips the polygon whose count is at the second argument plus 0x3c against the plane in the first argument, using C3Vector_StoreXYZ for edge crossings after CharacterComponent_CallFnN copies the points; if fewer than three vertices remain it stores 0 in the count and returns void.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x006318c0",
+          "detail": "CharacterComponent_CallFnN copies the point block and C3Vector_StoreXYZ writes clipped vertices into the polygon; count at +0x3c is cleared when it ends below 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00631be0",
+      "size": 646,
+      "name": "Movement_FillBoxCornersAndIndices",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Movement_FillNineHitPlanes fills hit planes from the point, height, and radius at this+0xb0, then this writes nine box corners into the float output and a fixed index list into the byte buffer; returns void with no failure branch.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00631be0",
+          "detail": "Calls Movement_FillNineHitPlanes then stores nine offset corners from this+0xb0 and a 32-byte index pattern into the two outputs."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00632460",
+      "size": 661,
+      "name": "Collide_PlanesFromTriAndOffset",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each of three triangle edges, returns 0 when the cross product is near zero before Collide_PlaneFromThreePoints; otherwise that callee plus Vec3_NegateToDest and CGxDevice_Copy3AndStore may replace the plane, a fourth offset plane is stored, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "callee",
+          "at": "0x00632460",
+          "detail": "Returns 0 on a near-zero cross product; else Collide_PlaneFromThreePoints, optional Vec3_NegateToDest and CGxDevice_Copy3AndStore, then stores a fourth plane and returns 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

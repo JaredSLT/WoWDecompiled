@@ -1,0 +1,448 @@
+{
+  "batch": "wave8-54",
+  "functions": [
+    {
+      "addr": "0x005ee660",
+      "size": 209,
+      "name": "Player_C_ShowVisibleItem1_2b9",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When UNIT_FIELD_DISPLAYID equals UNIT_FIELD_NATIVEDISPLAYID and the component at +0xd30 is set, applies visible-item slot 0 through FUN_00478cb0, and when PLAYER_FLAGS bit 0x400 is set on the active player writes empty opcode 0x2b9 and TheSendFanIn sends it; a buffer id of -1 skips CDataStore_FreeBuffer, and any other player sends nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ee660",
+          "detail": "FUN_005f0d60(0) feeds FUN_00478cb0 only when the view dwords at +0x1f4 and +0x1f8 match and +0xd30 is nonzero, and opcode 0x2b9 is written only when bit 10 of field-block +8 is set for the active player."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "A player field block is the pointer at +0xe68, PLAYER_FLAGS is the dword at +8, and slot 0 at +0x118 is PLAYER_VISIBLE_ITEM_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee740",
+      "size": 176,
+      "name": "Player_C_HideVisibleItem1_2b9",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears visible-item slot 0 through FUN_00478bd0 when the display id matches the native display id and +0xd30 is set, and sends empty opcode 0x2b9 when PLAYER_FLAGS bit 0x400 is clear on the active player; a set bit or another player sends nothing, and a buffer id of -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ee740",
+          "detail": "FUN_00478bd0(0) runs on a matching display pair with a component, and opcode 0x2b9 is written only when bit 10 of field-block +8 is clear for the active player."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_FLAGS sits at the player field block +8, and visible-item slot 0 is PLAYER_VISIBLE_ITEM_1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee7f0",
+      "size": 211,
+      "name": "Player_C_ShowCloakSlot_2ba",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Applies equipment slot 0xe through FUN_00478cb0 when the display ids match and +0xd30 is set, and sends empty opcode 0x2ba when PLAYER_FLAGS bit 0x800 is set on the active player; that slot is the cloak body slot, a buffer id of -1 skips CDataStore_FreeBuffer, and any other player sends nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ee7f0",
+          "detail": "FUN_005f0d60(0xe) feeds FUN_00478cb0, which maps slot 0xe to body slot 10, and opcode 0x2ba is written only when bit 11 of field-block +8 is set for the active player."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-actor.md",
+          "detail": "Body slot 10 is the cloak."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "PLAYER_FLAGS is the dword at the player field block +8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee8d0",
+      "size": 177,
+      "name": "Player_C_HideCloakSlot_2ba",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Clears equipment slot 0xe through FUN_00478bd0 when the display ids match and +0xd30 is set, and sends empty opcode 0x2ba when PLAYER_FLAGS bit 0x800 is clear on the active player; a set bit or another player sends nothing, and a buffer id of -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ee8d0",
+          "detail": "FUN_00478bd0(0xe) clears body slot 10 when the display pair matches and +0xd30 is set, and opcode 0x2ba is written only when bit 11 of field-block +8 is clear for the active player."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-actor.md",
+          "detail": "Slot 0xe is body slot 10, the cloak."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ee990",
+      "size": 495,
+      "name": "Player_C_ApplyPlayerFlags",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Xors the new dword with PLAYER_FLAGS at the player field block +8 and branches on the changed bits, refreshing AFK, showing or hiding visible item 1 and the cloak, and on the active player calling Player_C_SendCorpseQuery for bit 0x10 or posting PVP_TOGGLE_ON_VERBOSE or PVP_TOGGLE_OFF_VERBOSE for bit 0x200; it returns nothing, and FUN_00515e50 still runs when no tested bit changed.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "PVP_TOGGLE_ON_VERBOSE",
+          "detail": "Bit 0x200 selects FUN_00496720(0x1b5) or FUN_00496720(0x1b6), and this function references both verbose PVP toggle strings."
+        },
+        {
+          "kind": "string",
+          "at": "PVP_TOGGLE_OFF_VERBOSE",
+          "detail": "The clear bit-9 arm is the other verbose PVP toggle string."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ee990",
+          "detail": "Changed bit 0x400 calls the visible-item pair, bit 0x800 calls the cloak pair, and bit 0x10 on the active player calls Player_C_SendCorpseQuery."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eec70",
+      "size": 130,
+      "name": "Player_C_SendPetitionBuy",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x1bd and the guid argument, then FUN_007c78f0 appends the charter fields and TheSendFanIn sends the packet; this function has no reject path, and a buffer id of -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eec70",
+          "detail": "FUN_00418190 writes 0x1bd, FUN_00418370 writes the two guid dwords, and FUN_007c78f0 appends the remaining body before TheSendFanIn."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_PETITION_BUY is opcode 0x01BD and starts with the npc guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eedc0",
+      "size": 150,
+      "name": "Player_C_RefreshWeaponSheath",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns immediately unless the equipment slot is 0xf or 0x10 and virtual +0x98 is nonzero; a zero sheath dword at +0xd40 passes FUN_0047a070 to FUN_005eed50, slot 0xf passes 1, and slot 0x10 passes 0 when FUN_0062eae0 returns 0xe and 2 otherwise.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eedc0",
+          "detail": "Only slots 0xf and 0x10 continue, virtual +0x98 must be nonzero, and +0xd40 selects FUN_0047a070 versus the melee or ranged constant passed to FUN_005eed50."
+        },
+        {
+          "kind": "wiki",
+          "at": "opcodes-rest.md",
+          "detail": "CMSG_SETSHEATHED values are 0 unarmed, 1 melee, and 2 ranged."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eee60",
+      "size": 223,
+      "name": "SMSG_PETITION_SHOW_SIGNATURES",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads two guids, a petition id, a count byte, and that many signer guid and uint32 pairs, and returns 1; FUN_005ae5a0 returning 0 applies them through FUN_004f3f60 and PetitionInfo_ApplySigners, and a nonzero return skips that apply.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eee60",
+          "detail": "Two 8-byte reads, one dword, one count byte, and a loop of guid plus dword precede the FUN_005ae5a0 test, and only a zero return reaches FUN_004f3f60 and FUN_004f40b0."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_PETITION_SHOW_SIGNATURES is opcode 0x01BF: item guid, owner guid, petition id, a count, then each signer as a guid and a uint32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eef40",
+      "size": 126,
+      "name": "Player_C_SendPetitionShowSignatures",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "When either guid dword is nonzero, writes opcode 0x1be and that guid and TheSendFanIn sends it; a zero guid returns without sending, and a buffer id of -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005eef40",
+          "detail": "The zero-guid test returns before FUN_00418190, which writes 0x1be, and FUN_00418370 writes the two dwords."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "CMSG_PETITION_SHOW_SIGNATURES is opcode 0x01BE and carries the item guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005eefc0",
+      "size": 286,
+      "name": "SMSG_PETITION_SIGN_RESULTS",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads two guids and a result and returns 1; a second guid other than this object's calls PetitionInfo_AppendSigner, results 0, 1, 2, 3, and 5 post 0x142, 0x145, 0x146, 0x147, or 0x149, and any other result calls FUN_0063cb50 with Petition error.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Petition error",
+          "detail": "FUN_0063cb50 is the fallthrough after the named result codes."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005eefc0",
+          "detail": "The second guid is compared with the guid at this +8, and only a mismatch calls FUN_004f41c0; matching results select FUN_00496720 or FUN_00703e50."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_PETITION_SIGN_RESULTS is opcode 0x01C1: petition guid, owner guid, and a result uint32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ef0e0",
+      "size": 111,
+      "name": "MSG_PETITION_DECLINE",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads one guid, resolves it through FUN_0055f080, and returns 1; a nonzero resolve posts string 0x144 through FUN_00496720, and a miss returns 1 without that message.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005ef0e0",
+          "detail": "TheEightByteReader takes the only field, and FUN_00496720(0x144) runs only when FUN_0055f080 returns nonzero."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "MSG_PETITION_DECLINE is opcode 0x01C2 and carries one guid."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ef150",
+      "size": 116,
+      "name": "SMSG_TURN_IN_PETITION_RESULTS",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "certain",
+      "summary": "Reads one result dword and returns 1; 0 calls FUN_00703e50, 2 posts 0x146, 4 posts 0x148, and any other result calls FUN_0063cb50 with Petition error.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Petition error",
+          "detail": "The unnamed result arm calls FUN_0063cb50."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005ef150",
+          "detail": "FUN_00418e30 reads the only field, and the compares are 0, 2, and 4."
+        },
+        {
+          "kind": "wiki",
+          "at": "services.md",
+          "detail": "SMSG_TURN_IN_PETITION_RESULTS is opcode 0x01C5 and is that result alone."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005efbb0",
+      "size": 98,
+      "name": "Player_C_SendGMTicketQuery",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes empty opcode 0x211 and TheSendFanIn sends it, which is the query Player_C_TicketStatus issues for status 1; this function has no reject path, and a buffer id of -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005efbb0",
+          "detail": "FUN_00418190 writes 0x211 and no further field is appended before TheSendFanIn."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005efbb0",
+          "detail": "Opcode 0x212 in the ticket handler reads the ticket text that this empty 0x211 send requests."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005efc20",
+      "size": 98,
+      "name": "Player_C_SendGMTicketDelete",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Writes empty opcode 0x217 and TheSendFanIn sends it, the delete paired with the ticket response 0x218; this function has no reject path, and a buffer id of -1 skips CDataStore_FreeBuffer.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005efc20",
+          "detail": "FUN_00418190 writes 0x217 and no further field is appended before TheSendFanIn."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005efc20",
+          "detail": "The ticket handler answers opcode 0x218 after this empty 0x217 send, using event 0x18a for result 9 and string 0x156 otherwise."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005efc90",
+      "size": 6,
+      "name": "Player_C_GetDeferredCinematicId",
+      "module": "WoW\\Source\\Ui+WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Returns the dword at 0x00c4d75c, the cinematic sequence id saved from opcode 0xfa for 0x0048ecd0, and it has no callee and no failure path.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005efc90",
+          "detail": "The body returns DAT_00c4d75c and calls nothing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f0130",
+      "size": 1189,
+      "name": "Player_C_InteractNpcOrMove5",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "Posts 0x15f and returns when FUN_0060e9f0 is set and the shapeshift byte at view +0x212 fails its row test; otherwise a set third argument farther than the square at 0x00c4c28c can return from FUN_0060fed0 mode 5, and in range it dispatches UNIT_NPC_FLAGS at view +0x234, including Player_C_SpiritHealerConfirm on bit 5, then returns without a value.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f0130",
+          "detail": "FUN_00496720(0x15f) is the early return, FUN_0060fed0 is called with 5 when the distance gate fails, and the later arms test bits of the dword at view +0x234."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "View +0x234 is UNIT_NPC_FLAGS, and view +0x212 is byte 2 of UNIT_FIELD_BYTES_1, the shapeshift form."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f05e0",
+      "size": 287,
+      "name": "Player_C_SkinOrMoveMode9",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "evidenced",
+      "summary": "When the squared distance is inside the range from FUN_006e3480 or the second argument is 0, calls FUN_006e5a90 with the target guid, and otherwise starts movement mode 9 through FUN_0060fed0; FUN_005df460 then runs if the third argument is set, and the function returns nothing.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f05e0",
+          "detail": "The distance compare against the FUN_006e3480 range selects FUN_006e5a90, and the far arm calls FUN_0060fed0 with 9."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-anim.md",
+          "detail": "Movement mode 9 accepts a corpse or a dead unit and then calls 0x00611130."
+        },
+        {
+          "kind": "assert",
+          "at": "0x005f05e0",
+          "detail": "The unit-click path calls this after the skin-skill compare, and mode 9 is the approach used for a corpse."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f18f0",
+      "size": 372,
+      "name": "HashInsert_Mask3_Chain13",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "When the bucket mask is -1, sets it to 3 and builds four slots through FUN_005f2940, inserts the key through virtual +4, and calls FUN_005f2690 once a chain passes 13 while the mask is below 0x1fff; it returns that node, and a null virtual result links the head at this+8 instead.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f18f0",
+          "detail": "The mask is stored as 3, FUN_005f2940 receives 4, the walk stops after 0xd nodes, and FUN_005f2690 receives mask times 2 plus 2 before the virtual +4 insert."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f2010",
+      "size": 41,
+      "name": "TaggedLink_ResolveOffset",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Returns the link at +4 plus the adjustment when that link is nonzero and its low bit is clear, replacing a negative adjustment with this minus the dword at the header +4, and otherwise returns the link with bit 0 cleared; it has no callee and no failure branch.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f2010",
+          "detail": "The low bit of the dword at +4 selects the masked return, and a negative second argument is replaced using the dword at *this +4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005f20b0",
+      "size": 483,
+      "name": "HashGrow_Chain13_Cap1fff",
+      "module": "WoW\\Source\\Object\\ObjectClient",
+      "confidence": "structural",
+      "summary": "Returns 0 when the mask at +0x24 is at least 0x1fff or the selected bucket chain never exceeds 13; otherwise it doubles the bucket count through FUN_005f2a90, reinserts each chain, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005f20b0",
+          "detail": "The 0x1fff test and the 0xd chain walk are the only gates, and the grow path calls FUN_005f2a90 with twice the old count before returning 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005f0d90",
+      "why": "thunk of unnamed 0x00468380"
+    },
+    {
+      "addr": "0x005f1260",
+      "why": "empty return with no strings or callees; 0x005dca60 calls it after a spell-effect apply and the body does nothing"
+    },
+    {
+      "addr": "0x005f1270",
+      "why": "empty return with no strings or callees; 0x005dca60 calls it after a spell-effect apply and the body does nothing"
+    },
+    {
+      "addr": "0x005f1280",
+      "why": "empty return with no strings or callees; 0x005dca60 calls it after a spell-effect apply and the body does nothing"
+    }
+  ]
+}

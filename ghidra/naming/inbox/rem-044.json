@@ -1,0 +1,251 @@
+{
+  "batch": "rem-044",
+  "functions": [
+    {
+      "addr": "0x006173b0",
+      "size": 117,
+      "name": "Movement_SetTransportGuidOrZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when both new transport ids are 0 and Movement_C_QuerySlot84 still hits the ids at +0x38/+0x3c, or when the guid at +0x15c is not the DAT_00c4da98 pair or a spline at +0xa4 lacks bit 4; otherwise it returns FUN_00617170 of the new ids.",
+      "evidence": [{"kind": "callee", "at": "0x006173b0", "detail": "Movement_C_QuerySlot84 gates a zero id; FUN_00617170 is the only success return"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006179c0",
+      "size": 110,
+      "name": "Movement_JumpForwardStoreXY84",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If flag 0x200000 is set, FUN_007c6e80 clears swim and pitch, then FUN_007c61f0 stores the fall argument and sets jump bit 0x2000; copies the XY pair into +0x5c and +0x68, stores the speed at +0x84, sets forward and bit 0x8000 while clearing back, and returns void with no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x006179c0", "detail": "stores XY, +0x84, and flags (flags & ~2) | 0x8001 after FUN_007c61f0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00617b00",
+      "size": 28,
+      "name": "Movement_Relink118IfLive",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when FUN_007c61c0 is 0; otherwise Object_RelinkNodeAt118 runs and the function returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00617b00", "detail": "FUN_007c61c0 is the only gate before Object_RelinkNodeAt118"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00617c80",
+      "size": 30,
+      "name": "Movement_StartTurnClear148",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007c6d90 with the argument, which sets turn-left bit 0x10 or turn-right bit 0x20, then stores 0 at +0x148 and returns void; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x00617c80", "detail": "zeroes +0x148 after FUN_007c6d90"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00617e90",
+      "size": 302,
+      "name": "Movement_SyncTransportPointCamera",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_00617170 with the transport ids and returns immediately unless +0x38/+0x3c still match; then FUN_007c69a0 applies the point, an idle Movement_HasPendingEvent path calls Unit_C_SplineBit4OrSend2c9Unlink, a live FUN_007c61c0 path calls Object_RelinkNodeAt118, Movement_TransformPointOrCopy feeds the camera attach, and a delta past the squared global calls FUN_00630bd0 before +0x148/+0x14c are cleared.",
+      "evidence": [{"kind": "callee", "at": "0x00617e90", "detail": "guid match gates FUN_007c69a0, spline unlink, relink, and CameraClip_SetAttachIfCameraGuid"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00617fe0",
+      "size": 78,
+      "name": "Movement_SendClearingFixedZ800",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the fifth argument is 0, clears fixed-z bit 0x800 at +0x40, calls FUN_0060e0a0 with the opcode and speed arguments, then sets bit 0x800 again; a nonzero fifth argument leaves the flags unchanged around the same send and returns void.",
+      "evidence": [{"kind": "store", "at": "0x00617fe0", "detail": "masks +0x40 with ~0x800 around FUN_0060e0a0 then ORs 0x800"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00618080",
+      "size": 1189,
+      "name": "Movement_DispatchPendingMoveEvent",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "After Movement_RelinkPendingEvent, switches on the event type at +0xc and returns void: speed types call the matching setter then Movement_SendClearingFixedZ800 with ack 0xe3, 0xe5, 0x2db, 0xe7, 0x2dd, or 0x2df; 0x1d/0x1e toggle Movement_SetSafeFallBit and ack 0x2cf; 0x1f/0x20 set hover and ack 0xf6; 0x21/0x22 toggle water-walk bit 0x10000000 and ack 0x2d0; 0x23 stops axes and acks 0xe9; 0x24 calls FUN_007c7370 and acks 0xeb; 0x26 calls Movement_SyncTransportPointCamera and acks 0xc7; type 6 returns early through FUN_00602c40 when the slot is live, and any other type does nothing further.",
+      "evidence": [{"kind": "wiki", "at": "movement.md", "detail": "acks 0xe3 run, 0xe5 run back, 0x2db walk, 0xe7 swim, 0x2dd swim back, 0x2df turn, 0xc7 teleport"}],
+      "page": ""
+    },
+    {
+      "addr": "0x006185f0",
+      "size": 130,
+      "name": "Movement_DrainEventsForceFixedZ",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the second argument is 0, ORs fixed-z bit 0x800 at +0x40, then zeroes +0x148 and +0x14c and, while Movement_HasPendingEvent is set, passes Movement_PendingEventPtr into Movement_DispatchPendingMoveEvent; afterward it restores the saved 0x800 bit and returns void, so an already-empty queue only clears those two fields.",
+      "evidence": [{"kind": "callee", "at": "0x006185f0", "detail": "loop is Movement_HasPendingEvent then Movement_DispatchPendingMoveEvent"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00618970",
+      "size": 440,
+      "name": "Movement_SwapTransportAndFacing",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 immediately when +0x38/+0x3c already equal the new transport ids; otherwise it drops the old guid, calls Movement_C_GetObjectFacing, GameObject_Transport_ClearSplineBit, and Unit_C_AddAndWrapTwoAngles, and if the new ids are nonzero returns 0 when Movement_C_NotifyTransport fails, else stores the ids, calls Movement_C_MatrixAtObject, wraps the negated facing, and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x00618970", "detail": "Movement_C_NotifyTransport is the only zero return after a guid change"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00619a00",
+      "size": 16,
+      "name": "Movement_StopAxesThenSetRoot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Movement_SendStopBaBeC1, then FUN_007c7340 which ORs root bit 0x1000 and clears the low direction byte plus bits 0x1f8000, and returns void with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00619a00", "detail": "FUN_0061aa70 then FUN_007c7340 which stores flag 0x1000"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00619aa0",
+      "size": 163,
+      "name": "Movement_ApplyFlagsOrRelink118",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the spline at +0xa4 is absent, has bit 4, or lacks bit 0x200, and fixed-z bit 0x800 is clear, it calls Movement_Relink118IfLive and returns; otherwise FUN_007c6290 and Movement_Clear1f8000XorLow4 run, Movement_ApplyFlagChanges receives the masked flags and a jump-height flag from +0xa0, and if bits 0x20ff are clear an idle Movement_HasPendingEvent path calls Unit_C_SplineBit4OrSend2c9Unlink.",
+      "evidence": [{"kind": "callee", "at": "0x00619aa0", "detail": "early path is Movement_Relink118IfLive; live path is Movement_ApplyFlagChanges"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00619fb0",
+      "size": 118,
+      "name": "Movement_StartSwimCaOrQueue12",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When a spline at +0xa4 lacks bit 4, calls Movement_EnterSwimOrSpline2c9 and FUN_0060e0a0 with opcode 0xca and returns; otherwise CPlayerMoveEvent_FillInsertAndRelink queues type 0x12 with a zero vector and returns void.",
+      "evidence": [{"kind": "wiki", "at": "movement.md", "detail": "start swim opcode is 0x00CA"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a070",
+      "size": 118,
+      "name": "Movement_StopSwimCbOrQueue13",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "When a spline at +0xa4 lacks bit 4, calls Movement_ClearSwimOrRelink118 and FUN_0060e0a0 with opcode 0xcb and returns; otherwise CPlayerMoveEvent_FillInsertAndRelink queues type 0x13 with a zero vector and returns void.",
+      "evidence": [{"kind": "wiki", "at": "movement.md", "detail": "stop swim opcode is 0x00CB"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a130",
+      "size": 43,
+      "name": "Movement_EnterSwimOrSpline2c9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Movement_SetSwimConsume1f8000, and when flags at +0x40 have none of bits 0x20ff and Movement_HasPendingEvent is clear, calls Unit_C_SplineBit4OrSend2c9Unlink with 1; otherwise it returns without that unlink.",
+      "evidence": [{"kind": "callee", "at": "0x0061a130", "detail": "FUN_0061a230 then optional Unit_C_SplineBit4OrSend2c9Unlink"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a160",
+      "size": 42,
+      "name": "Movement_ClearSwimOrRelink118",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_007c6e80 clears swim bit 0x200000 and the pitch bits, then returns without a relink when bits 0x20ff are clear and Movement_HasPendingEvent is clear; every other flag state calls Object_RelinkNodeAt118 and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x0061a160", "detail": "FUN_007c6e80 always; Object_RelinkNodeAt118 only if moving or a pending event exists"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a230",
+      "size": 16,
+      "name": "Movement_SetSwimConsume1f8000",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_007c6e50, which sets swim bit 0x200000 and clears spline bit 0x400000, then Movement_Clear1f8000XorLow4, and returns void with no failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x0061a230", "detail": "FUN_007c6e50 then FUN_0061ab20"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a580",
+      "size": 76,
+      "name": "Movement_SetHoverOrAnim28",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the second argument is nonzero and the first is nonzero, FUN_007c6230(1) runs and Movement_SetHoverBit is called and the function returns; when the second is nonzero, the first is zero, and FUN_007c61c0 is live, FUN_00602c40 runs; Movement_SetHoverBit still receives the first argument on every path that does not return early.",
+      "evidence": [{"kind": "callee", "at": "0x0061a580", "detail": "Movement_SetHoverBit is the common store; FUN_00602c40 is the hover-off side path"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061a770",
+      "size": 140,
+      "name": "Movement_ApplyRecordIfTransport",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when Movement_SwapTransportAndFacing fails for the record ids at +0x28/+0x2c; otherwise merges flags with mask 0x8a5f8200, copies the five dwords at +0x10, and if jump bit 0x2000 is set stores +0x34 at +0x78 and MoveLimit_EaseCapPlusField18 at +0x7c, then FUN_007c5cd0(0) and Movement_StoreSelectedSpeed84(0) run and it returns 1.",
+      "evidence": [{"kind": "store", "at": "0x0061a770", "detail": "flags become (flags & 0x8a5f8200) | record+0x30 only after a nonzero transport swap"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061aa70",
+      "size": 173,
+      "name": "Movement_SendStopBaBeC1",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Clears bits 0x041f8000, and when FUN_007c6dd0, FUN_007c6e30, or strafe bits 0xc are set calls FUN_0060e0a0 with 0xbe, 0xc1, or 0xba respectively, then FUN_007c6c00 and clears jump bits 0x6000; a failed probe skips that opcode and the function returns void.",
+      "evidence": [{"kind": "wiki", "at": "movement.md", "detail": "0xBA stop strafe, 0xBE stop turn, and 0xC1 stop pitch are the movement opcodes stored into FUN_0060e0a0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0061ab20",
+      "size": 99,
+      "name": "Movement_Clear1f8000XorLow4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For set bits 0x8000, 0x10000, 0x60000, and 0x180000 calls FUN_007c6c00, FUN_007c6ce0, FUN_007c6ae0, or FUN_007c6c50, then stores flags & 0xffe07fff and returns that value XOR the original flags, masked to the low nibble, which is 0 when those callees leave bits 0xf unchanged.",
+      "evidence": [{"kind": "store", "at": "0x0061ab20", "detail": "writes +0x40 & 0xffe07fff and returns the low-nibble xor"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00622910",
+      "size": 187,
+      "name": "Bag_CountEmptySlotsNested",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when the slot count is 0; otherwise walks each slot and, when the byte at +0x10 is clear or the index is outside the skipped bank ranges, counts a zero guid pair, while bag slots 0x13 through 0x16 with ItemStats_GetClass equal to 1 recurse through this function and add that count, and a non-container bag adds nothing.",
+      "evidence": [{"kind": "callee", "at": "0x00622910", "detail": "Bag_C_ItemAtSlot plus ItemStats_GetClass == 1 gates the recursive add"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00623490",
+      "size": 135,
+      "name": "Unit_PlayCreatureEventSound",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when the third argument is 0 and Check_MulHiLeTable626d4 is 0; a zero ServerLink_PassUnlessReason5Soon skips playback; event ids below 4 or equal to 8 return when SoundVolume_ForwardAiDescAt8 is set; otherwise Unit_C_ActiveSoundRow runs and a zero CreatureSoundData_EventSoundId skips the play, while a live id calls Unit_C_AnimFromFlagBit20 and FUN_00458890 and returns void.",
+      "evidence": [{"kind": "callee", "at": "0x00623490", "detail": "CreatureSoundData_EventSoundId gates FUN_00458890 after Unit_C_AnimFromFlagBit20"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00623610",
+      "size": 41,
+      "name": "Unit_PositionV14IndexedSound",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a 12-byte local through virtual +0x14 and calls FUN_004584e0, which plays through FUN_00458870 only when the sound index is in range and the slot and its +8 pointer are nonzero, and returns void when that slot is empty.",
+      "evidence": [{"kind": "callee", "at": "0x00623610", "detail": "virtual +0x14 then FUN_004584e0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00623d10",
+      "size": 39,
+      "name": "Unit_PositionV14SoundFull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Fills a 12-byte local through virtual +0x14 with arguments -1 and 1.0, passes that buffer to FUN_00458870, and returns void; FUN_00458870 is the callee that forwards the position and there is no local failure branch.",
+      "evidence": [{"kind": "callee", "at": "0x00623d10", "detail": "virtual +0x14 then FUN_00458870"}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x006237c0",
+      "why": "thunk of unnamed 0x004588d0"
+    }
+  ]
+}

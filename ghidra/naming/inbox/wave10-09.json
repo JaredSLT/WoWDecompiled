@@ -1,0 +1,381 @@
+{
+  "batch": "wave10-09",
+  "functions": [
+    {
+      "addr": "0x00495ba0",
+      "size": 40,
+      "name": "TaxiRouteFrame_New",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates 0x314 bytes for a taxi route frame and, when that succeeds, returns the object constructed by 0x00506950; a failed allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TaxiRouteFrame.h",
+          "detail": "The allocation is 0x314 bytes with TaxiRouteFrame.h line 8, and only a nonzero pointer is passed to 0x00506950."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00495c30",
+      "size": 40,
+      "name": "TabardModelFrame_New",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates 0x410 bytes for a tabard model frame and, when that succeeds, returns the object constructed by 0x00502780; a failed allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TabardModelFrame.h",
+          "detail": "The allocation is 0x410 bytes with TabardModelFrame.h line 0x1f, and only a nonzero pointer is passed to 0x00502780."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00495c60",
+      "size": 40,
+      "name": "Tooltip_New",
+      "module": "..\\UIUtil",
+      "confidence": "certain",
+      "summary": "Allocates 0x460 bytes for a tooltip and, when that succeeds, returns the object constructed by 0x00529240; a failed allocation returns 0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "..\\UIUtil/Tooltip.h",
+          "detail": "The allocation is 0x460 bytes with Tooltip.h line 0x53, and only a nonzero pointer is passed to 0x00529240."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b6050",
+      "size": 85,
+      "name": "UIBindings_Create",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Allocates the UIBindings object, stores the 0x004b6c50 result at 0x00b71290, and registers the bind command through 0x0063f9e0; a failed allocation stores 0 and still calls 0x0063f9e0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UIBindings.cpp",
+          "detail": "The 0xdc-byte allocation uses UIBindings.cpp line 0x30, and the singleton pointer is 0x00b71290."
+        },
+        {
+          "kind": "string",
+          "at": "bind",
+          "detail": "The function references the bind command and passes it to the console-command insert at 0x0063f9e0 on both paths."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004b8550",
+      "size": 111,
+      "name": "KEYBINDING::destroy",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the binding string at +0x1c, unlinks the node at +4 through 0x004b9200, and frees the object with the KEYBINDING RTTI tag; a null string skips 0x00646430 and a null link skips the unlink.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".?AUKEYBINDING@@",
+          "detail": "The object is freed with this RTTI string and the delete-size tag after StringPtr_destroy and 0x004b88c0."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UIBindings.h",
+          "detail": "A nonzero pointer at +0x1c is freed with UIBindings.h line 0x14."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bf4e0",
+      "size": 563,
+      "name": "TradeFrame_SetSession",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "A zero guid returns after 0x005d4310, calling 0x004931c0 and 0x00703e50 first when a partner is stored; a nonzero guid stores that partner, clears the seven slots, and returns from the 0x005d4500 path after three 0x00703e50 calls, or after one 0x00703e50 when the cursor drop through 0x005d4380 is skipped or finished.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TradeFrame.cpp",
+          "detail": "Both guid halves zero take the close path; otherwise the partner is stored at 0x00b71728 and the seven-slot tables are cleared."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Trade status 2 calls this after 0x005d3f60, and statuses 3, 8, and 12 call it with a zero guid to close the window."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004bf720",
+      "size": 743,
+      "name": "TradeFrame_OnTradeStatus",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Dispatches trade status 0 through 0x16, posting an error through 0x00496720 or opening and closing the window through 0x004bf4e0, and returns with no message when the status is outside those cases.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "re7-world.md",
+          "detail": "Every SMSG_TRADE_STATUS arm calls this; status above 0x16 returns at 0x004bfa02, and the arms match the error indices posted here."
+        },
+        {
+          "kind": "string",
+          "at": "BlockTrades",
+          "detail": "The function references BlockTrades from TradeFrame.cpp while switching on the status argument."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TradeFrame.cpp",
+          "detail": "Status 2 calls 0x004bf4e0, statuses 3, 8, and 12 close through 0x004bf4e0, and the other arms call 0x00496720 or 0x004bf280."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d2ab0",
+      "size": 326,
+      "name": "SkillInfo_AllocLines",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Resizes the skill-line pointer tables to the loaded count plus 0x80 and to that count, fills them through 0x006462e0, and returns after storing -1 at 0x00b731c8; a zero padded count frees the first table through 0x004d4650 and a zero count frees the second through 0x004d4170.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\SkillInfo.cpp",
+          "detail": "Each first-table slot is 0x14 bytes at SkillInfo.cpp line 0x2a with field +8 set to 1, and each second-table slot is 0xc bytes at line 0x32."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004dc010",
+      "size": 222,
+      "name": "TaxiMapFrame_BuildCurrentRoutes",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Marks the taxi-node record whose id equals the current node and calls 0x004dbce0 for each node 0x004dbad0 accepts, then returns; a miss or an empty list marks index 0, and a zero node count skips 0x004dbce0.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\TaxiMapFrame.cpp",
+          "detail": "The matching record stores a 4-byte copy of the current node id with TaxiMapFrame.cpp line 0x1f2, sets its known byte, and walks the node list."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004effb0",
+      "size": 219,
+      "name": "UIMacros_Shutdown",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Drains the macro list through 0x004f2430 and 0x004f1f00, runs the callback at 0x00bdcc38 for each live record, frees the icon-name array, and returns after clearing the icon globals; an empty list and a zero icon count skip those frees.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": ".PAD",
+          "detail": "After each icon string is freed, the pointer array at 0x00bdcc20 is freed with the .PAD tag."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UIMacros.cpp",
+          "detail": "Each icon name is freed with UIMacros.cpp line 0x60 before the array free and the global clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004f0090",
+      "size": 399,
+      "name": "UIMacros_LoadIcons",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Scans Interface\\Icons\\ through 0x00401470, sorts the names with 0x0073f727, frees duplicate strings through 0x00646430, and stores the unique count; an empty list skips the duplicate walk, and a short capacity grows the array through 0x004465e0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Interface\\Icons\\",
+          "detail": "The scan root is Interface\\Icons\\, formatted with %s%s into a 0x104 buffer before the two directory callbacks."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\UIMacros.cpp",
+          "detail": "Equal adjacent names after the sort are freed with UIMacros.cpp line 0xb3 and compacted before the count is stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00515940",
+      "size": 34,
+      "name": "ScriptEvents_LookupUnit",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Returns 0 when ScriptEvents_ResolveUnitToken returns 0; otherwise returns the object from TheTypedLookup for that guid.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\ScriptEvents.cpp",
+          "detail": "The only calls are 0x00515970 and TheTypedLookup, and a zero guid returns before the lookup."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00529560",
+      "size": 98,
+      "name": "Tooltip_SetUnitHealth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "On a successful lookup, passes max health at the unit view plus 0x58 to 0x00783270 and current health at plus 0x40 to the bar virtual +0x90, and returns 1; a missed lookup returns 1 without those calls.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "UNIT_FIELD_HEALTH is index 0x016 and UNIT_FIELD_MAXHEALTH is index 0x01C, which are view offsets 0x40 and 0x58."
+        },
+        {
+          "kind": "assert",
+          "at": "0x00529560",
+          "detail": "Both field reads use the pointer at object +0x110, and the function returns 1 on the miss path as well."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052aa20",
+      "size": 747,
+      "name": "Tooltip_SetGameObject",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Fills a game-object tooltip, adding the LOCKED line when the flags bit is set and a spell or item line that uses UNKNOWN when the item row is missing, then returns after virtual +0x88; a missed lookup clears the owner flag and returns after virtual +0x84.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOCKED",
+          "detail": "The lock branch also uses LOCKED_WITH_SPELL, LOCKED_WITH_SPELL_KNOWN, and LOCKED_WITH_ITEM when the lock record type is a spell or an item."
+        },
+        {
+          "kind": "string",
+          "at": "UNKNOWN",
+          "detail": "A missing item row substitutes UNKNOWN and colors that line red."
+        },
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "GAMEOBJECT_FLAGS is index 0x009, the dword at the object view plus 0xc, and bit 1 selects the lock line."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0052fd30",
+      "size": 264,
+      "name": "Tooltip_WriteCreatorName",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Writes the charmer or creator name into the caller buffer through 0x00609210, 0x00703bf0, and 0x0064a7f0; a null object or buffer returns immediately, and an empty guid or a missed lookup returns without writing.",
+      "evidence": [
+        {
+          "kind": "wiki",
+          "at": "update-fields.md",
+          "detail": "The first guid is UNIT_FIELD_CHARMEDBY at view +0x10, and the fallback is UNIT_FIELD_CREATEDBY at view +0x20 with UNIT_CREATED_BY_SPELL at view +0x230."
+        },
+        {
+          "kind": "assert",
+          "at": "0x0052fd30",
+          "detail": "A usable guid is formatted into the caller buffer only after TheTypedLookup hits; otherwise the function returns without a write."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005341e0",
+      "size": 547,
+      "name": "SetTradePlayerItem",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Reports a missing slot through 0x006f4940 and returns 0; a bad this is reported and cleared, a slot outside 0..6 or a missed lookup returns 0 without 0x0052b650, and a hit returns 0 after that item tooltip, with slot 6 storing the result of 0x005d3fa0.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "Invalid trade slot in SetTradePlayerItem",
+          "detail": "A missing slot argument is reported with this string and returns 0 before the guid read."
+        },
+        {
+          "kind": "assert",
+          "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\Tooltip.cpp",
+          "detail": "A slot in 0..6 reads the player trade guid pair at 0x00b716d0, and slot 6 stores the 0x005d3fa0 result before 0x0052b650."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005353b0",
+      "size": 270,
+      "name": "SetSendMailItem",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Reports a bad this through 0x006f4940, then pushes 1.0 when the send-mail item guid yields a nonzero 0x0052b650 result and nil otherwise, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x005353b0",
+          "detail": "The guid is the mail attachment pair at 0x00b6ef90, and an empty guid, a missed lookup, or a zero 0x0052b650 result pushes nil."
+        },
+        {
+          "kind": "string",
+          "at": "Wrong object type for member function",
+          "detail": "A framescript this that fails the type check is reported, and the function still evaluates the mail guid and returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00535700",
+      "size": 270,
+      "name": "SetAuctionSellItem",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "evidenced",
+      "summary": "Reports a bad this through 0x006f4940, then pushes 1.0 when the auction sell-item guid yields a nonzero 0x0052b650 result and nil otherwise, and returns 1.",
+      "evidence": [
+        {
+          "kind": "assert",
+          "at": "0x00535700",
+          "detail": "The guid is the auction sell slot at 0x00b72608, and an empty guid, a missed lookup, or a zero 0x0052b650 result pushes nil."
+        },
+        {
+          "kind": "string",
+          "at": "Wrong object type for member function",
+          "detail": "A framescript this that fails the type check is reported, and the function still evaluates the sell-slot guid and returns 1."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x00515fb0",
+      "why": "Pushes 1 when the resolved object's virtual +0x58 is nonzero or 0x00491900 is nonzero, else nil, and returns 1; no usage string names this Unit script."
+    },
+    {
+      "addr": "0x00516150",
+      "why": "Pushes 1 when the typed lookup hits or 0x004918e0 is nonzero, else nil, and returns 1; that mix is not one named Unit script."
+    },
+    {
+      "addr": "0x005161c0",
+      "why": "Pushes 1 when the typed lookup hits and nil otherwise, returning 1; no usage string distinguishes it from the unnamed exists check beside it."
+    },
+    {
+      "addr": "0x00516210",
+      "why": "Pushes 1 unless the lookup misses or the flag bit is clear and the guid differs from the stored guid, returning 1; that predicate is not one named Unit script."
+    }
+  ]
+}

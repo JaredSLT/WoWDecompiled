@@ -1,0 +1,406 @@
+{
+  "batch": "rdyf-021",
+  "functions": [
+    {
+      "addr": "0x007dbf10",
+      "size": 331,
+      "name": "Raster_RenderCubicStack",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks the cubic stack at field 0x38, splits a non-monotone span through Raster_SplitCubic, and draws a monotone span through Raster_BezierUp or Raster_BezierDown after Raster_EndProfile and Raster_NewProfile, returning 1 if a profile call fails or 0 when the stack falls below its base.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007dbf10",
+          "detail": "Raster_SplitCubic grows the stack; Raster_BezierUp or Raster_BezierDown returns 1 on failure, else 0 after storing y and x at fields 0x4c and 0x48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dc0f0",
+      "size": 776,
+      "name": "Raster_SweepProfileBands",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears three list heads with StoreZeroAtArg, inserts profiles with InsertSortedByHeadInt, and returns 1 after storing 0x14 at field 0xc when field 0xd is 0; otherwise UnlinkNodeMatchingArg and WalkList_SortAscendingByHead advance turns and the draw callback at field 0x2d supplies the returned status with its low byte cleared.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007dc0f0",
+          "detail": "Empty field 0xd stores 0x14 and returns 1; the sweep return is the field 0x2d callback masked by 0xffffff00."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dcb30",
+      "size": 48,
+      "name": "FT_ReallocSpanStoreCount",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reallocates the span base through FT_Mem_ReallocOrFree to the requested count, stores that count at field 2, and on success calls AddDeltaToNonzeroPtrSpan when the old base was nonzero, returning 0; a nonzero realloc status is returned without rebasing.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007dcb30",
+          "detail": "Success path stores param_2 at field 2, optionally calls AddDeltaToNonzeroPtrSpan, and forces the return to 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dcb90",
+      "size": 54,
+      "name": "FT_ReallocSpanToField1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the span base is nonzero, reallocates it to the size in field 1 with FT_Mem_ReallocOrFree, stores that size at field 2, and calls AddDeltaToNonzeroPtrSpan only if the pointer moved; a null base or a failed realloc returns without rebasing.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007dcb90",
+          "detail": "AddDeltaToNonzeroPtrSpan runs only after a zero realloc status and a changed base pointer."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dcd60",
+      "size": 173,
+      "name": "Span_CollectType3TokenTriples",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Sets the out count to -1, scans once with Span_ScanWordOrBracketToken, and only when the token type is 3 copies inner word triples until the span cursor meets its end, stores the triple count, and restores the original span bounds; any other type leaves the count at -1.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007dcd60",
+          "detail": "The count write is ((end-start)/0xc) and happens only after the first scan returns type 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dcfc0",
+      "size": 301,
+      "name": "ParseFixedPoint16FromSpan",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Parses an optional minus, integer, fraction, and e/E exponent from the span with ParseSignedDecimalFromSpan, adds the fraction through FT_DivFixShift16, stores the advanced cursor, and returns the signed 16.16 value, or 0 when the cursor is already at the end.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007dcfc0",
+          "detail": "Empty span returns 0; a nonzero fraction is merged by FT_DivFixShift16 and a leading '-' negates the result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007dfe70",
+      "size": 15,
+      "name": "FT_Stream_ReleaseFrameIf14Clear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FT_Stream_ReleaseFrame when the dword at offset 0x14 is zero and otherwise returns without releasing the frame.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007dfe70",
+          "detail": "The only call is FT_Stream_ReleaseFrame and it is skipped when offset 0x14 is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e0d10",
+      "size": 84,
+      "name": "GlyphLoad_ClearBindStoreMode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Zeroes 0xca dwords of the record, calls GlyphLoad_BindOutlineZeroCounts, copies two dwords from the object at param_2+0x2b0 into fields 0xc5 and 0xc9, and stores the value from Return6b46bOr8000By4d8And846c at field 0xc7, with no failure return.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e0d10",
+          "detail": "Field 0xc7 is the return of Return6b46bOr8000By4d8And846c after the outline bind."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e31b0",
+      "size": 179,
+      "name": "AF_Atan256ViaDivFixTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Maps a dx,dy pair to a 256-unit angle, returning 0, 0x100, 0x80, or -0x80 when an axis is zero, and otherwise folding the ratio through FT_DivFixShift16 and a 256-entry table before subtracting 0x200 if the sum exceeds 0x100.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e31b0",
+          "detail": "Zero-axis returns are immediate; unequal nonzero axes add or subtract the FT_DivFixShift16 table value."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e3390",
+      "size": 152,
+      "name": "FT_ThreeWayCmpTwoMulDiv64",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Counts down the leading short with no stored effect in the listing, calls FT_MulDivRoundSat twice with 0x40, and returns 0 when the products match, 1 when the second is greater, or 2 when the second is smaller.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e3390",
+          "detail": "The returned char is 0, 1, or 2 solely from comparing the two FT_MulDivRoundSat results."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e3e20",
+      "size": 23,
+      "name": "Contour_BuildLinkAndSortGroups",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Contour_BuildModePairBandRecords, then Contour_LinkClosestOppositeRecords, then MulFix_InsertSortSpanGroups, and returns void with no error branch.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e3e20",
+          "detail": "The body is those three calls in that order and nothing else."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4280",
+      "size": 616,
+      "name": "AF_SnapLinkedEdgeSteps",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Walks two edge arrays of 0x30-byte records, sets bit 4 on placed edges, and stores snapped coordinates through SnapDelta_StoreSignedStep18 or StoreSignedDelta14IntoField18, returning once the second pass index goes negative.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e4280",
+          "detail": "Unlinked edges call SnapDelta_StoreSignedStep18; a later pass calls StoreSignedDelta14IntoField18 when field 8 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4710",
+      "size": 369,
+      "name": "AF_MulDivInterpEdgePoints",
+      "module": "",
+      "confidence": "structural",
+      "summary": "On two point arrays, skips a record whose flags already include the pass bit or bit 0x100, interpolates a coordinate with FT_MulDivRoundSat when it lies strictly between edge samples, stores it, and sets the pass bit, returning after the second pass.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e4710",
+          "detail": "FT_MulDivRoundSat supplies the interior value; the function returns when the pass counter goes negative."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4a40",
+      "size": 278,
+      "name": "AF_MulDivShiftPointField1c",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For each 0x3c-byte record from param_1 through param_2, stores field 7 as the source plus an edge delta, using FT_MulDivRoundSat only when the source sits strictly between the two edge positions, and returns at once when param_1 is past param_2.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e4a40",
+          "detail": "The stored field is the source plus a delta, or the edge 0x1c base plus FT_MulDivRoundSat when the source is between the edges."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4b60",
+      "size": 13,
+      "name": "FT_FreeArg2Field74IfSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_FT_Mem_FreeAndClear_OneArg24 when the dword at param_2+0x74 is nonzero and otherwise returns without freeing.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e4b60",
+          "detail": "The free thunk runs only when offset 0x74 of the second argument is nonzero."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e4c20",
+      "size": 8,
+      "name": "thunk_thunk_FT_Mem_FreeAndClear_SecondArg",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls thunk_FT_Mem_FreeAndClear_SecondArg and returns, with no separate error path.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e4c20",
+          "detail": "Single call to thunk_FT_Mem_FreeAndClear_SecondArg."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e57c0",
+      "size": 32,
+      "name": "Gx_Release1cThenDeviceIf4",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If offset 0x1c is nonzero, calls Fastcall_ReleaseAndDeleteAtZero, then if offset 4 is nonzero calls CGxDevice_VtableC8IfFirstDword and returns; a zero offset 4 skips the device call.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e57c0",
+          "detail": "Offset 0x1c gates Fastcall_ReleaseAndDeleteAtZero and offset 4 gates CGxDevice_VtableC8IfFirstDword."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e5e70",
+      "size": 13,
+      "name": "ReleaseAndDeleteField10IfSet",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Fastcall_ReleaseAndDeleteAtZero when the dword at offset 0x10 is nonzero and otherwise returns without releasing.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e5e70",
+          "detail": "The only callee is Fastcall_ReleaseAndDeleteAtZero, guarded by offset 0x10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e6870",
+      "size": 381,
+      "name": "Expat_InitPrologPoolEncoding",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the handler at field 0x46, calls XmlPrologStateInit, copies param_2 with Expat_StringPool_CopyString or stores 0 when param_2 is null, installs encodings with XML_InstallEncodingCallbacks, zeroes the remaining parser fields, and sets the byte at field 0x4c to 1.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e6870",
+          "detail": "Field 0x3a is the pool copy or 0, and the function ends by storing 1 at field 0x4c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007e6da0",
+      "size": 292,
+      "name": "Expat_ReleaseParserChainsAndSelf",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Drains the list at offset 0x220, frees each node through the callback at offset 0x14, releases side chains with ReleaseListNodesViaCallback14 and ReleaseTwoChainsViaCallback8, optionally swaps blocks with SwapTwoBlocksOf47Dwords, releases the DTD with Expat_DtdReleaseTablesAndPools, then frees the parser itself.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007e6da0",
+          "detail": "Expat_DtdReleaseTablesAndPools runs before the final free of the parser pointer; a null callback at 0xfc is skipped."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ec6b0",
+      "size": 627,
+      "name": "Expat_ParseContextNameValueList",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Splits a context string on NUL and form-feed, grows the pool with Expat_StringPool_Grow, looks up names with Expat_HashTableLookup, copies a key with Expat_StringPool_CopyString, and stores a value with CopyStringIntoLinkedNodeOrFail, returning 0 if any of those fail and 1 when the string is finished.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007ec6b0",
+          "detail": "Each failed grow, hash insert, pool copy, or CopyStringIntoLinkedNodeOrFail returns 0; a leading NUL returns 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ee320",
+      "size": 430,
+      "name": "XmlScanNameOrCharRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Classifies the lead byte, returns the result of XmlScanCharRefTok for type 0x13, accepts multibyte name bytes through the callbacks at 0x158, 0x15c, and 0x160, and returns 9 at type 0x12, 0 for a rejected byte, -2 when a multibyte sequence is short, or -1 at the end of the span.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007ee320",
+          "detail": "Type 0x13 is delegated to XmlScanCharRefTok; type 0x12 stores the next pointer and returns 9."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007ef7d0",
+      "size": 1321,
+      "name": "XmlScanPrologDispatch",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches the lead byte type to XmlScanPiTok, XmlScanDeclTok, XmlScanLiteralTok, XmlScanPoundNameTok, or XmlScanPercentTok and otherwise scans a name run, returning that callee's code or a local token code, or a negative code when the span ends before a complete token.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007ef7d0",
+          "detail": "Types 0xf, 0x10, 0xc/0xd, 0x13, and 0x1e return the matching XmlScan callee; an empty span returns -4."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f1f70",
+      "size": 184,
+      "name": "XML_little2_scanXNameOrCharRef",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the first UTF-16LE unit is ASCII x, returns XML_little2_scanCharRef; otherwise walks units of type 0x19, using XML_unicode_byte_type when the high byte is nonzero, and returns 10 at type 0x12, 0 when the unit is not that type, or -1 if the span ends inside the run.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007f1f70",
+          "detail": "Lead unit 0x0078 returns XML_little2_scanCharRef; type 0x12 stores the next unit and returns 10."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007f3970",
+      "size": 297,
+      "name": "XML_little2_scanCommentOrMark",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0x21 for byte type 0x14, returns XML_little2_scanComment for type 0x1b, scans types 0x16 and 0x18 with XML_unicode_byte_type, and returns 0x10 for a following space-like type, 0 for any other lead type, or -1 when the span ends mid-token.",
+      "evidence": [
+        {
+          "kind": "listing",
+          "at": "0x007f3970",
+          "detail": "Type 0x1b is delegated to XML_little2_scanComment; an empty span returns -1 and a nonmatching lead returns 0."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,406 @@
+{
+  "batch": "rdye-004",
+  "functions": [
+    {
+      "addr": "0x0042a520",
+      "size": 172,
+      "name": "OsFile_ReadFileRetry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Saves the pointer with OsFile_SetFilePointerQword, retries ReadFile up to three times after Sleep(10) when GetLastError is 0x6f8 or 8, and returns that BOOL, or 0 immediately after SErr_SetCachedError(0x57) when the buffer or count pointer is null or the retry errors persist.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042a520",
+          "detail": "Null buffer or count calls SErr_SetCachedError(0x57); otherwise OsFile_SetFilePointerQword brackets ReadFile, with Sleep only for GetLastError 0x6f8 or 8."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a5d0",
+      "size": 59,
+      "name": "OsFile_WriteFile",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the WriteFile BOOL for the handle, buffer, and byte count with a null overlapped pointer, or 0 after SErr_SetCachedError(0x57) when the buffer or written-count pointer is null.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042a5d0",
+          "detail": "The only success return is WriteFile; both null checks call SErr_SetCachedError(0x57) and return 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a760",
+      "size": 70,
+      "name": "OsFile_GetAttributesUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts the path with SDir_Utf8ToWide into a 0x104 wide buffer and returns the delay-loaded GetFileAttributesW result, or 0 after SErr_SetCachedError(0x57) when the path is null.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042a760",
+          "detail": "A null path sets error 0x57; otherwise SDir_Utf8ToWide feeds the wide path to the GetFileAttributesW slot and that result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a820",
+      "size": 127,
+      "name": "OsFile_MoveFileUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts both paths with SDir_Utf8ToWide and returns the delay-loaded MoveFileW result, or 0 after SErr_SetCachedError(0x57) when either path is null.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042a820",
+          "detail": "Each null path sets error 0x57; both SDir_Utf8ToWide buffers are passed to the MoveFileW slot and its result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042a910",
+      "size": 70,
+      "name": "OsFile_DeleteFileUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts the path with SDir_Utf8ToWide and returns the delay-loaded DeleteFileW result, or 0 after SErr_SetCachedError(0x57) when the path is null.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042a910",
+          "detail": "A null path sets error 0x57; otherwise SDir_Utf8ToWide feeds the DeleteFileW slot and that result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042aa30",
+      "size": 70,
+      "name": "OsFile_RemoveDirectoryUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts the path with SDir_Utf8ToWide and returns the delay-loaded RemoveDirectoryW result, or 0 after SErr_SetCachedError(0x57) when the path is null.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042aa30",
+          "detail": "A null path sets error 0x57; otherwise SDir_Utf8ToWide feeds the RemoveDirectoryW slot and that result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042ac20",
+      "size": 70,
+      "name": "OsFile_SetCurrentDirectoryUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Converts the path with SDir_Utf8ToWide and returns the delay-loaded SetCurrentDirectoryW result, or 0 after SErr_SetCachedError(0x57) when the path is null.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042ac20",
+          "detail": "A null path sets error 0x57; otherwise SDir_Utf8ToWide feeds the SetCurrentDirectoryW slot and that result is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042acd0",
+      "size": 59,
+      "name": "OsFile_WideToUtf8StoreNul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Utf16ToUtf8_WriteCounts with an unlimited source length and stores a NUL at the last destination byte when the written count meets the capacity, otherwise at the written count, then returns with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042acd0",
+          "detail": "Utf16ToUtf8_WriteCounts updates the count, and the function stores 0 either at capacity-1 or at that count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b2a0",
+      "size": 59,
+      "name": "OsText_WideToUtf8StoreNul",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Utf16ToUtf8_WriteCounts with an unlimited source length and stores a NUL at the last destination byte when the written count meets the capacity, otherwise at the written count, then returns with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042b2a0",
+          "detail": "Utf16ToUtf8_WriteCounts updates the count, and the function stores 0 either at capacity-1 or at that count."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b750",
+      "size": 22,
+      "name": "ServerLink_TickCountOrTsc",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns GetTickCount when DAT_00884c80 is not 1, and otherwise returns the value from ServerLink_ReadTsc, with no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042b750",
+          "detail": "The flag selects GetTickCount or ServerLink_ReadTsc; both results are left as the return value."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042b990",
+      "size": 8,
+      "name": "thunk_Import_SetEvent_2",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Import_SetEvent_2 and returns its result, with no other store or error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042b990",
+          "detail": "The body is a single call to Import_SetEvent_2 and a return."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c1a0",
+      "size": 167,
+      "name": "OsIme_OpenConversionLang",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when ImmGetContext fails or ImmGetConversionStatus shows the open bit clear; otherwise GetKeyboardLayout yields 1 for language 0x11, 2 for 0x12, and 0 or 3 for language 4, then ImmReleaseContext runs.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042c1a0",
+          "detail": "ImmGetConversionStatus bit 0 gates GetKeyboardLayout; 0x11 returns 1, 0x12 returns 2, and 0x8040804 versus other 0x04 layouts returns 0 or 3 after ImmReleaseContext."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c260",
+      "size": 171,
+      "name": "OsIme_CompositionToUtf8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Clears the caller buffer and returns 0 when ImmGetContext is null; otherwise ImmGetCompositionStringA fills it, kernel32_MultiByteToWideChar and OsClipboard_Utf16ToUtf8 rewrite it, a NUL is stored at the converted length, ImmReleaseContext runs, and it returns 1.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042c260",
+          "detail": "A null HIMC returns 0; GetACP, MultiByteToWideChar, and OsClipboard_Utf16ToUtf8 produce the count used for the NUL store before ImmReleaseContext and return 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c320",
+      "size": 468,
+      "name": "OsIme_CompClauseCharCounts",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 when ImmGetContext fails, the clause query is at most 4 bytes, or ImmGetCompositionStringA fails; otherwise it picks a clause from the cursor and attribute bytes and kernel32_MultiByteToWideChar writes three character counts before returning 1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042c320",
+          "detail": "Queries 0x80, 0x20, 0x10, and 8 through ImmGetCompositionStringA; failed reads release the context and return 0, and MultiByteToWideChar fills the three out counts on the return-1 path."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c850",
+      "size": 68,
+      "name": "OsIme_RefcountAssociateContext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adjusts DAT_00884ca8 and calls ImmAssociateContext on the selected window with the saved context when the count rises to 1, or with null when a release drops it to 0, then returns with no failure path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042c850",
+          "detail": "OsWindow_SelectHwnd supplies the hwnd; a nonzero argument increments DAT_00884ca8 and a zero argument decrements it, and ImmAssociateContext runs only at the 1 and 0 edges."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c8a0",
+      "size": 59,
+      "name": "OsIme_SyncAssociateContext",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Selects the window, reads ImmGetContext, and calls ImmAssociateContext with null when DAT_00884ca8 is 0 and a context exists, or with DAT_00884ca0 when the current context differs, then returns with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042c8a0",
+          "detail": "OsWindow_SelectHwnd and ImmGetContext feed ImmAssociateContext; the saved HIMC is applied only when DAT_00884ca8 is nonzero and the contexts differ."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042c960",
+      "size": 28,
+      "name": "OsIme_AssociateDefaultClear",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls ImmAssociateContextEx on the selected window with a null context and flags 0x10, stores 0 in DAT_00884ca0, and returns with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042c960",
+          "detail": "OsWindow_SelectHwnd is the hwnd for ImmAssociateContextEx(hwnd, NULL, 0x10), then DAT_00884ca0 is set to 0."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042ccd0",
+      "size": 65,
+      "name": "OsWindow_CenterCursorOnWindow",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Gets the selected window rectangle, stores right/2 and bottom/2, passes that point to SetCursorPos, and returns with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042ccd0",
+          "detail": "OsWindow_SelectHwnd and GetWindowRect fill the rect; DAT_00884e38 and DAT_00884e3c receive right/2 and bottom/2 before SetCursorPos."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042cde0",
+      "size": 78,
+      "name": "OsWindow_ClientCursorPoint",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Reads GetCursorPos, converts it with ScreenToClient on the selected window, records it through TheWindowProcedure_StoreHwndPoint, stores x and y into any non-null out pointers, and returns with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042cde0",
+          "detail": "GetCursorPos and ScreenToClient update the point, TheWindowProcedure_StoreHwndPoint records it, and the two out pointers are written only when non-null."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042ce50",
+      "size": 70,
+      "name": "OsWindow_SetCursorFromClient",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Selects the window, records the client point through TheWindowProcedure_StoreHwndPoint, converts it with ClientToScreen, calls SetCursorPos, and returns with no error path.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042ce50",
+          "detail": "OsWindow_SelectHwnd and TheWindowProcedure_StoreHwndPoint run before ClientToScreen, and SetCursorPos uses the converted point."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042cea0",
+      "size": 101,
+      "name": "OsWindow_CopyCachedClientRect",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 0 after SErr_SetCachedError(0x57) when the out pointer is null, or 0 when a missing cached size makes GetClientRect fail; otherwise it copies the four cached edges and returns 1.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x0042cea0",
+          "detail": "A null out sets error 0x57; zero DAT_00884e28 or DAT_00884e2c calls GetClientRect via OsWindow_SelectHwnd, and success copies DAT_00884e20 through DAT_00884e2c."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0042de10",
+      "size": 79,
+      "name": "Wnd_ApplyDragDelta",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns immediately when DAT_00884e64 is 0; otherwise it subtracts the saved origin from the packed point and calls Wnd_MoveWindowBySavedRect when DAT_00884e60 is 2, or Wnd_AdjustSavedRectSendSizing with that delta.",
+      "evidence": [
+        {
+          "kind": "store",
+          "at": "0x0042de10",
+          "detail": "The delta is the low and high shorts of the point minus DAT_00884e54 and DAT_00884e58; DAT_00884e60 selects Wnd_MoveWindowBySavedRect or Wnd_AdjustSavedRectSendSizing."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004303a0",
+      "size": 25,
+      "name": "OsWindow_ObjectHwndMatches",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns whether the dword at the object plus 4 equals the hwnd from OsWindow_SelectHwnd, with no error path.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004303a0",
+          "detail": "The return is the comparison of param+4 with OsWindow_SelectHwnd."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004305e0",
+      "size": 62,
+      "name": "NotifySlot24_InvokeOrKeep1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when the object at +0x24 is null or its vfunc at +8 returns nonzero for the short at +0xc and two zeros; otherwise it returns NotifySlot0C_InvokeKeep1 for that same short and zeros.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x004305e0",
+          "detail": "The +0x24 object vfunc+8 is tried first, and only a zero result is replaced by NotifySlot0C_InvokeKeep1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00430ce0",
+      "size": 79,
+      "name": "NotifyThis_InvokeOrKeep1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns 1 when this vfunc at +8 returns nonzero for the short at +0xc and the two arguments, returns 0 when the pointer at +8 is null, and otherwise returns NotifySlot0C_InvokeKeep1 for that short and the same arguments.",
+      "evidence": [
+        {
+          "kind": "return",
+          "at": "0x00430ce0",
+          "detail": "A nonzero vfunc+8 result returns 1; a null slot at +8 returns 0; otherwise NotifySlot0C_InvokeKeep1 supplies the result."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

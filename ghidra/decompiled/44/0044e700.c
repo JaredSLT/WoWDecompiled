@@ -1,0 +1,36 @@
+
+void __thiscall ClearOffsetListThenSetOwner(int *param_1,int param_2)
+
+{
+  int *piVar1;
+  uint uVar2;
+  int iVar3;
+  int *piVar4;
+  int *piVar5;
+  
+  if (param_2 != *param_1) {
+    piVar1 = param_1 + 1;
+    while ((uVar2 = param_1[2], (uVar2 & 1) == 0 && (uVar2 != 0))) {
+      iVar3 = *(int *)(*param_1 + uVar2);
+      piVar4 = (int *)(*param_1 + uVar2);
+      if (iVar3 != 0) {
+        uVar2 = piVar4[1];
+        if (((uVar2 & 1) == 0) && (uVar2 != 0)) {
+          piVar5 = (int *)((int)piVar4 + (uVar2 - *(int *)(iVar3 + 4)));
+        }
+        else {
+          piVar5 = (int *)(uVar2 & 0xfffffffe);
+        }
+        *piVar5 = iVar3;
+        *(int *)(*piVar4 + 4) = piVar4[1];
+        *piVar4 = 0;
+        piVar4[1] = 0;
+      }
+    }
+    *piVar1 = (int)piVar1;
+    param_1[2] = (uint)piVar1 | 1;
+    *param_1 = param_2;
+  }
+  return;
+}
+

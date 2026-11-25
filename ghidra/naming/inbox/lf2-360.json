@@ -1,0 +1,230 @@
+{
+  "batch": "lf2-360",
+  "functions": [
+    {
+      "addr": "0x00752d5e",
+      "size": 43,
+      "name": "PackFour_SrcPlus8_AndPlusC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Writes four dwords from src2+8, src3+8, src2+0xc, and src3+0xc into the destination and returns void; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00752d5e", "detail": "Stores *(param_2+8), *(param_3+8), *(param_2+0xc), and *(param_3+0xc) into param_1[0..3]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00752d89",
+      "size": 358,
+      "name": "Splat16_FourLanes_Idx0_4_8_C",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Splats each of the sixteen source floats at indexes 0, 4, 8, and 0xc groups into four consecutive lanes and returns void; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x00752d89", "detail": "param_2[0] is stored to param_1[0..3] and param_2[4] to param_1[0x10..0x13], repeating through param_2[0xf] at param_1[0x3c..0x3f]."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753515",
+      "size": 362,
+      "name": "Sse4_Vec4MulMat4_StoreEbp30_TailStride14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms four vec4s by the ebp matrix, stores w at ebp-0x30 and sixteen result floats, and returns ebp-8; a nonzero ebp-0xc remainder calls the scalar tail using ebx+0x14 and ebx+0xc, otherwise that tail is skipped.",
+      "evidence": [{"kind": "store", "at": "0x00753515", "detail": "Writes unaff_EBP-0x30 through -0x14 and eight qwords at unaff_EDI, then returns *(unaff_EBP-8)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00753715",
+      "size": 286,
+      "name": "Sse4_Vec3MulMat3_TailStride14",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies four xyz triples by the 3x3 in ebp, writes the twelve products, and returns ebp-8; a nonzero ebp-0xc remainder calls the scalar tail with ebx strides 0x14 and 0xc, otherwise the tail is skipped.",
+      "evidence": [{"kind": "store", "at": "0x00753715", "detail": "Stores three-component products at unaff_EDI, unaff_EDI+param_1, param_1*2, and param_1*3, then returns *(unaff_EBP-8)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007538c9",
+      "size": 366,
+      "name": "Sse4_RcppsProject4_ReadEbp30_TailRowC",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies four points by the ebp matrix, Newton-refines rcpps of the w row that includes ebp-0x30, writes the divided xyz, and returns ebp-8; a nonzero ebp-0xc remainder calls the scalar tail, otherwise it is skipped.",
+      "evidence": [{"kind": "store", "at": "0x007538c9", "detail": "rcpps of the summed w lane is refined and multiplied into the unaff_EDI stores; returns *(unaff_EBP-8)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075428d",
+      "size": 362,
+      "name": "Sse4_Vec4MulMat4_StoreEbp30_TailAlign16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Transforms four vec4s by the ebp matrix, stores w at ebp-0x30 and sixteen result floats, and returns ebp-8; a nonzero ebp-0xc remainder calls Vec4MulMat4_Align16OrPacked with ebx+0x18, otherwise that tail is skipped.",
+      "evidence": [{"kind": "store", "at": "0x0075428d", "detail": "Writes unaff_EBP-0x30 through -0x14 and the edi products, and the remainder tail is the in-batch align-16 vec4 multiply."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075448d",
+      "size": 286,
+      "name": "Sse4_Vec3MulMat3_TailAlign16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies four xyz triples by the 3x3 in ebp, writes the twelve products, and returns ebp-8; a nonzero ebp-0xc remainder calls Vec3MulMat3_Align16OrPacked with ebx+0x18, otherwise the tail is skipped.",
+      "evidence": [{"kind": "store", "at": "0x0075448d", "detail": "Stores three-component products at unaff_EDI using ebp rows and returns *(unaff_EBP-8); remainder tail is the in-batch align-16 vec3 multiply."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754641",
+      "size": 366,
+      "name": "Sse4_RcppsProject4_ReadEbp30_TailRow8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies four points by the ebp matrix, Newton-refines rcpps of the w row read from ebp-0x30, writes the divided xyz, and returns ebp-8; a nonzero ebp-0xc remainder calls the out-of-batch scalar tail, otherwise it is skipped.",
+      "evidence": [{"kind": "store", "at": "0x00754641", "detail": "rcpps Newton step scales the unaff_EDI xyz stores; returns *(unaff_EBP-8). The scalar tail is not the in-batch align helper."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007547df",
+      "size": 243,
+      "name": "SseWordEqZeroMask_DAT_008779f0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Tests each XMM word against DAT_008779f0 and returns immediately when any masked lane is zero; the other path also returns with no store and no callee.",
+      "evidence": [{"kind": "return", "at": "0x007547df", "detail": "Compares in_XMM0 words with _DAT_008779f0 through uRam008779fe and returns on a zero lane or after the test."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007549a6",
+      "size": 192,
+      "name": "Vec4MulMat4_Align16OrPacked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies one vec4 by a 4x4, using aligned row loads when the matrix is 16-byte aligned and packed loads otherwise, stores four floats, and returns void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x007549a6", "detail": "Writes param_1[0..3] as row dots; the ((uint)param_3 & 0xf) branch only changes the matrix load."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754a66",
+      "size": 310,
+      "name": "Mat4MulRows_ReturnParam1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies two 4x4 matrices and stores each output row in order into param_1, then returns param_1; there is no callee and no error path.",
+      "evidence": [{"kind": "return", "at": "0x00754a66", "detail": "param_1[0] holds row0 col1/col0 and param_1[1] holds row0 col3/col2; the function returns param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754b9c",
+      "size": 147,
+      "name": "NormalizeVec3OrZero_DAT_00818cf0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the xyz squared length is at least DAT_00818cf0, stores the rsqrt-Newton-scaled xyz and returns the destination; otherwise stores three zeros and still returns the destination.",
+      "evidence": [{"kind": "store", "at": "0x00754b9c", "detail": "Compares len^2 with _DAT_00818cf0, scales by the DAT_00818cd0/DAT_00818ce0 rsqrt step, and does not write a fourth component."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754c30",
+      "size": 78,
+      "name": "NormalizeVec4OrZero_DAT_00818cf0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the xyz squared length is at least DAT_00818cf0, stores the rsqrt-Newton scale on xyz and w and returns the destination; otherwise stores four zeros and still returns the destination.",
+      "evidence": [{"kind": "store", "at": "0x00754c30", "detail": "Uses _DAT_00818cf0 as the length gate and writes param_1[3] = scale * param_2[3], or four zeros."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754c7e",
+      "size": 84,
+      "name": "RsqrtNewtonScaleXmm_ReturnEbp8",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Scales xmm3, xmm4, xmm5, and the dword at eax+0xc by an rsqrt Newton step of xmm0 using DAT_00818cd0 and DAT_00818ce0, stores those four floats, and returns the dword at ebp+8; there is no zero-length reject.",
+      "evidence": [{"kind": "return", "at": "0x00754c7e", "detail": "Writes param_1[0..3] from the scaled XMM lanes and *(eax+0xc), then returns *(unaff_EBP+8)."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754cd2",
+      "size": 681,
+      "name": "Mat4InvertRcpss_StoreDetOrNull",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Builds the 4x4 inverse with an rcpss Newton reciprocal of the determinant, optionally stores that determinant through param_2, and returns the inverse; a zero determinant returns NULL and writes nothing.",
+      "evidence": [{"kind": "return", "at": "0x00754cd2", "detail": "When the summed cofactor fVar5 is 0 the function returns NULL; otherwise it may store fVar5 to *param_2 and returns param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00754f7e",
+      "size": 328,
+      "name": "Mat4MulCols_ReturnParam1",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies two 4x4 matrices and stores the product with column 0 packed into the first two qwords, then column 1, and returns param_1; there is no callee and no error path.",
+      "evidence": [{"kind": "return", "at": "0x00754f7e", "detail": "param_1[0] is (row1·col0, row0·col0) and param_1[1] is (row3·col0, row2·col0); returns param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x007550c6",
+      "size": 193,
+      "name": "Vec4CrossXor_DAT_00877ab0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores the four 4D cross-product components of three vec4s after XOR with DAT_00877ab0 and the following sign masks, and returns void; there is no callee and no error path.",
+      "evidence": [{"kind": "store", "at": "0x007550c6", "detail": "*param_1 is the first minor XOR _DAT_00877ab0, and param_1[1..3] are XOR uRam00877ab4, uRam00877ab8, and uRam00877abc."}],
+      "page": ""
+    },
+    {
+      "addr": "0x0075527d",
+      "size": 214,
+      "name": "Mat4DetFloat10_Align16",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the 4x4 determinant as float10, using aligned qword loads when the pointer is 16-byte aligned and the same products otherwise; there is no store and no failure return.",
+      "evidence": [{"kind": "return", "at": "0x0075527d", "detail": "The ((uint)param_1 & 0xf) branch only regroups loads; the return is the float10 cofactor expansion."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00755355",
+      "size": 233,
+      "name": "PlaneFrom3Pts_WXor_DAT_00877a40",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Stores a unit normal from the cross product of two edges through an rsqrt Newton step, then stores w as the sign-flipped dot with DAT_00877a40, and returns void with no degenerate reject.",
+      "evidence": [{"kind": "store", "at": "0x00755355", "detail": "param_1[0..2] are the scaled cross components and param_1[3] is the dot XOR _DAT_00877a40."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00755441",
+      "size": 248,
+      "name": "Mat4OuterNormB_DAT_00877b00",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes the second vector when its DAT_00877b00 absolute-square sum is nonzero, writes a 4x4 outer combination with the first vector, and returns param_1; a zero sum skips the rsqrt and still writes the matrix.",
+      "evidence": [{"kind": "return", "at": "0x00755441", "detail": "Abs mask is _DAT_00877b00; sign flip uses _DAT_00877ac0; a zero auVar4 sum skips rsqrtss and the function still returns param_1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00755539",
+      "size": 214,
+      "name": "QuatToMat16_Add_DAT_00877aa0",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Normalizes a four-float with an rsqrt Newton step, expands sixteen matrix entries added to DAT_00877aa0 and the neighboring constants, and returns void; there is no zero-length reject.",
+      "evidence": [{"kind": "store", "at": "0x00755539", "detail": "*param_1 is x*scale*_DAT_00877a60 + _DAT_00877aa0, and param_1[1..0xf] continue the same product table."}],
+      "page": ""
+    },
+    {
+      "addr": "0x00755611",
+      "size": 204,
+      "name": "Vec3MulMat3_Align16OrPacked",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Multiplies one xyz by a 3x3, using aligned row loads when the matrix is 16-byte aligned and packed loads otherwise, stores three floats, and returns void with no error path.",
+      "evidence": [{"kind": "store", "at": "0x00755611", "detail": "Writes two floats at *param_1 and the z sum at param_1[1]; ((uint)param_3 & 0xf) only changes the matrix load."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x00753a67", "why": "Listing is only an empty return."},
+    {"addr": "0x00755353", "why": "Size is 2; the listing is the following function body, not a distinct store or return."},
+    {"addr": "0x0075560f", "why": "Size is 2; the listing is the following function body, not a distinct store or return."}
+  ]
+}

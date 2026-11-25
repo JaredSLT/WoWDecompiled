@@ -1,0 +1,185 @@
+{
+  "batch": "rdy-022",
+  "functions": [
+    {
+      "addr": "0x004c40e0",
+      "size": 81,
+      "name": "ItemStats_SignalIfQueryHit",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the third argument is nonzero, ItemStats_GetOrQuery is called and a nonzero hit calls FrameScript_SignalEvent; a zero flag or a zero query result returns without the signal.",
+      "evidence": [{"kind": "call", "at": "0x004c40e0", "detail": "param_3 gates ItemStats_GetOrQuery, and FrameScript_SignalEvent runs only when that callee returns nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c4cf0",
+      "size": 40,
+      "name": "Opcode2f7_CallVfuncThenSignal",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "If the object at DAT_00b71e5c is set, its first virtual is called with the second argument, then FrameScript_SignalEvent runs and the function returns 1; a null object skips the virtual and still signals and returns 1.",
+      "evidence": [{"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x2f7 is handled at 0x4c4cf0; the body calls the object virtual only when DAT_00b71e5c is set, then FrameScript_SignalEvent, and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c7ed0",
+      "size": 10,
+      "name": "thunk_PaperDoll_PlaceOnSlot",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls PaperDoll_PlaceOnSlot and returns that callee's result, with no store and no failure path of its own.",
+      "evidence": [{"kind": "call", "at": "0x004c7ed0", "detail": "The body is a single call to PaperDoll_PlaceOnSlot."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004c9560",
+      "size": 8,
+      "name": "RefreshInvAlerts_ReturnZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_C_RefreshInvAlerts and returns 0; the callee is the only work and there is no alternate return.",
+      "evidence": [{"kind": "call", "at": "0x004c9560", "detail": "Player_C_RefreshInvAlerts is called and the function returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ca3c0",
+      "size": 276,
+      "name": "Opcode297_PostIndexedMessages",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Switches on the opcode: 0x297 and 0x298 post messages 0x1ab and 0x1ac through Player_C_FormatIndexedMessage, 0x299 reads a guid and NameCache_GetOrQuery posts 0x1ad when the name is present, and 699 reads a byte that posts 0x1b1, 0x1ae, or 0x1b2 for values 1, 2, or 3; every path returns 1 and an unmatched opcode or byte posts nothing.",
+      "evidence": [{"kind": "call", "at": "0x004ca3c0", "detail": "Cases 0x297, 0x298, 0x299, and 699 call Player_C_FormatIndexedMessage with 0x1ab, 0x1ac, 0x1ad, 0x1b1, 0x1ae, or 0x1b2; 0x299 uses NameCache_GetOrQuery and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004ca510",
+      "size": 91,
+      "name": "NameCache_PostMessage1ad",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the flag argument is nonzero, NameCache_GetOrQuery looks up the guid and a nonzero hit is passed to Player_C_FormatIndexedMessage as message 0x1ad; a clear flag or a zero lookup returns without posting.",
+      "evidence": [{"kind": "call", "at": "0x004ca510", "detail": "param_4 gates NameCache_GetOrQuery, and Player_C_FormatIndexedMessage(0x1ad) runs only when that callee returns nonzero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004cadc0",
+      "size": 70,
+      "name": "InteractGuid_StoreIfChanged",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When either guid half differs from DAT_00b72240 or DAT_00b72244, GameUI_SetInteractGuid is called with DAT_00b721fc and both halves are stored; DAT_00b72250 is always stored as 0, and an equal guid skips SetInteractGuid.",
+      "evidence": [{"kind": "store", "at": "0x004cadc0", "detail": "A mismatch calls GameUI_SetInteractGuid then stores both guid halves; DAT_00b72250 is stored as 0 on every path."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004cdfe0",
+      "size": 294,
+      "name": "AuctionLists_RemoveIdAndSignal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Searches three counted row arrays for a record whose field at +4 matches the argument, slides later 0x12-dword rows down, decrements that count, and calls FrameScript_SignalEvent when the matching gate dword is zero; a missing id leaves that list unchanged and a nonzero gate skips the signal.",
+      "evidence": [{"kind": "store", "at": "0x004cdfe0", "detail": "Matches +4 against the argument in the DAT_00b72278, DAT_00b72340, and DAT_00b72470 rows, decrements DAT_00b7261c, DAT_00b72624, or DAT_00b7262c, and signals only when DAT_00b72644, DAT_00b72648, or DAT_00b7264c is zero."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004d09d0",
+      "size": 39,
+      "name": "ChatLine_FilterProfanityIf4d",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the byte at this+0x4d is nonzero, ChatFrame_FilterProfanity runs twice and that byte is stored as 0; a clear byte returns without the callee.",
+      "evidence": [{"kind": "store", "at": "0x004d09d0", "detail": "A nonzero byte at param_1+0x4d calls ChatFrame_FilterProfanity twice, then stores 0 at that byte."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004d1160",
+      "size": 45,
+      "name": "GuildRoster_SignalUpdate198",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "A nonzero argument stores 0 at DAT_00b73130 and calls FrameScript_SignalEventArgs with event 0x198, which is GUILD_ROSTER_UPDATE; a zero argument calls FrameScript_SignalEvent instead and does not clear the dword.",
+      "evidence": [{"kind": "wiki", "at": "re7-events.md", "detail": "0x198 is GUILD_ROSTER_UPDATE; the nonzero path stores DAT_00b73130 as 0 and passes 0x198 to FrameScript_SignalEventArgs, and the zero path calls FrameScript_SignalEvent."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4810",
+      "size": 28,
+      "name": "thunk_Player_C_TryCast",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Forwards both arguments to Player_C_TryCast and returns that callee's result, with no store and no failure path of its own.",
+      "evidence": [{"kind": "call", "at": "0x004d4810", "detail": "The body is a single call to Player_C_TryCast with both arguments."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4aa0",
+      "size": 18,
+      "name": "Opcode168_SignalEvent",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FrameScript_SignalEvent and returns 1; opcode 0x168 is this handler and there is no other branch.",
+      "evidence": [{"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x168 is handled at 0x4d4aa0, whose body calls FrameScript_SignalEvent and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004d4ac0",
+      "size": 18,
+      "name": "Opcode169_SignalEvent",
+      "module": "",
+      "confidence": "evidenced",
+      "summary": "Calls FrameScript_SignalEvent and returns 1; opcode 0x169 is this handler and there is no other branch.",
+      "evidence": [{"kind": "wiki", "at": "re7-opcodes.md", "detail": "Opcode 0x169 is handled at 0x4d4ac0, whose body calls FrameScript_SignalEvent and returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004d8aa0",
+      "size": 169,
+      "name": "TrainerService_GetLocalizedText",
+      "module": "",
+      "confidence": "structural",
+      "summary": "For an index below DAT_00b73a10, a negative record id returns FrameScript_GetText when the trainer mode is 2 or mode 1 with a sentinel second field, otherwise a locale string from the secondary row at +0xc, and a non-negative id returns the locale string at +0x1e0; an out-of-range index or a missing row returns 0.",
+      "evidence": [{"kind": "call", "at": "0x004d8aa0", "detail": "FrameScript_GetText supplies the negative-id fallback, and the other returns are locale slots at +0xc or +0x1e0; every miss returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004dcce0",
+      "size": 8,
+      "name": "TaxiMap_EndInteractReturnZero",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls TaxiMap_EndInteractFreePaths and returns 0; the callee is the only work and there is no alternate return.",
+      "evidence": [{"kind": "call", "at": "0x004dcce0", "detail": "TaxiMap_EndInteractFreePaths is called and the function returns 0."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004de4d0",
+      "size": 18,
+      "name": "RebuildQuestLog_ReturnOne",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls Player_C_RebuildQuestLog and returns 1; the callee is the only work and there is no alternate return.",
+      "evidence": [{"kind": "call", "at": "0x004de4d0", "detail": "Player_C_RebuildQuestLog is called and the function returns 1."}],
+      "page": ""
+    },
+    {
+      "addr": "0x004df2a0",
+      "size": 152,
+      "name": "QuestLog_CachedLocaleText",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the quest-log index is in range and the slot flag is zero, QuestCache_GetOrQuery supplies a record whose +0x10 indexes a locale string at +4, which is returned; a bad index, a set flag, a miss, or an empty string row returns 0.",
+      "evidence": [{"kind": "call", "at": "0x004df2a0", "detail": "QuestCache_GetOrQuery is the only callee, and the return is the locale dword at record+4 or 0 when the index, flag, or row fails."}],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {"addr": "0x004cb3b0", "why": "Flag-gated FrameScript_SignalEvent with no event id or store; the body matches other query callbacks so a unique name is not shown."},
+    {"addr": "0x004cba50", "why": "Flag-gated FrameScript_SignalEvent with no event id or store; the body matches other query callbacks so a unique name is not shown."},
+    {"addr": "0x004ce2f0", "why": "Flag-gated FrameScript_SignalEvent with no event id or store; the body matches other query callbacks so a unique name is not shown."},
+    {"addr": "0x004cf290", "why": "Flag-gated FrameScript_SignalEvent with no event id or store; the body matches other query callbacks so a unique name is not shown."},
+    {"addr": "0x004cf2b0", "why": "Flag-gated FrameScript_SignalEvent with no event id or store; the body matches other query callbacks so a unique name is not shown."},
+    {"addr": "0x004cf2d0", "why": "Flag-gated FrameScript_SignalEvent with no event id or store; the body matches other query callbacks so a unique name is not shown."},
+    {"addr": "0x004d9140", "why": "Flag-gated Player_C_RefreshTrainerList with no store; the body is identical to 0x004d9db0 so a unique name is not shown."},
+    {"addr": "0x004d9db0", "why": "Flag-gated Player_C_RefreshTrainerList with no store; the body is identical to 0x004d9140 so a unique name is not shown."}
+  ]
+}

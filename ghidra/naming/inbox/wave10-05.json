@@ -1,0 +1,292 @@
+{
+  "batch": "wave10-05",
+  "functions": [
+    {
+      "addr": "0x00489a40",
+      "size": 59,
+      "name": "GameUI_SelectTargetGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns without selecting when the guid lookup misses and 0x00491900 also returns 0; otherwise igCharacterSelect receives that guid, and there is no separate failure value.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x15d before the 0x00491900 fallback."},
+        {"kind": "call", "at": "0x00489a40", "detail": "A hit, or a nonzero 0x00491900 result, calls igCharacterSelect with the same guid; both misses return."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048d300",
+      "size": 47,
+      "name": "GameUI_BindStoredSpell",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 0 after Spell_C_BindTarget when the guid at 0x00b4e3c0 resolves, and returns 0 without that call when the lookup misses.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0xb4e on the guid pair at 0x00b4e3c0."},
+        {"kind": "call", "at": "0x0048d300", "detail": "A nonzero lookup calls Spell_C_BindTarget and the result is ignored; either path returns 0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x0048ec90",
+      "size": 58,
+      "name": "GameUI_SetCameraSubject",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Resolves the guid, substituting the active player when both halves are 0, and passes the object to 0x004841a0, whose callee stores the follow guid and drops CameraShake nodes when the object is null; a missed lookup still passes 0.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x10d0 after a zero guid is replaced by TheActivePlayerGetter."},
+        {"kind": "call", "at": "0x0048ec90", "detail": "0x004841a0 forwards the lookup result to 0x0050d0f0, which stores the guid at +0x88 and frees CameraShake nodes when the object is null."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00491180",
+      "size": 505,
+      "name": "GameUI_LeaveWorld",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Shuts the UI down after Player_C_LeaveWorld by calling the frame closers, clearing bit 2 on each live result of three 0x0063de30 calls, freeing the four area strings, zeroing the area ids, and calling 0x005ab670 fourteen times, with no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The four string frees pass GameUI.cpp at lines 0x1548, 0x154a, 0x154c, and 0x154e."},
+        {"kind": "call", "at": "0x00491180", "detail": "Player_C_LeaveWorld runs first, then the frame closers, the three-cvar bit clear, and fourteen calls of 0x005ab670."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00491960",
+      "size": 98,
+      "name": "GameUI_RaidPetGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns the charm guid at the unit view, or the summon guid when charm is zero, for a slot below the count at 0x00b713e0, returns the cached guid at slot +0x90 when that lookup misses, and returns 0 when the index is out of range.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x15fe on the slot guid."},
+        {"kind": "wiki", "at": "ui.md", "detail": "The raidpet unit token is resolved by the caller of this index, which returns the charm or summon guid from the slot table at 0x00b712a8."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00491a00",
+      "size": 65,
+      "name": "GameUI_RefreshCharmUi",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "On a resolved guid, refreshes a matching mouseover through 0x004919d0 and calls 0x00607050, then always calls 0x00515e50; a missed lookup skips the first two calls and still calls 0x00515e50, and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x1610 before the mouseover refresh."},
+        {"kind": "call", "at": "0x00491a00", "detail": "0x004919d0 and 0x00607050 run only after a hit, and 0x00515e50 runs on both paths."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00491a60",
+      "size": 1145,
+      "name": "GameUI_ShowItemPush",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "If 0x0055ba30 misses the item, queues 0x00491ee0 and returns; the active player formats %s%s%s, signals event 0x10a, and when the show flag is set posts a LOOT_ITEM or CREATED_ITEM key, using the MULTIPLE key when the count is at least 2, while another unit is posted only when that flag and the adjacent test pass, and a missing object skips the text.",
+      "evidence": [
+        {"kind": "string", "at": "LOOT_ITEM_SELF", "detail": "The self, pushed, and created keys and their MULTIPLE forms are referenced with %s%s%s and %d%s."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x10a is ITEM_PUSH, signaled through 0x00703f50 after the self name is formatted."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004924c0",
+      "size": 190,
+      "name": "GameUI_QuerySpiritHealer",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 after 0x004921c0 sends opcode 0x02e2 when the visited unit has UNIT_NPC_FLAGS bit 6 set, 0x006066f0 accepts it, and the squared distance is inside the limit; a miss, a clear bit, a rejected check, or a greater distance skips the send and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x1725 before the NPC-flag and distance tests."},
+        {"kind": "wiki", "at": "opcodes-rest.md", "detail": "Opcode 0x02e2 is the area-spirit query, and 0x004921c0 sends it with the visited guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00492d30",
+      "size": 318,
+      "name": "GameUI_HandleWorldClick",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns 1 after a kind-1 move through 0x00610100 when the cursor mode is idle, the click delta is nonzero, the picked object exists, and 0x0060f900 succeeds; otherwise it clears the cursor through INTERFACESOUND_CURSORDROPOBJECT unless both cursor guids are set, and kind 2 either runs 0x00495300 or igCharacterSelect.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x184e on the guid at 0x00c4da98."},
+        {"kind": "call", "at": "0x00492d30", "detail": "Kind 1 calls 0x00610100, the cursor clear is INTERFACESOUND_CURSORDROPOBJECT, and kind 2 calls 0x00495300 or igCharacterSelect."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004930d0",
+      "size": 233,
+      "name": "GameUI_SetInteractGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Stores the interaction guid and range after 0x004931c0 sees a previous guid, sets a fixed squared range and returns for a player, starts the unit effect through 0x0060c3b0 and 0x005fd9e0 when a unit guid changes, and calls 0x005f8c30 for a game object; a zero guid only stores the range.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x18d3 on the stored interaction guid."},
+        {"kind": "call", "at": "0x004930d0", "detail": "Type bit 4 returns after the range store, type bit 3 calls 0x0060c3b0 and 0x005fd9e0, and type bit 5 calls 0x005f8c30."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004931c0",
+      "size": 104,
+      "name": "GameUI_EndInteractGuid",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns immediately when the guid is not the interaction guid; otherwise a non-player calls 0x0060c3b0 only when the flag byte is 0 and always calls 0x005fd9e0, then 0x00493310 closes the interaction.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x18eb before the type-bit test."},
+        {"kind": "call", "at": "0x004931c0", "detail": "A matching guid reaches 0x00493310, and type bit 4 skips 0x0060c3b0 and 0x005fd9e0."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00493310",
+      "size": 557,
+      "name": "GameUI_CloseInteractFrames",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Clears the interaction guid and calls the closer for the matching open frame, including the loot guid at 0x00b71b48 through 0x004c3f40, then calls 0x005f8c40 on the looked-up object; a zero guid returns without those calls.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x1929 after the guid is cleared."},
+        {"kind": "call", "at": "0x00493310", "detail": "Each stored frame guid selects one closer, and a resolved object then calls 0x005f8c40."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00494200",
+      "size": 580,
+      "name": "GameUI_CollectNearestTarget",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Returns 1 without appending when the object is missing or 0x00493e40 rejects it; inside the facing-selected squared radius, and when 0x00605570 and 0x006704c0 allow it, it appends the guid, distance, and facing flag and returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x1a5e before the distance and facing tests."},
+        {"kind": "call", "at": "0x00494200", "detail": "A passing object is stored as a 0x10-byte record of guid, squared distance, and facing flag on the list at 0x00b4b430."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00494970",
+      "size": 126,
+      "name": "GameUI_SetMinimapZoneText",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "evidenced",
+      "summary": "Replaces the area string at 0x00b4da28 when the text differs, or clears its first byte when the argument is empty, and calls 0x00703e50 only after a change; an equal string or an already empty value returns without that call.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The old string is freed through GameUI.cpp at line 0x1b90 and the replacement is allocated at line 0x1b91."},
+        {"kind": "call", "at": "0x00494970", "detail": "0x00703e50 runs only after a replaced or cleared string, which is the fourth area string beside the three stored by GameUI_SetAreaText."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00495300",
+      "size": 209,
+      "name": "GameUI_AskDeleteCursorItem",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Returns after message 0x152 when the cursor item is owned by the active player and the virtual call at +0x110 has bit 0x20; otherwise a resolved item row signals DELETE_ITEM_CONFIRM with %s%d, and a missing item, another owner, or a missing row returns without that event.",
+      "evidence": [
+        {"kind": "string", "at": "%s%d", "detail": "The confirm path passes %s%d to 0x00703f50 with the item-row fields."},
+        {"kind": "wiki", "at": "re7-events.md", "detail": "Event 0x123 is DELETE_ITEM_CONFIRM, used when bit 0x20 is clear."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004953e0",
+      "size": 62,
+      "name": "GameUI_SetItemLockBit",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "ORs bit 0 into item +0x314 and calls 0x00703e50 when the guid resolves; a zero guid returns immediately, and a missed lookup skips both the bit and the refresh.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x1d64 before the bit is set."},
+        {"kind": "call", "at": "0x004953e0", "detail": "Bit 0 at +0x314 is ORed, then 0x00703e50 runs, only after a nonzero lookup."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00495420",
+      "size": 62,
+      "name": "GameUI_ClearItemLockBit",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Clears bit 0 of item +0x314 when the guid resolves, then calls 0x00703e50 even if the lookup misses; a zero guid returns without the refresh.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "TheTypedLookup asserts through GameUI.cpp at line 0x1d6f before the bit is cleared."},
+        {"kind": "call", "at": "0x00495420", "detail": "The mask 0xfffffffe clears bit 0 only on a hit, and 0x00703e50 still runs for a nonzero guid."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496510",
+      "size": 88,
+      "name": "GameUI_ClearGMSurvey",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the ten GM-survey answer strings and the comment string through 0x00646430, zeroes those slots and the ten rank bytes, and returns; a null pointer skips that free.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "Each answer is freed through GameUI.cpp at line 0x1f9a and the comment at line 0x1f9e."},
+        {"kind": "wiki", "at": "re7-script-args.md", "detail": "GMSurveyAnswerSubmit stores one of the ten answers that this loop releases, and GMSurveyCommentSubmit stores the comment."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x00496570",
+      "size": 101,
+      "name": "GameUI_SetGMSurveyAnswer",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "For an index below 10, stores the rank byte, frees the previous answer, and copies a nonempty comment; an index outside 0 through 9 returns without a store.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The previous answer is freed through GameUI.cpp at line 0x1faa and the new text is allocated at line 0x1fae."},
+        {"kind": "wiki", "at": "re7-script-args.md", "detail": "GMSurveyAnswerSubmit passes the question, a rank from 0 to 5, and the comment into this slot."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004965e0",
+      "size": 72,
+      "name": "GameUI_SetGMSurveyComment",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Frees the GM-survey comment at 0x00b4e3a8 and, when the argument is nonempty, replaces it; a null or empty argument leaves the slot 0, and there is no failure return.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GameUI.cpp", "detail": "The old comment is freed through GameUI.cpp at line 0x1fb5 and a nonempty replacement is allocated at line 0x1fb9."},
+        {"kind": "wiki", "at": "re7-script-args.md", "detail": "GMSurveyCommentSubmit passes the comment string that this slot stores."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x004d0ad0",
+      "size": 639,
+      "name": "GuildInfo_ReadRoster",
+      "module": "WoW\\Source\\Ui",
+      "confidence": "certain",
+      "summary": "Reads the guild roster into 0x158-byte members, the motd, the guild info, and the rank rights, sorts the members, calls 0x004d1160, and returns 1; a count that does not grow skips the new allocations.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\Ui\\GuildInfo.cpp", "detail": "Each new member is allocated as 0x158 bytes through GuildInfo.cpp at line 0xcd."},
+        {"kind": "wiki", "at": "re7-world.md", "detail": "Opcode 0x008a is read here, and 0x004d1160 then fires GUILD_ROSTER_UPDATE."}
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x007cc570",
+      "size": 95,
+      "name": "HealthBar_SetUnitHealth",
+      "module": "WoW\\Source\\UIUtil",
+      "confidence": "certain",
+      "summary": "Returns 1 after setting the bar maximum from unit-view max health at +0x58 through 0x00783270 and the value from health at +0x40 through virtual +0x90; a missed lookup skips both stores and still returns 1.",
+      "evidence": [
+        {"kind": "assert", "at": "E:\\build\\buildWoW\\WoW\\Source\\UIUtil\\HealthBar.cpp", "detail": "TheTypedLookup asserts through HealthBar.cpp at line 0x27 before the two field reads."},
+        {"kind": "wiki", "at": "update-fields.md", "detail": "UNIT_FIELD_HEALTH is index 0x16 and max health is index 0x1C, which are unit-view +0x40 and +0x58."}
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}

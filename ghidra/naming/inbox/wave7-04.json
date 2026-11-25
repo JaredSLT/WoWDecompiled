@@ -1,0 +1,469 @@
+{
+  "batch": "wave7-04",
+  "functions": [
+    {
+      "addr": "0x005388a0",
+      "size": 60,
+      "name": "NetEventQueueNode_Unlink",
+      "module": "WoW\\Source\\Net",
+      "confidence": "evidenced",
+      "summary": "Unlinks this list node and clears both link words, returning nothing; a null link or a low-bit sentinel leaves the words unchanged, and both net-event queue walkers call it immediately before freeing a NETEVENTQUEUENODE.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005388a0",
+          "detail": "The pair at this+0 and this+4 is spliced out and then stored as zero, and a null or bit-tagged link skips that splice; 0x005384d0 calls this twice and 0x00538700 calls it once, both before freeing a NETEVENTQUEUENODE."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-fields.md",
+          "detail": "0x005384d0 is the net-event switch for tags 0x12 through 0x16."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aaba0",
+      "size": 14,
+      "name": "NetClient_BeginAuthenticate",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Stores operation 3, COP_AUTHENTICATE, at +0x1b10 and status 0xb, CSTATUS_AUTHENTICATING, at +0x1b14, clears +0x1b08 and +0x1b20, and logs that initiating pair through 0x005aa440, with no failure return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005aaba0",
+          "detail": "The only call is 0x005aa400(3, 0xb, 0), which writes those three constants into the session fields and passes the pair to 0x005aa440."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "The realm connection's parsed-session fields run through +0x1b20, which is where these operation and status dwords are stored."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aabe0",
+      "size": 67,
+      "name": "NetClient_VisitCharacters",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Calls the callback once per character record at connection +0x1ae8 plus the index times 0x110 and returns the count at +0x1ae4; a count below 1 returns that count without calling.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005aabe0",
+          "detail": "The loop count is the dword at +0x1ae4, the callback is invoked that many times, and the same count is the return."
+        },
+        {
+          "kind": "wiki",
+          "at": "re7-ui.md",
+          "detail": "Each step sets ecx to connection +0x1ae8 plus the index times 0x110 before calling the callback."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aae20",
+      "size": 71,
+      "name": "NetClient_LoginCharacter",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Records COP_LOGIN_CHARACTER and code 0x3c, and when +0x1b00 is 0 completes the operation through 0x005aaa50 with status 4; otherwise it sends the two guid dwords through 0x005b4700 and sets +0x1b04 to 1.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005aae20",
+          "detail": "0x005aa400(8, 0x3c, 0) stores the operation, a zero dword at +0x1b00 takes 0x005aaa50(4), and any other value sends both arguments and stores 1 at +0x1b04."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMSG_PLAYER_LOGIN is opcode 0x003D and its body is the eight-byte character guid that 0x005b4700 writes."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005ab5d0",
+      "size": 35,
+      "name": "Glue_ForwardXferResume",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "evidenced",
+      "summary": "Forwards the caller's resume arguments through 0x005b2050 and sets the logon active flag DAT_00c2811c to 1 so the next logon open deletes the current object; the return of 0x005ab4a0 is discarded and there is no failure branch.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005ab5d0",
+          "detail": "0x005ab4a0 is called, the same arguments are passed to 0x005b2050, and DAT_00c2811c is then stored as 1."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005abb10",
+      "size": 127,
+      "name": "ClientServices_OnLoginState",
+      "module": "WoW\\Source\\Glue+WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Logs every login state through 0x0046b0f0, and only for state 4, LOGIN_STATE_AUTHENTICATED, copies the 0x40-byte account at logon +0xd and the 40-byte key at logon +0x54 onto the realm connection so the key lands at +0x48, also saving that account at DAT_00c27d08; every other state skips the copy.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005abb10",
+          "detail": "The state-4 arm copies 0x40 bytes from logon +0xd, one dword from the object at logon +0x1ec plus 0x74, and ten dwords from logon +0x54, then 0x00537a30 writes those 0x1b dwords starting at the realm connection +4."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-pin.md",
+          "detail": "The dword at 0x00803818 is this function, and it is slot +0x10 of the pointer at login +0x1f0."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "The session key kept at logon +0x54 is the 40-byte block this copy places at the realm connection +0x48."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005aca10",
+      "size": 98,
+      "name": "FriendList_Construct",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient",
+      "confidence": "certain",
+      "summary": "Zeros the 50 stride-0x20 friend records, the friend count at +0x640, the 25 ignore qwords at +0x650, and the ignore count at +0x718, and returns this; there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005aca10",
+          "detail": "The clear covers 400 dwords from the start, 0x32 dwords at +0x650, and the counters at +0x640 and +0x718, then returns the same pointer."
+        },
+        {
+          "kind": "wiki",
+          "at": "re8-cache.md",
+          "detail": "The friend object has 0x32 records of stride 0x20 and 0x19 ignore qwords at +0x650, with counts at +0x640 and +0x718."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b03f0",
+      "size": 68,
+      "name": "PartialFile_Init",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Zeros the transfer object, stores the fnID magic 0x44496e66 and version 0 at +8, and returns this; the status and error dwords at +0x138 and +0x13c stay 0 and there is no failure path.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b03f0",
+          "detail": "Ten dwords at +8 are cleared, then +8 is set to 0x44496e66 and +0xc to 0, and the same pointer is returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b05f0",
+      "size": 643,
+      "name": "PartialFile_OpenResume",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Opens %s.partial and then the destination, returns 1 when a partial transfer should continue, and returns 0 after storing status 2 for a finished digest match or status 3 when the create or the end-size call fails.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "%s.partial",
+          "detail": "The partial path is built with this format and opened before the destination path."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b05f0",
+          "detail": "A matching finished file stores 2 at +0x138 and returns 0; a failed create stores 3 and error 1, and a failed size call stores 3 and error 2."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b0920",
+      "size": 69,
+      "name": "PartialFile_Md5Matches",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Returns 1 when the 16-byte digest from 0x005b0880 equals the four dwords at +0x10, and returns 0 on the first mismatch; a failed read leaves a zero digest, so the check fails unless those dwords are already zero.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b0920",
+          "detail": "0x005b0880 calls the MD5 init 0x00661da0 and fills four dwords, and only a full match with this+0x10 returns 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "0x00661da0 is the MD5 init, so the 16-byte value compared here is a digest and the return is only the match result."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b0970",
+      "size": 57,
+      "name": "PartialFile_MatchFullSize",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "evidenced",
+      "summary": "Returns the result of 0x005b0920 when the file size equals the expected qword at +0x28, and otherwise returns that size call with its low byte cleared, which is the failure value.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b0970",
+          "detail": "Virtual +0x10 supplies the size, both halves must match this+0x28 and this+0x2c, and only then is 0x005b0920 returned."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b09b0",
+      "size": 249,
+      "name": "PartialFile_AcceptFnId",
+      "module": "WoW\\Source\\Glue",
+      "confidence": "certain",
+      "summary": "Returns 1 after copying a valid fnID trailer whose digest and size match, or after 0x005b0970 accepts a bare file of the expected size, and sets the caller byte only when that content digest matches; a wrong size, magic, version, or digest returns 0.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b09b0",
+          "detail": "The trailer must start with 0x44496e66 and a zero version, the four digest dwords and the expected size must match, and a completed file also has to pass 0x005b0920 before the caller byte is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b0ab0",
+      "size": 97,
+      "name": "PartialFile_Commit",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "evidenced",
+      "summary": "Calls virtual +0x14 with the expected size and, on a zero return, stores status 3 and error 1 before closing; a nonzero return closes through 0x005b0450 with the partial-file byte at +0x134 and does not change the status.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b0ab0",
+          "detail": "A zero result from virtual +0x14 stores 3 at +0x138 and 1 at +0x13c; the other result passes the byte at +0x134 as the second argument of 0x005b0450."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b0b60",
+      "size": 7,
+      "name": "PartialFile_GetStatus",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Returns the transfer status dword at +0x138, where 2 means a finished digest match and 3 means the transfer failed, and there is no other branch.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005b0b60",
+          "detail": "The only instruction result is the dword at this+0x138, the same field PartialFile_OpenResume stores as 2 or 3."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b0ce0",
+      "size": 124,
+      "name": "PartialFile_Progress",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Returns the qword at +0x20 divided by the qword at +0x28, or the 0.0 at 0x007ffd74 when that divisor is zero, and it does not change the status.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005b0ce0",
+          "detail": "A zero qword at +0x28 selects the constant at 0x007ffd74; every other value returns the quotient of the qword at +0x20 over that divisor."
+        },
+        {
+          "kind": "wiki",
+          "at": "re3-cvar.md",
+          "detail": "The float at 0x007ffd74 is 0.0, which is the value returned for an empty expected size."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b1f40",
+      "size": 97,
+      "name": "Login_SubmitFileDigest",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "When the byte at logon +5 is set, passes its buffer to 0x005bbad0 and reports state 2 with LOGIN_STATE_HANDSHAKING and LOGIN_OK; a clear byte returns without either call.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOGIN_STATE_HANDSHAKING",
+          "detail": "This name is the state text passed with numeric state 2 to the callback at logon +0x1f0."
+        },
+        {
+          "kind": "string",
+          "at": "LOGIN_OK",
+          "detail": "This is the result text paired with LOGIN_STATE_HANDSHAKING on that callback."
+        },
+        {
+          "kind": "wiki",
+          "at": "re6-hash.md",
+          "detail": "The buffer passed to 0x005bbad0 is the 20-byte file digest, and the call runs only when logon +5 is set."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b2fb0",
+      "size": 126,
+      "name": "Login_BeginConnect",
+      "module": "WoW\\Source\\WowSvcs\\WowSvcsClient+WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "When the byte at logon +5 is clear, resets +8, +0xc, and +0x1ac, reports state 1 with LOGIN_STATE_CONNECTING and LOGIN_OK, and starts 0x005bc3e0 on the given host or us.logon.worldofwarcraft.com:3724; a set byte returns immediately.",
+      "evidence": [
+        {
+          "kind": "string",
+          "at": "LOGIN_STATE_CONNECTING",
+          "detail": "This name is the state text passed with numeric state 1 before the connect call."
+        },
+        {
+          "kind": "string",
+          "at": "us.logon.worldofwarcraft.com:3724",
+          "detail": "A null host argument is replaced with this realm-list address before 0x005bc3e0."
+        },
+        {
+          "kind": "string",
+          "at": "LOGIN_OK",
+          "detail": "This is the result text paired with LOGIN_STATE_CONNECTING."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4700",
+      "size": 120,
+      "name": "NetClient_SendPlayerLogin",
+      "module": "WoW\\Source\\Glue\\..\\WowSvcs",
+      "confidence": "certain",
+      "summary": "Writes opcode 0x003D and the eight-byte guid into a CDataStore, hands that store to 0x005379a0, and frees the buffer; 0x005379a0 sends only when connection +0x70 is 6, and on the first such send arms the header-cipher block when its flag byte is clear.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b4700",
+          "detail": "0x00418190 writes the dword 0x3d, 0x00418370 writes the two guid dwords, and 0x005379a0 receives the store; that sender stores length byte 0x28 on the cipher block only when its flag byte is clear and the connection state is 6."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "CMSG_PLAYER_LOGIN is opcode 0x003D with an eight-byte guid, and a send is gated on connection +0x70 equaling 6."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b4e40",
+      "size": 197,
+      "name": "WowConnection_ConstructAccepted",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Initializes the connection through 0x005b5250, which clears the header-cipher bytes at +0x120, records the peer with getpeername and the local address with getsockname, stores the socket at +4 and state 5, and returns this; neither address call is checked.",
+      "evidence": [
+        {
+          "kind": "import",
+          "at": "0x005b4e40",
+          "detail": "Ordinal_5 and Ordinal_6 are called with the socket, a 16-byte address, and a length of 0x10, the socket is stored at +4, and state 5 is stored after 0x005b5250 has cleared the bytes at +0x120."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "The header-cipher block used on send is at +0x120, which this constructor leaves clear."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b5130",
+      "size": 187,
+      "name": "WowConnection_FreeQueues",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Unlinks every node on the lists at +0xd0 and +0xec and releases each through 0x005b5610, returning nothing; a null link or a low-bit sentinel ends that list.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b5130",
+          "detail": "Both walks stop on a null or bit-tagged link, and every visited node is passed to 0x005b5610 after its link words are cleared."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6330",
+      "size": 62,
+      "name": "WowConnection_SetFdBit",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Sets the bit for the socket in the mask at DAT_00c2a378 under the connection lock, the same mask 0x005b4d40 sets and 0x005b4db0 clears, and returns; a negative socket returns without taking the lock.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b6330",
+          "detail": "A negative argument returns immediately; any other value ors one bit into the dword at DAT_00c2a378 indexed by the value shifted right by 5."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b6e20",
+      "size": 28,
+      "name": "WowConnection_Connect",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "certain",
+      "summary": "Stores the IPv4 address at +0x64 and the port at +0x68, calls 0x005b6c80 to open a nonblocking socket and connect, and returns 1; a connect failure is recorded as state 8 inside 0x005b6c80 and does not change this return.",
+      "evidence": [
+        {
+          "kind": "call",
+          "at": "0x005b6e20",
+          "detail": "The address and port are stored, 0x005b6c80 is the only call, and the return is the constant 1; that callee uses Ordinal_4, Ordinal_9, and Ordinal_12 and stores state 8 when connect fails."
+        },
+        {
+          "kind": "call",
+          "at": "0x005b6e20",
+          "detail": "Ordinal 4 is connect, ordinal 9 is htons, and ordinal 12 is ioctlsocket, all used by the callee 0x005b6c80."
+        }
+      ],
+      "page": ""
+    },
+    {
+      "addr": "0x005b72f0",
+      "size": 42,
+      "name": "WowConnection_SetRecvMode",
+      "module": "WoW\\Source\\WowServices",
+      "confidence": "evidenced",
+      "summary": "Stores the argument at +0x114 under the connection lock and returns; the state-5 pump treats 0 as the framed receive path 0x005b65f0 and 1 as the raw recv at 0x005b6a80, and this store has no failure path.",
+      "evidence": [
+        {
+          "kind": "field",
+          "at": "0x005b72f0",
+          "detail": "EnterCriticalSection and LeaveCriticalSection bracket the store of the argument at this+0x114, and the state-5 pump calls 0x005b65f0 when that field is 0 and 0x005b6a80 when it is 1."
+        },
+        {
+          "kind": "wiki",
+          "at": "protocol.md",
+          "detail": "0x005b65f0 is the framed receive path that applies the header cipher."
+        }
+      ],
+      "page": ""
+    }
+  ],
+  "unresolved": [
+    {
+      "addr": "0x005b2050",
+      "why": "thunk of unnamed 0x005bbf20"
+    }
+  ]
+}

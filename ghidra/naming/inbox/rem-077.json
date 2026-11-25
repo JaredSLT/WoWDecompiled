@@ -1,0 +1,256 @@
+{
+  "batch": "rem-077",
+  "functions": [
+    {
+      "addr": "0x0040c1e6",
+      "size": 98,
+      "name": "Crt_InvokeSigintOrSigbreak",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Under lock 1, param 0 selects the SIGINT slot and code 2 while any other param selects the SIGBREAK slot and code 0x15; a null handler returns 0 after Crt_SetLocale_LeaveLock, SIG_IGN returns 1, and otherwise the slot is cleared and the handler is called with that code before returning 1.",
+      "evidence": [{"kind": "store", "at": "0x0040c1e6", "detail": "DAT_00883ad0 code 2 versus DAT_00883ad4 code 0x15, then (*pcVar3)(uVar4)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c248",
+      "size": 386,
+      "name": "Crt_raise",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Dispatches signal 2, 4, 8, 0xb, 0xf, 0x15, or 0x16 through a global or per-thread action slot found by FindStride0c_DAT_0082f324_Or0 after FUN_0040acbb; SIG_IGN returns 0, a null handler calls __exit(3), and a real handler is invoked with the signal and for SIGFPE the saved 0x58 code, then 0 is returned or -1 for an unknown signal.",
+      "evidence": [{"kind": "callee", "at": "0x0040c248", "detail": "FindStride0c_DAT_0082f324_Or0 then __exit(3) when the action pointer is null"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c407",
+      "size": 9,
+      "name": "Crt_AddrOfThreadFpeCode",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0040acbb and returns that pointer plus 0x58, the per-thread field Crt_raise saves and sets to 0x8c on SIGFPE; there is no separate error path.",
+      "evidence": [{"kind": "callee", "at": "0x0040c407", "detail": "return FUN_0040acbb() + 0x58"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c410",
+      "size": 9,
+      "name": "Crt_AddrOfThreadXcptInfo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Calls FUN_0040acbb and returns that pointer plus 0x54, the per-thread field Crt_raise clears before invoking signal 4, 8, or 0xb; there is no separate error path.",
+      "evidence": [{"kind": "callee", "at": "0x0040c410", "detail": "return FUN_0040acbb() + 0x54"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c419",
+      "size": 486,
+      "name": "Crt_ScaleDoubleByExp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Adds param_2 to the unbiased exponent from Crt_DoubleToFloat10StoreExp and repacks with Crt_PackBiasedExpToFloat10, returning the original value for a zero or an infinity class below 3; a class of 3 returns FUN_0040c7fb, and an out-of-range exponent returns the float10 from FUN_0040c8f3 with code 0x11 or 0x12 after __copysign or a zero.",
+      "evidence": [{"kind": "callee", "at": "0x0040c419", "detail": "Crt_PackBiasedExpToFloat10 on the adjusted exponent, else FUN_0040c8f3"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c7fb",
+      "size": 96,
+      "name": "Crt_AddDoublesOrSetEdom",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Returns the float10 of param_2 plus param_3; when DAT_00831ac8 is 0 the sum is produced by FUN_0040ce62 with flag 1, otherwise FUN_004104e6 is stored with 0x21, Crt_ReturnFpuControlWord runs, and the raw sum is returned.",
+      "evidence": [{"kind": "store", "at": "0x0040c7fb", "detail": "*FUN_004104e6() = 0x21 when DAT_00831ac8 is nonzero, else FUN_0040ce62"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0040c8f3",
+      "size": 165,
+      "name": "Crt_Except2ReturnFloat10",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_0040cc4b updates param_5 and a zero result calls Crt_RaiseFloatException; Crt_MapFlagByteToCode then selects FUN_0040ce62 when DAT_00831ac8 is 0 and the code is nonzero, otherwise FUN_0040ceea and Crt_ReturnFpuControlWord run and the function returns param_5 as float10.",
+      "evidence": [{"kind": "callee", "at": "0x0040c8f3", "detail": "FUN_0040cc4b then Crt_RaiseFloatException or FUN_0040ce62"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041042e",
+      "size": 36,
+      "name": "Crt_ExchangeGlobalUnderLock9",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 9 through FUN_0040be60, stores param_1 into DAT_00883af8, leaves the lock with Crt_SetLocale_LeaveLock, and returns the previous DAT_00883af8; there is no failure branch.",
+      "evidence": [{"kind": "store", "at": "0x0041042e", "detail": "DAT_00883af8 = param_1 between FUN_0040be60(9) and Crt_SetLocale_LeaveLock(9)"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00410c1c",
+      "size": 283,
+      "name": "Crt_setlocale_ApplyCategory",
+      "module": "",
+      "confidence": "structural",
+      "summary": "FUN_00410df0 expands the locale name, then _malloc and Crt_strcpy install it in the category slot at DAT_00831bdc and the category function pointer is called; a zero from that call returns the new string after FUN_0040beee of the old one, and a nonzero result restores the saved pointer, code page, and six-byte block and returns 0.",
+      "evidence": [{"kind": "store", "at": "0x00410c1c", "detail": "(&DAT_00831bdc)[param_1 * 3] replaced, then restored if the category callback is nonzero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00410df0",
+      "size": 280,
+      "name": "Crt_ExpandLocaleString",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null name or a failed Crt_ParseLocaleString or FUN_0041264a returns 0; the literal C writes 0x43 and zeros the optional outs and returns the out buffer, while a name that differs from the caches is copied by Crt_CopyBaseThenCatTwoTails and Crt_strcpy and the function returns DAT_00831b54 after Crt_memmove of the six-byte locale block and code page.",
+      "evidence": [{"kind": "callee", "at": "0x00410df0", "detail": "Crt_ParseLocaleString then FUN_0041264a, else return 0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00411990",
+      "size": 145,
+      "name": "Crt_LoadLcTimeStrings",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the time-locale flag is 0, installs the default pointer table, FUN_00411d6f and FUN_0040beee release the old block, and 0 is returned; otherwise FUN_0040d9b5 allocates 0xac bytes, FUN_00411a21 fills them, a zero fill installs the block and frees the old one returning 0, and a failed alloc or fill returns 1 after freeing the new block.",
+      "evidence": [{"kind": "callee", "at": "0x00411990", "detail": "FUN_00411a21 fills the 0xac block that becomes PTR_PTR_00832398"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00411a21",
+      "size": 846,
+      "name": "Crt_FillLcTimeFromLocaleInfo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null block returns 0xffffffff; otherwise each slot from the day, month, and date fields through offset 0xa8 is written by FUN_00413d95 using locale types 0x31 through 0x1003, and the bitwise OR of those results is returned.",
+      "evidence": [{"kind": "callee", "at": "0x00411a21", "detail": "FUN_00413d95 stores locale types 0x31..0x1003 into the time block"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00411d6f",
+      "size": 400,
+      "name": "Crt_FreeLcTimeStrings",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the pointer is non-null, FUN_0040beee releases every string slot from index 0 through 0x2a of the time-locale block and returns; a null pointer returns immediately.",
+      "evidence": [{"kind": "callee", "at": "0x00411d6f", "detail": "FUN_0040beee on param slots 0 through 0x2a"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00411eff",
+      "size": 469,
+      "name": "Crt_LoadLcNumericDecimal",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the multibyte flag is 0, frees the three numeric caches, mallocs two-byte defaults, Crt_strcpy copies the first, and returns 0 or 0xffffffff if malloc fails; otherwise FUN_00413d95 loads locale types 0xe, 0xf, and 0x10 and a zero triple installs them and returns 0, while any failure frees the caches and returns 0xffffffff.",
+      "evidence": [{"kind": "callee", "at": "0x00411eff", "detail": "FUN_00413d95 types 0xe 0xf 0x10 into DAT_00883b38 DAT_00883b3c DAT_00883b40"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041210b",
+      "size": 203,
+      "name": "Crt_LoadLcNumericBlock",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If the numeric-locale flag is 0, points the three numeric globals at the defaults, FUN_0041232f and FUN_0040beee drop the old block, and 0 is returned; otherwise FUN_0040d9b5 allocates 0x30 bytes, FUN_004121d6 fills them, a zero fill installs the block and returns 0, and a failed alloc or fill returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0041210b", "detail": "FUN_004121d6 fills the block stored to DAT_00883b44"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004121d6",
+      "size": 290,
+      "name": "Crt_FillLcNumericFromLocaleInfo",
+      "module": "",
+      "confidence": "structural",
+      "summary": "A null block returns 0xffffffff; otherwise FUN_00413d95 writes locale types 0x14 through 0x18, 0x50, 0x51, and the byte fields 0x19, 0x1a, and 0x52 through 0x57, FUN_004122f8 consumes the string at offset 0x1c, and the OR of the FUN_00413d95 results is returned.",
+      "evidence": [{"kind": "callee", "at": "0x004121d6", "detail": "FUN_00413d95 numeric locale types into offsets 0xc through 0x2f"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041232f",
+      "size": 78,
+      "name": "Crt_FreeLcNumericStrings",
+      "module": "",
+      "confidence": "structural",
+      "summary": "If param_1 is non-null and the pointer at offset 0xc is not the default DAT_00883ba0, FUN_0040beee frees the seven string fields from offset 0xc through 0x24 and returns; otherwise it returns without freeing.",
+      "evidence": [{"kind": "callee", "at": "0x0041232f", "detail": "FUN_0040beee on fields 0xc through 0x24 unless field 0xc is DAT_00883ba0"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041237d",
+      "size": 581,
+      "name": "Crt_BuildCtypeTablesFromCp",
+      "module": "",
+      "confidence": "structural",
+      "summary": "When the ctype flag is 0, resets the two ctype pointers to the default and FUN_0040beee frees the old tables, returning 0; otherwise it mallocs the maps, kernel32_GetCPInfo marks lead bytes, Crt_GetStringTypeA and Crt_GetStringTypeW fill them, success stores the tables and returns 0, and any failed alloc or query frees the buffers and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0041237d", "detail": "Crt_GetStringTypeA and Crt_GetStringTypeW fill tables installed at PTR_DAT_0083171c"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041264a",
+      "size": 381,
+      "name": "Crt_ResolveLocaleNameToLcid",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Resolves a language and country name through FUN_004127c7, FUN_0041281f or FUN_00412aaa or FUN_00412bbd, then FUN_00412c7a when both are empty; a missing LCID, a zero from FUN_00412c94 or IsValidCodePage, or a failed IsValidLocale returns 0, and success writes the locale id, country id, and code page and, when an out buffer is set, GetLocaleInfoA plus FUN_00414098 and returns 1.",
+      "evidence": [{"kind": "callee", "at": "0x0041264a", "detail": "IsValidLocale(DAT_00883b74) and GetLocaleInfoA types 0x1001 and 0x1002"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004127c7",
+      "size": 88,
+      "name": "Crt_BsearchLocaleNameTable",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Binary-searches a name table of param_2 entries by calling FUN_00414240 on the string in *param_3; a zero compare stores the address of the matched value half back through param_3 and returns, and a finished range with no match returns without writing.",
+      "evidence": [{"kind": "callee", "at": "0x004127c7", "detail": "FUN_00414240 compare, then *param_3 = entry + 4 on zero"}],
+      "page": ""
+    },
+    {
+      "addr": "0x004128a6",
+      "size": 516,
+      "name": "Crt_EnumLocaleMatchLangAndCountry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "AsciiHexToInt_Bias0xffffffd converts the locale id, then the locale-info callback compares country type 0x1002 and language type 0x1001 via FUN_00414240 and FUN_00414310 and may call FUN_00412d19; a query failure clears DAT_00883b8c and returns 1, a language-and-country match stores DAT_00883b74 and DAT_00883b90 and ORs 0x304, and the return is 1 when bit 2 of DAT_00883b8c is clear.",
+      "evidence": [{"kind": "store", "at": "0x004128a6", "detail": "DAT_00883b8c OR 0x304 and DAT_00883b74 DAT_00883b90 set from the locale id"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00412b00",
+      "size": 189,
+      "name": "Crt_EnumLocaleMatchLanguage",
+      "module": "",
+      "confidence": "structural",
+      "summary": "AsciiHexToInt_Bias0xffffffd converts the locale id and the locale-info callback reads language type 0x1001; a failed query clears DAT_00883b8c and returns 1, a FUN_00414240 or FUN_00414310 match confirmed by FUN_00412d19 ORs 4 into DAT_00883b8c and stores the id in both DAT_00883b74 and DAT_00883b90, and the return is 1 when bit 2 is clear.",
+      "evidence": [{"kind": "store", "at": "0x00412b00", "detail": "DAT_00883b8c OR 4 with DAT_00883b74 and DAT_00883b90 set to the same locale id"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00412bf4",
+      "size": 134,
+      "name": "Crt_EnumLocaleMatchCountry",
+      "module": "",
+      "confidence": "structural",
+      "summary": "AsciiHexToInt_Bias0xffffffd converts the locale id and the locale-info callback reads country type 0x1002; a failed query clears DAT_00883b8c and returns 1, a FUN_00414240 match that MatchShort_DAT_008320c4_Return0 accepts ORs 4 and stores the id in DAT_00883b74 and DAT_00883b90, and the return is 1 when bit 2 is clear.",
+      "evidence": [{"kind": "store", "at": "0x00412bf4", "detail": "country type 0x1002 match ORs 4 into DAT_00883b8c and stores DAT_00883b90"}],
+      "page": ""
+    },
+    {
+      "addr": "0x00413d95",
+      "size": 312,
+      "name": "Crt_StoreLocaleInfoStringOrInt",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Param 1 asks Crt_GetLocaleInfoA for a string, mallocs a copy, and _strncpy writes it through the out pointer, returning 0, or 0xffffffff after FUN_0040beee when GetLastError is not 0x7a or malloc fails; param 0 uses Crt_GetLocaleInfoW and Crt_IsCtypeMask to accumulate digits into one byte and returns 0, and any other param returns 0xffffffff.",
+      "evidence": [{"kind": "callee", "at": "0x00413d95", "detail": "Crt_GetLocaleInfoA copies a string; Crt_GetLocaleInfoW parses a digit byte"}],
+      "page": ""
+    },
+    {
+      "addr": "0x0041458f",
+      "size": 22,
+      "name": "Crt_HoldLock11AroundUnnamedCall",
+      "module": "",
+      "confidence": "structural",
+      "summary": "Takes lock 0xb with FUN_0040be60, calls FUN_004145a5, then Crt_SetLocale_LeaveLock releases the lock and returns; the callee is what runs while the lock is held and there is no error return.",
+      "evidence": [{"kind": "callee", "at": "0x0041458f", "detail": "FUN_0040be60(0xb), FUN_004145a5, Crt_SetLocale_LeaveLock(0xb)"}],
+      "page": ""
+    }
+  ],
+  "unresolved": []
+}
