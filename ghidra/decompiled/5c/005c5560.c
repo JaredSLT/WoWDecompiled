@@ -27,7 +27,7 @@ RayTri_StoreT_IfUnitDirAndBary(float *param_1,float *param_2,float *param_3,floa
   float local_8;
   
   *param_6 = _DAT_00c2b850;
-  fVar4 = (float10)Code_d94108d9();
+  fVar4 = (float10)Return_62();
   if ((float10)_DAT_008090d8 <= ABS(fVar4 - (float10)_DAT_007ff9d8)) {
     SErr_SetCachedError(0x57);
     return 0;

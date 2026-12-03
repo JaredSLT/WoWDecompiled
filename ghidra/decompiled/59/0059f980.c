@@ -41,11 +41,11 @@ void __fastcall CGxDeviceOpenGl_ForceRecreateTexChain(int param_1)
                                  *(int *)(*(int *)(param_1 + 0x3aa8) +
                                          (*(uint *)(param_1 + 0x3ab0) & uVar3) * 0xc) + 4);
             }
-            RetOnly_232(s_ITexForceRecreation__deleting_FB_0085c58c,*(undefined4 *)(uVar2 + 0x24),
+            Return_245(s_ITexForceRecreation__deleting_FB_0085c58c,*(undefined4 *)(uVar2 + 0x24),
                          *(undefined4 *)(uVar2 + 0x28));
             (*DAT_00c0f308)(1,puVar6 + 6);
             if (puVar6[7] != 0) {
-              RetOnly_232(s_Destroying_depth_buffer_0085c544);
+              Return_245(s_Destroying_depth_buffer_0085c544);
               (*DAT_00c0f318)(1,puVar6 + 7);
             }
             if (puVar6[2] != 0) {

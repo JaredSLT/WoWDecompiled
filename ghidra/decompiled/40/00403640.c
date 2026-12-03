@@ -16,7 +16,7 @@ undefined4 Category4_Teardown_Return1(void)
   HTEXTFONT_ShutdownClearSlots();
   HeapUsage_Unregister();
   CObjectHeapList_Shutdown();
-  thunk_RetOnly_21();
+  Return_670();
   return 1;
 }
 

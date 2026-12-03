@@ -34,16 +34,16 @@ undefined4 CM2_Stamp148_FillMinus1_ThenField4c(int param_1)
   uStack_14 = *(undefined4 *)(param_1 * 0x10 + 0x54 + extraout_ECX);
   iStack_1c = param_1;
   pcStack_20 = (code *)0x70896e;
-  Store_Field4c_Field3244Min6_Field3300();
+  Store_thunk_DwordStack18_PushStored8();
   if (param_1 == 0) {
     pcStack_20 = *(code **)(extraout_ECX + 0x40);
     uStack_24 = *(undefined4 *)(extraout_ECX + 0x44);
     uStack_28 = *(undefined4 *)(extraout_ECX + 0x34);
     puStack_2c = (undefined1 *)param_1;
     uStack_30 = 0x70898a;
-    Store_Field4c_Field3244Min6_Field3300();
+    Store_thunk_DwordStack18_PushStored8();
   }
-  pcStack_20 = RetOnly_435;
+  pcStack_20 = Return_457;
   uStack_24 = 4;
   uStack_28 = 0x10;
   puStack_2c = local_3200;

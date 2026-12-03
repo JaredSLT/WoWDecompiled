@@ -27,7 +27,7 @@ float10 Crt_LogQuotient_OrOne_Code8(void)
     }
   }
   *(undefined1 *)(unaff_EBP + -0x90) = 8;
-  fVar1 = (float10)Code_ddd8ddd8();
+  fVar1 = (float10)Return_1_15();
   if (extraout_CL != '\0') {
     fVar1 = -fVar1;
   }

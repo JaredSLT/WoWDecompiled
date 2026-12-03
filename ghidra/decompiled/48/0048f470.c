@@ -1,5 +1,5 @@
 
-void Code_b91b0100(void)
+void FrameScript_GetLuaState_Lua_PushCStringOrNil_luaV_gettable_ReplaceSlot_luaL_ref(void)
 
 {
   int *piVar1;

@@ -1,5 +1,5 @@
 
-void __fastcall SpellRow_DAT_00c0d788_Report_FUN_00626850_Under_7531(undefined4 *param_1,undefined4 *param_2,int param_3,undefined4 param_4)
+void __fastcall SpellRow_DAT_00c0d788_Report_UnitCombatLog_C_PostUnlessType5e_Under_7531(undefined4 *param_1,undefined4 *param_2,int param_3,undefined4 param_4)
 
 {
   char cVar1;

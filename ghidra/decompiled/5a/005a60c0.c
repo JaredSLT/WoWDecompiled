@@ -26,7 +26,7 @@ void __fastcall Decode4x4Blocks_Expand565To888_Via62f0(uint *param_1,int param_2
       _DAT_00cf7804 = 0;
       _DAT_00cf7808 = 0;
       _DAT_00cf780c = 0;
-      Crt_AtexitMapOnexitResult(RetOnly_239);
+      Crt_AtexitMapOnexitResult(Return_255);
     }
     param_4 = 0;
     if (0 < (int)param_1[1]) {
@@ -71,7 +71,7 @@ void __fastcall Decode4x4Blocks_Expand565To888_Via62f0(uint *param_1,int param_2
       _DAT_00cf7824 = 0;
       _DAT_00cf7828 = 0;
       _DAT_00cf782c = 0;
-      Crt_AtexitMapOnexitResult(RetOnly_238);
+      Crt_AtexitMapOnexitResult(Return_254);
     }
     param_4 = 0;
     if (0 < (int)param_1[1]) {

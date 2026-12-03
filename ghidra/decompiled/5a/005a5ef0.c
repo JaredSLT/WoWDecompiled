@@ -20,7 +20,7 @@ void __fastcall Decode4x4Blocks_PackShifted565_Via65c0(uint *param_1,int param_2
      ((param_1[1] & 3) != 0)) {
     if ((DAT_00cf7830 & 1) == 0) {
       DAT_00cf7830 = DAT_00cf7830 | 1;
-      Crt_AtexitMapOnexitResult(RetOnly_241);
+      Crt_AtexitMapOnexitResult(Return_257);
     }
     param_4 = 0;
     if (0 < (int)param_1[1]) {
@@ -61,7 +61,7 @@ void __fastcall Decode4x4Blocks_PackShifted565_Via65c0(uint *param_1,int param_2
   else {
     if ((DAT_00cf7831 & 1) == 0) {
       DAT_00cf7831 = DAT_00cf7831 | 1;
-      Crt_AtexitMapOnexitResult(RetOnly_240);
+      Crt_AtexitMapOnexitResult(Return_256);
     }
     param_4 = 0;
     if (0 < (int)param_1[1]) {

@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void Code_8bff2dc5(void)
+void halt_baddata_6(void)
 
 {
   undefined1 *unaff_ESI;

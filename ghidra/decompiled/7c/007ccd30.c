@@ -15,10 +15,10 @@ undefined1 * __fastcall WMOAreaTable_LocaleName(undefined4 param_1,undefined4 pa
                       );
   if (iVar2 != 0) {
     puVar1 = *(undefined1 **)(iVar2 + 0x2c + DAT_00c0e080 * 4);
-    RetOnly_213();
+    Return_226();
     return puVar1;
   }
-  RetOnly_213();
+  Return_226();
   return &DAT_00882748;
 }
 

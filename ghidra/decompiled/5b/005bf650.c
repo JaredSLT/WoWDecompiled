@@ -101,7 +101,7 @@ LAB_005bf8fa:
           fVar2 = *(float *)(param_1 + 0x34);
           fVar3 = *(float *)(param_1 + 0x38);
           Player_ClickUnit_SubVec3(param_1 + 0xc);
-          fVar14 = (float10)Code_d94108d9();
+          fVar14 = (float10)Return_62();
           fVar14 = SQRT(fVar14);
           fVar2 = (float)((float10)*(float *)(param_1 + 0x28) /
                           (fVar14 * (float10)fVar2 + fVar14 * fVar14 * (float10)fVar3 +

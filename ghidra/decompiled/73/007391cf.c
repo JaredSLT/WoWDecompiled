@@ -1,5 +1,5 @@
 
-undefined4 Code_9033c0c2(void)
+undefined4 Return_0_2(void)
 
 {
   return 0;

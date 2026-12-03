@@ -125,7 +125,7 @@ void __thiscall RainDrop_PlaceWithWind(int param_1,float *param_2,float param_3)
   }
   local_8 = (float *)0x40000000;
   if (*(char *)(DAT_00c6326c + 0x74) == '\0') {
-    fVar10 = (float10)Code_d94108d9();
+    fVar10 = (float10)Return_62();
     if ((float10)_DAT_00801628 < fVar10) goto LAB_006750a6;
   }
   else {
@@ -139,7 +139,7 @@ LAB_006750a6:
   local_10 = 0.0;
   local_c = 0.0;
   if (*(char *)(DAT_00c6326c + 0x74) == '\0') {
-    fVar10 = (float10)Code_d94108d9();
+    fVar10 = (float10)Return_62();
     if (fVar10 <= (float10)_DAT_00801628) {
       piVar8 = (int *)Weather_ReadCamPlus34();
       cVar5 = (**(code **)(*piVar8 + 8))(param_2,&local_20,&local_14);
@@ -155,10 +155,10 @@ LAB_006750a6:
   local_10 = local_1c;
   local_c = local_18;
 LAB_00675181:
-  fVar10 = (float10)Code_d94108d9();
+  fVar10 = (float10)Return_62();
   C3Vector_StoreXYZ(*param_2 - local_14,param_2[1] - local_10,param_2[2] - local_c);
   fVar2 = _DAT_007ff9d8 / (float)SQRT(fVar10);
-  fVar10 = (float10)Code_d94108d9();
+  fVar10 = (float10)Return_62();
   fVar10 = SQRT(fVar10) * (float10)fVar2;
   C3Vector_StoreXYZ((float)((float10)local_14 - fVar10 * (float10)*pfVar1),
                (float)((float10)local_10 - fVar10 * (float10)param_2[4]),
@@ -170,7 +170,7 @@ LAB_00675181:
   param_2[7] = param_3;
   local_30 = param_2[1] - local_10;
   local_2c = param_2[2] - local_c;
-  fVar10 = (float10)Code_d94108d9();
+  fVar10 = (float10)Return_62();
   param_2[8] = (float)(SQRT(fVar10) * (float10)fVar2 + (float10)param_2[7]);
   return;
 }

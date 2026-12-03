@@ -77,7 +77,7 @@ void __thiscall CollideKd_SplitOrEnqueueTris(int *param_1,int param_2,undefined4
     }
   }
   else {
-    cVar4 = Code_32c0c208(iVar5,iVar6);
+    cVar4 = Return_0(iVar5,iVar6);
     if (cVar4 == '\0') {
       iVar5 = *(int *)(iVar5 + 8);
       iVar3 = *(int *)(iVar6 + 8);

@@ -7,7 +7,7 @@ undefined4 * __fastcall LCDWidget_CtorGfxVtable(undefined4 *param_1)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b86c3482;
+  pcStack_c = crt_inconsistency_2_2_40;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   LCDWidget_InitListNode();

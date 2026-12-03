@@ -38,7 +38,7 @@ void __thiscall CGxDeviceD3d_PrimRenderDrawPrimitive(int param_1,int param_2,uin
     }
     if (bVar8) {
 LAB_005a0fd8:
-      RetOnly_232(s_CGxDeviceD3d__PrimRender____inva_0085c7a8);
+      Return_245(s_CGxDeviceD3d__PrimRender____inva_0085c7a8);
       return;
     }
     GxBatch_AccumPrimBytes(param_2,param_3,param_4);

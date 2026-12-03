@@ -8,7 +8,7 @@ void ZoneIntroMusicTable_Free(void)
     iVar1 = 0;
     if (0 < DAT_00c0d554) {
       do {
-        RetOnly_221();
+        Return_234();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d554);
     }

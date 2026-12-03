@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Sentinel_cee950_Zero_cee94c(void)
+void InitThenAtexit_InitSentinel_cee950_Zero_cee94c(void)
 
 {
   InitSentinel_cee950_Zero_cee94c();

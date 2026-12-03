@@ -15,7 +15,7 @@ void __thiscall GameObject_C_PlayAnimSoundSlot(int param_1,int param_2)
     if (cVar2 != '\0') {
       local_5 = (char)((uint)param_1 >> 0x18);
       if (local_5 == '\0') {
-        Code_558bec8b_30(0xffffffff,0x3f800000);
+        SoundDef_Open1000IfInRadius_2_2(0xffffffff,0x3f800000);
         return;
       }
       iVar3 = FSOUND_ListenerPos_DwordAtUnpackedSlot();

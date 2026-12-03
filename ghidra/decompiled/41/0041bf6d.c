@@ -1,5 +1,5 @@
 
-void Code_909090(void)
+void OsPath_CreateWideDirAndParents_StormLog_OpenNamedSlot_StormLog_StoreSlotField120(void)
 
 {
   int iVar1;

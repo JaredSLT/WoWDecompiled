@@ -11,7 +11,7 @@ void __fastcall LCD_BASE_Destroy(undefined4 *param_1)
   code *pcStack_c;
   undefined4 local_8;
   
-  pcStack_c = Code_b8cc3482;
+  pcStack_c = crt_inconsistency_2_2_42;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   *param_1 = &PTR_FUN_008128e8;

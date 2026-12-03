@@ -2,7 +2,7 @@
 /* WARNING: Instruction at (ram,0x007f0337) overlaps instruction at (ram,0x007f0336)
     */
 
-undefined4 __fastcall Code_8bffe301(int param_1,undefined1 *param_2)
+undefined4 __fastcall CONCAT31_CONCAT22_CONCAT11_CONCAT22_CONCAT22_CONCAT22_CONCAT22_CONCAT22(int param_1,undefined1 *param_2)
 
 {
   undefined4 in_EAX;

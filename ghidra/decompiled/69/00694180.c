@@ -12,7 +12,7 @@ CMap_SafeRead_RetryTen(undefined4 param_1,undefined4 param_2,undefined4 param_3,
     if (iVar1 != 0) {
       return 1;
     }
-    RetOnly_37(s_CMap__SafeRead___failed__s_0086a5e8,param_1);
+    Return_41(s_CMap__SafeRead___failed__s_0086a5e8,param_1);
     local_8 = local_8 + -1;
   } while (local_8 != 0);
   return 0;

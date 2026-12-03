@@ -8,7 +8,7 @@ void LightFloatBand_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00ce9d8c) {
       do {
-        RetOnly_223();
+        Return_236();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00ce9d8c);
     }

@@ -1,5 +1,5 @@
 
-void StaticInit_Zero_DAT_00cf4cf4(void)
+void StaticInit_Zero_DAT_00cf4cf4_DAT_00cf4cf8_Set_DAT_00cf4cfc_1f(void)
 
 {
   Zero_DAT_00cf4cf4_DAT_00cf4cf8_Set_DAT_00cf4cfc_1f();

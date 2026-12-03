@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_9090_6(int param_1)
+undefined4 __fastcall CONCAT31_3(int param_1)
 
 {
   undefined1 uVar1;

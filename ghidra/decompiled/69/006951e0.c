@@ -29,7 +29,7 @@ void DispatchFourcc_DSE_DSL_DSO_Slot168(int param_1,int param_2,undefined4 param
       return;
     }
     if (param_1 == 0x4f534424) {
-      Code_558bec8b_30(0xffffffff,0x3f800000);
+      SoundDef_Open1000IfInRadius_2_2(0xffffffff,0x3f800000);
       return;
     }
   }

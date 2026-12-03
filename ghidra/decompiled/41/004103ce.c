@@ -1,5 +1,5 @@
 
-uint __fastcall Code_8bffe003(int *param_1)
+uint __fastcall CONCAT31(int *param_1)
 
 {
   int iVar1;

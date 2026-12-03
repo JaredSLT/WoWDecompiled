@@ -32,7 +32,7 @@ void __thiscall CGxDeviceD3d_CreateTexViaVtbl5c(int param_1,uint param_2)
                      (&DAT_0080a100)[*(int *)(iVar2 + 0x34)],local_8,&local_c,0);
   if (iVar3 < 0) {
     if (*(char *)(iVar2 + 0x3c) < '\0') {
-      RetOnly_232(s_Gx___ERROR___Texture_render_targ_0085c6a8);
+      Return_245(s_Gx___ERROR___Texture_render_targ_0085c6a8);
       return;
     }
     iVar3 = *(int *)(iVar2 + 0x34) * 4;
@@ -43,7 +43,7 @@ void __thiscall CGxDeviceD3d_CreateTexViaVtbl5c(int param_1,uint param_2)
                       (*(int **)(param_1 + 0x38a8),local_14,local_10,local_18 - local_1c,param_2,
                        (&DAT_0080a100)[iVar3],local_8,&local_c,0);
     if (iVar3 < 0) {
-      RetOnly_232(s_Gx___ERROR___Texture_creation_fa_0085c680);
+      Return_245(s_Gx___ERROR___Texture_creation_fa_0085c680);
       return;
     }
   }

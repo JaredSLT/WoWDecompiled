@@ -233,7 +233,7 @@ void Unit_C_PlaySpellVisualKit(undefined4 *param_1,int param_2,int param_3,int *
       if (param_4 == (int *)0x0) {
         (**(code **)(*piVar1 + 0x14))(local_4c);
       }
-      Code_558bec8b_30(0xffffffff,0x3f800000);
+      SoundDef_Open1000IfInRadius_2_2(0xffffffff,0x3f800000);
     }
     else {
       iVar3 = SMem3_AllocThenZeroIfFlag8(0x90,s_E__build_buildWoW_WoW_Source_Obj_00860c0c,0x2e15,0);

@@ -87,7 +87,7 @@ void __thiscall CParticleEmitter2_FillParticleSphereSpread(int param_1,float *pa
   }
   else {
     C3Vector_StoreXYZ(*pfVar3,pfVar3[1],pfVar3[2] - *(float *)(param_1 + 0x188));
-    fVar7 = (float10)Code_d94108d9();
+    fVar7 = (float10)Return_62();
     fVar7 = (float10)local_44 / SQRT(fVar7);
     local_48 = (float)(fVar7 * (float10)local_10);
     local_44 = (float)(fVar7 * (float10)local_c);

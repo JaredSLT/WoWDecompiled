@@ -10,7 +10,7 @@ int * CEzLcd_AddIcon(undefined4 param_1,undefined4 param_2,undefined4 param_3,un
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8d43382;
+  pcStack_c = crt_inconsistency_2_2_36;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   iVar1 = SMem3_AllocThenZeroIfFlag8(0x40,s_E__build_buildWoW_Engine_Source__008744ac,0x148,0);

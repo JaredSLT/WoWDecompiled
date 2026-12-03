@@ -23,7 +23,7 @@ undefined4 __thiscall ServerLink_HandleServerName(int param_1,int param_2)
   }
   local_c = ServerLink_ReadTsc();
   uVar2 = SStr_Len(*(undefined4 *)(param_1 + 0x94));
-  RetOnly_428(0x10000,10,s_Server_name__s_0085e7e4,*(undefined4 *)(param_1 + 0x94));
+  Return_449(0x10000,10,s_Server_name__s_0085e7e4,*(undefined4 *)(param_1 + 0x94));
   MD5_InitState();
   Md5_Update(8);
   Md5_FinalizeCopyThenZeroCtx();

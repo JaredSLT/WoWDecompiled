@@ -1,5 +1,5 @@
 
-float10 Code_d9f2c3(void)
+float10 fptan_Ret1(void)
 
 {
   unkbyte10 in_ST0;

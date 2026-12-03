@@ -68,7 +68,7 @@ void QuatSlerp_fpatan_Below_DAT_00818da0(float *param_1,float *param_2,float *pa
     fVar8 = fVar12 * (float)auStack_40._4_4_;
     fVar6 = fStack_30 * auVar5._0_4_;
     param_4 = afStack_60[4] * auVar5._0_4_;
-    Code_0f28c88b();
+    movmskps_movmskps();
     fStack_30 = fVar6 * ((fVar10 + fVar10) - fVar7 * fVar10);
     param_4 = param_4 * ((fVar12 + fVar12) - fVar8 * fVar12);
   }

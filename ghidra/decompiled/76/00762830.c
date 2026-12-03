@@ -2,7 +2,7 @@
 void RegisterAtexit_Empty_NoPriorStore(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_489);
+  Crt_AtexitMapOnexitResult(Return_524);
   return;
 }
 

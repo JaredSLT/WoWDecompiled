@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void __fastcall Code_8bff12bc(char *param_1,undefined4 param_2)
+void __fastcall halt_baddata_4(char *param_1,undefined4 param_2)
 
 {
   char unaff_BL;

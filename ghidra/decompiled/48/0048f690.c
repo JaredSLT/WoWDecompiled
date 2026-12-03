@@ -136,7 +136,7 @@ switchD_0048f6c2_caseD_278:
   if ((*(uint *)(piVar2[2] + 8) >> 3 & 1) == 0) {
     puVar5 = local_38;
     (**(code **)(*piVar2 + 0x14))(puVar5,0xffffffff,0x3f800000);
-    Code_558bec8b_30(puVar5);
+    SoundDef_Open1000IfInRadius_2_2(puVar5);
     return 1;
   }
   Unit_C_Opcode278AiSound();

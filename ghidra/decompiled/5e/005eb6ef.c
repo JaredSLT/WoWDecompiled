@@ -69,7 +69,7 @@ void __thiscall TheSendFanIn_Once_DAT_00b6e5cc(int *param_1,undefined4 param_2,c
   CDataStore_AppendU32(0x95);
   CDataStore_AppendU32(0x14);
   CDataStore_AppendU32_SendChat(0);
-  Store_AppendCStringOrInvalidParam(param_3);
+  Store_Store_AppendBytesOrInvalidParam(param_3);
   aiStack_c[2] = 0;
   TheSendFanIn();
   ppuStack_18 = &PTR_FUN_007ff9e4;

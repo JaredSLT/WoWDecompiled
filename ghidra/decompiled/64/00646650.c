@@ -1,5 +1,5 @@
 
-char * __fastcall StoreOsMajorGe5(char *param_1)
+char * __fastcall Store_GetVersionExA(char *param_1)
 
 {
   BOOL BVar1;

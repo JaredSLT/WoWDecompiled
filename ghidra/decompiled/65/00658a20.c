@@ -14,7 +14,7 @@ void __fastcall SSync_WaitField4Then_c54074(int param_1)
     if (iVar1 != 0) {
       return;
     }
-    Code_90909090();
+    Return_350();
     iVar4 = iVar4 + -1;
     if (iVar4 == 0) break;
     uVar2 = *(uint *)(param_1 + 4);
@@ -22,7 +22,7 @@ void __fastcall SSync_WaitField4Then_c54074(int param_1)
   uVar2 = SSync_CasLoopThenResetEvent(1);
   iVar4 = DAT_00866888;
   while (iVar1 = SSync_LockedExchange(), iVar1 == 0) {
-    Code_90909090();
+    Return_350();
     iVar4 = iVar4 + -1;
     if ((iVar4 == 0) &&
        (DVar3 = WaitForSingleObject((HANDLE)(&DAT_00c54074)[*(uint *)(param_1 + 4) >> 0x15],60000),

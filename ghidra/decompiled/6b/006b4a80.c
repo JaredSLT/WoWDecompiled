@@ -31,7 +31,7 @@ void Collide_ClipPoly4Planes_Cbe138(float *param_1,uint param_2,undefined4 *para
       puVar4 = puVar4 + 3;
       iVar5 = iVar5 + -1;
     } while (iVar5 != 0);
-    Crt_AtexitMapOnexitResult(RetOnly_378);
+    Crt_AtexitMapOnexitResult(Return_399);
   }
   local_20[0] = (float *)&DAT_00cbe138;
   local_20[1] = (float *)&DAT_00cbe1f8;

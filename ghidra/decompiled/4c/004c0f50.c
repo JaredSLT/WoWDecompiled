@@ -24,7 +24,7 @@ void CGxDevice_StoreEd2cThenCopyFiveStreams_2(void)
     _DAT_00b717e8 = 0x3f800000;
     _DAT_00b717ec = 0x3f800000;
     _DAT_00b717f0 = 0;
-    Crt_AtexitMapOnexitResult(RetOnly_80);
+    Crt_AtexitMapOnexitResult(Return_89);
   }
   if ((DAT_00b71808 & 2) == 0) {
     DAT_00b71808 = DAT_00b71808 | 2;
@@ -36,14 +36,14 @@ void CGxDevice_StoreEd2cThenCopyFiveStreams_2(void)
     _DAT_00b71788 = 0;
     _DAT_00b7178c = 0x3f800000;
     _DAT_00b71790 = 0;
-    Crt_AtexitMapOnexitResult(RetOnly_79);
+    Crt_AtexitMapOnexitResult(Return_88);
   }
   if ((DAT_00b71808 & 4) == 0) {
     DAT_00b71808 = DAT_00b71808 | 4;
     _DAT_00b71764 = 0;
     _DAT_00b71768 = 0;
     _DAT_00b7176c = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_78);
+    Crt_AtexitMapOnexitResult(Return_87);
   }
   local_8 = 0xffffffff;
   bVar1 = false;
@@ -84,7 +84,7 @@ void CGxDevice_StoreEd2cThenCopyFiveStreams_2(void)
   CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,&DAT_00b71764,0,&local_8,0,0,0,&DAT_00b71774,8,0,0);
   thunk_EGxRenderState_RecordPtrCallIfNeg();
   CGxDevice_ResizeAndFillCchIfEd2c(&DAT_00847cd4);
-  RetOnly_226();
+  Return_239();
   thunk_CGxDevice_PopStateIdStack18();
   DAT_00b71835 = 1;
   if (DAT_00b717a0 == '\0') {

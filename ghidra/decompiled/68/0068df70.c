@@ -65,7 +65,7 @@ void __fastcall LightState_ZeroAndStore4_3(int param_1)
     }
   }
   CGxuLight_ApplyPackedToDevice(&DAT_00c7cf20,1);
-  RetOnly_353();
+  Return_374();
   return;
 }
 

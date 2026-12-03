@@ -61,7 +61,7 @@ void __fastcall CDetailDoodad_SeedPlanesScatterInstC0(int param_1)
           CGxDevice_Copy3AndStore(&local_70,0);
           iVar4 = iVar4 + -1;
         } while (iVar4 != 0);
-        Crt_AtexitMapOnexitResult(RetOnly_386);
+        Crt_AtexitMapOnexitResult(Return_407);
       }
       if ((DAT_00ce78ec & 2) == 0) {
         DAT_00ce78ec = DAT_00ce78ec | 2;
@@ -73,7 +73,7 @@ void __fastcall CDetailDoodad_SeedPlanesScatterInstC0(int param_1)
           puVar5 = puVar5 + 2;
           iVar4 = iVar4 + -1;
         } while (iVar4 != 0);
-        Crt_AtexitMapOnexitResult(RetOnly_385);
+        Crt_AtexitMapOnexitResult(Return_406);
       }
       local_34[0] = 0;
       local_34[1] = 0;

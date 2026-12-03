@@ -1,5 +1,5 @@
 
-void RetOnly_8(void)
+void Return_8(void)
 
 {
   return;

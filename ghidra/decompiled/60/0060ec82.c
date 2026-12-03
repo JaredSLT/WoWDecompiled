@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_8bff56ec(char *param_1,int param_2)
+undefined4 __fastcall in_CONCAT31_CONCAT31_Guid_ReadQword(char *param_1,int param_2)
 
 {
   char cVar1;

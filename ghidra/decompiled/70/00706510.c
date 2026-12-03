@@ -17,7 +17,7 @@ undefined4 __thiscall Model2_bls(int *param_1,uint param_2)
   uint local_8;
   
   if (*param_1 != 0) {
-    RetOnly_37(s_Model2__M2Initialize_called_mode_00873104);
+    Return_41(s_Model2__M2Initialize_called_mode_00873104);
     return 1;
   }
   uVar1 = GetSystemInfo_ProcessorCount();

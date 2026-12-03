@@ -32,7 +32,7 @@ void __fastcall M2Node_BakeDir78AndOffset54(int param_1)
       *(undefined4 *)(param_1 + 0x80) = 0xbf800000;
     }
     else {
-      fVar8 = (float10)Code_d94108d9();
+      fVar8 = (float10)Return_62();
       if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar8))) {
         CMissile_ScaleVec3ByGlobalOverT((float)SQRT(fVar8));
       }

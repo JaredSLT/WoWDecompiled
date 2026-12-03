@@ -12,16 +12,16 @@ CParticleEmitter2_ApplyXformStepDt(int param_1,float param_2,undefined4 param_3,
   float10 fVar5;
   
   uVar4 = param_4;
-  fVar5 = (float10)Code_d94108d9();
+  fVar5 = (float10)Return_62();
   _DAT_00cf58e8 = (float)SQRT(fVar5);
   *(undefined4 *)(param_1 + 0x248) = *(undefined4 *)(param_1 + 0x22c);
   *(undefined4 *)(param_1 + 0x24c) = *(undefined4 *)(param_1 + 0x230);
   *(undefined4 *)(param_1 + 0x250) = *(undefined4 *)(param_1 + 0x234);
-  StoreXform23cCopyOrInverseProduct(param_3,param_4,param_5);
+  Store_Mat44_StoreScaledRigidInverse(param_3,param_4,param_5);
   param_4 = 0;
   if (*(int *)(param_1 + 0x7c) != 0) {
     do {
-      StoreXform23cCopyOrInverseProduct(param_3,uVar4,param_5);
+      Store_Mat44_StoreScaledRigidInverse(param_3,uVar4,param_5);
       param_4 = param_4 + 1;
     } while (param_4 < *(uint *)(param_1 + 0x7c));
   }

@@ -53,7 +53,7 @@ uint __fastcall Camera_CollideLoadedObjects(undefined4 param_1,undefined4 param_
         Collide_BuildVolumePlanes(local_88);
         if (*(int *)(local_c + 0x118) == 0) {
           CameraClip_UnlinkCollideNode();
-          ArrayRelease_CallFnN(local_184,0x10,6,RetOnly_113);
+          ArrayRelease_CallFnN(local_184,0x10,6,Return_125);
           uVar6 = local_c;
         }
         else {

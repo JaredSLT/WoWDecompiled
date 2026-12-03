@@ -21,7 +21,7 @@ void DYNAMICELEMENTVERT_ReleaseTable(void)
   uVar1 = 0;
   if (DAT_008828e4 != 0) {
     do {
-      RetOnly_17();
+      Return_17();
       uVar1 = uVar1 + 1;
     } while (uVar1 < DAT_008828e4);
   }

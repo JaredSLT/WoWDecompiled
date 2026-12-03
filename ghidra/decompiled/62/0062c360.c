@@ -77,7 +77,7 @@ void __fastcall UnitCombatLog_C_LogSpellFail(int param_1,int param_2,undefined1 
               uVar11 = UnitCombatLog_C_HarmfulSpellChannel(&DAT_0082e280,puVar10);
             }
             UnitCombatLog_C_PostUnlessType5e(uVar11,puVar9,puVar10);
-            RetOnly_310();
+            Return_329();
             return;
           }
           UnitCombatLog_C_WarnStringfileMiss();

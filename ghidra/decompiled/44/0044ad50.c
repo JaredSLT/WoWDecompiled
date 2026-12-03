@@ -11,7 +11,7 @@ void __fastcall AsyncTextureWait_RelinkAndReadWait(int param_1)
   int *piVar5;
   
   if (*(int *)(param_1 + 0x138) != 0) {
-    RetOnly_37(s_AsyncTextureWait_____s_00835718,param_1 + 0xc);
+    Return_41(s_AsyncTextureWait_____s_00835718,param_1 + 0xc);
     iVar1 = *(int *)(param_1 + 0x138);
     if (*(char *)(iVar1 + 0x1d) == '\0') {
       piVar4 = (int *)(iVar1 + 0x20);

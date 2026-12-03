@@ -2,7 +2,7 @@
 void RegisterExit_Noop_bc7978(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_100);
+  Crt_AtexitMapOnexitResult(Return_109);
   return;
 }
 

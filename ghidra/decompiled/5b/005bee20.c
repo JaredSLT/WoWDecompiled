@@ -1,5 +1,5 @@
 
-void InitThenAtexit_LightList_c2a670(void)
+void InitThenAtexit_CLightList_InitStaticHeadsAndDrain(void)
 
 {
   CLightList_InitStaticHeadsAndDrain();

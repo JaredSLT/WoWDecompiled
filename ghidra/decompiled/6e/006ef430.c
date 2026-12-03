@@ -13,7 +13,7 @@ void __fastcall TSExplicitList_HashedNode_Dtor(undefined4 *param_1)
   code *pcStack_c;
   uint local_8;
   
-  pcStack_c = Code_b88c3082;
+  pcStack_c = crt_inconsistency_2_2_18;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   *param_1 = &PTR_FUN_008119c4;

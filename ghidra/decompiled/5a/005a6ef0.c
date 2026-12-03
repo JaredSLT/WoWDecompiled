@@ -21,7 +21,7 @@ void __fastcall Blp_DecodeDxt1Block_To888_cf7860(ushort *param_1,int param_2,uin
     _DAT_00cf7864 = 0;
     _DAT_00cf7868 = 0;
     _DAT_00cf786c = 0;
-    Crt_AtexitMapOnexitResult(RetOnly_250);
+    Crt_AtexitMapOnexitResult(Return_266);
   }
   uVar2 = *param_1;
   puVar1 = param_1 + 1;

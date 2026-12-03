@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-undefined4 Code_8bffeb86(void)
+undefined4 Crt_chkstk_Probe_SStr_CopyCapped_FrameScript_GetText_SStr_PrintfVaStack_Ret1(void)
 
 {
   undefined4 uVar1;

@@ -115,7 +115,7 @@ void __thiscall MapWeather_PlaceSnowFlake(int param_1,float *param_2,float param
   if ((float10)param_2[2] <= fVar12) goto LAB_00677d25;
   param_5 = (float *)0x40000000;
   if (*(char *)(DAT_00c6326c + 0x74) == '\0') {
-    fVar12 = (float10)Code_d94108d9();
+    fVar12 = (float10)Return_62();
     if ((float10)_DAT_00801628 < fVar12) goto LAB_00677b66;
   }
   else {
@@ -129,7 +129,7 @@ LAB_00677b66:
   local_18 = 0.0;
   local_14 = 0.0;
   if (*(char *)(iVar6 + 0x74) == '\0') {
-    fVar12 = (float10)Code_d94108d9();
+    fVar12 = (float10)Return_62();
     if (fVar12 <= (float10)_DAT_00801628) {
       piVar10 = (int *)Weather_ReadCamPlus34();
       cVar7 = (**(code **)(*piVar10 + 8))(param_2,&local_10,&local_1c);
@@ -146,10 +146,10 @@ LAB_00677d25:
   local_18 = local_c;
   local_14 = local_8;
 LAB_00677c3a:
-  fVar12 = (float10)Code_d94108d9();
+  fVar12 = (float10)Return_62();
   C3Vector_StoreXYZ(*param_2 - local_1c,param_2[1] - local_18,param_2[2] - local_14);
   fVar2 = _DAT_007ff9d8 / (float)SQRT(fVar12);
-  fVar12 = (float10)Code_d94108d9();
+  fVar12 = (float10)Return_62();
   fVar12 = SQRT(fVar12) * (float10)fVar2;
   C3Vector_StoreXYZ((float)((float10)local_1c - fVar12 * (float10)*pfVar1),
                (float)((float10)local_18 - fVar12 * (float10)param_2[4]),
@@ -161,7 +161,7 @@ LAB_00677c3a:
   param_2[6] = param_3;
   local_30 = param_2[1] - local_18;
   local_2c = param_2[2] - local_14;
-  fVar12 = (float10)Code_d94108d9();
+  fVar12 = (float10)Return_62();
   param_2[7] = (float)(SQRT(fVar12) * (float10)fVar2 + (float10)param_3);
   return;
 }

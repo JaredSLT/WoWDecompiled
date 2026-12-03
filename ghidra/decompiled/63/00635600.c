@@ -60,7 +60,7 @@ FallIntegration(int param_1,int param_2,float param_3,float param_4,float param_
   local_48 = 0.0;
   local_14 = param_4;
   local_10 = param_5;
-  fVar9 = (float10)Code_d94108d9();
+  fVar9 = (float10)Return_62();
   uStack_20 = *(undefined4 *)(param_1 + 0x6c);
   local_50 = *(undefined4 *)(param_1 + 0x84);
   local_24 = *(undefined4 *)(param_1 + 0x68);

@@ -52,7 +52,7 @@ void CharSelect_EnterWorldOrRename(void)
       }
       TheLoadingLabel();
       CVar_WriteDirtyConfigWtf();
-      RetOnly_49();
+      Return_54();
       CGxTexCache_FreeBuckets();
       ClientServices_GetLogonObject();
       WowConn_Wake194IfByte5();

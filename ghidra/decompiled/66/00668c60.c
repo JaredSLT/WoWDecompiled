@@ -1,9 +1,9 @@
 
-void DynInit_RetOnly_ThenAtexit(void)
+void DynInit_Return_354_ThenAtexit(void)
 
 {
-  RetOnly_334();
-  AtexitReg_AfterRetOnly();
+  Return_354();
+  AtexitReg_Return_355();
   return;
 }
 

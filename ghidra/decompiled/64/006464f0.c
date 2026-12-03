@@ -7,7 +7,7 @@ undefined4 Zero0x4a_Store410_IfArgZero(int param_1,undefined4 *param_2,undefined
   undefined4 *puVar3;
   
   if (param_1 == 0) {
-    iVar1 = Code_8d810c04();
+    iVar1 = NoCallee_43();
     puVar3 = param_3;
     for (iVar2 = 0x4a; iVar2 != 0; iVar2 = iVar2 + -1) {
       *puVar3 = 0;

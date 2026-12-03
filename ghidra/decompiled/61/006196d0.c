@@ -1,5 +1,5 @@
 
-void Code_558bec8b_35(undefined4 param_1)
+void MoveBasis_Copy10OrientByFlags_9_2(undefined4 param_1)
 
 {
   MoveBasis_Copy10OrientByFlags_9(param_1);

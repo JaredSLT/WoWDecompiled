@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void Code_9053e67e(void)
+void out_halt_baddata(void)
 
 {
   char in_AL;

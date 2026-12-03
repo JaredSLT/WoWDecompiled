@@ -8,7 +8,7 @@ void SkillLineCategory_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0d93c) {
       do {
-        RetOnly_179();
+        Return_192();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d93c);
     }

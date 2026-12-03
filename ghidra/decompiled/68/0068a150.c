@@ -1,5 +1,5 @@
 
-void StaticInit_Zero512_c80978(void)
+void StaticInit_Zero512Dwords_DAT_00c80978(void)
 
 {
   Zero512Dwords_DAT_00c80978();

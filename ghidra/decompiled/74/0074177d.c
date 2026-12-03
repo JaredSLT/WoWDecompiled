@@ -25,7 +25,7 @@ LAB_0074179e:
   }
   else {
     if (in_FPUControlWord != 0x27f) {
-      param_2 = Code_8b542404();
+      param_2 = Return_473();
     }
     if ((param_2 & 0x80000000) == 0) goto LAB_0074179e;
     if (((param_2 & 0x7ff00000) == 0) && ((param_2 & 0xfffff) == 0)) goto joined_r0x007417ec;

@@ -38,7 +38,7 @@ void __thiscall POIINFO_Grow(uint *param_1,undefined4 *param_2,undefined4 *param
       param_2 = puVar1 + local_c * 0x10 + 1;
       uVar5 = local_c;
       do {
-        ArrayRelease_CallFnN(param_2,0xc,4,RetOnly_58);
+        ArrayRelease_CallFnN(param_2,0xc,4,Return_66);
         uVar5 = uVar5 + 1;
         param_2 = param_2 + 0x10;
       } while (uVar5 < param_1[1]);
@@ -66,7 +66,7 @@ void __thiscall POIINFO_Grow(uint *param_1,undefined4 *param_2,undefined4 *param
                 puVar6 = puVar6 + 1;
               }
             }
-            ArrayRelease_CallFnN(param_3 + 1,0xc,4,RetOnly_58);
+            ArrayRelease_CallFnN(param_3 + 1,0xc,4,Return_66);
             param_2 = (undefined4 *)((int)param_2 + 0x40);
             param_3 = param_3 + 0x10;
             local_c = local_c - 1;

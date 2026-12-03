@@ -85,7 +85,7 @@ void __fastcall RainPatter_EmitCamQuads(int param_1)
               fVar3 = pfVar16[-5];
               fVar4 = pfVar16[-4];
               fVar5 = pfVar16[-3];
-              fVar18 = (float10)Code_d94108d9();
+              fVar18 = (float10)Return_62();
               fVar18 = (float10)_DAT_007ff9d8 / SQRT(fVar18);
               C3Vector_StoreXYZ((float)(fVar18 * (float10)(fVar3 - fVar6)),
                            (float)((float10)(fVar4 - fVar7) * fVar18),

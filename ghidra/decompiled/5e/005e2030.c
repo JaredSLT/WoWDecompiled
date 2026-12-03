@@ -17,7 +17,7 @@ void Player_C_Init(void)
   DAT_00c4d76c = 0;
   DAT_00c4d74c = 1;
   Player_C_RegisterCVars();
-  RetOnly_308();
+  Return_327();
   ObjectMgr_ReadFieldCCOrZero();
   Table28_SeekKeyIntoC4c498();
   return;

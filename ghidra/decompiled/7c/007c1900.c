@@ -2,7 +2,7 @@
 void Onexit_AfterAxisPairs_221001(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_613);
+  Crt_AtexitMapOnexitResult(Return_653);
   return;
 }
 

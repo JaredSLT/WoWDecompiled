@@ -1,5 +1,5 @@
 
-void InitThenAtexit_TSExplicitList_be0938(void)
+void InitThenAtexit_TSExplicitList_be0938_UnlinkSetOffset0xc(void)
 
 {
   TSExplicitList_be0938_UnlinkSetOffset0xc();

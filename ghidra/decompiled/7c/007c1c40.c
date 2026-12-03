@@ -17,14 +17,14 @@ undefined4 __fastcall Ray_SphereQuadratic_StoreTAndPoint(float *param_1,float *p
   float local_1c;
   
   fVar2 = param_2[3];
-  fVar5 = (float10)Code_d94108d9();
+  fVar5 = (float10)Return_62();
   fVar1 = (float)((float10)_DAT_007ff9d8 / SQRT(fVar5));
   C3Vector_StoreXYZ(fVar1 * param_1[3],fVar1 * param_1[4],fVar1 * param_1[5]);
   C3Vector_StoreXYZ(*param_1 - *param_2,param_1[1] - param_2[1],param_1[2] - param_2[2]);
   fVar3 = local_24 * local_24 + local_20 * local_20 + local_1c * local_1c;
   fVar4 = local_30 * local_24 + local_2c * local_20 + local_28 * local_1c;
   fVar4 = fVar4 + fVar4;
-  fVar5 = (float10)Code_d94108d9();
+  fVar5 = (float10)Return_62();
   fVar5 = (float10)(fVar4 * fVar4) -
           (fVar5 - (float10)fVar2 * (float10)fVar2) * (float10)fVar3 * (float10)_DAT_0080306c;
   fVar2 = (float)fVar5;

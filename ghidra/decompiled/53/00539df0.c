@@ -8,7 +8,7 @@ void CreatureSpellData_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0de3c) {
       do {
-        RetOnly_147();
+        Return_160();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0de3c);
     }

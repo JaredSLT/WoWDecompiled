@@ -8,7 +8,7 @@ void WMOAreaTable_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d5f4) {
       do {
-        RetOnly_213();
+        Return_226();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d5f4);
     }

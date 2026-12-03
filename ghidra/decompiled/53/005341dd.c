@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_909090_5(undefined4 param_1)
+undefined4 __fastcall Lua_TypeFromIndex2adr_luaH_getnum_CopyFourAdvanceTop_lua_touserdata_Lua_lua_sett(undefined4 param_1)
 
 {
   undefined4 *puVar1;

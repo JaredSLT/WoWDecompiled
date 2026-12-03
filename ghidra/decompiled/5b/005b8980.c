@@ -36,7 +36,7 @@ Grunt_ConstructServerLink(undefined4 *param_1,undefined4 param_2,undefined4 para
   *param_1 = &PTR_FUN_0080a780;
   param_1[1] = &PTR_FUN_0080a77c;
   *puVar1 = &PTR_FUN_0080a778;
-  RetOnly_428(0x10000,10,s_Grunt_Server_link_with_server_ty_0085e5a0,param_2);
+  Return_449(0x10000,10,s_Grunt_Server_link_with_server_ty_0085e5a0,param_2);
   uVar2 = SStr_Dup(param_4,s_E__build_buildWoW_WoW_Source_Wow_0085e3b8,0x192);
   param_1[0x25] = uVar2;
   GruntTimerEvt_Schedule(puVar1,100,0);

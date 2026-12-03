@@ -118,7 +118,7 @@ void __fastcall Light_BlendRecordsByCameraDistance(undefined4 param_1,int param_
         uVar5 = Return_DAT_00ce9d7c_Via_Plus0x1c();
         Fill_Record_From_ce9da4_And_ce9d90(uVar5);
         LerpRecord_BlendRgb_Fields_ByParam3(DAT_00ce9bcc);
-        RetOnly_407();
+        Return_428();
       }
       iVar2 = *piVar9;
       local_c = 1.0;
@@ -128,7 +128,7 @@ void __fastcall Light_BlendRecordsByCameraDistance(undefined4 param_1,int param_
                   (*(float *)(iVar2 + 0x18) - *(float *)(iVar2 + 0x14));
       }
       LerpPackedColorBlock_StoreT_Field8c(local_c);
-      RetOnly_407();
+      Return_428();
     } while (1 < local_1c);
   }
   local_38 = &PTR_FUN_00811634;

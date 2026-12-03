@@ -14,7 +14,7 @@ void __fastcall SSync_SpinExchangeReset_c54074(int param_1,uint param_2,int para
   iVar2 = DAT_00866888;
   if (iVar1 != 0) {
     while (iVar1 = SSync_LockedExchange(), iVar1 != 0) {
-      Code_90909090();
+      Return_350();
       iVar2 = iVar2 + -1;
       if (iVar2 == 0) {
         Sleep(0);

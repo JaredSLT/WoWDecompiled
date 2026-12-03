@@ -23,13 +23,13 @@ void UIADDON_AppendEnabledThenDeflate(void)
     uVar4 = DAT_00be1b6c;
     while ((iVar2 = local_14, (uVar4 & 1) == 0 && (uVar4 != 0))) {
       if (*(char *)(uVar4 + 0x28) != '\0') {
-        Store_AppendCStringOrInvalidParam(*(undefined4 *)(uVar4 + 0x14));
+        Store_Store_AppendBytesOrInvalidParam(*(undefined4 *)(uVar4 + 0x14));
         CDataStore_AppendU8(*(undefined1 *)(uVar4 + 0xc1));
         if (*(char *)(uVar4 + 0xc1) == '\0') {
           uVar3 = 0;
         }
         else {
-          uVar3 = StoreFlaggedMix_DAT_00866bd8_Params3And4(uVar4 + 0xc2,0x100,0,7);
+          uVar3 = Store_StoreFlaggedMix_DAT_00866bd8_IntoParam3(uVar4 + 0xc2,0x100,0,7);
         }
         CDataStore_AppendU32_CmsgPing(uVar3);
         pcVar1 = *(char **)(uVar4 + 0x30);
@@ -38,7 +38,7 @@ void UIADDON_AppendEnabledThenDeflate(void)
         }
         else {
           uVar3 = SStr_Len(pcVar1);
-          uVar3 = StoreFlaggedMix_DAT_00866bd8_Params3And4(*(undefined4 *)(uVar4 + 0x30),uVar3,0,7);
+          uVar3 = Store_StoreFlaggedMix_DAT_00866bd8_IntoParam3(*(undefined4 *)(uVar4 + 0x30),uVar3,0,7);
         }
         CDataStore_AppendU32_CmsgPing(uVar3);
       }

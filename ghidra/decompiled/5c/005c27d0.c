@@ -1,5 +1,5 @@
 
-int __fastcall Code_85c97405_2(int param_1)
+int __fastcall CGxString_AllocSetupOrError57_2(int param_1)
 
 {
   int iStack_8;

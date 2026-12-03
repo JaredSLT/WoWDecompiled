@@ -28,11 +28,11 @@ undefined4 __fastcall SpellVisual_WriteMissileAttachPos(undefined4 param_1,int *
   iVar2 = M2Model_HasAttachment(*(undefined4 *)(&DAT_00860a18 + *(int *)(iVar1 + 0x24) * 4));
   if (iVar2 == 0) {
     (**(code **)(*param_2 + 0x14))(param_1);
-    RetOnly_197();
+    Return_210();
     return param_1;
   }
   M2Model_TransformAttachPoint(param_1,*(undefined4 *)(&DAT_00860a18 + *(int *)(iVar1 + 0x24) * 4));
-  RetOnly_197();
+  Return_210();
   return param_1;
 }
 

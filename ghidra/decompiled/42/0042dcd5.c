@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_00000101(HWND param_1,int param_2)
+undefined4 __fastcall CONCAT31_CONCAT31_in_SCARRY4_GetCursorPos_ScreenToClient_ServerLink_PushQuadTick(HWND param_1,int param_2)
 
 {
   undefined4 uVar1;

@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void __fastcall Code_9073e942(int param_1)
+void __fastcall halt_baddata_SStr_PrintfVaStack(int param_1)
 
 {
   char *in_EAX;

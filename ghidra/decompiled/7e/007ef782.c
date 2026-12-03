@@ -1,5 +1,5 @@
 
-void __fastcall Code_01030303(char param_1)
+void __fastcall swi_swi(char param_1)
 
 {
   code *pcVar1;

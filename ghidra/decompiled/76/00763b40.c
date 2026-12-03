@@ -1,5 +1,5 @@
 
-void RetOnly_565(void)
+void Return_600(void)
 
 {
   return;

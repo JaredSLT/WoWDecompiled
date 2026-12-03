@@ -8,7 +8,7 @@ void EmotesTextSound_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0ddb0) {
       do {
-        RetOnly_154();
+        Return_167();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0ddb0);
     }

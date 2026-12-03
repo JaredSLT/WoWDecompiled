@@ -8,7 +8,7 @@ void SkillCostsData_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0d964) {
       do {
-        RetOnly_177();
+        Return_190();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d964);
     }

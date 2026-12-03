@@ -12,7 +12,7 @@ void Player_SendGroupUninvite(undefined4 param_1)
   local_10[1] = 0;
   local_10[2] = 0xffffffff;
   CDataStore_AppendU32(0x75);
-  Store_AppendCStringOrInvalidParam(param_1);
+  Store_Store_AppendBytesOrInvalidParam(param_1);
   local_10[2] = 0;
   TheSendFanIn();
   if (local_10[0] != -1) {

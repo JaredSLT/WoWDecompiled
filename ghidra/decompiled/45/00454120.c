@@ -1,5 +1,5 @@
 
-void StoreB05db4Consts_ThenAtexit(void)
+void Store_StoreFloatConstsIntoB05db4(void)
 
 {
   StoreFloatConstsIntoB05db4();

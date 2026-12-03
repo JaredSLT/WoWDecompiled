@@ -51,7 +51,7 @@ Wmo_RayQueryPushBatch(int param_1,undefined4 param_2,undefined4 *param_3,float *
   local_30 = local_14;
   local_2c = local_10;
   local_28 = local_c;
-  fVar5 = (float10)Code_d94108d9();
+  fVar5 = (float10)Return_62();
   local_20 = (float)(SQRT(fVar5) * (float10)*param_4);
   puVar2 = param_3;
   puVar3 = local_54;

@@ -1,5 +1,5 @@
 
-void Code_bafa6387_2(void)
+void __trandisp1_Crt_Except1_ScaleAndReport(void)
 
 {
   __trandisp1();

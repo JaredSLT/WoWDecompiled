@@ -1,5 +1,5 @@
 
-void __thiscall StoreField2c_ColorAlphaFF_Invalidate(int param_1,undefined4 *param_2)
+void __thiscall Store_InvalidateRect_HwndPlus14(int param_1,undefined4 *param_2)
 
 {
   undefined4 uVar1;

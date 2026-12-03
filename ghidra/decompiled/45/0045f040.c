@@ -22,9 +22,9 @@ void __thiscall FileNameBufferIndex_STRINGENTRY_SetBucketCount(int param_1,uint 
   iVar5 = *(int *)(param_1 + 0x24);
   iVar7 = 0;
   local_18 = (int *)0x0;
-  Code_8d410489_3();
-  Code_8d410489_3();
-  Code_8d410489_3();
+  NoCallee_19();
+  NoCallee_19();
+  NoCallee_19();
   local_c = 0;
   if (iVar5 != -1) {
     piVar4 = (int *)0x0;
@@ -55,7 +55,7 @@ void __thiscall FileNameBufferIndex_STRINGENTRY_SetBucketCount(int param_1,uint 
       iVar7 = param_2 - uVar2;
       do {
         if (*(int *)(param_1 + 0x1c) + iVar5 != 0) {
-          Code_8bc18d50_2();
+          NoCallee_18();
         }
         iVar5 = iVar5 + 0xc;
         iVar7 = iVar7 + -1;
@@ -82,7 +82,7 @@ void __thiscall FileNameBufferIndex_STRINGENTRY_SetBucketCount(int param_1,uint 
           FileNameBufferIndex_STRINGENTRY_UnlinkNode();
         }
         *puVar6 = 4;
-        Code_8d410489_3();
+        NoCallee_19();
       }
       iVar5 = iVar5 + 0xc;
       param_2 = param_2 - 1;

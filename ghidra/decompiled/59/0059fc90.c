@@ -61,7 +61,7 @@ void __thiscall CGxDeviceOpenGl_PrimRenderDrawArrays(int param_1,int param_2,int
     return;
   }
 LAB_0059fd08:
-  RetOnly_232(s_CGxDeviceOpenGl__PrimRender____i_0085c5d8);
+  Return_245(s_CGxDeviceOpenGl__PrimRender____i_0085c5d8);
   return;
 }
 

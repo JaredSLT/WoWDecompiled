@@ -8,7 +8,7 @@ void HelmetGeosetVisData_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dc48) {
       do {
-        RetOnly_164();
+        Return_177();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dc48);
     }

@@ -44,7 +44,7 @@ void __fastcall CGxDevice_Dtor(undefined4 *param_1)
   } while (iVar2 != 0);
   iVar2 = 4;
   do {
-    RetOnly_234();
+    Return_247();
     iVar2 = iVar2 + -1;
   } while (iVar2 != 0);
   SMem3_FreeField8TagG();

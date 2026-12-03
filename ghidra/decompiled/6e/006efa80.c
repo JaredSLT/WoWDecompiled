@@ -11,7 +11,7 @@ void __fastcall TSExplicitList_HashedNode_Destroy(int param_1)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8dc3082;
+  pcStack_c = crt_inconsistency_2_2_20;
   local_10 = ExceptionList;
   local_18 = 0;
   ExceptionList = &local_10;

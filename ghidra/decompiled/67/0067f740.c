@@ -1,5 +1,5 @@
 
-void StaticInit_ZeroEightTriples_c7bce0(void)
+void StaticInit_ZeroEightTriples_Ending_c7bce0(void)
 
 {
   ZeroEightTriples_Ending_c7bce0();

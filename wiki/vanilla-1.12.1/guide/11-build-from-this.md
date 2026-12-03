@@ -18,4 +18,4 @@ Do these in order. Stop when a check fails.
 
 Named entry points for that sequence are ClientMain at 0x00402120, Startup_disableOptionalSpeech at 0x00402350, Glue at 0x0046a7b0, EvtSched_EngineThreadLoop at 0x00420c00, and TheGameUI at 0x0048fbf0.
 
-What stays open is [Gaps](../gaps.md): types, unrederived packet bodies, fields and opcodes the executable never names, Maiev.mod, and withheld shader program text. There is still no source tree. Every function in this executable has a catalog row under [modules](../modules/README.md). A stub row is that function's whole behavior.
+What stays open is [Gaps](../gaps.md): types, unrederived packet bodies, fields and opcodes the executable never names, Maiev.mod, and withheld shader program text. The only compilable source so far is the WDBC container under src/wdbc. Every function in this executable has a catalog row under [modules](../modules/README.md). A stub row is that function's whole behavior. The reading order is [How it works](12-how-it-works.md).

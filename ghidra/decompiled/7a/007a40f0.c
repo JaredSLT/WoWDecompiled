@@ -1,5 +1,5 @@
 
-void InitThenAtexit_InitObj_90_28(void)
+void InitThenAtexit_InitObj_Min144_Default40(void)
 
 {
   InitObj_Min144_Default40();

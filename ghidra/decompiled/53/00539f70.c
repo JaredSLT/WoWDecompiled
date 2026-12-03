@@ -8,7 +8,7 @@ void DeathThudLookups_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0de14) {
       do {
-        RetOnly_149();
+        Return_162();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0de14);
     }

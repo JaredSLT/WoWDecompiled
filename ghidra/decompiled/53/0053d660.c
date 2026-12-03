@@ -8,7 +8,7 @@ void SpellChainEffects_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0d84c) {
       do {
-        RetOnly_191();
+        Return_204();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d84c);
     }

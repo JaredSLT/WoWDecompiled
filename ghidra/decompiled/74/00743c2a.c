@@ -1,5 +1,5 @@
 
-float10 Code_83c42ccd(void)
+float10 swi_3(void)
 
 {
   code *pcVar1;

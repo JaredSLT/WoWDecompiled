@@ -2,7 +2,7 @@
 void RegisterAtexit_AfterStoreUnitZ_cf5878(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_603);
+  Crt_AtexitMapOnexitResult(Return_641);
   return;
 }
 

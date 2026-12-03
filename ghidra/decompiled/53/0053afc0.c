@@ -8,7 +8,7 @@ void GroundEffectTexture_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dc5c) {
       do {
-        RetOnly_163();
+        Return_176();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dc5c);
     }

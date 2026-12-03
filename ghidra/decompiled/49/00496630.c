@@ -29,14 +29,14 @@ void GMSurvey_Send0x32aThenClear(void)
     if (puVar4 == (undefined1 *)0x0) {
       puVar4 = &DAT_00882748;
     }
-    Store_AppendCStringOrInvalidParam(puVar4);
+    Store_Store_AppendBytesOrInvalidParam(puVar4);
     uVar3 = uVar3 + 1;
   } while (uVar3 < 10);
   puVar4 = DAT_00b4e3a8;
   if (DAT_00b4e3a8 == (undefined1 *)0x0) {
     puVar4 = &DAT_00882748;
   }
-  Store_AppendCStringOrInvalidParam(puVar4);
+  Store_Store_AppendBytesOrInvalidParam(puVar4);
   local_10[2] = 0;
   TheSendFanIn();
   GameUI_ClearGMSurvey();

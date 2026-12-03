@@ -9,7 +9,7 @@ undefined4 * __fastcall LCDStreamingText_Construct(undefined4 *param_1)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8f03482;
+  pcStack_c = crt_inconsistency_2_2_43;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   LCDWidget_InitListNode();

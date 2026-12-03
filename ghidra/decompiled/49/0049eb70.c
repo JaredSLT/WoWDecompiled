@@ -129,8 +129,8 @@ LAB_0049edde:
   local_18[2] = 0xffffffff;
   local_24 = &PTR_FUN_007ff9e4;
   CDataStore_AppendU32(0x97);
-  Store_AppendCStringOrInvalidParam(local_130);
-  Store_AppendCStringOrInvalidParam(local_8);
+  Store_Store_AppendBytesOrInvalidParam(local_130);
+  Store_Store_AppendBytesOrInvalidParam(local_8);
   local_18[2] = 0;
   TheSendFanIn();
   local_24 = &PTR_FUN_007ff9e4;

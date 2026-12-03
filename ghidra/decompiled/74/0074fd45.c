@@ -1,5 +1,5 @@
 
-undefined4 Code_8b65e883(void)
+undefined4 NoCallee_123(void)
 
 {
   int unaff_EBP;

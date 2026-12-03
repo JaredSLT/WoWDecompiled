@@ -1,5 +1,5 @@
 
-void InitThenAtexit_ZeroClientDB_DAT_00c0de24(void)
+void InitThenAtexit_ZeroClientDBGlobals_DAT_00c0de24(void)
 
 {
   ZeroClientDBGlobals_DAT_00c0de24();

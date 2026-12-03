@@ -17,7 +17,7 @@ void __fastcall TrailSeg_StoreCornerVectors(int param_1)
   C3Vector_StoreXYZ(*(float *)(param_1 + 0x20) - *(float *)(param_1 + 0x14c),
                *(float *)(param_1 + 0x24) - *(float *)(param_1 + 0x150),
                *(float *)(param_1 + 0x28) - *(float *)(param_1 + 0x154));
-  fVar3 = (float10)Code_d94108d9();
+  fVar3 = (float10)Return_62();
   fVar1 = (float)(SQRT(fVar3) * (float10)_DAT_0081d87c);
   fVar2 = *(float *)(param_1 + 0x160);
   C3Vector_StoreXYZ(fVar2 * *(float *)(param_1 + 0x7c),fVar2 * *(float *)(param_1 + 0x80),

@@ -10,7 +10,7 @@ int * CEzLcd_AddBitmap(undefined4 param_1,undefined4 param_2,undefined4 param_3)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8f83382;
+  pcStack_c = crt_inconsistency_2_2_37;
   local_10 = ExceptionList;
   piVar2 = (int *)0x0;
   ExceptionList = &local_10;

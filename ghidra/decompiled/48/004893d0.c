@@ -1,5 +1,5 @@
 
-undefined4 StoreArg_88560c_Return0_Alt(void)
+undefined4 Store_StoreArg_Into_88560c_2(void)
 
 {
   StoreArg_Into_88560c();

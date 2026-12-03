@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_8bffa8ee(int param_1,undefined4 param_2)
+undefined4 __fastcall out_out_CONCAT22_CONCAT11_Ret1(int param_1,undefined4 param_2)
 
 {
   char *pcVar1;

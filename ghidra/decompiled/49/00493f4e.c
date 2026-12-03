@@ -1,5 +1,5 @@
 
-void __fastcall Code_8bff733e(char param_1,char param_2)
+void __fastcall TheActivePlayerGetter_TheTypedLookup_Player_C_CheckActionMode_thunk_ServerLink_T(char param_1,char param_2)
 
 {
   int iVar1;

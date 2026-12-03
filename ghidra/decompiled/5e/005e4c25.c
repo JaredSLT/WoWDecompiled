@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __fastcall Code_05010205(undefined4 param_1,undefined4 param_2)
+void __fastcall CONCAT31_CONCAT31_CONCAT22_CONCAT11_CONCAT31_CONCAT31_CONCAT31_CONCAT31_CONCAT31(undefined4 param_1,undefined4 param_2)
 
 {
   undefined4 *puVar1;

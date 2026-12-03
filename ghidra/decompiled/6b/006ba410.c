@@ -86,7 +86,7 @@ void __thiscall VBBList_MergeTwoIntoParentArea(int param_1,undefined4 *param_2)
     *(undefined4 *)param_2[6] = 0;
     param_2[6] = 0;
     param_2[2] = 0;
-    Code_8b411856();
+    NoCallee_78();
   }
   return;
 }

@@ -93,7 +93,7 @@ GameObject_C_DispatchAnimSoundFourcc(int param_1,uint param_2,int param_3,undefi
       bVar4 = param_2 == 0x4f534424;
     }
     if (bVar4) {
-      Code_558bec8b_30(0xffffffff,0x3f800000);
+      SoundDef_Open1000IfInRadius_2_2(0xffffffff,0x3f800000);
       return;
     }
   }

@@ -1,5 +1,5 @@
 
-void Code_9090_3(int *param_1,int *param_2,int param_3,int param_4)
+void BZ2_bzCompress_action_0_to_2_Crt_fwrite(int *param_1,int *param_2,int param_3,int param_4)
 
 {
   int iVar1;

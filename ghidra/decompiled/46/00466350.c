@@ -102,7 +102,7 @@ void __fastcall ObjectMgr_UpdateExistingUnit(uint param_1)
     Unit_C_CopyPairE8_ThenTickIfFlag(local_128,lVar2 == CONCAT44(local_1c,uVar1));
     ObjectMgr_UnlinkLinkPair();
     C3Vector_FreeOwnedBuffers();
-    RetOnly_61();
+    Return_69();
     param_1 = local_18;
   }
   ObjectMgr_WriteMaskedFields(**(undefined4 **)(param_1 + 8),(*(undefined4 **)(param_1 + 8))[1],0,1);

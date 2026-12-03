@@ -65,7 +65,7 @@ void UnitCombatLog_C_LogSpellCastStart(undefined4 param_1,undefined4 param_2)
           if (iVar1 == 0) {
             UnitCombatLog_C_PostInterruptKeyDirect();
           }
-          RetOnly_310();
+          Return_329();
           return;
         }
         UnitCombatLog_C_WarnStringfileMiss();

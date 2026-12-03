@@ -17,12 +17,12 @@ void __fastcall CDataStore_WriteEightRawPosCStrU32(int param_1)
     if (puVar3 == (undefined1 *)0x0) {
       puVar3 = &DAT_00882748;
     }
-    Store_AppendCStringOrInvalidParam(puVar3);
+    Store_Store_AppendBytesOrInvalidParam(puVar3);
     puVar3 = (undefined1 *)*puVar2;
     if (puVar3 == (undefined1 *)0x0) {
       puVar3 = &DAT_00882748;
     }
-    Store_AppendCStringOrInvalidParam(puVar3);
+    Store_Store_AppendBytesOrInvalidParam(puVar3);
     CDataStore_AppendU32(*(undefined4 *)(param_1 + 0x60 + local_8 * 4));
     iVar1 = 3;
     do {

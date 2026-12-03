@@ -1,5 +1,5 @@
 
-void StaticInit_Clear_ceaa74_ceaa78(void)
+void StaticInit_Atexit_Empty_After_ceaa74(void)
 
 {
   Clear_DAT_00ceaa74_DAT_00ceaa78();

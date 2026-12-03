@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void Code_9001df7e(void)
+void ROUND_ROUND_halt_baddata(void)
 
 {
   longlong *unaff_ESI;

@@ -8,7 +8,7 @@ void Exhaustion_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dd74) {
       do {
-        RetOnly_157();
+        Return_170();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dd74);
     }

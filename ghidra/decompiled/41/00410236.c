@@ -2,7 +2,7 @@
 /* WARNING: Instruction at (ram,0x00410248) overlaps instruction at (ram,0x00410247)
     */
 
-undefined4 __fastcall Code_8bff4802(char *param_1)
+undefined4 __fastcall CONCAT31_SCARRY1(char *param_1)
 
 {
   char cVar1;

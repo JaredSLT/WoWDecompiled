@@ -21,7 +21,7 @@ void __thiscall LuaHashA_RebuildBucketsToCount(int param_1,uint param_2)
   undefined4 local_8;
   
   uVar3 = param_2;
-  pcStack_c = Code_b83c3182;
+  pcStack_c = crt_inconsistency_2_2_22;
   local_10 = ExceptionList;
   iVar2 = *(int *)(param_1 + 0x24);
   local_24 = (int *)0x0;

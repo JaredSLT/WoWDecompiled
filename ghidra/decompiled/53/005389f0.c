@@ -8,7 +8,7 @@ void AreaPOI_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0e058) {
       do {
-        RetOnly_135();
+        Return_148();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0e058);
     }

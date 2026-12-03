@@ -19,7 +19,7 @@ void __thiscall CGxDeviceOpenGl_PoolSizeSet(int param_1,int param_2,undefined4 p
     }
   }
   if (*(int *)(param_2 + 0x14) == 0) {
-    RetOnly_232(s_CGxDeviceOpenGl__PoolSizeSet_Tri_0085aba0);
+    Return_245(s_CGxDeviceOpenGl__PoolSizeSet_Tri_0085aba0);
   }
   else {
     SMem3_FreeLockedAlways1(*(int *)(param_2 + 0x14),s_E__build_buildWoW_ENGINE_Source__0085aaf8,0x7eb,0);

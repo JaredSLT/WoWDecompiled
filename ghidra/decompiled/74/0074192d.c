@@ -1,5 +1,5 @@
 
-void Code_58598704_3(undefined4 param_1,code *UNRECOVERED_JUMPTABLE)
+void LOCK_UNLOCK_UNRECOVERED_JUMPTABLE_3(undefined4 param_1,code *UNRECOVERED_JUMPTABLE)
 
 {
   LOCK();

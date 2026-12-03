@@ -52,13 +52,13 @@ LAB_00667ca9:
       if (iVar2 != 1) {
         return false;
       }
-      Code_33c08a61();
-      Code_33c08a61();
-      Code_33c08a61();
-      Code_33c08a61();
-      Code_0fb65101();
-      Code_0fb65101();
-      Code_33c08a61();
+      NoCallee_47();
+      NoCallee_47();
+      NoCallee_47();
+      NoCallee_47();
+      NoCallee_48();
+      NoCallee_48();
+      NoCallee_47();
       if (*(short *)(param_2 + 4) != *(short *)(param_2 + 6)) {
         return false;
       }

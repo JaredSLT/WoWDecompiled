@@ -13,7 +13,7 @@ void __thiscall LCD_MANAGER_AllocNode(int *param_1,int param_2,int param_3,uint 
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8483482;
+  pcStack_c = crt_inconsistency_2_2_39;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   piVar2 = (int *)SMem3_AllocThenZeroIfFlag8(param_3 + 0x7c,s___AUMANAGER___00874488,0xfffffffe,param_4 | 8);

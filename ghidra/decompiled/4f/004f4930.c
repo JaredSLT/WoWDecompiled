@@ -25,7 +25,7 @@ undefined4 __fastcall RenamePetition(undefined4 param_1)
         local_18[2] = 0xffffffff;
         CDataStore_AppendU32(0x2c1);
         CDataStore_Append8_SendIgnoredGuid(iVar1,local_8);
-        Store_AppendCStringOrInvalidParam(uVar3);
+        Store_Store_AppendBytesOrInvalidParam(uVar3);
         local_18[2] = 0;
         TheSendFanIn();
         if (local_18[0] != -1) {

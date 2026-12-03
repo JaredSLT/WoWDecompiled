@@ -1,5 +1,5 @@
 
-void Code_b88460c9(void)
+void NoCallee_66(void)
 
 {
   DAT_00c96080 = 0xc;

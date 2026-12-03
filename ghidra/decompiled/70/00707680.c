@@ -89,7 +89,7 @@ undefined4 __thiscall M2Scene_DrawBuildBatches(int param_1,float *param_2)
     }
   }
   else {
-    StoreFields1024_SetEvent(M2Chain_Call14260_WhiteIf1ccZero,param_1);
+    Store_Import_SetEvent_2(M2Chain_Call14260_WhiteIf1ccZero,param_1);
     for (iVar14 = *(int *)(param_1 + 0x20); iVar14 != 0;
         iVar14 = *(int *)(*(int *)(iVar14 + 0x48) + 0x48)) {
       if (*(int *)(iVar14 + 0x1cc) == 0) {

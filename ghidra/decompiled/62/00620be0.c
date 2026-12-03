@@ -127,7 +127,7 @@ LAB_00620c5e:
   if (iVar3 == 0) {
     pcVar7 = s_Unknown_Model_00861afc;
 LAB_00621088:
-    RetOnly_37(s_______s_doesn_t_have_attachement_00861ac4,pcVar7,param_1[9]);
+    Return_41(s_______s_doesn_t_have_attachement_00861ac4,pcVar7,param_1[9]);
     return;
   }
   iVar4 = M2Model_HasAttachment(param_1[9]);
@@ -202,7 +202,7 @@ LAB_00620ee1:
 LAB_0062102e:
   if (local_10 != 0) {
     if ((*(byte *)(param_1 + 0xb) & 1) == 0) {
-      Code_558bec8b_30(0xffffffff,0x3f800000);
+      SoundDef_Open1000IfInRadius_2_2(0xffffffff,0x3f800000);
     }
     else {
       if (piVar8 == (int *)0x0) {

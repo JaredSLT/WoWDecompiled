@@ -119,7 +119,7 @@ undefined4 Auction_SendListItems258(void)
     CDataStore_AppendU32(600);
     CDataStore_Append8_SendIgnoredGuid(local_34[3],local_24);
     CDataStore_AppendU32(iVar3);
-    Store_AppendCStringOrInvalidParam(local_10);
+    Store_Store_AppendBytesOrInvalidParam(local_10);
     CDataStore_AppendU8(local_14);
     CDataStore_AppendU8(local_18);
     CDataStore_AppendU32(local_1c);

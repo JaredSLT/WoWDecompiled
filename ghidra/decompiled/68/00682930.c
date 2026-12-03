@@ -140,7 +140,7 @@ void __fastcall Collide_LerpCallerCornersToPlanes(undefined4 param_1,float *para
     local_8 = local_8 + -1;
   } while (local_8 != 0);
   Collide_StoreEightVec3ThenPlanes(local_160);
-  ArrayRelease_CallFnN(local_160,0xc,8,RetOnly_58);
+  ArrayRelease_CallFnN(local_160,0xc,8,Return_66);
   return;
 }
 

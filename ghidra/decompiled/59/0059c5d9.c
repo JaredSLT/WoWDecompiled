@@ -1,5 +1,5 @@
 
-void __fastcall Code_01020304(int param_1,int *param_2)
+void __fastcall CGxDeviceOpenGl_ApplyCachedState_2(int param_1,int *param_2)
 
 {
   char *pcVar1;

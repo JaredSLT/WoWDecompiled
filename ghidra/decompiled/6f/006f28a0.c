@@ -12,7 +12,7 @@ void XMLTree_StartElement(int *param_1,undefined4 param_2,int *param_3)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8e43182;
+  pcStack_c = crt_inconsistency_2_2_26;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   iVar2 = SMem3_AllocThenZeroIfFlag8(0x20,s_E__build_buildWoW_ENGINE_SOURCE__008715ec,0x15,0);

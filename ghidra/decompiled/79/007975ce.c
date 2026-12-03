@@ -1,5 +1,5 @@
 
-void __fastcall Code_9090_4(undefined4 param_1)
+void __fastcall Lua_TypeFromIndex2adr_luaH_getnum_CopyFourAdvanceTop_lua_touserdata_Lua_lua_se_2(undefined4 param_1)
 
 {
   char cVar1;

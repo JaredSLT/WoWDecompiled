@@ -44,7 +44,7 @@ void __thiscall Mists_SpawnOne(int param_1,int param_2,undefined4 param_3)
     _DAT_00c7b570 = 0;
     _DAT_00c7b574 = 0;
     _DAT_00c7b578 = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_341);
+    Crt_AtexitMapOnexitResult(Return_361);
   }
   Mat4_ApplyAxisAngleProduct(-fVar2,&DAT_00c7b570,0);
   pfVar7 = (float *)RainDrop_TransformPointByRows(pfVar1);

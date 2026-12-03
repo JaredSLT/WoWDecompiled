@@ -50,7 +50,7 @@ void __thiscall Send_AddIgnore006c_OrDel006d(int param_1,undefined4 param_2)
       local_44[1] = 0;
       local_44[2] = 0xffffffff;
       CDataStore_AppendU32(0x6c);
-      Store_AppendCStringOrInvalidParam(param_2);
+      Store_Store_AppendBytesOrInvalidParam(param_2);
       local_44[2] = 0;
       TheSendFanIn();
       if (local_44[0] != -1) {

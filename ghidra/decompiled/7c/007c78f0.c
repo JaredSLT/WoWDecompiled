@@ -7,8 +7,8 @@ void __fastcall CDataStore_AppendGuidTwoCStr_Count4ef_ChatU32(undefined4 *param_
   
   CDataStore_AppendU32(*param_1);
   CDataStore_Append8_SendIgnoredGuid(param_1[2],param_1[3]);
-  Store_AppendCStringOrInvalidParam(param_1 + 4);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x44);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 4);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x44);
   CDataStore_AppendU32(param_1[0x444]);
   CDataStore_AppendU32(param_1[0x445]);
   CDataStore_AppendU32(param_1[0x446]);
@@ -25,7 +25,7 @@ void __fastcall CDataStore_AppendGuidTwoCStr_Count4ef_ChatU32(undefined4 *param_
   if (0 < (int)param_1[0x4ef]) {
     puStack00000004 = param_1 + 0x44f;
     do {
-      Store_AppendCStringOrInvalidParam(puStack00000004);
+      Store_Store_AppendBytesOrInvalidParam(puStack00000004);
       iVar1 = iVar1 + 1;
       puStack00000004 = puStack00000004 + 0x10;
     } while (iVar1 < (int)param_1[0x4ef]);

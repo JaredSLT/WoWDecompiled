@@ -108,7 +108,7 @@ undefined4 __thiscall Movement_TraceOffsetAabbOrReturn1(int param_1,float param_
     pfVar4 = pfVar4 + 1;
     pfVar6 = pfVar6 + 1;
   }
-  RetOnly_304();
+  Return_323();
   uVar9 = 0;
   uVar5 = Unit_C_BuildMoveMask(0);
   cVar3 = CollideQuery_ResetOrCopyBit4000Hits(uVar5,uVar9);

@@ -1,5 +1,5 @@
 
-void __fastcall Code_01010202(int *param_1)
+void __fastcall UnitCombatLog_C_BlockString_FrameScript_GetText_UnitCombatLog_C_WarnStringfileMi(int *param_1)
 
 {
   int in_EAX;

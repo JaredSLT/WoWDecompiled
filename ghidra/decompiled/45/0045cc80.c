@@ -13,7 +13,7 @@ void SOUNDDEFINITION_FreeAll(void)
     do {
       iVar2 = *(int *)(DAT_00b0621c + uVar3 * 4);
       if (iVar2 != 0) {
-        thunk_Code_c7819400();
+        StoreZero_At94();
         Freelist_PushNodeDecLive(iVar2,0,0);
       }
       uVar3 = uVar3 + 1;

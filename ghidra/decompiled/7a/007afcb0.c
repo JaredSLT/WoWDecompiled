@@ -95,7 +95,7 @@ void __thiscall M2Trail_DrawIfField1cBit2(float *param_1,undefined4 param_2,floa
       _DAT_00cf579c = 0;
       _DAT_00cf57a0 = 0;
       _DAT_00cf57a4 = 0x3f800000;
-      Crt_AtexitMapOnexitResult(RetOnly_602);
+      Crt_AtexitMapOnexitResult(Return_640);
     }
     if ((DAT_00cf57a8 & 2) == 0) {
       DAT_00cf57a8 = DAT_00cf57a8 | 2;
@@ -115,7 +115,7 @@ void __thiscall M2Trail_DrawIfField1cBit2(float *param_1,undefined4 param_2,floa
       _DAT_00cf57f4 = 0;
       _DAT_00cf57f8 = 0;
       _DAT_00cf57fc = 0x3f800000;
-      Crt_AtexitMapOnexitResult(RetOnly_601);
+      Crt_AtexitMapOnexitResult(Return_639);
     }
     if ((DAT_00cf57a8 & 4) == 0) {
       DAT_00cf57a8 = DAT_00cf57a8 | 4;
@@ -135,7 +135,7 @@ void __thiscall M2Trail_DrawIfField1cBit2(float *param_1,undefined4 param_2,floa
       _DAT_00cf5834 = 0;
       _DAT_00cf5838 = 0;
       _DAT_00cf583c = 0x3f800000;
-      Crt_AtexitMapOnexitResult(RetOnly_600);
+      Crt_AtexitMapOnexitResult(Return_638);
     }
     thunk_CGxDevice_CopyMatrixAtIndex1ac0();
     CGxDevice_ForwardArgAt74();
@@ -176,7 +176,7 @@ void __thiscall M2Trail_DrawIfField1cBit2(float *param_1,undefined4 param_2,floa
         local_28 = -local_3c;
         local_20 = 0.0;
         local_24 = local_40;
-        fVar8 = (float10)Code_d94108d9();
+        fVar8 = (float10)Return_62();
         if ((float10)_DAT_00801360 < SQRT(fVar8)) {
           fVar8 = (float10)_DAT_007ff9d8 / SQRT(fVar8);
           local_28 = (float)((float10)local_28 * fVar8);
@@ -254,12 +254,12 @@ void __thiscall M2Trail_DrawIfField1cBit2(float *param_1,undefined4 param_2,floa
       _DAT_00cf5840 = 0;
       _DAT_00cf5844 = 0;
       _DAT_00cf5848 = 0x3f800000;
-      Crt_AtexitMapOnexitResult(RetOnly_599);
+      Crt_AtexitMapOnexitResult(Return_637);
     }
     EGxRenderState_RecordDwordSlot8OrErr57();
     CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,&DAT_00cf5840,0,0,0,0,0,param_1[0x14],8,0,0);
     CGxDevice_ResizeAndFillCchIfEd2c(param_1[0x17]);
-    RetOnly_226();
+    Return_239();
     thunk_CGxDevice_PopStateIdStack18();
     CGxDevice_ForwardArgAt74();
     thunk_thunk_GxMatrixRecord_PopIndex();

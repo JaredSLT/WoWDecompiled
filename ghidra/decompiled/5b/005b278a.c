@@ -4,7 +4,7 @@
 /* WARNING: Type propagation algorithm not settling */
 
 void __fastcall
-Store_Field8_1_Call_args_5_0xb_0(int *param_1,int *param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
+Store_Grunt_SendRealmListIfState6(int *param_1,int *param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
 
 {
   byte bVar1;

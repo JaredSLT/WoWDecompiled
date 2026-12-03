@@ -43,7 +43,7 @@ void MinimapFrame_DrawIconLayers(void)
     _DAT_00bc829c = 0;
     _DAT_00bc82a0 = 0;
     _DAT_00bc82a4 = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_105);
+    Crt_AtexitMapOnexitResult(Return_115);
   }
   if ((DAT_00bc7634 & 2) == 0) {
     DAT_00bc7634 = DAT_00bc7634 | 2;
@@ -96,7 +96,7 @@ void MinimapFrame_DrawIconLayers(void)
           }
           CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,&DAT_00bc829c,0,puVar9,0,0,0,local_10,8,0,0);
           CGxDevice_ResizeAndFillCchIfEd2c(&DAT_00807a2c);
-          RetOnly_226();
+          Return_239();
           iVar11 = iVar11 + 0x18;
           iVar10 = iVar10 + -1;
         } while (iVar10 != 0);

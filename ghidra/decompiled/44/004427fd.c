@@ -1,6 +1,6 @@
 
 void __fastcall
-Code_909090_3(undefined4 *param_1,undefined4 param_2,float param_3,undefined4 param_4,
+SMem3_AllocThenZeroIfFlag8_AddRefOrSetInvalidParam(undefined4 *param_1,undefined4 param_2,float param_3,undefined4 param_4,
             undefined4 param_5,undefined4 *param_6)
 
 {

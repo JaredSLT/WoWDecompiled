@@ -1,8 +1,8 @@
 
-void Code_b8f83382(void)
+void crt_inconsistency_2_2_37(void)
 
 {
-  Code_558bec83_6();
+  crt_inconsistency_2_2();
   return;
 }
 

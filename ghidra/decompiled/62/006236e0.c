@@ -30,7 +30,7 @@ void __fastcall Unit_C_PlayDeathThudSound(int *param_1)
     uVar4 = 0xffffffff;
     puVar3 = local_34;
     (**(code **)(*param_1 + 0x14))(puVar3,0xffffffff,0x3f800000);
-    Code_558bec8b_30(puVar3,uVar4);
+    SoundDef_Open1000IfInRadius_2_2(puVar3,uVar4);
   }
   return;
 }

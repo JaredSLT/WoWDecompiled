@@ -2,7 +2,7 @@
 /* WARNING: Stack frame is not setup normally: Input value of stackpointer is not used */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-undefined4 __fastcall Store_DAT_00865b40_LowTwoBits(undefined4 param_1,int param_2)
+undefined4 __fastcall Store_SetGlobal866534_UnderCs_c53ff0(undefined4 param_1,int param_2)
 
 {
   int iVar1;

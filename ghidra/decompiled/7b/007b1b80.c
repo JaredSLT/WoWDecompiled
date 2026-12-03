@@ -36,7 +36,7 @@ void __fastcall CParticleEmitter2_ReleaseParticles(undefined4 *param_1)
   uVar1 = 0;
   if (param_1[0xe] != 0) {
     do {
-      RetOnly_604();
+      Return_642();
       uVar1 = uVar1 + 1;
     } while (uVar1 < (uint)param_1[0xe]);
   }

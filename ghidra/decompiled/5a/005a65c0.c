@@ -16,14 +16,14 @@ void __fastcall Blp_DecodeDxtBlock_AlphaNibble_cf77d0(int param_1,int param_2,ui
   
   if ((DAT_00cf77c8 & 1) == 0) {
     DAT_00cf77c8 = DAT_00cf77c8 | 1;
-    Crt_AtexitMapOnexitResult(RetOnly_248);
+    Crt_AtexitMapOnexitResult(Return_264);
   }
   _DAT_00cf77d0 =
        ((*(ushort *)(param_1 + 8) >> 0xb & 0x1e | 0xffe0) << 5 |
        ((byte)(*(ushort *)(param_1 + 8) >> 5) & 0x3f) & 0xfffc) << 2 |
        (ushort)(*(byte *)(param_1 + 8) >> 1 & 0xf);
   uVar1 = *(ushort *)(param_1 + 10);
-  Code_558bec66(uVar1 >> 0xb,uVar1 >> 5 & 0xff3f,(byte)uVar1 & 0x1f);
+  NoCallee_29(uVar1 >> 0xb,uVar1 >> 5 & 0xff3f,(byte)uVar1 & 0x1f);
   uVar1 = *(ushort *)(param_1 + 10);
   uVar2 = *(ushort *)(param_1 + 8);
   _DAT_00cf77d4 =

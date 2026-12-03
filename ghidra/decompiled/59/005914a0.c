@@ -6,7 +6,7 @@ uint __thiscall PtrVec_SetCountAlignGrow_Flag10(uint *param_1,uint param_2)
   uint uVar2;
   uint uVar3;
   
-  RetOnly_232(s_EmergencyMem__Lock_____d_0085adc0,param_2);
+  Return_245(s_EmergencyMem__Lock_____d_0085adc0,param_2);
   if (param_1[1] < param_2) {
     if (*param_1 < param_2) {
       uVar2 = param_1[3];

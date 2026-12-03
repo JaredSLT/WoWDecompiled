@@ -26,7 +26,7 @@ void __fastcall CollideNode_SpliceFrustum_Then838f0(int param_1,int param_2,int 
   if (*(int *)(iVar10 + 0xd0) == 0) {
     piVar9 = (int *)TSExplicitList_LinkAt_OrSentinel_DAT_00c7caf4(iVar10);
     if (*piVar9 != 0) {
-      Code_568b3185_3();
+      NoCallee_55();
     }
     *piVar9 = (int)DAT_00c7caf4;
     piVar9[1] = DAT_00c7caf4[1];

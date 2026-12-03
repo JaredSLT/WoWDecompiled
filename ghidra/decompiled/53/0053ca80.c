@@ -8,7 +8,7 @@ void ServerMessages_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0d98c) {
       do {
-        RetOnly_175();
+        Return_188();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d98c);
     }

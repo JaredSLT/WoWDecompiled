@@ -2,7 +2,7 @@
 void RegisterAtexit_AfterZero(void)
 
 {
-  Code_33c0a364();
+  NoCallee_42();
   RegisterAtexit_AfterZero_c4e564();
   return;
 }

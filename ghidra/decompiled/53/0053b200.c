@@ -8,7 +8,7 @@ void ItemClass_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dc20) {
       do {
-        RetOnly_166();
+        Return_179();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dc20);
     }

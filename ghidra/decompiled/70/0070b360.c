@@ -1,5 +1,5 @@
 
-void __thiscall Store_Field4c_Field3244Min6_Field3300(int param_1,undefined4 param_2,int param_3,int param_4,uint param_5)
+void __thiscall Store_thunk_DwordStack18_PushStored8(int param_1,undefined4 param_2,int param_3,int param_4,uint param_5)
 
 {
   int iVar1;

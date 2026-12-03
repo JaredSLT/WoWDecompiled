@@ -50,8 +50,8 @@ void __fastcall CGxFont_WriteMissingFaceTga(int param_1)
         SStr_PrintfVaStack(local_118,0x104,s__s__d__d_tga_0085f730,local_14,iVar1,
                      *(undefined4 *)(param_1 + 0x24c));
         CGxFont_CaptureOrthoQuadToTga(local_118);
-        RetOnly_37(s__________________________________0085f6f4);
-        RetOnly_37(s_____writing__s__0085f6e0,local_118,iVar1);
+        Return_41(s__________________________________0085f6f4);
+        Return_41(s_____writing__s__0085f6e0,local_118,iVar1);
         uVar3 = *(uint *)(param_1 + 0x10);
         if (((uVar3 & 1) == 0) && (uVar3 != 0)) {
           if (((uVar3 & 1) != 0) || (uVar3 == 0)) {
@@ -60,7 +60,7 @@ void __fastcall CGxFont_WriteMissingFaceTga(int param_1)
           for (; (piVar2 = local_10, (uVar3 & 1) == 0 && (uVar3 != 0));
               uVar3 = *(uint *)(*(int *)(param_1 + 8) + uVar3 + 4)) {
             if (*(int *)(local_c + uVar3) != 0) {
-              RetOnly_37(s______s_0085f6d8,*(undefined4 *)(uVar3 + 0x48));
+              Return_41(s______s_0085f6d8,*(undefined4 *)(uVar3 + 0x48));
             }
           }
         }

@@ -17,7 +17,7 @@ void __fastcall Blp_DecodeDxt1Block_PackBiased565_cf7898(ushort *param_1,int par
   puVar5 = param_3;
   if ((DAT_00cf7891 & 1) == 0) {
     DAT_00cf7891 = DAT_00cf7891 | 1;
-    Crt_AtexitMapOnexitResult(RetOnly_251);
+    Crt_AtexitMapOnexitResult(Return_267);
   }
   uVar2 = *param_1;
   puVar1 = param_1 + 1;

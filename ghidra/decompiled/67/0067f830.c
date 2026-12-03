@@ -29,8 +29,8 @@ void DAT_00c7f37c_OnceUnlinkRelease32(void)
         *piVar5 = 0;
         piVar4[-0x3e] = 0;
       }
-      ArrayRelease_CallFnN(piVar4 + -100,0xc,8,RetOnly_58);
-      ArrayRelease_CallFnN(piVar4 + -0x7c,0x10,6,RetOnly_113);
+      ArrayRelease_CallFnN(piVar4 + -100,0xc,8,Return_66);
+      ArrayRelease_CallFnN(piVar4 + -0x7c,0x10,6,Return_125);
       iVar6 = iVar6 + -1;
       piVar4 = piVar5;
     } while (iVar6 != 0);

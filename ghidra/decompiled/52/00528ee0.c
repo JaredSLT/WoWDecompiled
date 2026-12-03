@@ -2,7 +2,7 @@
 void RegisterAtexit_AfterStore_c0d390(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_118);
+  Crt_AtexitMapOnexitResult(Return_130);
   return;
 }
 

@@ -16,7 +16,7 @@ void __fastcall FillCaf7a8_WhiteAlphaStep4(undefined4 *param_1)
       *puVar5 = 0;
       puVar5 = puVar5 + 1;
     }
-    Crt_AtexitMapOnexitResult(RetOnly_372);
+    Crt_AtexitMapOnexitResult(Return_393);
   }
   bVar4 = 0;
   puVar6 = &DAT_00caf8a4;

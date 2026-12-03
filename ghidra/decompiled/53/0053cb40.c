@@ -8,7 +8,7 @@ void SheatheSoundLookups_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0d978) {
       do {
-        RetOnly_176();
+        Return_189();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d978);
     }

@@ -1,5 +1,5 @@
 
-void StaticInit_Inc_c2a3c4(void)
+void StaticInit_Inc_DAT_00c2a3c4_ReturnIfOne_Plus1(void)
 
 {
   Inc_DAT_00c2a3c4_ReturnIfOne_Plus1();

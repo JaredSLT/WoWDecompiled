@@ -1,5 +1,5 @@
 
-void __thiscall StorePackedStringResolvePtrsAt_e8(int param_1,int param_2,uint param_3)
+void __thiscall Store_Texture_LoadPackedClampTgaOrBlp(int param_1,int param_2,uint param_3)
 
 {
   char cVar1;

@@ -19,7 +19,7 @@ undefined4 Lua_SendStore82CStringOrMsg132(void)
     local_10[2] = 0xffffffff;
     CDataStore_AppendU32(0x82);
     uVar3 = lua_tostring_Index2adr();
-    Store_AppendCStringOrInvalidParam(uVar3);
+    Store_Store_AppendBytesOrInvalidParam(uVar3);
     local_10[2] = 0;
     TheSendFanIn();
     if (local_10[0] == -1) {

@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Store16_DAT_00818cb0_AndXorParam2(uint *param_1,uint param_2)
+void Store_Sse_MovapsThenAddps_2(uint *param_1,uint param_2)
 
 {
   uint uVar1;

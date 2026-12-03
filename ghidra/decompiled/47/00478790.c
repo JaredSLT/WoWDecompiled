@@ -39,7 +39,7 @@ void __thiscall CharComponent_SetField24LoadSkinPair(int param_1,int param_2,und
         iVar2 = TextureCache_FindOrInsertPathHash();
         *(int *)(param_1 + 0x208) = iVar2;
         if (iVar2 == 0) {
-          RetOnly_37(s______Unable_to_Load_Texture__s_00838c9c,&DAT_00b42510);
+          Return_41(s______Unable_to_Load_Texture__s_00838c9c,&DAT_00b42510);
         }
       }
       pcVar4 = *(char **)(iVar3 + 0x1c);
@@ -54,7 +54,7 @@ void __thiscall CharComponent_SetField24LoadSkinPair(int param_1,int param_2,und
         iVar3 = TextureCache_FindOrInsertPathHash();
         *(int *)(param_1 + 0x20c) = iVar3;
         if (iVar3 == 0) {
-          RetOnly_37(s______Unable_to_Load_Texture__s_00838c9c,&DAT_00b42510);
+          Return_41(s______Unable_to_Load_Texture__s_00838c9c,&DAT_00b42510);
         }
       }
     }

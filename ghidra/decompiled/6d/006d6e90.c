@@ -2,7 +2,7 @@
 void thunk_Crt_AtexitMapOnexitResult_111(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_419);
+  Crt_AtexitMapOnexitResult(Return_440);
   return;
 }
 

@@ -27,7 +27,7 @@ void __thiscall COsControl_SetTooltip(int param_1,undefined4 param_2)
     local_c = param_2;
     LVar1 = SendMessageA(hWnd,0x404,0,(LPARAM)&local_30);
     if (LVar1 == 0) {
-      RetOnly_37(s_Warning__COsControl__SetTooltip___00834670);
+      Return_41(s_Warning__COsControl__SetTooltip___00834670);
     }
   }
   return;

@@ -23,7 +23,7 @@ CheckSpanMatch_Return1(undefined4 param_1,uint *param_2,undefined4 param_3,uint 
   
   uVar1 = param_4;
   local_14 = param_2;
-  iVar2 = Code_558bec56(param_4,&param_4);
+  iVar2 = NoCallee_53(param_4,&param_4);
   if (iVar2 == 0) {
     param_4 = *param_2;
   }

@@ -1,5 +1,5 @@
 
-float10 Code_d8f883c4(void)
+float10 NoCallee_95(void)
 
 {
   float10 in_ST0;

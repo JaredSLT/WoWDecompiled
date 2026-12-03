@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_00030101(HWND param_1,int param_2)
+undefined4 __fastcall GetCursorPos_ScreenToClient_ServerLink_PushQuadTickRing16(HWND param_1,int param_2)
 
 {
   int in_EAX;

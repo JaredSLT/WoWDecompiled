@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Sentinel_c2a714_Count0x14(void)
+void InitThenAtexit_InitSentinel_DAT_00c2a714_Count0x14(void)
 
 {
   InitSentinel_DAT_00c2a714_Count0x14();

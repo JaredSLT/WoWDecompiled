@@ -50,7 +50,7 @@ Wmo_RayQueryCountOnly(int param_1,undefined4 *param_2,float *param_3,undefined4 
   local_2c = *pfVar1;
   local_28 = pfVar1[1];
   local_24 = pfVar1[2];
-  fVar6 = (float10)Code_d94108d9();
+  fVar6 = (float10)Return_62();
   local_c = param_1 + 0x44;
   local_8 = &local_68;
   local_1c = (float)(SQRT(fVar6) * (float10)*param_3);

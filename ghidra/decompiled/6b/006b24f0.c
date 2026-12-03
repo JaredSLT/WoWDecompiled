@@ -1,5 +1,5 @@
 
-void __fastcall StorePackedClampTex_AtField8(int param_1)
+void __fastcall Store_M2Model_Ensure10_ReturnField130(int param_1)
 
 {
   undefined4 uVar1;

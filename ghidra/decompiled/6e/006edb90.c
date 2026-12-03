@@ -27,7 +27,7 @@ undefined4 __fastcall FrameXML_LoadTocFile(int param_1,undefined4 param_2,int *p
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8442e82;
+  pcStack_c = crt_inconsistency_2_2_2;
   local_10 = ExceptionList;
   if (param_3 == (int *)0x0) {
     param_3 = &DAT_00cee9e8;

@@ -25,7 +25,7 @@ undefined4 __thiscall CHAR_RENAME_IN_PROGRESS(char *param_1,int param_2,int para
     local_10[2] = 0xffffffff;
     CDataStore_AppendU32(0x2c7);
     CDataStore_Append8_SendIgnoredGuid(param_2,param_3);
-    Store_AppendCStringOrInvalidParam(param_1);
+    Store_Store_AppendBytesOrInvalidParam(param_1);
     local_10[2] = 0;
     TheSendFanIn();
     if (local_10[0] != -1) {

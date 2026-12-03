@@ -1,5 +1,5 @@
 
-undefined4 Code_b8010000_2(void)
+undefined4 Return_1_10(void)
 
 {
   return 1;

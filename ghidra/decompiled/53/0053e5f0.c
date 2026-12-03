@@ -8,7 +8,7 @@ void TaxiPathNode_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d6a8) {
       do {
-        RetOnly_204();
+        Return_217();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d6a8);
     }

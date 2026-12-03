@@ -6,7 +6,7 @@ void __fastcall CGxDevice_CopyModeDword0_Le69_OrError57(int param_1,undefined4 p
     SErr_SetCachedError(0x57);
     return;
   }
-  Code_558bec8b_6(param_1,param_2);
+  NoCallee_24(param_1,param_2);
   return;
 }
 

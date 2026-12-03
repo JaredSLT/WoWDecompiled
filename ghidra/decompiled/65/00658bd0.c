@@ -32,7 +32,7 @@ undefined4 __fastcall SSync_ClaimOrWaitFlag8_c55074(int param_1,int param_2)
     if ((*(byte *)(param_1 + 8) & 1) != 0) {
       return 1;
     }
-    iVar2 = Code_90909090();
+    iVar2 = Return_350();
   } while (iVar2 != 1);
   SSync_ReleaseOrFlag_c54074();
   return 0;

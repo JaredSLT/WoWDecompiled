@@ -23,7 +23,7 @@ BOOL __fastcall SSync_AcquireOrSetEvent_c55074(int param_1,int param_2)
   }
   else {
     while ((*(byte *)(param_1 + 8) & 1) == 0) {
-      iVar4 = Code_90909090();
+      iVar4 = Return_350();
       iVar3 = iVar4 + -1;
       if (iVar4 + -1 == 0) {
         DVar5 = WaitForSingleObject(*(HANDLE *)(&DAT_00c55074 + (uVar2 >> 0x15) * 4),60000);

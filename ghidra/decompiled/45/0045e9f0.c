@@ -22,9 +22,9 @@ void __thiscall SHEATHSOUNDHASH_SetBucketCount(int param_1,uint param_2)
   iVar5 = *(int *)(param_1 + 0x24);
   iVar7 = 0;
   local_18 = (int *)0x0;
-  Code_8d410489();
-  Code_8d410489();
-  Code_8d410489();
+  NoCallee_16();
+  NoCallee_16();
+  NoCallee_16();
   local_c = 0;
   if (iVar5 != -1) {
     piVar4 = (int *)0x0;
@@ -55,7 +55,7 @@ void __thiscall SHEATHSOUNDHASH_SetBucketCount(int param_1,uint param_2)
       iVar7 = param_2 - uVar2;
       do {
         if (*(int *)(param_1 + 0x1c) + iVar5 != 0) {
-          Code_8bc18d50();
+          NoCallee_15();
         }
         iVar5 = iVar5 + 0xc;
         iVar7 = iVar7 + -1;
@@ -82,7 +82,7 @@ void __thiscall SHEATHSOUNDHASH_SetBucketCount(int param_1,uint param_2)
           SHEATHSOUNDHASH_UnlinkNode();
         }
         *puVar6 = 4;
-        Code_8d410489();
+        NoCallee_16();
       }
       iVar5 = iVar5 + 0xc;
       param_2 = param_2 - 1;

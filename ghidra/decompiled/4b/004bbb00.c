@@ -58,8 +58,8 @@ undefined4 __fastcall SwapRaidSubgroup(undefined4 param_1)
   aiStack_2c[1] = 0;
   aiStack_2c[2] = 0xffffffff;
   CDataStore_AppendU32(0x280);
-  Store_AppendCStringOrInvalidParam(aiStack_2c[6]);
-  Store_AppendCStringOrInvalidParam(iVar1);
+  Store_Store_AppendBytesOrInvalidParam(aiStack_2c[6]);
+  Store_Store_AppendBytesOrInvalidParam(iVar1);
   aiStack_2c[2] = 0;
   TheSendFanIn();
   if (aiStack_2c[0] == -1) {

@@ -23,7 +23,7 @@ void __fastcall Bz2_generateMTFValues(int param_1)
   iVar4 = *(int *)(param_1 + 0x24);
   iVar5 = *(int *)(param_1 + 0x20);
   iVar6 = *(int *)(param_1 + 0x28);
-  Code_c7415400();
+  NoCallee_93();
   iVar12 = *(int *)(param_1 + 0x54) + 1;
   if (-1 < iVar12) {
     puVar13 = (undefined4 *)(param_1 + 0x278);

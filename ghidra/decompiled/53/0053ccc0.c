@@ -8,7 +8,7 @@ void SkillLineAbility_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0d950) {
       do {
-        RetOnly_178();
+        Return_191();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d950);
     }

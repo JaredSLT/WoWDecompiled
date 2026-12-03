@@ -50,7 +50,7 @@ void BatchDraw_0x240_Ca05f0_IfBit400(void)
         else {
           if ((&DAT_00ca0610)[local_8 * 0xd] != 0) {
             do {
-              RetOnly_368();
+              Return_389();
               uVar10 = uVar10 + 1;
             } while (uVar10 < (uint)(&DAT_00ca0610)[local_8 * 0xd]);
           }

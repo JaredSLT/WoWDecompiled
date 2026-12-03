@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-float10 __fastcall Code_d9edd9c9(char param_1)
+float10 __fastcall NoCallee_98(char param_1)
 
 {
   int unaff_EBP;

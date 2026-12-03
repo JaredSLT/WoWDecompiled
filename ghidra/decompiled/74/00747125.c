@@ -44,12 +44,12 @@ void crt_BuildCatchObject(int param_1,int param_2,byte *param_3,byte *param_4)
            (iVar2 = IsBadCodePtr_ReturnsTrueWhenGood(*(undefined4 *)(param_4 + 0x18)), iVar2 != 0)) {
           if ((*param_4 & 4) != 0) {
             uVar3 = AdjustPointer_MdispPdispVdisp(*(undefined4 *)(param_1 + 0x18),param_4 + 8,1);
-            Code_58598704_3(piVar1,*(undefined4 *)(param_4 + 0x18),uVar3);
+            LOCK_UNLOCK_UNRECOVERED_JUMPTABLE_3(piVar1,*(undefined4 *)(param_4 + 0x18),uVar3);
             ExceptionList = local_14;
             return;
           }
           uVar3 = AdjustPointer_MdispPdispVdisp(*(undefined4 *)(param_1 + 0x18),param_4 + 8);
-          Code_58598704_2(piVar1,*(undefined4 *)(param_4 + 0x18),uVar3);
+          LOCK_UNLOCK_UNRECOVERED_JUMPTABLE_2(piVar1,*(undefined4 *)(param_4 + 0x18),uVar3);
           ExceptionList = local_14;
           return;
         }

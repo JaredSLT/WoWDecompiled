@@ -2,7 +2,7 @@
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __thiscall
-StorePosRadiusNameHalfBox(int param_1,undefined4 *param_2,undefined4 param_3,float param_4,float param_5)
+Store_WEntity_InitSentinelTimesAndFlag8000(int param_1,undefined4 *param_2,undefined4 param_3,float param_4,float param_5)
 
 {
   undefined4 uVar1;

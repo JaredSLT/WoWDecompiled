@@ -52,7 +52,7 @@ AdtCell_EmitGridOrLiquidTris(uint param_1,uint param_2,int *param_3,float *param
     DAT_00ca8288 = DAT_00ca8288 | 1;
     _DAT_00ca8248 = 7;
     _DAT_00ca824c = 7;
-    Crt_AtexitMapOnexitResult(RetOnly_369);
+    Crt_AtexitMapOnexitResult(Return_390);
   }
   local_2c = *param_3 + local_8 * -8;
   local_28 = param_3[1] + local_c * -8;

@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Zero_b737a8_TrainerServiceInfo(void)
+void InitThenAtexit_ExitReg_Free_PAUTrainerServiceInfo_b737b0(void)
 
 {
   Zero_DAT_00b737a8_through_DAT_00b737b4();

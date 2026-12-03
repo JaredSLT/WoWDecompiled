@@ -1,5 +1,5 @@
 
-void Code_90e80241(void)
+void NoCallee_4(void)
 
 {
   char cVar1;
@@ -40,7 +40,7 @@ void Code_90e80241(void)
   case 0:
                     /* WARNING: Could not recover jumptable at 0x004103c7. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(Code_8bffe003 + extraout_EDX * 4 + 2))();
+    (**(code **)(CONCAT31 + extraout_EDX * 4 + 2))();
     return;
   default:
     for (; uVar3 != 0; uVar3 = uVar3 - 1) {
@@ -50,7 +50,7 @@ void Code_90e80241(void)
     }
                     /* WARNING: Could not recover jumptable at 0x004102fe. Too many branches */
                     /* WARNING: Treating indirect jump as call */
-    (**(code **)(Code_8bffe003 + extraout_EDX * 4 + 2))();
+    (**(code **)(CONCAT31 + extraout_EDX * 4 + 2))();
     return;
   }
 }

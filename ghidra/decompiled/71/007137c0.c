@@ -124,21 +124,21 @@ LAB_00713944:
     pfVar8 = pfVar8 + 1;
     pfVar11 = pfVar11 + 1;
   }
-  fVar14 = (float10)Code_d94108d9();
+  fVar14 = (float10)Return_62();
   if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar14))) {
     fVar14 = (float10)_DAT_007ff9d8 / SQRT(fVar14);
     local_48[0] = (float)((float10)local_48[0] * fVar14);
     local_48[1] = (float)((float10)local_48[1] * fVar14);
     local_48[2] = (float)((float10)local_48[2] * fVar14);
   }
-  fVar14 = (float10)Code_d94108d9();
+  fVar14 = (float10)Return_62();
   if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar14))) {
     fVar14 = (float10)_DAT_007ff9d8 / SQRT(fVar14);
     local_48[3] = (float)((float10)local_48[3] * fVar14);
     local_38 = (float)((float10)local_38 * fVar14);
     local_34 = (float)((float10)local_34 * fVar14);
   }
-  fVar14 = (float10)Code_d94108d9();
+  fVar14 = (float10)Return_62();
   iVar13 = local_8;
   if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar14))) {
     fVar14 = (float10)_DAT_007ff9d8 / SQRT(fVar14);

@@ -35,12 +35,12 @@ void __fastcall EventReg_FreeChainsAt24And30(int param_1)
     uVar4 = uVar2;
   }
   while (((*(uint *)(param_1 + 0x30) & 1) == 0 && (*(uint *)(param_1 + 0x30) != 0))) {
-    Code_568b3185_2();
+    NoCallee_6();
   }
-  Code_568b3185_2();
+  NoCallee_6();
   piVar1 = (int *)(param_1 + 0x20);
   while (((*(uint *)(param_1 + 0x24) & 1) == 0 && (*(uint *)(param_1 + 0x24) != 0))) {
-    Code_568b3185();
+    NoCallee_5();
   }
   if (*piVar1 != 0) {
     piVar3 = (int *)EventReg_Callback_NextObject(0xffffffff);

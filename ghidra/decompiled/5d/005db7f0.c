@@ -1,8 +1,8 @@
 
-void RegisterAtexit_Empty(void)
+void RegisterAtexit_Empty_AfterZero_c4c274_2(void)
 
 {
-  Code_c70574c2();
+  NoCallee_33();
   RegisterAtexit_Empty_AfterZero_c4c274();
   return;
 }

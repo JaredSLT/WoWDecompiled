@@ -17,7 +17,7 @@ void Ca0620_Release240RecordsAndUnlink(void)
       iVar4 = 0;
       uVar6 = 0;
       do {
-        ArrayRelease_CallFnN(iVar4 + 0xc + puVar5[-3],8,2,RetOnly_107);
+        ArrayRelease_CallFnN(iVar4 + 0xc + puVar5[-3],8,2,Return_118);
         uVar6 = uVar6 + 1;
         iVar4 = iVar4 + 0x1c;
       } while (uVar6 < puVar5[-4]);

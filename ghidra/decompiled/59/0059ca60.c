@@ -60,7 +60,7 @@ void __fastcall CGxDeviceOpenGl_LoadDirtyTexMatrices(int param_1)
           _DAT_00c0f42c = 0;
           _DAT_00c0f430 = 0;
           _DAT_00c0f434 = 0x3f800000;
-          Crt_AtexitMapOnexitResult(RetOnly_235);
+          Crt_AtexitMapOnexitResult(Return_249);
         }
         iVar4 = *(int *)(local_c + *(int *)(param_1 + 0x2824));
         if ((iVar4 < 1) || (2 < iVar4)) {

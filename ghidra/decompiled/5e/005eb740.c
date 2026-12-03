@@ -29,7 +29,7 @@ void Player_SendAfkChatMessage(char *param_1)
   CDataStore_AppendU32(0x95);
   CDataStore_AppendU32(0x14);
   CDataStore_AppendU32_SendChat(0);
-  Store_AppendCStringOrInvalidParam(param_1);
+  Store_Store_AppendBytesOrInvalidParam(param_1);
   local_10[2] = 0;
   TheSendFanIn();
   local_1c = &PTR_FUN_007ff9e4;

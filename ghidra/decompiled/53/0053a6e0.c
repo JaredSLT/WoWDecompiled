@@ -8,7 +8,7 @@ void Faction_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dd4c) {
       do {
-        RetOnly_159();
+        Return_172();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dd4c);
     }

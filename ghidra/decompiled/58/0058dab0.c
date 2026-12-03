@@ -56,12 +56,12 @@ VboBroker_Construct(undefined4 *param_1,uint param_2,uint param_3,undefined4 par
         puVar3 = puVar3 + 1;
       }
       uVar2 = local_8 + iVar1 * uVar4;
-      RetOnly_37(s_VBO_broker_created__d_slots_at_s_0085aaa8,uVar4,iVar1,iVar1 * uVar4,uVar2);
+      Return_41(s_VBO_broker_created__d_slots_at_s_0085aaa8,uVar4,iVar1,iVar1 * uVar4,uVar2);
       param_2 = param_2 + 1;
       local_8 = uVar2;
     } while (param_2 <= param_3);
   }
-  RetOnly_37(s_VBO_KB_total____d_0085aa94,uVar2 >> 10);
+  Return_41(s_VBO_KB_total____d_0085aa94,uVar2 >> 10);
   (*DAT_00c0f35c)(param_1[2],0);
   param_1[0x757f] = 0xffffffff;
   param_1[0x7580] = 0;

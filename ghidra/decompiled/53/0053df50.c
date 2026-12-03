@@ -8,7 +8,7 @@ void SpellVisualEffectName_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0d75c) {
       do {
-        RetOnly_195();
+        Return_208();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d75c);
     }

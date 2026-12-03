@@ -9,7 +9,7 @@ undefined4 W32Joystick_ArmBiasOnChar1_OrClear(char *param_1)
     }
   }
   else if (DAT_008500b4 != -1) {
-    RetOnly_595();
+    Return_633();
     DAT_008500b4 = -1;
   }
   return 1;

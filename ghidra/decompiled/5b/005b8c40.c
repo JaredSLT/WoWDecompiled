@@ -46,7 +46,7 @@ undefined4 __thiscall Grunt_SendRealmHello(int param_1,int param_2)
       CDataStore_AppendU16(0);
       cVar2 = (**(code **)(**(int **)(param_1 + 0x108) + 0x10))(&local_44);
       if (cVar2 == '\0') {
-        RetOnly_428(0x10000,10,s_Unable_to_get_the_information_ne_0085e6e0);
+        Return_449(0x10000,10,s_Unable_to_get_the_information_ne_0085e6e0);
         local_45c = &PTR_FUN_0080a7a8;
         if (local_450 != -1) {
           (*(code *)PTR_FUN_0080a7ac)(local_458,local_454,&local_450);
@@ -74,16 +74,16 @@ undefined4 __thiscall Grunt_SendRealmHello(int param_1,int param_2)
       CDataStore_AppendU32_CmsgPing(*(undefined4 *)(param_1 + 0x78));
       CDataStore_PutU16At(iVar1,(local_44c - iVar1) + -2);
       uVar3 = OsNet_FillThenFormatSockAddr(local_49c,0x40);
-      RetOnly_428(0x10000,10,s_Sending_HELLO_to_Grunt_at__s_0085e6c0,uVar3);
+      Return_449(0x10000,10,s_Sending_HELLO_to_Grunt_at__s_0085e6c0,uVar3);
       uVar3 = OsNet_FillThenFormatSockAddr(local_49c,0x40);
-      RetOnly_428(0x10000,10,s_My_public_address_is__s_0085e6a8,uVar3);
-      RetOnly_428(0x10000,10,s_My_realm_name_is__s_0085e694,(int)&local_28 + 1);
-      RetOnly_428(0x10000,10,s_My_version_is__d__d__d__d_0085e678,uStack_32,uStack_31,local_30,
+      Return_449(0x10000,10,s_My_public_address_is__s_0085e6a8,uVar3);
+      Return_449(0x10000,10,s_My_realm_name_is__s_0085e694,(int)&local_28 + 1);
+      Return_449(0x10000,10,s_My_version_is__d__d__d__d_0085e678,uStack_32,uStack_31,local_30,
                    CONCAT11(uStack_2d,uStack_2e));
-      RetOnly_428(0x10000,10,s_My_realm_type_is__d_0085e664,local_44);
-      RetOnly_428(0x10000,10,s_My_server_revision_is__d_0085e648,0xe);
+      Return_449(0x10000,10,s_My_realm_type_is__d_0085e664,local_44);
+      Return_449(0x10000,10,s_My_server_revision_is__d_0085e648,0xe);
       if (((byte)local_40 & 1) != 0) {
-        RetOnly_428(0x10000,10,s_THIS_REALM_IS_INTERNAL_ONLY__NO_P_0085e618);
+        Return_449(0x10000,10,s_THIS_REALM_IS_INTERNAL_ONLY__NO_P_0085e618);
       }
     }
     else {
@@ -101,7 +101,7 @@ undefined4 __thiscall Grunt_SendRealmHello(int param_1,int param_2)
       }
       CDataStore_AppendU8(0);
       uVar3 = OsNet_FillThenFormatSockAddr(local_49c,0x40);
-      RetOnly_428(0x10000,10,s_Sending_HELLO_to_Grunt_server_at_0085e5dc,uVar3);
+      Return_449(0x10000,10,s_Sending_HELLO_to_Grunt_server_at_0085e5dc,uVar3);
     }
     local_448 = 0;
     WowConnection_LockedSendIfD0(&local_45c);

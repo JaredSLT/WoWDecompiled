@@ -2,7 +2,7 @@
 /* WARNING (jumptable): Unable to track spacebase fully for stack */
 
 undefined4 __fastcall
-Code_8bff7c7e(int *param_1,undefined2 param_2,char param_3,undefined4 param_4,undefined4 param_5,
+in_SErr_SetCachedError_Blp_AcceptMipIndex_Blp_MipByteSizeAndPitch_SMem3_AllocThe(int *param_1,undefined2 param_2,char param_3,undefined4 param_4,undefined4 param_5,
             uint param_6)
 
 {

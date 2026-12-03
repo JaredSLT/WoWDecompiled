@@ -10,7 +10,7 @@ void __fastcall ChildDelete_link_destroy(int param_1)
   code *pcStack_c;
   undefined4 local_8;
   
-  pcStack_c = Code_b8603082;
+  pcStack_c = crt_inconsistency_2_2_17;
   local_10 = ExceptionList;
   iVar2 = *(int *)(param_1 + 0x18);
   local_8 = 0;

@@ -1,5 +1,5 @@
 
-unkbyte10 Code_d9f3c3(void)
+unkbyte10 fpatan(void)
 
 {
   unkbyte10 in_ST0;

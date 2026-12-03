@@ -44,7 +44,7 @@ DayNight_FillColorRamp_DAT_00c7f3b8(int param_1,int param_2,uint param_3,undefin
       *puVar8 = 0;
       puVar8 = puVar8 + 1;
     }
-    Crt_AtexitMapOnexitResult(RetOnly_358);
+    Crt_AtexitMapOnexitResult(Return_379);
   }
   if (param_1 == 1) {
     iVar3 = WorldFrame_FillDayNight_Ptr();

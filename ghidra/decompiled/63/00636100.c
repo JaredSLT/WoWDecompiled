@@ -117,7 +117,7 @@ Movement_StepUpResolver(int param_1,float *param_2,float param_3,float param_4,f
       Unit_C_ClampPitchScaleToLimit(&local_50,&local_5c,&param_2,*puVar6,puVar6[1],puVar6[2],uVar10,&local_24);
       C3Vector_StoreXYZ(local_50 + local_18 * (float)param_2,local_4c + local_14 * (float)param_2,
                    local_48);
-      fVar7 = (float10)Code_d94108d9();
+      fVar7 = (float10)Return_62();
       param_2 = (float *)(float)SQRT(fVar7);
       if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar7))) {
         fVar2 = _DAT_007ff9d8 / (float)param_2;

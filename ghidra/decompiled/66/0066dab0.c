@@ -51,7 +51,7 @@ void __thiscall IOAlignUnit_TruncateZeroTailSetSize(int param_1,uint param_2,int
         iVar2 = iVar2 + -0x10;
       } while (-1 < iVar7);
     }
-    RetOnly_336();
+    Return_356();
   }
   *(uint *)(param_1 + 0x20) = param_2;
   *(int *)(param_1 + 0x24) = param_3;

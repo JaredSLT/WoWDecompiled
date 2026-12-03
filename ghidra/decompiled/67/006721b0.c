@@ -14,7 +14,7 @@ undefined1 __fastcall CollideQuery_ResetOrCopyBit4000Hits(undefined4 param_1,int
   uVar4 = 0;
   if (*(int *)(param_2 + 4) != 0) {
     do {
-      RetOnly_338();
+      Return_358();
       uVar4 = uVar4 + 1;
     } while (uVar4 < *(uint *)(param_2 + 4));
   }

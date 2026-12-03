@@ -1,8 +1,8 @@
 
-void Code_558bec83_5(void)
+void Return_49_2(void)
 
 {
-  RetOnly_45();
+  Return_49();
   return;
 }
 

@@ -2,7 +2,7 @@
 void thunk_StoreShutdownErrorIndex_MarkSlot(void)
 
 {
-  StoreShutdownErrorIndex_MarkSlot();
+  Store_thunk_EvtContext_ArmField2c();
   return;
 }
 

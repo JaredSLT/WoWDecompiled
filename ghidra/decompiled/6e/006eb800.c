@@ -1,5 +1,5 @@
 
-void InitThenAtexit_InitObj_Count20_Arg20(void)
+void InitThenAtexit_InitObj_Min4_Size20_Count20(void)
 
 {
   InitObj_Min4_Size20_Count20();

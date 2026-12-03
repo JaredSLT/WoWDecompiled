@@ -12,7 +12,7 @@ int * CEzLcd_AddText(undefined4 param_1,int param_2,int param_3,undefined4 param
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8b03382;
+  pcStack_c = crt_inconsistency_2_2_35;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   LCD_MANAGER_FindOrAllocByKind(param_1,1);

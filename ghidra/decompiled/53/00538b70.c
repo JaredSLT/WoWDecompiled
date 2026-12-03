@@ -8,7 +8,7 @@ void AreaTrigger_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0e030) {
       do {
-        RetOnly_137();
+        Return_150();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0e030);
     }

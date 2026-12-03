@@ -8,7 +8,7 @@ void CreatureFamily_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0de78) {
       do {
-        RetOnly_144();
+        Return_157();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0de78);
     }

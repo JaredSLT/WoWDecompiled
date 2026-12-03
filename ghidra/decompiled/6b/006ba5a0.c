@@ -34,7 +34,7 @@ void __thiscall VBBList_RelinkNode_StoreWH(int param_1,int param_2,int *param_3,
   Dims_StoreAreaThenWHProduct(param_4,param_5 + 1,*(undefined4 *)(param_2 + 0xc));
   *(int **)(param_2 + 0x18) = param_3;
   *param_3 = param_2;
-  Code_8b411856();
+  NoCallee_78();
   return;
 }
 

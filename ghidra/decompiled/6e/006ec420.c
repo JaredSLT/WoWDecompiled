@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Zero_cee8d4(void)
+void InitThenAtexit_RegisterAtexit_Empty_AfterZero_cee8d4(void)
 
 {
   Zero_cee8d4();

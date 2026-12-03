@@ -10,6 +10,8 @@ The image base is 0x00400000. The PE entry is PEEntry at 0x00401000. The client 
 
 Decompiled C files live under ghidra/decompiled/. They are a map of this executable, not source to compile. Shader program text, the bytes at 0x007ffbb0, and any procedure for minting a signature or answering a Warden scan are not in this guide.
 
+The implementer's spec is [spec](../spec/README.md). [Corrections](../spec/00-corrections.md) wins when an older page disagrees. Chapters there are filled from the measurement record. They are not a second copy of the lab notes.
+
 Read the chapters in order.
 
 1. [Boot](01-boot.md). Process entry, config, archives, and which UI loader runs.
@@ -23,5 +25,6 @@ Read the chapters in order.
 9. [Sound](09-sound.md). FMOD 3.75 and zone music.
 10. [Services](10-services.md). Mail, auction, guild, trade, taxi, and the rest of the handlers.
 11. [Build from this](11-build-from-this.md). The order for a replacement client.
+12. [How it works](12-how-it-works.md). The same path as a reading order, and what is still unknown.
 
 The numbered pages in the [parent index](../README.md) are the measurement record. A chapter cites them. It does not copy them. A one-byte return, a nop, or an int3 still has its own catalog row. That row is the whole behavior. It is not a missing game system.

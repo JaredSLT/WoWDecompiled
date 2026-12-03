@@ -55,7 +55,7 @@ M2Ribbon_BuildMesh(int param_1,float param_2,float param_3,undefined4 *param_4,u
     local_c = uVar4;
     if (uVar4 < uVar10) {
       do {
-        RetOnly_608();
+        Return_646();
         local_c = local_c + 1;
       } while (local_c < *(uint *)(param_1 + 0x3c));
     }

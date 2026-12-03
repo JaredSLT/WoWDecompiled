@@ -40,7 +40,7 @@ void __fastcall CGxDevice_PackFlagsClampAc_2(undefined4 param_1,undefined4 param
     EGxRenderState_RecordDwordSlot8OrErr57();
     CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,0,0,param_2,0,0,0,&local_34,8,0,0);
     CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0084c524);
-    RetOnly_226();
+    Return_239();
   }
   return;
 }

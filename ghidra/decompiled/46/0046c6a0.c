@@ -1,5 +1,5 @@
 
-void RetOnly_64(void)
+void Return_72(void)
 
 {
   return;

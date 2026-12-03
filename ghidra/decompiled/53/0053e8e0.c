@@ -8,7 +8,7 @@ void TransportAnimation_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d658) {
       do {
-        RetOnly_208();
+        Return_221();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d658);
     }

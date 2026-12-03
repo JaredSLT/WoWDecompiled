@@ -31,13 +31,13 @@ void Player_C_EnterWorldOnce(void)
     Player_C_RefreshUsableAndForm();
     InvAlertStatus_Alloc0x30();
     Player_C_ResetAndRefreshAuras();
-    RetOnly_82();
+    Return_91();
     Player_C_WatchBagFields();
-    RetOnly_94();
-    RetOnly_93();
+    Return_103();
+    Return_102();
     QuestFrame_ResetState();
     Player_C_Send1ceRebuildQuestLog();
-    RetOnly_91();
+    Return_100();
     ClassTrainer_ClearOpenSession();
     MerchantFrame_InitAndWatchBuyback();
     TradeFrame_ClearSlots();
@@ -47,7 +47,7 @@ void Player_C_EnterWorldOnce(void)
     Player_C_SendPetOpcode279();
     WorldMap_WatchExploredZones();
     Player_C_RebuildFactionList();
-    RetOnly_86();
+    Return_95();
     Opcode01F2_ClearGuid();
     PetitionInfo_ClearShowRow();
     Player_C_RefreshLfgAndQuests();
@@ -60,7 +60,7 @@ void Player_C_EnterWorldOnce(void)
     StableInfo_ZeroCurrentPet0x19();
     RaidInfo_AddActivePlayer();
     MeetingStoneInfo_QueryInfo();
-    RetOnly_84();
+    Return_93();
     Player_C_SetupClassFrames();
     Prize_ClearPendingPair();
     Player_C_SendCorpseQuery();

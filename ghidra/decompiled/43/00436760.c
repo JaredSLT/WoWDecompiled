@@ -1,5 +1,5 @@
 
-uint Code_558bec8b_2(uint param_1,uint param_2)
+uint NoCallee_9(uint param_1,uint param_2)
 
 {
   if (param_1 % param_2 != 0) {

@@ -5,7 +5,7 @@ undefined4 __fastcall NameChar_LatinHangulOrCjkByMode(int param_1,ushort param_2
   char cVar1;
   uint uVar2;
   
-  cVar1 = Code_33c066b8();
+  cVar1 = NoCallee_79();
   if (cVar1 == '\0') {
     if (param_1 == 1) {
       cVar1 = IsHangulJamoOrSyllable();

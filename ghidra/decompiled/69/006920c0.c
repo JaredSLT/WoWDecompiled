@@ -13,7 +13,7 @@ void CMap_Shutdown(void)
   CMapObj_FreeNodesGroupAndEightShaders();
   thunk_CChunkLiquid_FreeNodesReleaseBufsSetFlag();
   CMapChunk_DrainCountsThenFreeVtxIdx();
-  RetOnly_388();
+  Return_409();
   CDetailDoodad_ReleaseFreeVtxClearGxPtr();
   Ca061c_Unlink240ReleaseCa057c();
   while (((uVar1 = DAT_00ca7d8c, (DAT_00ca7d8c & 1) == 0 && (DAT_00ca7d8c != 0)) &&

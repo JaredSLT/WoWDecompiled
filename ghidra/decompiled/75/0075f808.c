@@ -1,5 +1,5 @@
 
-uint Code_8da42400_2(void)
+uint PackedFloatingMUL_PackedFloatingToIntDwordConv_PackedIntToFloatingDwordConv_Pack(void)
 
 {
   ulonglong in_MM0;

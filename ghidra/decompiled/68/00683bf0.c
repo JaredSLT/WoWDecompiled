@@ -38,7 +38,7 @@ void __fastcall CullOctetMiss_BucketD4_OrRaiseB8(int param_1)
       if ((((byte)DAT_00c7b2a4 & 0x20) == 0) || (*(short *)(*(int *)(uVar5 + 0xf08) + 0x3c) != 0)) {
         piVar1 = (int *)(DAT_00c7cad8 + uVar5);
         if (*piVar1 != 0) {
-          Code_568b3185_5();
+          NoCallee_57();
         }
         *piVar1 = (int)DAT_00c7cadc;
         piVar1[1] = DAT_00c7cadc[1];
@@ -48,7 +48,7 @@ void __fastcall CullOctetMiss_BucketD4_OrRaiseB8(int param_1)
       else {
         piVar1 = (int *)(DAT_00c7cb50 + uVar5);
         if (*(int *)(DAT_00c7cb50 + uVar5) != 0) {
-          Code_568b3185_5();
+          NoCallee_57();
         }
         *piVar1 = (int)DAT_00c7cb54;
         piVar1[1] = DAT_00c7cb54[1];

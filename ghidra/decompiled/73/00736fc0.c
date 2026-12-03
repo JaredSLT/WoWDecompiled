@@ -51,7 +51,7 @@ int BZ2_bzCompress_action_0_to_2(int param_1,int param_2)
       }
       if (piVar1[3] == *(int *)(iVar2 + 4)) {
         BZ2_handle_compress_mode_1_or_2();
-        if (((piVar1[3] == 0) && (cVar3 = Code_81793400(), cVar3 != '\0')) &&
+        if (((piVar1[3] == 0) && (cVar3 = NoCallee_90(), cVar3 != '\0')) &&
            (piVar1[0x13] <= piVar1[0x14])) {
           piVar1[1] = 2;
           return 1;
@@ -70,7 +70,7 @@ int BZ2_bzCompress_action_0_to_2(int param_1,int param_2)
       if (cVar3 == '\0') {
         return -1;
       }
-      if (((piVar1[3] == 0) && (cVar3 = Code_81793400(), cVar3 != '\0')) &&
+      if (((piVar1[3] == 0) && (cVar3 = NoCallee_90(), cVar3 != '\0')) &&
          (piVar1[0x13] <= piVar1[0x14])) {
         piVar1[1] = 1;
         return 4;

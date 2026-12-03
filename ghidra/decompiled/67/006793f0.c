@@ -71,7 +71,7 @@ void __thiscall RainDrop_PlaceRandomInBox(int param_1,float *param_2,float param
     _DAT_00c7b4b0 = 0;
     _DAT_00c7b4b4 = 0;
     _DAT_00c7b4b8 = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_340);
+    Crt_AtexitMapOnexitResult(Return_360);
   }
   Mat4_ApplyAxisAngleProduct(-fVar2,&DAT_00c7b4b0,0);
   pfVar6 = (float *)RainDrop_TransformPointByRows(pfVar1);
@@ -114,8 +114,8 @@ void __thiscall RainDrop_PlaceRandomInBox(int param_1,float *param_2,float param
   (**(code **)(*piVar7 + 8))(param_2,&local_3c,&local_24);
   param_2[6] = param_3;
   C3Vector_StoreXYZ(*param_2 - local_24,param_2[1] - local_20,param_2[2] - local_1c);
-  fVar9 = (float10)Code_d94108d9();
-  fVar8 = (float10)Code_d94108d9();
+  fVar9 = (float10)Return_62();
+  fVar8 = (float10)Return_62();
   param_2[7] = (float)((float10)(float)SQRT(fVar9) / SQRT(fVar8) + (float10)param_3);
   return;
 }

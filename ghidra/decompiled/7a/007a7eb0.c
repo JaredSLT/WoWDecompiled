@@ -1,5 +1,5 @@
 
-void StaticInit_SoundFileDataCacheBlock_ListOffsetC(void)
+void StaticInit_SoundFileDataCacheBlock_InitListOffsetC(void)
 
 {
   SoundFileDataCacheBlock_InitListOffsetC();

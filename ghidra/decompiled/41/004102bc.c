@@ -3,7 +3,7 @@
 /* WARNING (jumptable): Stack frame is not setup normally: Input value of stackpointer is not used
     */
 
-undefined4 __fastcall Code_8bc7ba03(int param_1)
+undefined4 __fastcall halt_baddata_2(int param_1)
 
 {
   undefined4 uVar1;

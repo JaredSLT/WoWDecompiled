@@ -6,7 +6,7 @@ void __fastcall Boot_StoreParamInvokeRegAndFrizqt(undefined4 param_1)
 {
   Registration_InvokeGlobalSecondTwice();
   _DAT_008855f4 = param_1;
-  RetOnly_40();
+  Return_44();
   Fonts_LoadFrizqtTtf();
   return;
 }

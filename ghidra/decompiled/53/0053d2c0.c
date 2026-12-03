@@ -8,7 +8,7 @@ void SoundSamplePreferences_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0d8b0) {
       do {
-        RetOnly_186();
+        Return_199();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d8b0);
     }

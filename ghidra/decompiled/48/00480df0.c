@@ -43,7 +43,7 @@ uint WorldFrame_PickRayOrTerrain(float *param_1,float *param_2,uint param_3,long
       if ((cVar4 == '\0') || ((float)param_2 <= local_8)) {
         *param_4 = lVar7;
         C3Vector_StoreXYZ(*pfVar2 - *param_1,pfVar2[1] - param_1[1],pfVar2[2] - param_1[2]);
-        fVar6 = (float10)Code_d94108d9();
+        fVar6 = (float10)Return_62();
         *(float *)(plVar3 + 1) = *param_1;
         *(float *)((int)plVar3 + 0xc) = param_1[1];
         *(float *)(plVar3 + 2) = param_1[2];
@@ -69,7 +69,7 @@ LAB_00480ec5:
   pfVar1 = (float *)(param_4 + 1);
   param_2 = (float *)local_8;
   C3Vector_StoreXYZ(*pfVar2 - *param_1,pfVar2[1] - param_1[1],pfVar2[2] - param_1[2]);
-  fVar6 = (float10)Code_d94108d9();
+  fVar6 = (float10)Return_62();
   *pfVar1 = *param_1;
   *(float *)((int)plVar3 + 0xc) = param_1[1];
   *(float *)(plVar3 + 2) = param_1[2];

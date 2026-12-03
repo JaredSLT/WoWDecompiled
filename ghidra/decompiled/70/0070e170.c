@@ -52,7 +52,7 @@ void __fastcall M2Model_Destroy(int param_1)
   iVar2 = *(int *)(param_1 + 0x30);
   if (iVar2 != 0) {
     if (*(int *)(param_1 + 0x10) == 0) {
-      RetOnly_37(s_Model2__Model_destroyed_before_l_00873208,iVar2 + 0x20);
+      Return_41(s_Model2__Model_destroyed_before_l_00873208,iVar2 + 0x20);
     }
     else {
       iVar2 = *(int *)(iVar2 + 0x130);
@@ -140,7 +140,7 @@ void __fastcall M2Model_Destroy(int param_1)
     local_8 = *(int *)(iVar2 + -4);
     if (-1 < (int)(local_8 + -1)) {
       do {
-        RetOnly_437();
+        Return_459();
         local_8 = local_8 + -1;
       } while (local_8 != 0);
     }
@@ -160,7 +160,7 @@ void __fastcall M2Model_Destroy(int param_1)
     local_8 = *(int *)(iVar2 + -4);
     if (-1 < (int)(local_8 + -1)) {
       do {
-        RetOnly_441();
+        Return_463();
         local_8 = local_8 + -1;
       } while (local_8 != 0);
     }
@@ -182,7 +182,7 @@ void __fastcall M2Model_Destroy(int param_1)
     local_8 = *(int *)(iVar2 + -4);
     if (-1 < (int)(local_8 + -1)) {
       do {
-        RetOnly_438();
+        Return_460();
         local_8 = local_8 + -1;
       } while (local_8 != 0);
     }
@@ -215,7 +215,7 @@ void __fastcall M2Model_Destroy(int param_1)
     local_8 = *(int *)(iVar2 + -4);
     if (-1 < (int)(local_8 + -1)) {
       do {
-        RetOnly_439();
+        Return_461();
         local_8 = local_8 + -1;
       } while (local_8 != 0);
     }
@@ -228,7 +228,7 @@ void __fastcall M2Model_Destroy(int param_1)
     local_8 = *(int *)(iVar2 + -4);
     if (-1 < (int)(local_8 + -1)) {
       do {
-        RetOnly_441();
+        Return_463();
         local_8 = local_8 + -1;
       } while (local_8 != 0);
     }

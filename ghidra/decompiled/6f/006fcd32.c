@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_8bff29cd(undefined4 param_1,undefined2 param_2)
+undefined4 __fastcall out_swi_lparser_breakstat_LuaLex_Lookahead_lparser_block_lparser_check_match_lpa(undefined4 param_1,undefined2 param_2)
 
 {
   code *pcVar1;

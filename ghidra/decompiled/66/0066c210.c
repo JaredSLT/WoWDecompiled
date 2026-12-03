@@ -124,7 +124,7 @@ void CrashReport_DbghelpStackTrace(char *param_1,int param_2,undefined4 param_3,
       pcStack_1c = GetCurrentProcess();
       puStack_20 = (undefined1 *)0x66c3ae;
       iVar3 = (*DAT_00c5a420)();
-      ppcStack_14 = (char **)Code_558bec8b_12;
+      ppcStack_14 = (char **)NoCallee_49;
       pcStack_18 = (code *)0x104;
       pcStack_1c = pcStack_104b4;
       puStack_20 = auStack_104b0;

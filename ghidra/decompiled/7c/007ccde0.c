@@ -13,7 +13,7 @@ bool __fastcall WMOAreaTable_StoreBsearchHit(undefined4 param_1,undefined4 param
   iVar1 = WMOAreaTable_BsearchMatch(local_54,(DAT_00c0d5f4 < 1) - 1 & DAT_00c0d5f0,DAT_00c0d5f4,0x50,ReturnDiff_fields_4_8_c
                       );
   *param_4 = iVar1;
-  RetOnly_213();
+  Return_226();
   return iVar1 != 0;
 }
 

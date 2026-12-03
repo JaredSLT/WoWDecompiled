@@ -132,7 +132,7 @@ LAB_0051f532:
     } while (bVar8);
     uVar1 = local_c;
     if (!bVar8) {
-      StoreShutdownErrorIndex_MarkSlot();
+      Store_thunk_EvtContext_ArmField2c();
       uVar1 = local_c;
     }
   }

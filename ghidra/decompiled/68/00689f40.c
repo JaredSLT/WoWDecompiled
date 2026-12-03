@@ -1,5 +1,5 @@
 
-void StaticInit_SelfLink_c81d38(void)
+void StaticInit_InitSelfLinkSentinel_DAT_00c81d38(void)
 
 {
   InitSelfLinkSentinel_DAT_00c81d38();

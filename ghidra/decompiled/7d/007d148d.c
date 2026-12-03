@@ -1,5 +1,5 @@
 
-void __fastcall Copy_leading_slash_span_into_field164(int param_1,undefined4 *param_2)
+void __fastcall Copy_Crt_IsAlnumDotOrUnderscoreByte(int param_1,undefined4 *param_2)
 
 {
   int iVar1;

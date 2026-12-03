@@ -19,7 +19,7 @@ MoveInfo_ClampStep1500_XorMask75a0(int param_1,int param_2,int *param_3,int *par
   }
   iVar3 = thunk_ObjectMgr_GetFieldD4OrZero();
   if (param_2 - *(int *)(iVar3 + 0x128) < 0) {
-    RetOnly_303(s_eventTime__d__lastUpdate__d_00861560,param_2,*(int *)(iVar3 + 0x128));
+    Return_322(s_eventTime__d__lastUpdate__d_00861560,param_2,*(int *)(iVar3 + 0x128));
     param_2 = *(int *)(iVar3 + 0x128);
   }
   iVar4 = *param_3 - *(int *)(param_1 + 0xac);

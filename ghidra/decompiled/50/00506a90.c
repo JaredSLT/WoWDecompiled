@@ -1,5 +1,5 @@
 
-void __fastcall Code_85c97405(int param_1)
+void __fastcall NoCallee_22(int param_1)
 
 {
   if (param_1 != 0) {

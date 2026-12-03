@@ -186,7 +186,7 @@ ThePerFrameDriver(undefined4 param_1,int param_2,float *param_3,undefined4 param
       fVar11 = 0.0;
       if (fVar10 != 0.0) {
         do {
-          RetOnly_304();
+          Return_323();
           fVar11 = (float)((int)fVar11 + 1);
         } while ((uint)fVar11 < (uint)local_2c);
       }

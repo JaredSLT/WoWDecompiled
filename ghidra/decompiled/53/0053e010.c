@@ -8,7 +8,7 @@ void SpellVisualKit_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0d748) {
       do {
-        RetOnly_196();
+        Return_209();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d748);
     }

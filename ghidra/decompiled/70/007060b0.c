@@ -20,7 +20,7 @@ undefined4 __fastcall CreateFrame(undefined4 param_1)
   int local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b89c3282;
+  pcStack_c = crt_inconsistency_2_2_30;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   iVar2 = Lua_TypeTagIs3Or4();

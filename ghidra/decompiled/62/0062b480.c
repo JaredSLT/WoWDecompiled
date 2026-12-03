@@ -86,7 +86,7 @@ void __fastcall UnitCombatLog_C_LogAuraAddOrRemove(int param_1,int param_2,char 
               }
               UnitCombatLog_C_PostUnlessType5e(uVar10);
             }
-            RetOnly_310();
+            Return_329();
             if (iVar7 == 0) {
               if (param_4 != '\0') {
                 if (param_3 != '\0') {

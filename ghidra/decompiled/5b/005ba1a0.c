@@ -7,7 +7,7 @@ void Grunt_UnlockSession(undefined4 param_1,undefined4 param_2)
   undefined4 local_414;
   int local_410 [259];
   
-  RetOnly_428(0x10000,10,s_Unlocking_session_for_account_id_0085e94c,param_1,param_2);
+  Return_449(0x10000,10,s_Unlocking_session_for_account_id_0085e94c,param_1,param_2);
   local_418 = 0;
   local_414 = 0;
   local_410[0] = 0;

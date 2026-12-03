@@ -169,7 +169,7 @@ LAB_005250f5:
           _DAT_00c0ce14 = 0;
           _DAT_00c0ce18 = 0;
           _DAT_00c0ce1c = 0x3f800000;
-          Crt_AtexitMapOnexitResult(RetOnly_115);
+          Crt_AtexitMapOnexitResult(Return_127);
         }
         local_78 = 0;
         local_74 = 0;

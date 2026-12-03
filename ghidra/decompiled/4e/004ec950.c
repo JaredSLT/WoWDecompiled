@@ -111,7 +111,7 @@ void __fastcall MinimapFrame_Render(int param_1)
           _DAT_00bc8188 = 0;
           _DAT_00bc818c = 0;
           _DAT_00bc8190 = 0x3f800000;
-          Crt_AtexitMapOnexitResult(RetOnly_106);
+          Crt_AtexitMapOnexitResult(Return_117);
         }
         thunk_DwordStack18_PushStored8();
         EGxRenderState_RecordDwordSlot8OrErr57();
@@ -189,7 +189,7 @@ void __fastcall MinimapFrame_Render(int param_1)
             fVar10 = fVar19;
             if ((uint)fVar19 < (uint)DAT_00bc817c) {
               do {
-                RetOnly_108();
+                Return_119();
                 fVar10 = (float)((int)fVar10 + 1);
               } while ((uint)fVar10 < (uint)DAT_00bc817c);
             }
@@ -249,7 +249,7 @@ void __fastcall MinimapFrame_Render(int param_1)
                 CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,&DAT_00bc8188,0,&local_30,0,0,0,
                              &DAT_00bc7978 + *(int *)(DAT_00bc8180 + iVar18) * 8,8,0,0);
                 CGxDevice_ResizeAndFillCchIfEd2c(&DAT_00807a34);
-                RetOnly_226();
+                Return_239();
               }
               local_74 = local_58;
               local_70 = local_54;

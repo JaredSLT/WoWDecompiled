@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Store16MaskedDwords_DAT_00818d40(uint *param_1,uint param_2)
+void Store_Code_0f28c866_2(uint *param_1,uint param_2)
 
 {
   uint uVar1;
@@ -23,7 +23,7 @@ void Store16MaskedDwords_DAT_00818d40(uint *param_1,uint param_2)
   uVar2 = _UNK_00818d54;
   uVar1 = _UNK_00818d50;
   uVar8 = param_2;
-  Code_0f28c866();
+  Return_482();
   uVar9 = param_2 & uVar9;
   *param_1 = param_2 & uVar5 ^ uVar1;
   param_1[1] = uVar9 ^ uVar2;

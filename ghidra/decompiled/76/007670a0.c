@@ -1,5 +1,5 @@
 
-void StaticInit_DAT_00cf0bec_ListSentinel(void)
+void StaticInit_InitListSentinel_DAT_00cf0bec_6c(void)
 
 {
   InitListSentinel_DAT_00cf0bec_6c();

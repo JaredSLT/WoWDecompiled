@@ -68,8 +68,8 @@ void Player_C_SendGMTicketCreate(int param_1,int param_2)
       CDataStore_AppendU32_SetRawPos(local_28);
       CDataStore_AppendU32_SetRawPos(local_24);
       CDataStore_AppendU32_SetRawPos(local_20);
-      Store_AppendCStringOrInvalidParam(local_884);
-      Store_AppendCStringOrInvalidParam(local_b4);
+      Store_Store_AppendBytesOrInvalidParam(local_884);
+      Store_Store_AppendBytesOrInvalidParam(local_b4);
       if ((char)param_1 == '\x02') {
         param_1 = 0;
         pcVar4 = (char *)SMem3_AllocThenZeroIfFlag8(0x1e000,s_E__build_buildWoW_WoW_Source_Obj_0086018c,0x2713,0);

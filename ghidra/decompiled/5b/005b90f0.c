@@ -88,14 +88,14 @@ undefined4 __thiscall ServerLink_HandleAuthResult(int param_1,uint param_2)
   piVar3 = (int *)Lock_FindUnlinkByFieldC(local_10);
   if (piVar3 != (int *)0x0) {
     if (local_5 == 0) {
-      RetOnly_428(0x10000,10,s_account_id___d__has_passed_authe_0085e740,local_68,local_54,
+      Return_449(0x10000,10,s_account_id___d__has_passed_authe_0085e740,local_68,local_54,
                    local_56[0],local_16);
       puVar9 = &local_68;
       bVar8 = 0;
     }
     else {
       if (0xf < local_5) {
-        RetOnly_428(0x10000,10,s_Unknown_grunt_result__d_0085e724,local_5);
+        Return_449(0x10000,10,s_Unknown_grunt_result__d_0085e724,local_5);
         local_5 = 0xff;
       }
       puVar9 = (undefined4 *)0x0;

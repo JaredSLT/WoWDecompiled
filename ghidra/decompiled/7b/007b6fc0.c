@@ -15,7 +15,7 @@ void __fastcall CRibbonEmitter_ReleaseGeometry(int param_1)
   uVar1 = 0;
   if (*(int *)(param_1 + 0x3c) != 0) {
     do {
-      RetOnly_608();
+      Return_646();
       uVar1 = uVar1 + 1;
     } while (uVar1 < *(uint *)(param_1 + 0x3c));
   }

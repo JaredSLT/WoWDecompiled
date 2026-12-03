@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Sentinel_c4dbfc(void)
+void InitThenAtexit_InitSentinel_Zero_DAT_00c4dbfc_Self_DAT_00c4dc00(void)
 
 {
   InitSentinel_Zero_DAT_00c4dbfc_Self_DAT_00c4dc00();

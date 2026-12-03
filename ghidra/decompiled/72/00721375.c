@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void __fastcall Code_08010808(byte *param_1)
+void __fastcall halt_baddata_11(byte *param_1)
 
 {
   byte *in_EAX;

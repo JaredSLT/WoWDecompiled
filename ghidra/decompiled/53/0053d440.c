@@ -8,7 +8,7 @@ void SpamMessages_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0d888) {
       do {
-        RetOnly_188();
+        Return_201();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d888);
     }

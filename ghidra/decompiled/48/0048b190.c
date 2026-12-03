@@ -29,7 +29,7 @@ undefined4 __fastcall GuildSetLeaderByName(undefined4 param_1)
       iVar1 = SStr_CmpNI(uVar3,pcVar2,uVar4);
       if (iVar1 != 0) {
         uVar3 = lua_tostring_Index2adr();
-        Store_AppendCStringOrInvalidParam(uVar3);
+        Store_Store_AppendBytesOrInvalidParam(uVar3);
       }
     }
     local_10[2] = 0;

@@ -4,22 +4,22 @@ undefined4 Unit_C_StoreDirectSpeed(undefined4 param_1,undefined4 param_2)
 {
   switch(param_1) {
   case 0x2fe:
-    Code_558bec8b_32(param_2);
+    MoveBasis_Copy10OrientByFlags_6_2(param_2);
     break;
   case 0x2ff:
-    Code_558bec8b_33(param_2);
+    MoveBasis_Copy10OrientByFlags_7_2(param_2);
     break;
   case 0x300:
-    Code_558bec8b_35(param_2);
+    MoveBasis_Copy10OrientByFlags_9_2(param_2);
     break;
   case 0x301:
-    Code_558bec8b_34(param_2);
+    MoveBasis_Copy10OrientByFlags_8_2(param_2);
     break;
   case 0x302:
-    Code_558bec8b_36(param_2);
+    MoveBasis_Copy10OrientByFlags_10_2(param_2);
     break;
   case 0x303:
-    Code_558bec8b_37(param_2);
+    MoveBasis_Copy10OrientByFlags_5_2(param_2);
     break;
   default:
     return 0;

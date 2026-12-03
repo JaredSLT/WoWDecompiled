@@ -11,9 +11,9 @@ void GameUI_LeaveWorld(void)
   ChatFrame_Shutdown();
   PartyFrame_FreeLfgResults();
   SpellBook_FreeSkillInfo();
-  RetOnly_97();
-  RetOnly_95();
-  RetOnly_81();
+  Return_106();
+  Return_104();
+  Return_90();
   ItemTextFrame_FreePagePtrs();
   QuestLog_ClearThreeHandlers();
   QuestLog_ClearOneHandler();

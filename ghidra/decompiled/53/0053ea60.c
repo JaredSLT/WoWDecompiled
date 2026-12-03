@@ -8,7 +8,7 @@ void UnitBloodLevels_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d630) {
       do {
-        RetOnly_210();
+        Return_223();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d630);
     }

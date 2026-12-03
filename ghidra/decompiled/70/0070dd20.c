@@ -2,7 +2,7 @@
 void Atexit_RegisterEmptyAfterIdentityInit(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_436);
+  Crt_AtexitMapOnexitResult(Return_458);
   return;
 }
 

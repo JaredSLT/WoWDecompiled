@@ -1,5 +1,5 @@
 
-void StaticInit_ZeroFive_DAT_00c0db04(void)
+void StaticInit_ZeroFive_DAT_00c0db04_Sentinel_DAT_00c0db10(void)
 
 {
   ZeroFive_DAT_00c0db04_Sentinel_DAT_00c0db10();

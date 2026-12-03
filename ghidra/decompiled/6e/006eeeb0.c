@@ -9,7 +9,7 @@ undefined4 __fastcall FrameXML_NewSimpleHTML(undefined4 param_1)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8d02f82;
+  pcStack_c = crt_inconsistency_2_2_13;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   iVar1 = SMem3_AllocThenZeroIfFlag8(0x374,s_E__build_buildWoW_ENGINE_SOURCE__008711b0,0x212,0);

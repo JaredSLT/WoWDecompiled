@@ -17,7 +17,7 @@ int __thiscall M2Cache_FindOrLoad(int param_1,undefined4 param_2,int param_3)
   pcVar2 = _strrchr(local_108,0x2e);
   if (pcVar2 == (char *)0x0) {
 LAB_00706caf:
-    RetOnly_37(s_Model2__Invalid_file_extension____00873130,local_108);
+    Return_41(s_Model2__Invalid_file_extension____00873130,local_108);
     return 0;
   }
   iVar3 = SStr_CmpNI(pcVar2,&DAT_0087317c,0x7fffffff);
@@ -35,7 +35,7 @@ LAB_00706caf:
   }
   iVar3 = SFile2_OpenFile(0,local_108,param_3 != 0,&param_2);
   if (iVar3 == 0) {
-    RetOnly_37(s_Model2__File_not_found___s_00873154,local_108);
+    Return_41(s_Model2__File_not_found___s_00873154,local_108);
     return 0;
   }
   SFile_CopyField10Or0c(param_2,local_108,0x104);

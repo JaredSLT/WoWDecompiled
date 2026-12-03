@@ -21,7 +21,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8d78 = _DAT_00ce8d70;
     _DAT_00ce8d80 = _DAT_00ce8d70;
     _DAT_00ce8d88 = _DAT_00ce8d68;
-    Crt_AtexitMapOnexitResult(RetOnly_417);
+    Crt_AtexitMapOnexitResult(Return_438);
   }
   if ((DAT_00ce8d8c & 2) == 0) {
     _DAT_00ce8d4c = _DAT_00811510;
@@ -31,7 +31,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8d5c = _DAT_00811518;
     _DAT_00ce8d58 = _DAT_00ce8d50;
     _DAT_00ce8d60 = _DAT_00ce8d50;
-    Crt_AtexitMapOnexitResult(RetOnly_416);
+    Crt_AtexitMapOnexitResult(Return_437);
   }
   if ((DAT_00ce8d8c & 4) == 0) {
     _DAT_00ce8d24 = _DAT_00811524;
@@ -45,7 +45,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8d30 = _DAT_00ce8d28;
     _DAT_00ce8d40 = _DAT_00ce8d38;
     _DAT_00ce8d48 = _DAT_00ce8d28;
-    Crt_AtexitMapOnexitResult(RetOnly_415);
+    Crt_AtexitMapOnexitResult(Return_436);
   }
   if ((DAT_00ce8d8c & 8) == 0) {
     _DAT_00ce8d0c = _DAT_00811524;
@@ -55,7 +55,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8d1c = _DAT_0081151c;
     _DAT_00ce8d18 = _DAT_00ce8d10;
     _DAT_00ce8d20 = _DAT_00ce8d10;
-    Crt_AtexitMapOnexitResult(RetOnly_414);
+    Crt_AtexitMapOnexitResult(Return_435);
   }
   if ((DAT_00ce8d8c & 0x10) == 0) {
     _DAT_00ce8ce4 = _DAT_00811524;
@@ -69,7 +69,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8cf0 = _DAT_00ce8ce8;
     _DAT_00ce8d00 = _DAT_00ce8cf8;
     _DAT_00ce8d08 = _DAT_00ce8ce8;
-    Crt_AtexitMapOnexitResult(RetOnly_413);
+    Crt_AtexitMapOnexitResult(Return_434);
   }
   if ((DAT_00ce8d8c & 0x20) == 0) {
     _DAT_00ce8ccc = _DAT_00811524;
@@ -79,7 +79,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8cd8 = _DAT_00811508 * _DAT_00810018;
     _DAT_00ce8cdc = _DAT_0081151c;
     _DAT_00ce8ce0 = _DAT_00811508 * _DAT_00811644;
-    Crt_AtexitMapOnexitResult(RetOnly_412);
+    Crt_AtexitMapOnexitResult(Return_433);
   }
   if ((DAT_00ce8d8c & 0x40) == 0) {
     _DAT_00ce8cac = _DAT_00811510 + _DAT_0081161c;
@@ -91,7 +91,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8cc8 = 0x40000000;
     _DAT_00ce8cbc = _DAT_00811518 - _DAT_00811640;
     _DAT_00ce8cc4 = _DAT_00811518 - _DAT_0081161c;
-    Crt_AtexitMapOnexitResult(RetOnly_411);
+    Crt_AtexitMapOnexitResult(Return_432);
   }
   if ((DAT_00ce8d8c & 0x80) == 0) {
     _DAT_00ce8c8c = _DAT_00811528 - _DAT_00802978;
@@ -103,7 +103,7 @@ void Light_StoreSkyPosAndDayWeight_ce9d08(void)
     _DAT_00ce8ca0 = 0x3fc00000;
     _DAT_00ce8ca4 = _DAT_0081151c + _DAT_00811620;
     _DAT_00ce8ca8 = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_410);
+    Crt_AtexitMapOnexitResult(Return_431);
   }
   fVar1 = (float10)LerpSortedKeyframeYOrPrev();
   Var2 = LerpSortedKeyframeYOrPrev();

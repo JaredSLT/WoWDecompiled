@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Store16_DAT_00818d00_BroadcastXorParam2(undefined4 *param_1,uint param_2)
+void Store_Code_0f28c866(undefined4 *param_1,uint param_2)
 
 {
   undefined4 uVar1;
@@ -16,7 +16,7 @@ void Store16_DAT_00818d00_BroadcastXorParam2(undefined4 *param_1,uint param_2)
   uint uVar10;
   
   uVar10 = param_2;
-  Code_0f28c866();
+  Return_482();
   uVar9 = _UNK_00818d2c;
   uVar8 = _UNK_00818d28;
   uVar7 = _UNK_00818d24;

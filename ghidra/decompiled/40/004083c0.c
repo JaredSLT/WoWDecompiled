@@ -1,5 +1,5 @@
 
-void __fastcall StoreDwordPlus2cIfFlagSet(char param_1)
+void __fastcall Store_ReturnDwordAtPlus2c(char param_1)
 
 {
   if (DAT_00882be0 == 0) {

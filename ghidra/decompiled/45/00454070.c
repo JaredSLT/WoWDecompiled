@@ -1,5 +1,5 @@
 
-void StoreB05dd8Bfc00000_ThenAtexit(void)
+void Store_StoreB05dd8FloatsFromBfc00000(void)
 
 {
   StoreB05dd8FloatsFromBfc00000();

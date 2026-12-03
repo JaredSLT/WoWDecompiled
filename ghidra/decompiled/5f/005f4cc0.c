@@ -134,8 +134,8 @@ LAB_005f4ebe:
       piVar4 = local_14;
     } while (local_8 < (uint)param_1[0xb]);
   }
-  RetOnly_280();
-  RetOnly_279();
+  Return_297();
+  Return_296();
   Movement_C_SpliceStrategyNode();
   iVar2 = *piVar4;
   uVar1 = thunk_ServerLink_TruncTickOrTsc(0);

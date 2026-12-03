@@ -23,7 +23,7 @@ void LoadingOverlay_ArmBatchIfLayerInserted(void)
           uVar5 = 0x3f800000;
           HLAYER_InsertSorted(0x41200000,0,CGxString_FadeTenSlotsThenFreeBatch,&DAT_008838f8);
           if (DAT_008838f8 != 0) {
-            RetOnly_50(uVar2,uVar3,uVar4,uVar5);
+            Return_56(uVar2,uVar3,uVar4,uVar5);
             DAT_008838f4 = '\x01';
           }
         }

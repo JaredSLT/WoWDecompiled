@@ -16,7 +16,7 @@ void __thiscall FrameScript_EventObject_Resize(uint *param_1,uint param_2)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b82c3282;
+  pcStack_c = crt_inconsistency_2_2_28;
   local_10 = ExceptionList;
   if (param_2 != param_1[1]) {
     if (param_2 == 0) {

@@ -4,13 +4,13 @@ void Category4_Teardown_FreeLuaAddons(void)
 {
   regex_t_FreeThreeGlobals();
   Lightning_FreeObjectsAndPools();
-  RetOnly_111();
+  Return_123();
   SMem3_FreeLockedAlways1_15();
   ConsoleString_ShutdownFreeList();
   AddOn_Shutdown();
   ClientServices_ClearConnSlots14();
-  RetOnly_133();
-  RetOnly_306();
+  Return_145();
+  Return_325();
   CEffect_DrainC4dee4AndC4dec8();
   CharacterComponent_Shutdown();
   HashedNode_ClearListAndBuckets();

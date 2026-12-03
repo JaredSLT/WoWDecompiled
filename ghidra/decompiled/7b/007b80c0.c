@@ -59,8 +59,8 @@ undefined4 __thiscall CRibbon_DrawStreamsIf18Ne14(int param_1,float *param_2)
       uVar3 = uVar3 + 1;
     } while (uVar3 < uVar1);
   }
-  RetOnly_227();
-  RetOnly_226();
+  Return_240();
+  Return_239();
   thunk_thunk_GxMatrixRecord_PopIndex();
   return 1;
 }

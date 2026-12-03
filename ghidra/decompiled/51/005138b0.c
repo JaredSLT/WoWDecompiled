@@ -14,7 +14,7 @@ void __thiscall CFacet_ResizeStorage(uint *param_1,uint param_2)
     iVar5 = param_2 * 0x34 + 0x10 + uVar1;
     uVar3 = param_2;
     do {
-      ArrayRelease_CallFnN(iVar5,0xc,3,RetOnly_58);
+      ArrayRelease_CallFnN(iVar5,0xc,3,Return_66);
       uVar3 = uVar3 + 1;
       iVar5 = iVar5 + 0x34;
     } while (uVar3 < param_1[1]);

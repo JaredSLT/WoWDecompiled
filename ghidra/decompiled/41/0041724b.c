@@ -1,5 +1,5 @@
 
-undefined4 Code_6a78ff15_225(void)
+undefined4 SetLastError_0x78_Ret0_208(void)
 
 {
   SetLastError(0x78);

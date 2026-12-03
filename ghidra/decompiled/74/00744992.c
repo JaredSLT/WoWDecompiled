@@ -1,5 +1,5 @@
 
-float10 Code_ddd8e99d(void)
+float10 Return_0_3(void)
 
 {
   return (float10)0;

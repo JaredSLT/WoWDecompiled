@@ -1,5 +1,5 @@
 
-void Code_8b7508(void)
+void Crt_SetLocale_LeaveLock_5(void)
 
 {
   Crt_SetLocale_LeaveLock(9);

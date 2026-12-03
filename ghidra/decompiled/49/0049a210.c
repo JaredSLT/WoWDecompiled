@@ -61,7 +61,7 @@ void ChatFrame_RejoinChannels(void)
                 local_1c = &PTR_FUN_007ff9e4;
                 if (*(int *)(iVar4 + 0x9c + DAT_00b4fe04) == 0) {
                   CDataStore_AppendU32(0x98);
-                  Store_AppendCStringOrInvalidParam(iVar4 + 4 + DAT_00b4fe04);
+                  Store_Store_AppendBytesOrInvalidParam(iVar4 + 4 + DAT_00b4fe04);
                   local_10[2] = 0;
                   TheSendFanIn();
                   if (local_10[0] == -1) {
@@ -76,8 +76,8 @@ void ChatFrame_RejoinChannels(void)
                 {
                   ChatFrame_RenameChannel();
                   CDataStore_AppendU32(0x97);
-                  Store_AppendCStringOrInvalidParam(local_130);
-                  Store_AppendCStringOrInvalidParam(&DAT_00882748);
+                  Store_Store_AppendBytesOrInvalidParam(local_130);
+                  Store_Store_AppendBytesOrInvalidParam(&DAT_00882748);
                   local_10[2] = 0;
                   TheSendFanIn();
                 }
@@ -126,8 +126,8 @@ void ChatFrame_RejoinChannels(void)
                 local_10[2] = 0xffffffff;
                 local_1c = &PTR_FUN_007ff9e4;
                 CDataStore_AppendU32(0x97);
-                Store_AppendCStringOrInvalidParam(local_130);
-                Store_AppendCStringOrInvalidParam(&DAT_00882748);
+                Store_Store_AppendBytesOrInvalidParam(local_130);
+                Store_Store_AppendBytesOrInvalidParam(&DAT_00882748);
                 local_10[2] = 0;
                 TheSendFanIn();
                 local_1c = &PTR_FUN_007ff9e4;
@@ -156,8 +156,8 @@ void ChatFrame_RejoinChannels(void)
             local_10[2] = 0xffffffff;
             local_1c = &PTR_FUN_007ff9e4;
             CDataStore_AppendU32(0x97);
-            Store_AppendCStringOrInvalidParam(*(undefined4 *)(DAT_00b4fddc + uVar6 * 4));
-            Store_AppendCStringOrInvalidParam(&DAT_00882748);
+            Store_Store_AppendBytesOrInvalidParam(*(undefined4 *)(DAT_00b4fddc + uVar6 * 4));
+            Store_Store_AppendBytesOrInvalidParam(&DAT_00882748);
             local_10[2] = 0;
             TheSendFanIn();
             iVar4 = *(int *)(DAT_00b4fddc + uVar6 * 4);

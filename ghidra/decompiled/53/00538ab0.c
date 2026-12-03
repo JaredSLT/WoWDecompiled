@@ -8,7 +8,7 @@ void AreaTable_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0e044) {
       do {
-        RetOnly_136();
+        Return_149();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0e044);
     }

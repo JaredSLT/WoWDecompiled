@@ -4,7 +4,7 @@ undefined4 CopyThreeDwords_This410_41c_420(undefined4 *param_1,undefined4 *param
 {
   int iVar1;
   
-  iVar1 = Code_8d810c04();
+  iVar1 = NoCallee_43();
   if (param_1 != (undefined4 *)0x0) {
     *param_1 = *(undefined4 *)(iVar1 + 4);
   }

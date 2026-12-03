@@ -1,5 +1,5 @@
 
-void __thiscall StoreFields1024_SetEvent(int param_1,undefined4 param_2,undefined4 param_3)
+void __thiscall Store_Import_SetEvent_2(int param_1,undefined4 param_2,undefined4 param_3)
 
 {
   *(undefined4 *)(param_1 + 0x1024) = param_2;

@@ -1,5 +1,5 @@
 
-void thunk_RetOnly_21(void)
+void Return_670(void)
 
 {
   return;

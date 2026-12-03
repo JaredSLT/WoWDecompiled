@@ -18,7 +18,7 @@ void __fastcall CMapObj_UnlinkSlotLists(int param_1)
   do {
     while ((uVar2 = *(uint *)(iVar5 + -4), (uVar2 & 1) == 0 && (uVar2 != 0))) {
       TSExplicitList_LinkAt_OrSentinel_StrideMinus0xc(uVar2);
-      Code_568b3185_4();
+      NoCallee_56();
     }
     piVar1 = (int *)(iVar5 + -8);
     if (*(int *)(iVar5 + -8) != 0) {
@@ -58,7 +58,7 @@ void __fastcall CMapObj_UnlinkSlotLists(int param_1)
   piVar1 = (int *)(param_1 + 0x10);
   while ((uVar2 = *(uint *)(param_1 + 0x14), (uVar2 & 1) == 0 && (uVar2 != 0))) {
     TSExplicitList_LinkAt_OrSentinel_DAT_00c7cae0(uVar2);
-    Code_568b3185_5();
+    NoCallee_57();
   }
   if (*piVar1 != 0) {
     piVar3 = (int *)RelLinkNext_OffD4(0xffffffff);

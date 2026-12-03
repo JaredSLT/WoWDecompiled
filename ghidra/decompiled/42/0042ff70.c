@@ -27,7 +27,7 @@ void __thiscall OsGui_AppendChildSetParent(int param_1,int param_2)
         uVar3 = 0x40;
       }
     }
-    uVar4 = Code_558bec8b_3(uVar6,uVar3);
+    uVar4 = NoCallee_10(uVar6,uVar3);
     COsControlPtr_SetCapacity(uVar4);
   }
   iVar1 = *(int *)(param_1 + 0x18);

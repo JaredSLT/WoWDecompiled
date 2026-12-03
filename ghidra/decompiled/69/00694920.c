@@ -5,7 +5,7 @@ void CMap_FreeCachesThenRefreshTiles(void)
   CMapLight_ClearIndex98ThenRelease();
   CMapObj_FreeNodesIfField1c8Zero();
   Ca0620_Release240RecordsAndUnlink();
-  RetOnly_49();
+  Return_54();
   CGxTexCache_FreeBuckets();
   DAT_0086a2d0 = 1;
   CMap_RefreshTilesDoodadsWmos();

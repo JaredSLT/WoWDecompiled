@@ -41,7 +41,7 @@ int * __thiscall BlizzardObject_AllocAndSpawn(undefined4 param_1,undefined4 para
   piVar3[1] = *(int *)((int)DAT_00cee970 + 4);
   *(int **)((int)DAT_00cee970 + 4) = piVar1;
   DAT_00cee970 = piVar3;
-  StorePosRadiusNameHalfBox(param_1,(&PTR_s_Spells_Blizzard_Impact_Base_mdx_00870e24)[param_3],param_2,param_4);
+  Store_WEntity_InitSentinelTimesAndFlag8000(param_1,(&PTR_s_Spells_Blizzard_Impact_Base_mdx_00870e24)[param_3],param_2,param_4);
   return piVar1;
 }
 

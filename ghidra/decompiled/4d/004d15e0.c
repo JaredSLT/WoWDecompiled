@@ -36,8 +36,8 @@ undefined4 __fastcall GuildRosterSetPublicNote(undefined4 param_1)
           local_10[1] = 0;
           local_10[2] = 0xffffffff;
           CDataStore_AppendU32(0x234);
-          Store_AppendCStringOrInvalidParam(iVar1 + 8);
-          Store_AppendCStringOrInvalidParam(iVar2);
+          Store_Store_AppendBytesOrInvalidParam(iVar1 + 8);
+          Store_Store_AppendBytesOrInvalidParam(iVar2);
           local_10[2] = 0;
           TheSendFanIn();
           if (local_10[0] != -1) {

@@ -22,7 +22,7 @@ void LCD_InitFromLayout(void)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8f83282;
+  pcStack_c = crt_inconsistency_2_2_31;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   local_30 = (undefined4 *)SMem3_AllocThenZeroIfFlag8(0xf0,s_E__build_buildWoW_WoW_Source_Ui__00874088,0x1ac,0);

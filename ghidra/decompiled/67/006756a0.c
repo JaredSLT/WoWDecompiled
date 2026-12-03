@@ -44,7 +44,7 @@ void __fastcall Rain_TickDropPatter(int param_1)
       fVar8 = (float10)Weather_ScaleBitsToFloat((double)*(float *)(uVar7 + 0x36018));
       fVar8 = (float10)Weather_ScaleBitsToFloat((double)fVar8);
       fVar8 = (float10)Weather_ScaleBitsToFloat((double)fVar8);
-      RetOnly_37(s_Rain_packet_lifetime_was_too_lon_00868200,(double)fVar8);
+      Return_41(s_Rain_packet_lifetime_was_too_lon_00868200,(double)fVar8);
       *(int *)(param_1 + 0x7c) = *(int *)(param_1 + 0x7c) + -1;
       *(int *)(param_1 + 0x80) = *(int *)(param_1 + 0x80) + 1;
       RainDrop_UnlinkThenInsertBefore();

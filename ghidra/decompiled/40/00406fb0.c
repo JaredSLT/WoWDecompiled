@@ -66,7 +66,7 @@ void TheReveal(void)
     EGxRenderState_RecordDwordSlot8OrErr57();
     CGxDevice_StoreEd2cThenCopyFiveStreams(0x18,0,0,DAT_008828e8 + 0x14,0x18,0,0,DAT_008828e8 + 0xc,0x18,0,0);
     CGxDevice_ResizeAndFillCchIfEd2c(&stack0xffffffe8);
-    RetOnly_226();
+    Return_239();
   }
   return;
 }

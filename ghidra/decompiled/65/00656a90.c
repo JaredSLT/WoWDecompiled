@@ -1,5 +1,5 @@
 
-void __fastcall StoreNode1c_IfField24_List_c53fb8_UnderCs_c54020(int param_1,undefined4 param_2)
+void __fastcall Store_EnterCriticalSection(int param_1,undefined4 param_2)
 
 {
   uint uVar1;

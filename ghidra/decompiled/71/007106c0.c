@@ -71,7 +71,7 @@ M2Model_BlendBaseXformAtBc(float param_1,float param_2,undefined4 param_3,undefi
     fVar2 = fVar2 - fVar1;
     *(float *)((int)fStack_8 + 0xd4) = fVar2;
     fStack_8 = fVar2;
-    fVar12 = (float10)Code_d94108d9();
+    fVar12 = (float10)Return_62();
     if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar12))) {
       fVar12 = (float10)_DAT_007ff9d8 / SQRT(fVar12);
       *pfVar8 = (float)(fVar12 * (float10)*pfVar8);
@@ -89,7 +89,7 @@ M2Model_BlendBaseXformAtBc(float param_1,float param_2,undefined4 param_3,undefi
     *(float *)((int)param_1 + 0xc0) = local_c;
     fStack_8 = fVar1 * fVar2 - fVar3 * fVar4;
     *(float *)((int)param_1 + 0xc4) = fStack_8;
-    fVar12 = (float10)Code_d94108d9();
+    fVar12 = (float10)Return_62();
     if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar12))) {
       fVar12 = (float10)_DAT_007ff9d8 / SQRT(fVar12);
       *pfVar10 = (float)(fVar12 * (float10)*pfVar10);

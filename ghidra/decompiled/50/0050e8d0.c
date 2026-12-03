@@ -204,7 +204,7 @@ LAB_0050ed39:
     _DAT_00be0f20 = 0;
     _DAT_00be0f24 = 0x3f800000;
     _DAT_00be0f28 = 0;
-    Crt_AtexitMapOnexitResult(RetOnly_112);
+    Crt_AtexitMapOnexitResult(Return_124);
   }
   if (_DAT_00801360 <= ABS((float)param_1[0x41])) {
     Mat3_ReplaceByAxisAngleProduct(param_1[0x41],&DAT_00be0f20,1);

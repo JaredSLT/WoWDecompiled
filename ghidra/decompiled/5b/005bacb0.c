@@ -45,7 +45,7 @@ undefined4 __thiscall Grunt_DispatchResult(int param_1,int param_2)
     CritSec_StoreDword80(2);
     bVar2 = param_2._3_1_;
     if (0xf < param_2._3_1_) {
-      RetOnly_428(0x10000,10,s_Unknown_grunt_result__d____d_0085e9c0,param_2._3_1_,0x53c);
+      Return_449(0x10000,10,s_Unknown_grunt_result__d____d_0085e9c0,param_2._3_1_,0x53c);
       bVar2 = 0xff;
       param_2 = CONCAT13(0xff,(undefined3)param_2);
     }

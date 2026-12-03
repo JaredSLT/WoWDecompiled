@@ -1,7 +1,7 @@
 
 /* WARNING: Unable to track spacebase fully for stack */
 
-void __fastcall Code_8bffa6ce(int param_1)
+void __fastcall swi_SBORROW1_CONCAT11_CARRY1_swi_SCARRY1_swi(int param_1)
 
 {
   byte *pbVar1;

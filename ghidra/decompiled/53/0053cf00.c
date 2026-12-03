@@ -8,7 +8,7 @@ void SkillRaceClassInfo_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0d914) {
       do {
-        RetOnly_181();
+        Return_194();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d914);
     }

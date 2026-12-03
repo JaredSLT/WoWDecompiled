@@ -131,7 +131,7 @@ undefined4 __fastcall SegmentCount(uint param_1,uint param_2)
                     uVar10 = uVar5;
                     if (uVar5 < DAT_008828e4) {
                       do {
-                        RetOnly_17();
+                        Return_17();
                         uVar10 = uVar10 + 1;
                       } while (uVar10 < DAT_008828e4);
                     }

@@ -1,5 +1,5 @@
 
-void __fastcall StoreProjectedXY_ZOne_ByField4(int param_1,undefined4 *param_2,float *param_3)
+void __fastcall Store_Apply_008066d8_0073ff3f_Field4Clear(int param_1,undefined4 *param_2,float *param_3)
 
 {
   float10 fVar1;

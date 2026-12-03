@@ -92,9 +92,9 @@ LAB_004ae957:
           local_3c[2] = 0xffffffff;
           CDataStore_AppendU32(0x238);
           CDataStore_Append8_SendIgnoredGuid(local_3c[3],local_2c);
-          Store_AppendCStringOrInvalidParam(local_1c);
-          Store_AppendCStringOrInvalidParam(local_8);
-          Store_AppendCStringOrInvalidParam(local_c);
+          Store_Store_AppendBytesOrInvalidParam(local_1c);
+          Store_Store_AppendBytesOrInvalidParam(local_8);
+          Store_Store_AppendBytesOrInvalidParam(local_c);
           CDataStore_AppendU32(local_20);
           CDataStore_AppendU32(local_10);
           CDataStore_Append8_SendIgnoredGuid(iVar2,iVar1);

@@ -1,5 +1,5 @@
 
-undefined4 StoreTruncOrOne_At_cf0bd8_Plus_cf8(void)
+undefined4 Store_lua_isnumber(void)
 
 {
   int iVar1;

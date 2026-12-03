@@ -37,7 +37,7 @@ void __fastcall LFG_SendQueryDwordsAndString(int param_1,int param_2)
     CDataStore_AppendU32(*(undefined4 *)((int)&DAT_00bc70a0 + uVar2));
     uVar2 = uVar2 + 4;
   } while (uVar2 < 0xc);
-  Store_AppendCStringOrInvalidParam(&DAT_00bc6e98);
+  Store_Store_AppendBytesOrInvalidParam(&DAT_00bc6e98);
   local_10[2] = 0;
   TheSendFanIn();
   if (local_10[0] != -1) {

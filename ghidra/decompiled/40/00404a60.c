@@ -44,7 +44,7 @@ undefined4 __fastcall port(undefined4 param_1,char *param_2)
       local_18 = -NAN;
       local_2c = &PTR_FUN_007ff9e4;
       CDataStore_AppendU32(9);
-      Store_AppendCStringOrInvalidParam(local_8);
+      Store_Store_AppendBytesOrInvalidParam(local_8);
       local_18 = 0.0;
       if (DAT_008827c8 == 0) {
         DAT_008827c8 = SMem3_AllocThenZeroIfFlag8(0x28,&PTR_FUN_0082e200,0xffffffff,0);

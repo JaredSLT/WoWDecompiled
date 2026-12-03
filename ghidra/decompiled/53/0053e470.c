@@ -8,7 +8,7 @@ void TalentTab_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d6d0) {
       do {
-        RetOnly_202();
+        Return_215();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d6d0);
     }

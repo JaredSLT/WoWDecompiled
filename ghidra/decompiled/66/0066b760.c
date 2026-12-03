@@ -16,7 +16,7 @@ undefined4 SErr_FormatSymLines(int param_1,int param_2,undefined4 *param_3)
   if (iVar1 == 0) {
     return 0;
   }
-  RetOnly_327();
+  Return_346();
   EnterCriticalSection((LPCRITICAL_SECTION)&DAT_00c5a3d8);
   if (0 < param_2) {
     iVar1 = param_1 - (int)param_3;
@@ -41,7 +41,7 @@ undefined4 SErr_FormatSymLines(int param_1,int param_2,undefined4 *param_3)
     param_2 = 0;
   }
   LeaveCriticalSection((LPCRITICAL_SECTION)&DAT_00c5a3d8);
-  RetOnly_328();
+  Return_347();
   return 1;
 }
 

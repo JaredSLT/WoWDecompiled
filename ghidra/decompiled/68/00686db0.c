@@ -57,7 +57,7 @@ undefined4 __fastcall Collide_ClipUnitCube(int param_1,uint param_2,int *param_3
       puVar7 = puVar7 + 3;
       iVar8 = iVar8 + -1;
     } while (iVar8 != 0);
-    Crt_AtexitMapOnexitResult(RetOnly_352);
+    Crt_AtexitMapOnexitResult(Return_373);
   }
   local_14 = local_568;
   uVar10 = 0;

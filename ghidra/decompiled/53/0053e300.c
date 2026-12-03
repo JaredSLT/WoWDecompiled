@@ -8,7 +8,7 @@ void StringLookups_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d6f8) {
       do {
-        RetOnly_200();
+        Return_213();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d6f8);
     }

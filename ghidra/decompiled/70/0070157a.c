@@ -1,5 +1,5 @@
 
-void __fastcall StoreNeg1_Field0cOr10_Code0c0d(char *param_1,int param_2,int param_3)
+void __fastcall Store_luaK_exp2nextreg(char *param_1,int param_2,int param_3)
 
 {
   undefined4 in_EAX;

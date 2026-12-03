@@ -34,7 +34,7 @@ void __thiscall CGxDeviceOpenGl_CreatePoolAPI(int param_1,int param_2)
       (*DAT_00c0f354)(1,(int *)(param_2 + 0x14));
       iVar1 = *(int *)(param_2 + 0x14);
       if (iVar1 == 0) {
-        RetOnly_232(s_CGxDeviceOpenGl__CreatePoolAPI___0085ab60);
+        Return_245(s_CGxDeviceOpenGl__CreatePoolAPI___0085ab60);
         return;
       }
       CGxDeviceOpenGl_ApplyCachedState(*(undefined4 *)(&DAT_00809ab0 + *(int *)(param_2 + 8) * 4),iVar1,0);

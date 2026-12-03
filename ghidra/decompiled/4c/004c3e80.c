@@ -1,8 +1,8 @@
 
-void thunk_RetOnly_83(void)
+void Return_92_2(void)
 
 {
-  RetOnly_83();
+  Return_92();
   return;
 }
 

@@ -227,9 +227,9 @@ LAB_0049f6aa:
         CDataStore_AppendU32(iStack_14);
         CDataStore_AppendU32_SendChat(uStack_3c);
         if ((iStack_14 == 6) || (iStack_14 == 0xe)) {
-          Store_AppendCStringOrInvalidParam(pcStack_20);
+          Store_Store_AppendBytesOrInvalidParam(pcStack_20);
         }
-        Store_AppendCStringOrInvalidParam(puVar6);
+        Store_Store_AppendBytesOrInvalidParam(puVar6);
         aiStack_2c[2] = 0;
         TheSendFanIn();
         ppuStack_38 = &PTR_FUN_007ff9e4;

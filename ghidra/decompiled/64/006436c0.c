@@ -47,7 +47,7 @@ void __thiscall GameTimeSync(undefined4 *param_1,undefined4 *param_2,char param_
     if (1 < iVar1) {
       uVar5 = GameTime_FormatDateTime(0x400);
       uVar4 = GameTime_FormatDateTime(0x400);
-      RetOnly_428(0x10,10,s_GameTimeSync__skipping_forwards___008658e8,iVar1,uVar4,uVar5);
+      Return_449(0x10,10,s_GameTimeSync__skipping_forwards___008658e8,iVar1,uVar4,uVar5);
     }
     if (0 < iVar1) {
       do {
@@ -73,7 +73,7 @@ void __thiscall GameTimeSync(undefined4 *param_1,undefined4 *param_2,char param_
       } while (iVar1 != 0);
     }
     uVar5 = GameTime_SecondsFromMinSec();
-    RetOnly_428(0x10,10,s_GameTimeSync__delta__d__differen_008658ac,0,param_1[0xd],uVar5);
+    Return_449(0x10,10,s_GameTimeSync__delta__d__differen_008658ac,0,param_1[0xd],uVar5);
   }
   return;
 }

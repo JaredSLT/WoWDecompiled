@@ -6,7 +6,7 @@ void __fastcall LCDGfx_DestroyWithFramebuffer(undefined4 *param_1)
   code *pcStack_c;
   uint local_8;
   
-  pcStack_c = Code_b8983482;
+  pcStack_c = crt_inconsistency_2_2_41;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   *param_1 = &PTR_FUN_00812860;

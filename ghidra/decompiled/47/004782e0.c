@@ -45,7 +45,7 @@ CharComponent_CacheSectionTexAndOrBit(int param_1,int param_2,int param_3,int pa
         *piVar1 = iVar4;
       }
       if (*piVar1 == 0) {
-        RetOnly_37(s______Unable_to_Load_Texture__s_00838c9c,&DAT_00b42510);
+        Return_41(s______Unable_to_Load_Texture__s_00838c9c,&DAT_00b42510);
       }
     }
     *(uint *)(param_1 + 0x10) = *(uint *)(param_1 + 0x10) | 1 << (param_6 & 0x1f);

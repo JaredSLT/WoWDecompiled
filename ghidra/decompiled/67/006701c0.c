@@ -98,7 +98,7 @@ void thunk_M2List_c7cae0_DrawOffsetUnlinkD4(void)
       CallSlot4_ThenSlot8_IfSpan78_68_Lt_c62964();
       CGxuLight_ApplyPackedToDevice(&DAT_00c7cf20,1);
       CDetailDoodad_CallInstC0_ByParam2(1);
-      RetOnly_348();
+      Return_369();
     }
     piVar1 = (int *)(uVar5 + 0xd4);
     uVar2 = uStack_48;

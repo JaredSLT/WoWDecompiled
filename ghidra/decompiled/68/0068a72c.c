@@ -32,9 +32,9 @@ void switchD_0068a687::switchdataD_0068a72c(void)
           puVar1[1] = 0;
           puVar1[2] = 0;
           puVar1[3] = 0;
-          Code_8bc133c9_2();
+          NoCallee_64();
           ClearFourDwordsInPlace();
-          Code_8bc133c9_3();
+          NoCallee_65();
         }
         iVar4 = iVar4 + 0x44;
         iVar3 = iVar3 + -1;

@@ -9,7 +9,7 @@ void __fastcall FontGlyphCache_FlushOrDelete(int param_1)
     if (*(int *)(param_1 + 0xc) != 0) {
       uVar2 = 0;
       do {
-        RetOnly_264();
+        Return_281();
         uVar2 = uVar2 + 1;
       } while (uVar2 < *(uint *)(param_1 + 0xc));
     }

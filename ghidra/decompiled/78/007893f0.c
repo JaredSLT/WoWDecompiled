@@ -1,5 +1,5 @@
 
-undefined4 * __thiscall Code_81e93001(undefined4 *param_1,byte param_2)
+undefined4 * __thiscall CSimpleFontString_Destroy_SMem3_FreeLockedAlways1(undefined4 *param_1,byte param_2)
 
 {
   undefined4 *puVar1;

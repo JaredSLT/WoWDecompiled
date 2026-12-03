@@ -115,7 +115,7 @@ void Water0Ripple_AdvanceAndDraw(void)
     local_30[0] = 0;
     iVar10 = 2;
     do {
-      Code_8bc18d50_6();
+      NoCallee_63();
       iVar10 = iVar10 + -1;
     } while (iVar10 != 0);
     if (((DAT_00c80144 & 1) != 0) || (fVar5 = (float)DAT_00c80144, DAT_00c80144 == 0)) {

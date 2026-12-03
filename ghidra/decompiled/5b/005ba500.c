@@ -7,7 +7,7 @@ void Grunt_SendCancelRequest(undefined4 param_1)
   undefined4 local_414;
   int local_410 [259];
   
-  RetOnly_428(0x10000,10,s_Cancel_request__08x_0085e978,param_1);
+  Return_449(0x10000,10,s_Cancel_request__08x_0085e978,param_1);
   local_418 = 0;
   local_414 = 0;
   local_410[0] = 0;

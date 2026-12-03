@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Return_FUN_00703bf0_WhenCharPtrBelow5(char *param_1,int *param_2)
+undefined4 __fastcall Return_FrameScript_GetText_WhenCharPtrBelow5(char *param_1,int *param_2)
 
 {
   int in_EAX;

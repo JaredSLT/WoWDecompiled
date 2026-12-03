@@ -17,7 +17,7 @@ void __thiscall CHATMESSAGE_Resize(uint *param_1,uint param_2)
   
   uVar6 = param_2;
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8243382;
+  pcStack_c = crt_inconsistency_2_2_32;
   local_10 = ExceptionList;
   uVar1 = param_1[2];
   ExceptionList = &local_10;

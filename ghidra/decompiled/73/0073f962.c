@@ -30,7 +30,7 @@ undefined4 Crt_pow_Core(int param_1,uint param_2,int param_3,uint param_4)
   uVar1 = in_EAX;
   if (in_FPUControlWord != 0x27f) {
     auStack_e._6_4_ = 0x73f976;
-    in_EAX = Code_8b542404();
+    in_EAX = Return_473();
     uVar1 = extraout_ECX;
   }
   bVar4 = (uVar1 & 0x7ff00000) == 0x7ff00000;
@@ -59,7 +59,7 @@ LAB_0073fa0c:
       if (((uVar1 & 0x7ff00000) != 0) || ((param_2 & 0xfffff) != 0 || param_1 != 0)) {
         if ((param_2 & 0x80000000) != 0) {
           auStack_e._6_4_ = 0x73fb17;
-          Code_d9c0d9fc();
+          ROUND();
           if (extraout_CL_00 == '\0') {
             uVar2 = 1;
             goto LAB_0073f9da;
@@ -75,19 +75,19 @@ LAB_0073fa0c:
       }
       if ((param_4 & 0x7ff00000) == 0) {
         if ((param_4 & 0xfffff) != 0 || param_3 != 0) {
-          uVar2 = Code_66813c24();
+          uVar2 = Return_474();
           return uVar2;
         }
-        uVar2 = Code_66813c24();
+        uVar2 = Return_474();
         return uVar2;
       }
       auStack_e._6_4_ = 0x73fabd;
-      uVar2 = Code_d9c0d9fc();
+      uVar2 = ROUND();
       if ((param_4 & 0x80000000) == 0) {
         if ((param_2._3_1_ >> 7 & extraout_CL) == 0) {
           return uVar2;
         }
-        uVar2 = Code_66813c24();
+        uVar2 = Return_474();
         return uVar2;
       }
       uVar2 = 2;

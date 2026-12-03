@@ -134,8 +134,9 @@ public class VerifySymbols extends GhidraScript {
 	}
 
 	private boolean badName(String name) {
+		// Six hex digits is an address suffix. Return_0x78 is a returned constant.
 		return name.startsWith("FUN_") || name.startsWith("thunk_FUN_") || name.startsWith("Ordinal_")
-				|| name.startsWith("sub_") || name.matches(".*_0x[0-9a-fA-F]+$");
+				|| name.startsWith("sub_") || name.matches(".*_0x[0-9a-fA-F]{6,}$");
 	}
 
 	private Address addr(String text) {

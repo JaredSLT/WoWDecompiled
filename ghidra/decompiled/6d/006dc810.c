@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-undefined4 __fastcall Code_558bec83_4(int param_1,float *param_2)
+undefined4 __fastcall ABS_ABS(int param_1,float *param_2)
 
 {
   float fVar1;

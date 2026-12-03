@@ -1,5 +1,5 @@
 
-void StaticInit_DAT_00ce89c4_c66_DAT_00ce89c8_af5(void)
+void StaticInit_Atexit_Or_DAT_00ce8990_bit1(void)
 
 {
   Store_DAT_00ce89c4_And_DAT_00ce89c8();

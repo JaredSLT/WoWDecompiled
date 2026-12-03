@@ -71,7 +71,7 @@ void __fastcall DBCache_ItemText_SaveAndDestroy(undefined4 *param_1)
             CDataStore_AppendU32(*(undefined4 *)(uVar2 + 0x1f58));
             local_4c = local_18;
             CDataStore_AppendU32(0);
-            Store_AppendCStringOrInvalidParam(uVar2 + 0x18);
+            Store_Store_AppendBytesOrInvalidParam(uVar2 + 0x18);
             CDataStore_PutU32At_Wdb(local_4c,local_18 + -8);
             local_14 = 0;
             CDataStore_ReadSpan(local_c,local_18);
@@ -84,7 +84,7 @@ joined_r0x005696e8:
         } while (uVar2 != 0);
       } while( true );
     }
-    RetOnly_37(s_OsCreateFile_failed_for_cache_fi_00855b08,local_150);
+    Return_41(s_OsCreateFile_failed_for_cache_fi_00855b08,local_150);
   }
 LAB_005695f1:
   uVar2 = 0;

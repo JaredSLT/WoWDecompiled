@@ -1,5 +1,5 @@
 
-void InitThenAtexit_UNITPORTRAIT_Hash_c0ce88(void)
+void InitThenAtexit_UNITPORTRAIT_InitGlobalHash_c0ce88(void)
 
 {
   UNITPORTRAIT_InitGlobalHash_c0ce88();

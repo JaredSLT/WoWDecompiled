@@ -44,7 +44,7 @@ Client_InitRuntime(undefined4 param_1,undefined4 param_2,undefined4 param_3,unde
   *(undefined4 *)(iVar2 + 0x10) = param_4;
   DAMAGE_TEXT_FONT();
   Init();
-  RetOnly_390();
+  Return_411();
   UnitSelectTexture_blp();
   SkillDBC_BuildHashIndexes();
   Unit_C_Init();
@@ -52,9 +52,9 @@ Client_InitRuntime(undefined4 param_1,undefined4 param_2,undefined4 param_3,unde
   Player_C_Init();
   Player_C_RegisterFields();
   Item_C_RegisterFields();
-  RetOnly_271();
+  Return_288();
   Corpse_C_RegisterFields();
-  RetOnly_269();
+  Return_286();
   CopperSilverGold_InitScales();
   FriendList_Init();
   ScreenRect_ClearTwoCounts();

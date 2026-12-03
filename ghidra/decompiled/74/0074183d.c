@@ -23,7 +23,7 @@ LAB_007418cc:
   }
   else {
     if (in_FPUControlWord != 0x27f) {
-      in_EAX = Code_8b542404();
+      in_EAX = Return_473();
       in_ST0 = extraout_ST0;
     }
     if (in_EAX < 0x3ff00000) {

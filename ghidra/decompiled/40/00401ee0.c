@@ -50,7 +50,7 @@ void __fastcall ShutdownToGlue_charselect(undefined4 param_1,int param_2,int par
     thunk_EvtHandler_RemoveForTls();
     ObjectMgr_FreeSingleton();
     CGNamePlateFrame_DestroyAll();
-    RetOnly_389();
+    Return_410();
     ClientServices_ClearFiveConnSlotsDrainTimestamps();
     CMapLight_DrainThenClearC7b748();
     SWING_FreeWTOBJECTAndSWING();

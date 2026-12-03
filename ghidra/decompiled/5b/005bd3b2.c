@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void Code_8bfffad1(void)
+void halt_baddata_5(void)
 
 {
   uint *unaff_EBX;

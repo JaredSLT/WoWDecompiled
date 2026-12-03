@@ -36,7 +36,7 @@ undefined4 BILLING_NAG_WARNING(void)
       else {
         iVar2 = thunk_ServerLink_TruncTickOrTsc();
         if (-1 < iVar2 - DAT_00b4e3e8) {
-          StoreShutdownErrorIndex_MarkSlot();
+          Store_thunk_EvtContext_ArmField2c();
         }
       }
     }

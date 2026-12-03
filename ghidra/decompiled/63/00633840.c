@@ -127,7 +127,7 @@ Movement_SweptBoxQuery(int param_1,float param_2,int param_3,float param_4,float
         puVar5 = puVar5 + 1;
         puVar11 = puVar11 + 1;
       }
-      RetOnly_304();
+      Return_323();
       fVar1 = param_2 * _DAT_007ffa24;
       C3Vector_StoreXYZ(param_4 * fVar1,param_5 * fVar1,param_6 * fVar1);
       C3Vector_StoreXYZ(local_34 + local_28,local_30 + local_24,local_2c + local_20);
@@ -145,7 +145,7 @@ Movement_SweptBoxQuery(int param_1,float param_2,int param_3,float param_4,float
         puVar5 = puVar5 + 1;
         puVar11 = puVar11 + 1;
       }
-      RetOnly_304();
+      Return_323();
       fVar12 = (float10)Unit_C_PitchLimitOrFieldB8();
       if (fVar12 + fVar12 <= (float10)param_2) {
         fVar12 = (float10)param_2;
@@ -190,7 +190,7 @@ Movement_SweptBoxQuery(int param_1,float param_2,int param_3,float param_4,float
         puVar5 = puVar5 + 1;
         puVar11 = puVar11 + 1;
       }
-      RetOnly_304();
+      Return_323();
     }
   }
   else {
@@ -210,7 +210,7 @@ Movement_SweptBoxQuery(int param_1,float param_2,int param_3,float param_4,float
       puVar5 = puVar5 + 1;
       puVar11 = puVar11 + 1;
     }
-    RetOnly_304();
+    Return_323();
     if ((*(uint *)(param_1 + 0x40) & 0x40000000) != 0) {
       _DAT_00c4e5a8 = _DAT_00c4e5a8 - _DAT_007ff9d8;
     }

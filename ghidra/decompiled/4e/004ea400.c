@@ -2,7 +2,7 @@
 void Atexit_Nop_bc7810(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_99);
+  Crt_AtexitMapOnexitResult(Return_108);
   return;
 }
 

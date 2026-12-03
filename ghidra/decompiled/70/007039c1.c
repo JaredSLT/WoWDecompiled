@@ -1,5 +1,5 @@
 
-undefined4 __fastcall StoreCeeef74And8722cc_Return1(int *param_1)
+undefined4 __fastcall Store_lstate_newstate(int *param_1)
 
 {
   char *in_EAX;

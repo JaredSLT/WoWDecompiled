@@ -93,7 +93,7 @@ LAB_0049faad:
   CDataStore_AppendU32(0x95);
   CDataStore_AppendU32(iVar1);
   CDataStore_AppendU32_SendChat(0xffffffff);
-  Store_AppendCStringOrInvalidParam(local_820);
+  Store_Store_AppendBytesOrInvalidParam(local_820);
   local_10[2] = 0;
   TheSendFanIn();
   local_1c = &PTR_FUN_007ff9e4;

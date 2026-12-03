@@ -8,7 +8,7 @@ void PetLoyalty_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0d9f0) {
       do {
-        RetOnly_170();
+        Return_183();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d9f0);
     }

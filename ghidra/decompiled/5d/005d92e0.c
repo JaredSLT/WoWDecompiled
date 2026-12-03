@@ -1,5 +1,5 @@
 
-undefined4 __thiscall StoreDword_IdxLt6_OrFieldFc(int param_1,uint param_2,undefined4 param_3)
+undefined4 __thiscall Store_StoreIndexedDwordAtField8_Return1_2(int param_1,uint param_2,undefined4 param_3)
 
 {
   undefined4 uVar1;

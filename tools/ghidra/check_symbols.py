@@ -22,7 +22,9 @@ MODULES = WIKI / "modules"
 
 NAME_THEN_ADDR = re.compile(r"`([A-Za-z_][\w:]*)`\s+is\s+`(0x[0-9a-fA-F]+)`")
 ADDR_THEN_NAME = re.compile(r"`(0x[0-9a-fA-F]+)`\s+is\s+`([A-Za-z_][\w:]*)`")
-BAD_NAME = re.compile(r"^(FUN_|thunk_FUN_|Ordinal_|sub_)|.*_0x[0-9a-fA-F]+$")
+# Six hex digits is an address suffix. A short returned constant such as
+# Return_0x78 is a value, not an address label.
+BAD_NAME = re.compile(r"^(FUN_|thunk_FUN_|Ordinal_|sub_)|.*_0x[0-9a-fA-F]{6,}$")
 
 
 def load_jsonl(path, key):

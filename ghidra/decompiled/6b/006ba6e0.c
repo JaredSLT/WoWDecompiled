@@ -14,10 +14,10 @@ void __fastcall VBBList_ReportBaseAndSize(int param_1)
     if (*(int *)(uVar2 + 0x18) == 0) {
       puVar1 = (undefined *)0x86b778;
     }
-    RetOnly_37(s_base___7d__size___7d___s_0086b75c,*(undefined4 *)(uVar2 + 0xc),
+    Return_41(s_base___7d__size___7d___s_0086b75c,*(undefined4 *)(uVar2 + 0xc),
                  *(undefined4 *)(uVar2 + 0x10),puVar1);
   }
-  RetOnly_37(&DAT_00835144);
+  Return_41(&DAT_00835144);
   return;
 }
 

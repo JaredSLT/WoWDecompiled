@@ -33,7 +33,7 @@ undefined4 * __thiscall Ctor_80af78_TradeSkillLine_Active71(undefined4 *param_1,
   }
   param_1[0x726] = 0xffffffff;
   InitNode_Dddddddd_SelfLinkOr1();
-  Code_8bc133c9();
+  NoCallee_35();
   param_1[0x727] = &PTR_FUN_0080b034;
   param_1[0x72b] = 0;
   Player_RebindLearnedSpellBase(0xc);

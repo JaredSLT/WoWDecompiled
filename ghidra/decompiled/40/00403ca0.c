@@ -16,7 +16,7 @@ undefined4 Client_ReportTrackedObjects(undefined4 param_1,uint param_2)
   SStr_PrintfVaStack(param_1,param_2,s_WoWBuild___d_0082eec8,0x16f3);
   iVar3 = ObjectMgr_ProbeSpan0xe0();
   if (iVar3 != 0) {
-    RetOnly_60();
+    Return_68();
     uVar6 = 0x90;
     uVar5 = TheActivePlayerGetter(0x90);
     iVar3 = TheTypedLookup(uVar5,uVar6);

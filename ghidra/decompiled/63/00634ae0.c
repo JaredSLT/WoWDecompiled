@@ -46,7 +46,7 @@ float * Collide_EdgeOrFacetSlideDir(float *param_1,int param_2,float *param_3,ui
         C3Vector_StoreXYZ(local_24 * local_10 - local_28 * local_c,
                      local_2c * local_c - local_24 * local_14,
                      local_28 * local_14 - local_2c * local_10);
-        fVar5 = (float10)Code_d94108d9();
+        fVar5 = (float10)Return_62();
         if (ABS(SQRT(fVar5)) < (float10)_DAT_008029d4) {
           C3Vector_StoreXYZ(-*param_3,-param_3[1],-param_3[2]);
           return param_1;

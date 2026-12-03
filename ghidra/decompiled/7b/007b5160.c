@@ -1,5 +1,5 @@
 
-void __thiscall StoreXform23cCopyOrInverseProduct(int param_1,float *param_2,undefined4 *param_3,int param_4)
+void __thiscall Store_Mat44_StoreScaledRigidInverse(int param_1,float *param_2,undefined4 *param_3,int param_4)
 
 {
   undefined4 uVar1;

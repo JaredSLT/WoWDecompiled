@@ -12,7 +12,7 @@ void CharSelect_ShutdownGlueDisplay(void)
   }
   ReleaseGlobal_b41d88_AtZero();
   CharSelect_NilScriptGlobalBands();
-  RetOnly_65();
+  Return_73();
   ClientServices_ClearConnIndexedSlots();
   return;
 }

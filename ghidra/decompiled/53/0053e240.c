@@ -8,7 +8,7 @@ void Stationery_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d70c) {
       do {
-        RetOnly_199();
+        Return_212();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d70c);
     }

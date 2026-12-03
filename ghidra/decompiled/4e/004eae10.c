@@ -20,7 +20,7 @@ void __thiscall MinimapFrame_DrawEdgePiece(int param_1,undefined4 param_2,undefi
       local_8 = 0x3f800000;
       CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,&local_10,0,param_3,0,0,0,param_1 + 0x30,8,param_1 + 0x50,8);
       CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0084c51c);
-      RetOnly_226();
+      Return_239();
       EGxRenderState_RecordDwordSlot8OrErr57();
     }
   }

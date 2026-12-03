@@ -8,7 +8,7 @@ void GMSurveySurveys_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dc98) {
       do {
-        RetOnly_160();
+        Return_173();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dc98);
     }

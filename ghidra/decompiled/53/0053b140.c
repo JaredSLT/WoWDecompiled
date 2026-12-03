@@ -8,7 +8,7 @@ void ItemBagFamily_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dc34) {
       do {
-        RetOnly_165();
+        Return_178();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dc34);
     }

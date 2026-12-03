@@ -86,7 +86,7 @@ joined_r0x0055ede8:
         } while (uVar2 != 0);
       } while( true );
     }
-    RetOnly_37(s_OsCreateFile_failed_for_cache_fi_00855b08,local_154);
+    Return_41(s_OsCreateFile_failed_for_cache_fi_00855b08,local_154);
   }
 LAB_0055ecf1:
   uVar2 = 0;

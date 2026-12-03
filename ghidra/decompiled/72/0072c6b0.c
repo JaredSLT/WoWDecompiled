@@ -12,7 +12,7 @@ void __fastcall LCD_MANAGER_Destroy(int param_1)
   code *pcStack_c;
   undefined4 local_8;
   
-  pcStack_c = Code_b8843382;
+  pcStack_c = crt_inconsistency_2_2_34;
   local_10 = ExceptionList;
   local_14 = *(uint *)(param_1 + 0xe4);
   local_8 = 1;

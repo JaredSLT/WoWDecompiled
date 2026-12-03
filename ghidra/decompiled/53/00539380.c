@@ -10,7 +10,7 @@ void WowClientDB_ReleaseRows_c0df50(void)
     iVar1 = 0;
     if (0 < DAT_00c0df54) {
       do {
-        RetOnly_143();
+        Return_156();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0df54);
     }

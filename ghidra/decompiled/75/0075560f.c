@@ -1,5 +1,5 @@
 
-void Code_8bff_5(undefined8 *param_1,undefined8 *param_2,float *param_3)
+void CONCAT44(undefined8 *param_1,undefined8 *param_2,float *param_3)
 
 {
   float fVar1;

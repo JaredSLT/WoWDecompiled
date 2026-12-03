@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-undefined4 __fastcall Code_9038e17e(int param_1,int param_2)
+undefined4 __fastcall CONCAT22_CONCAT11_CONCAT22_SCARRY1_POPCOUNT_CONCAT22_CONCAT11_halt_baddata_CONCA(int param_1,int param_2)
 
 {
   char *pcVar1;

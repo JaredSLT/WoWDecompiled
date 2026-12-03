@@ -14,7 +14,7 @@ CEffect_AddEffect(int *param_1,int param_2,int param_3,int param_4,int param_5,i
     param_1[8] = param_5;
     CEffect_FinishSameSlot(iVar1,param_5,param_2);
     if (param_2 == -1) {
-      RetOnly_37(s______CEffect__AddEffect_called_w_008619c8);
+      Return_41(s______CEffect__AddEffect_called_w_008619c8);
     }
     param_1[9] = param_2;
     param_1[2] = *param_6;

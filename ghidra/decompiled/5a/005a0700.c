@@ -17,7 +17,7 @@ void __thiscall CGxDeviceD3d_EvictTexToField3a68(int param_1,int param_2)
           _DAT_00c0f47c = 0;
           _DAT_00c0f480 = 0;
           _DAT_00c0f484 = 0;
-          Crt_AtexitMapOnexitResult(RetOnly_236);
+          Crt_AtexitMapOnexitResult(Return_251);
         }
         piVar2 = *(int **)(uVar1 + 0x48);
         if ((*(char *)(uVar1 + 1) == '\0') && (piVar2 != (int *)0x0)) {

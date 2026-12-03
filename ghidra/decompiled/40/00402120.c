@@ -43,7 +43,7 @@ undefined4 ClientMain(void)
       thunk_EvtSched_SignalAndRunEngineThread();
       Shutdown_ShowUnknownError();
     }
-    RetOnly_8();
+    Return_8();
   }
   Storm_ShutdownSubsystems();
   return 0;

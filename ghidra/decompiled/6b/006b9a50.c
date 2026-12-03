@@ -27,7 +27,7 @@ WmoTri_BlendVertexColorBary(int param_1,int param_2,ushort param_3,undefined1 *p
     _DAT_00cde638 = 0;
     _DAT_00cde63c = 0;
     _DAT_00cde640 = 1;
-    Crt_AtexitMapOnexitResult(RetOnly_379);
+    Crt_AtexitMapOnexitResult(Return_400);
   }
   puVar1 = (ushort *)(*(int *)(param_1 + 200) + (uint)param_3 * 6);
   iVar11 = *(int *)(param_1 + 0xd0);

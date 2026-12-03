@@ -8,7 +8,7 @@ void Texture_Shutdown(void)
   int local_c;
   uint *local_8;
   
-  RetOnly_49();
+  Return_54();
   CGxTexCache_FreeBuckets();
   while ((piVar1 = DAT_00905838, ((uint)DAT_00905838 & 1) == 0 && (DAT_00905838 != (int *)0x0))) {
     if (*DAT_00905838 != 0) {

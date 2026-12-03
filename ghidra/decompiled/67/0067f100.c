@@ -37,11 +37,11 @@ void CMapObj_InitPoolSentinels_c7cac0(void)
   InitSelfPtrAt4_Or1_CallerSetsFC();
   iVar1 = 4;
   do {
-    Code_8bc18d50_4();
+    NoCallee_59();
     iVar1 = iVar1 + -1;
   } while (iVar1 != 0);
-  Code_8bc18d50_5();
-  Code_8bc18d50_3();
+  NoCallee_60();
+  NoCallee_58();
   return;
 }
 

@@ -101,7 +101,7 @@ void ObjectMgr_PrepassCreateObject(char param_1)
       ObjectMgr_LogCreatingKind();
       ObjectMgr_UnlinkLinkPair();
       C3Vector_FreeOwnedBuffers();
-      RetOnly_61();
+      Return_69();
     }
     else {
       ObjectMgr_UpdateExistingUnit();

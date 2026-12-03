@@ -64,7 +64,7 @@ LAB_005a0b53:
     if (-1 < *(char *)(param_1 + 0x3c)) {
       iVar2 = (**(code **)(*local_20 + 0x48))(local_20,iVar1 - local_44,&local_48);
       if (iVar2 < 0) {
-        RetOnly_232(s_Gx___ERROR___Unable_to_get_mip_l_0085c780);
+        Return_245(s_Gx___ERROR___Unable_to_get_mip_l_0085c780);
         goto LAB_005a0b53;
       }
       if ((DAT_00c0f474 & 1) == 0) {
@@ -92,7 +92,7 @@ LAB_005a0b53:
       local_4c = _DAT_00c0f46c;
       iVar2 = (**(code **)(*local_48 + 0x34))(local_48,&local_60,&local_58,0x800);
       if (iVar2 < 0) {
-        RetOnly_232(s_Gx___ERROR___Texture_lock_failur_0085c75c);
+        Return_245(s_Gx___ERROR___Texture_lock_failur_0085c75c);
         (**(code **)(*local_48 + 8))(local_48);
         goto LAB_005a0b53;
       }
@@ -109,7 +109,7 @@ LAB_005a0b53:
       uVar6 = Span_SubDword0cMinus04(uVar5);
       Pair_StoreTwoDwords(uVar6,uVar5);
       Blp_CallConvertSlot(iVar8,iVar2,uVar4,uVar9,uVar10,uVar3);
-      RetOnly_237();
+      Return_253();
       local_8 = 0xffffffff;
       (**(code **)(*local_48 + 0x38))(local_48);
       (**(code **)(*local_48 + 8))(local_48);

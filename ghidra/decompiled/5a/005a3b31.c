@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-int __fastcall Code_01020305(int param_1,int *param_2)
+int __fastcall NoCallee_26(int param_1,int *param_2)
 
 {
   int *piVar1;

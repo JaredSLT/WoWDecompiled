@@ -21,7 +21,7 @@ void __fastcall luaU_LoadHeader(undefined4 *param_1)
                  uVar1 & 0xf,5,0);
   }
   uVar1 = luaU_LoadByte_OrEOZ();
-  uVar3 = Code_b8010000_5();
+  uVar3 = Return_1_13();
   param_1[3] = (uint)(uVar3 != (uVar1 & 0xff));
   luaU_CheckSize(&DAT_00872018);
   luaU_CheckSize(s_size_t_00872010);

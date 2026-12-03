@@ -41,7 +41,7 @@ void __fastcall CompileNameChatProfanityFilters(undefined4 param_1)
         local_8 = local_8 + 1;
       }
       else {
-        RetOnly_37(s_Warning__invalid_profane_names_f_0086dd68,puVar3[1],*puVar3);
+        Return_41(s_Warning__invalid_profane_names_f_0086dd68,puVar3[1],*puVar3);
       }
       uVar5 = uVar5 + 1;
       uVar4 = local_8;
@@ -88,7 +88,7 @@ void __fastcall CompileNameChatProfanityFilters(undefined4 param_1)
         local_8 = local_8 + 1;
       }
       else {
-        RetOnly_37(s_Warning__invalid_chat_profanity_f_0086dd20,puVar3[1],*puVar3);
+        Return_41(s_Warning__invalid_chat_profanity_f_0086dd20,puVar3[1],*puVar3);
       }
       uVar5 = uVar5 + 1;
       uVar4 = local_8;
@@ -135,7 +135,7 @@ void __fastcall CompileNameChatProfanityFilters(undefined4 param_1)
         local_8 = local_8 + 1;
       }
       else {
-        RetOnly_37(s_Warning__invalid_reserved_names_f_0086dcd8,puVar3[1],*puVar3);
+        Return_41(s_Warning__invalid_reserved_names_f_0086dcd8,puVar3[1],*puVar3);
       }
       uVar5 = uVar5 + 1;
       uVar4 = local_8;
@@ -182,7 +182,7 @@ void __fastcall CompileNameChatProfanityFilters(undefined4 param_1)
         local_8 = local_8 + 1;
       }
       else {
-        RetOnly_37(s_Warning__invalid_chat_spam_filte_0086dc90,puVar3[1],*puVar3);
+        Return_41(s_Warning__invalid_chat_spam_filte_0086dc90,puVar3[1],*puVar3);
       }
       uVar5 = uVar5 + 1;
       uVar4 = local_8;

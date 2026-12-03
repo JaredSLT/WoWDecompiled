@@ -2,7 +2,7 @@
 void RegisterExitHandler_c2a738(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_259);
+  Crt_AtexitMapOnexitResult(Return_276);
   return;
 }
 

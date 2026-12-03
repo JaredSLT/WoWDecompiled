@@ -33,7 +33,7 @@ void __fastcall NameCache_WriteWdb(int param_1)
   SStr_PrintfVaStack(local_154,0x104,s__s__s_00855b30,&PTR_DAT_00855b38,*(undefined4 *)(param_1 + 0x2c));
   local_40 = OsFile_CreateFileWUtf8Path(1,2,0x80,0x3f3f3f3f);
   if (local_40 == -1) {
-    RetOnly_37(s_OsCreateFile_failed_for_cache_fi_00855b08,local_154);
+    Return_41(s_OsCreateFile_failed_for_cache_fi_00855b08,local_154);
     return;
   }
   local_38 = 0;

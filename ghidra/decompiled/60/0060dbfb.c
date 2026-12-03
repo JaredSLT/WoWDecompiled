@@ -5,7 +5,7 @@
 /* WARNING (jumptable): Unable to track spacebase fully for stack */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __fastcall Store_c4d9c8_7ff9d8_Div_80c3c8(int param_1,byte *param_2)
+void __fastcall Store_CEffect_DecRefAt84(int param_1,byte *param_2)
 
 {
   undefined4 *puVar1;

@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void StoreMulFloat_5_cea610_And_3_cea60c(void)
+void Store_MulFloat_DAT_00807a40_2(void)
 
 {
   float10 fVar1;

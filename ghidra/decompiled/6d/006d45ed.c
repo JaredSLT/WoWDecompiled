@@ -2,7 +2,7 @@
 /* WARNING: Removing unreachable block (ram,0x006d224c) */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void __fastcall Zero_DAT_00ce9bdc_Store_DAT_00ce9bac(undefined4 param_1)
+void __fastcall Zero_SkyLayer_ShadeOnceSwappedField14(undefined4 param_1)
 
 {
   _DAT_00ce9bdc = 0;

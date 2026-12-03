@@ -9,7 +9,7 @@ void __fastcall LCDStreamingText_Destroy(undefined4 *param_1)
   code *pcStack_c;
   int local_8;
   
-  pcStack_c = Code_b81c3582;
+  pcStack_c = crt_inconsistency_2_2_44;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   *param_1 = &PTR_FUN_00812960;

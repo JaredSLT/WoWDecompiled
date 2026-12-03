@@ -290,7 +290,7 @@ Collide_EmitOverlapTris_Flag1000(int param_1,undefined4 param_2,undefined4 *para
       return bVar2;
     }
     CameraClip_UnlinkCollideNode();
-    ArrayRelease_CallFnN(local_1a0,0x10,6,RetOnly_113);
+    ArrayRelease_CallFnN(local_1a0,0x10,6,Return_125);
   }
   return false;
 }

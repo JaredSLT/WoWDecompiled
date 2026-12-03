@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void Code_8bff(void)
+void halt_baddata_8(void)
 
 {
                     /* WARNING: Bad instruction - Truncating control flow here */

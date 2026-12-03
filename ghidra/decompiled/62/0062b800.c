@@ -73,7 +73,7 @@ void __fastcall UnitCombatLog_C_LogAuraApplication(int param_1,int param_2)
               uVar11 = UnitCombatLog_NegativeChannel(&DAT_0082e280,local_858);
             }
             UnitCombatLog_C_PostUnlessType5e(uVar11);
-            RetOnly_310();
+            Return_329();
             return;
           }
           UnitCombatLog_C_WarnStringfileMiss();

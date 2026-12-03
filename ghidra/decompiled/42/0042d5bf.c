@@ -2,7 +2,7 @@
 /* WARNING: Control flow encountered bad instruction data */
 /* WARNING: Unable to track spacebase fully for stack */
 
-void __fastcall Code_90d5d042(char *param_1,int param_2)
+void __fastcall CONCAT22_CARRY1_halt_baddata(char *param_1,int param_2)
 
 {
   byte *pbVar1;

@@ -18,7 +18,7 @@ void CGxFont_RefreshCachesOnViewportChange(void)
     _DAT_00c2b830 = 0.0;
     _DAT_00c2b834 = 0.0;
     _DAT_00c2b838 = 0.0;
-    Crt_AtexitMapOnexitResult(RetOnly_262);
+    Crt_AtexitMapOnexitResult(Return_279);
   }
   fStack_b4 = 0.0;
   fStack_b0 = 0.0;

@@ -12,7 +12,7 @@ undefined4 StreamTwelveChunks_DAT_00882be8_ThenTheReveal(void)
     Texture_WaitField140OrError57(0);
     thunk_EGxRenderState_RecordPtrCallIfNeg();
     CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0082f010);
-    RetOnly_226();
+    Return_239();
     uVar2 = uVar2 + 4;
     puVar1 = puVar1 + 8;
   } while (uVar2 < 0x30);

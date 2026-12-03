@@ -62,7 +62,7 @@ void __fastcall AsyncFileReadWait_LinkAndDrain(uint param_1)
       DAT_00885690 = param_1;
     }
     Import_LeaveCriticalSection_3();
-    RetOnly_37(s_AsyncFileReadWait___00835078);
+    Return_41(s_AsyncFileReadWait___00835078);
     ServerLink_DrainListWhileUnder21Ticks();
     while (DAT_00885684 != 0) {
       Import_Sleep();

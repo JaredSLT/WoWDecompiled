@@ -6,7 +6,7 @@ void __fastcall EventListener_Vtable811f4c_FreeOwnedRawseti(undefined4 *param_1)
   code *pcStack_c;
   undefined4 local_8;
   
-  pcStack_c = Code_b8083282;
+  pcStack_c = crt_inconsistency_2_2_27;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   *param_1 = &PTR_FUN_00811f4c;

@@ -26,7 +26,7 @@ LAB_0074063f:
   else {
     fVar2 = extraout_ST0;
     if (in_FPUControlWord != 0x27f) {
-      uVar1 = Code_8b542404();
+      uVar1 = Return_473();
       fVar2 = extraout_ST0_00;
     }
     if (uVar1 < 0x3ff00000) {

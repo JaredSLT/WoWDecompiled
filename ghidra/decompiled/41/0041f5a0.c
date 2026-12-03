@@ -4,7 +4,7 @@ void Evt_ShutdownSchedInputAndFree(void)
 {
   EvtSched_Shutdown();
   OsInput_SendNumLockThenClearMasks();
-  Code_b9643f88();
+  CasPop_HeadToLinkOffset_2_2();
   ReleaseRefcountedGlobalIfZero();
   EventReg_FreeTypeChunks();
   return;

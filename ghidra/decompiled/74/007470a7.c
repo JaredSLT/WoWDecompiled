@@ -1,5 +1,5 @@
 
-void StoreThread0x6c0x70_AbnormalCxx19930520(void)
+void Store_Crt_GetOrAllocPerThreadData(void)
 
 {
   int *piVar1;

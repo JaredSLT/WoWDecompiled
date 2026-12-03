@@ -95,7 +95,7 @@ void __fastcall Glue(int param_1)
     } while (bVar6);
     if (bVar6) {
       FrameScript_SignalEvent();
-      RetOnly_64();
+      Return_72();
       CGlueMgr_InitFfxGlowDeath();
       NetClient_RegisterOpcodeHandler(0);
       local_1c[0] = &PTR_FUN_008037f4;
@@ -110,7 +110,7 @@ void __fastcall Glue(int param_1)
       }
     }
     else {
-      StoreShutdownErrorIndex_MarkSlot();
+      Store_thunk_EvtContext_ArmField2c();
       local_1c[0] = &PTR_FUN_008037f4;
       if (local_8 == 0) goto LAB_0046aa9c;
       if ((((uint)local_10 & 1) == 0) && (local_10 != (undefined4 *)0x0)) {
@@ -128,7 +128,7 @@ void __fastcall Glue(int param_1)
   }
   CStatus_PrependEntry(local_1c,1,pcVar8);
 switchD_0046a915_default:
-  StoreShutdownErrorIndex_MarkSlot();
+  Store_thunk_EvtContext_ArmField2c();
   local_1c[0] = &PTR_FUN_008037f4;
   if (local_8 != 0) {
     if ((((uint)local_10 & 1) == 0) && (local_10 != (undefined4 *)0x0)) {

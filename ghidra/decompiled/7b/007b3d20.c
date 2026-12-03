@@ -190,7 +190,7 @@ void __thiscall M2Particle_BuildViewAndDrawBatch(int param_1,int param_2)
       _DAT_00cf5b1c = 0x3f800000;
       _DAT_00cf5b20 = 0xbf800000;
       _DAT_00cf5b24 = 0;
-      Crt_AtexitMapOnexitResult(RetOnly_607);
+      Crt_AtexitMapOnexitResult(Return_645);
     }
     if ((DAT_00cf58ec & 2) == 0) {
       DAT_00cf58ec = DAT_00cf58ec | 2;
@@ -210,7 +210,7 @@ void __thiscall M2Particle_BuildViewAndDrawBatch(int param_1,int param_2)
       _DAT_00cf58bc = 0;
       _DAT_00cf58c0 = 0;
       _DAT_00cf58c4 = 0x3f800000;
-      Crt_AtexitMapOnexitResult(RetOnly_606);
+      Crt_AtexitMapOnexitResult(Return_644);
     }
     if ((*(uint *)(param_1 + 0x1ac) & 0x100) == 0) {
       puVar3 = (undefined4 *)TheProduct(&DAT_00cf5b68);
@@ -254,7 +254,7 @@ void __thiscall M2Particle_BuildViewAndDrawBatch(int param_1,int param_2)
     *pfVar1 = DAT_00cf58a8;
     *(float *)(param_1 + 0x288) = DAT_00cf58ac;
     *(float *)(param_1 + 0x28c) = DAT_00cf58b0;
-    fVar10 = (float10)Code_d94108d9();
+    fVar10 = (float10)Return_62();
     if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar10))) {
       fVar10 = (float10)_DAT_007ff9d8 / SQRT(fVar10);
       *pfVar1 = (float)(fVar10 * (float10)*pfVar1);
@@ -283,7 +283,7 @@ void __thiscall M2Particle_BuildViewAndDrawBatch(int param_1,int param_2)
       _DAT_00cf5860 = 0;
       _DAT_00cf5864 = 0;
       _DAT_00cf5868 = 0;
-      Crt_AtexitMapOnexitResult(RetOnly_605);
+      Crt_AtexitMapOnexitResult(Return_643);
     }
     local_f8 = &DAT_00cf5860;
     local_e8 = 0;

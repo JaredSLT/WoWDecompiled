@@ -112,7 +112,7 @@ void __fastcall MapWeather_SamplePosDelta(int param_1)
     _DAT_00c7b4fc = local_18;
     _DAT_00c7b500 = local_14;
     _DAT_00c7b504 = local_10;
-    Crt_AtexitMapOnexitResult(RetOnly_343);
+    Crt_AtexitMapOnexitResult(Return_363);
   }
   if ((DAT_00c7b531 & 2) == 0) {
     DAT_00c7b531 = DAT_00c7b531 | 2;
@@ -145,7 +145,7 @@ void __fastcall MapWeather_SamplePosDelta(int param_1)
     _DAT_00c7b544 = local_24;
     _DAT_00c7b548 = local_20;
     _DAT_00c7b54c = local_1c;
-    Crt_AtexitMapOnexitResult(RetOnly_342);
+    Crt_AtexitMapOnexitResult(Return_362);
   }
   if (iVar9 != DAT_00c7b4a8) {
     local_3c = local_24 - _DAT_00c7b544;

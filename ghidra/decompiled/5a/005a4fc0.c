@@ -5,11 +5,11 @@ void FillHandlerTableAtC0f600(void)
 
 {
   _DAT_00c0f600 = CopyRows_Dword_WhenPitch_Times4;
-  _DAT_00c0f604 = Code_558bec83_2;
-  _DAT_00c0f608 = Code_558bec83_3;
+  _DAT_00c0f604 = NoCallee_28;
+  _DAT_00c0f608 = CONCAT21_CONCAT11;
   _DAT_00c0f610 = PackNibblesIntoUshort;
   _DAT_00c0f620 = PackNibblesIntoUshort_B;
-  _DAT_00c0f630 = Code_558bec83;
+  _DAT_00c0f630 = NoCallee_27;
   _DAT_00c0f7e0 = CopyRows_U16_WhenPitch_Times2;
   _DAT_00c0f6a0 = CopyRows_U16_WhenPitch_Times2;
   _DAT_00c0f740 = CopyRows_U16_WhenPitch_Times2;

@@ -28,7 +28,7 @@ void GameUI_InitAndArmBilling(void)
     uVar2 = uVar2 + 4;
   } while (uVar2 < 0xc);
   DBCache_ClearIfFlag0();
-  RetOnly_114();
+  Return_126();
   Minimap_InitMaskAndIcons();
   ChatFrame_InitColorTable();
   PartyFrame_InitLfgState();
@@ -40,7 +40,7 @@ void GameUI_InitAndArmBilling(void)
   NetClient_RegisterOpcodeHandlerZeroThree();
   QuestLog_ClearState();
   TaxiMap_BuildPathIndex();
-  RetOnly_88();
+  Return_97();
   PetInfo_ClearTarget();
   WorldMap_LoadZmp();
   ReputationInfo_InitFactions();
@@ -54,7 +54,7 @@ void GameUI_InitAndArmBilling(void)
   NetClient_RegisterOpcodes_26f_273();
   RaidInfo_InitRoster();
   MeetingStone_ClearIndex();
-  RetOnly_75();
+  Return_84();
   NetClient_RegisterOpcode_2d6();
   WorldStateUI_InitFilter();
   NetClient_RegisterOpcodes_2f6_2f7();

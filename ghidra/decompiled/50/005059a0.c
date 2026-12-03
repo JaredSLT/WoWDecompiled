@@ -16,7 +16,7 @@ void __thiscall CharacterModelBase_ApplyUnitModel(int *param_1,int param_2)
     iVar1 = M2Scene_CreateChild(uVar2,uVar3);
     if (iVar1 != 0) {
       uVar2 = M2Model_GetHeaderDword0c();
-      RetOnly_37(s_Duplicated_model___s_0084f234,uVar2);
+      Return_41(s_Duplicated_model___s_0084f234,uVar2);
       Unit_C_ReleaseSceneNodesResetColor();
       (**(code **)(*param_1 + 0x90))(iVar1);
       UnitModel_StoreFields70And78(CommandOpcode_RunUnlessSlot15,param_1,(int)param_1 >> 0x1f);

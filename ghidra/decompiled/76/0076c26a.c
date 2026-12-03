@@ -1,5 +1,5 @@
 
-void Code_8bff2cc2(void)
+void Return_625(void)
 
 {
   return;

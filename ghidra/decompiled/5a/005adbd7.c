@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-undefined4 __fastcall Code_9040db5a(undefined4 param_1,int *param_2,int param_3)
+undefined4 __fastcall ROUND_POPCOUNT_halt_baddata_Ret0(undefined4 param_1,int *param_2,int param_3)
 
 {
   int in_EAX;

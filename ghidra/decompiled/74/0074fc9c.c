@@ -1,5 +1,5 @@
 
-undefined4 Code_33c040c3(void)
+undefined4 Return_1_21(void)
 
 {
   return 1;

@@ -1,5 +1,5 @@
 
-undefined4 Code_6a7858c2_10(void)
+undefined4 Return_0x78_10(void)
 
 {
   return 0x78;

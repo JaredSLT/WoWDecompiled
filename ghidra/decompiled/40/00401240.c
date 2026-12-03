@@ -8,7 +8,7 @@ void Startup_Strings_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00882500) {
       do {
-        RetOnly_55();
+        Return_63();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00882500);
     }

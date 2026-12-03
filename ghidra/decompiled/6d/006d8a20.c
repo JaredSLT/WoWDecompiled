@@ -6,7 +6,7 @@ void Loop3_Call_EmptyRet(void)
   
   iVar1 = 3;
   do {
-    RetOnly_135();
+    Return_148();
     iVar1 = iVar1 + -1;
   } while (iVar1 != 0);
   return;

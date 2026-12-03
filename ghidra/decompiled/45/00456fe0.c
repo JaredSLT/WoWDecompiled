@@ -14,8 +14,8 @@ void Sound_StartupAfterCvars(void)
     }
     SOUNDDEFINITION_RebuildSheathReverbImpact();
     FOOTSTEPSNDCACHE_IngestC0dd10_GrowD674();
-    RetOnly_57();
-    RetOnly_56();
+    Return_65();
+    Return_64();
     Sound_CacheCombatMissIds();
     return;
   }

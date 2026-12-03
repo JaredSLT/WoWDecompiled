@@ -8,7 +8,7 @@ void DurabilityCosts_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0de00) {
       do {
-        RetOnly_150();
+        Return_163();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0de00);
     }

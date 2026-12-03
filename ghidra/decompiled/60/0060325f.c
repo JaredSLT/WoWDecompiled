@@ -1,5 +1,5 @@
 
-undefined4 Code_b8c00000(void)
+undefined4 Return_0xc0(void)
 
 {
   return 0xc0;

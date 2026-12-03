@@ -67,10 +67,10 @@ void __fastcall QuestCache_AppendWireRecord(undefined4 *param_1)
   CDataStore_AppendU32_SetRawPos(param_1[0x24]);
   CDataStore_AppendU32_SetRawPos(param_1[0x25]);
   CDataStore_AppendU32(param_1[0x26]);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x27);
-  Store_AppendCStringOrInvalidParam(param_1 + 0xa7);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x2a7);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x4a7);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x27);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0xa7);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x2a7);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x4a7);
   puVar3 = param_1 + 0x52b;
   uStack00000004 = 4;
   do {
@@ -81,10 +81,10 @@ void __fastcall QuestCache_AppendWireRecord(undefined4 *param_1)
     puVar3 = puVar3 + 1;
     uStack00000004 = uStack00000004 + -1;
   } while (uStack00000004 != 0);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x537);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x577);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x5b7);
-  Store_AppendCStringOrInvalidParam(param_1 + 0x5f7);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x537);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x577);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x5b7);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 0x5f7);
   return;
 }
 

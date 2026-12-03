@@ -1,5 +1,5 @@
 
-void __fastcall StoreExitCode_c53bd8_DoexitFlags00(undefined4 param_1)
+void __fastcall Store_Crt_ExitCodeFastNoReturn(undefined4 param_1)
 
 {
   UINT uExitCode;

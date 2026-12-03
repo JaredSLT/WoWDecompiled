@@ -1,5 +1,5 @@
 
-float10 __fastcall Code_d9818001(int param_1)
+float10 __fastcall NoCallee_132(int param_1)
 
 {
   return (float10)*(float *)(param_1 + 0x180);

@@ -10,7 +10,7 @@ int * __thiscall CEzLcd_AddProgressBar(undefined4 *param_1,undefined4 param_2,in
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b81c3482;
+  pcStack_c = crt_inconsistency_2_2_38;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   iVar1 = SMem3_AllocThenZeroIfFlag8(0x4c,s_E__build_buildWoW_Engine_Source__008744ac,0x174,0);

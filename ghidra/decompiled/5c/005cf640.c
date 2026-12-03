@@ -50,7 +50,7 @@ void __thiscall CGxFont_CaptureOrthoQuadToTga(int *param_1,char *param_2)
       _DAT_00c4ba60 = 0;
       _DAT_00c4ba64 = 0x3f800000;
       _DAT_00c4ba68 = 0;
-      Crt_AtexitMapOnexitResult(RetOnly_268);
+      Crt_AtexitMapOnexitResult(Return_285);
     }
     if ((DAT_00c2ba44 & 2) == 0) {
       DAT_00c2ba44 = DAT_00c2ba44 | 2;
@@ -66,16 +66,16 @@ void __thiscall CGxFont_CaptureOrthoQuadToTga(int *param_1,char *param_2)
       _DAT_00c2ba34 = 0x3f800000;
       _DAT_00c2ba38 = 0x3f800000;
       _DAT_00c2ba3c = 0;
-      Crt_AtexitMapOnexitResult(RetOnly_267);
+      Crt_AtexitMapOnexitResult(Return_284);
     }
     if ((DAT_00c2ba44 & 4) == 0) {
       DAT_00c2ba44 = DAT_00c2ba44 | 4;
       ColorTable_PackFourBytes(0xff,0xff,0xff,0xff);
-      Crt_AtexitMapOnexitResult(RetOnly_266);
+      Crt_AtexitMapOnexitResult(Return_283);
     }
     CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,0,0,&DAT_00c4ba6c,0,0,0,&DAT_00c4ba4c,8,0,0);
     CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0080a8f8);
-    RetOnly_226();
+    Return_239();
     local_24 = 0;
     local_20 = 0;
     local_1c = 0;

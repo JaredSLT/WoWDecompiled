@@ -74,7 +74,7 @@ void __thiscall CParticleEmitter2_FillParticleDiskNoise(int param_1,float *param
   }
   else {
     C3Vector_StoreXYZ(*param_2,param_2[1],param_2[2] - *(float *)(param_1 + 0x188));
-    fVar6 = (float10)Code_d94108d9();
+    fVar6 = (float10)Return_62();
     fVar7 = (float10)fVar3 / SQRT(fVar6);
     fVar6 = (float10)fVar4 * fVar7;
     fVar8 = fVar7 * (float10)fVar5;

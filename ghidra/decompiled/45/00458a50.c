@@ -14,7 +14,7 @@ void __fastcall Spell_PlayIfResistanceRow(int param_1,int *param_2)
     uVar3 = 0xffffffff;
     puVar2 = local_10;
     (**(code **)(*param_2 + 0x14))(puVar2,0xffffffff,0x3f800000);
-    Code_558bec8b_30(puVar2,uVar3);
+    SoundDef_Open1000IfInRadius_2_2(puVar2,uVar3);
   }
   return;
 }

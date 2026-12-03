@@ -36,7 +36,7 @@ Scale6VertsByField14Store4(int param_1,int param_2,undefined4 *param_3,undefined
     _DAT_00ce8c24 = 0;
     _DAT_00ce8c28 = 0x3f000000;
     _DAT_00ce8c2c = 0x42c60000;
-    Crt_AtexitMapOnexitResult(RetOnly_406);
+    Crt_AtexitMapOnexitResult(Return_427);
   }
   if ((DAT_00ce8c30 & 2) == 0) {
     DAT_00ce8c30 = DAT_00ce8c30 | 2;
@@ -52,7 +52,7 @@ Scale6VertsByField14Store4(int param_1,int param_2,undefined4 *param_3,undefined
     _DAT_00ce8bdc = 0x42c60000;
     _DAT_00ce8be0 = 0x3f800000;
     _DAT_00ce8be4 = 0x42c60000;
-    Crt_AtexitMapOnexitResult(RetOnly_405);
+    Crt_AtexitMapOnexitResult(Return_426);
   }
   iVar4 = -(int)param_3;
   param_3 = (undefined4 *)0x6;

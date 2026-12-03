@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_720007a4(undefined4 param_1,char *param_2)
+undefined4 __fastcall CONCAT31_in_CONCAT31(undefined4 param_1,char *param_2)
 
 {
   int *piVar1;

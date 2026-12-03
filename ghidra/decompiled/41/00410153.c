@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void __fastcall Code_90600141(int *param_1,int param_2)
+void __fastcall halt_baddata(int *param_1,int param_2)
 
 {
   uint *puVar1;

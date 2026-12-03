@@ -1,5 +1,5 @@
 
-void InitThenAtexit_ZeroFive_DAT_00c0dbb8(void)
+void InitThenAtexit_ZeroFive_DAT_00c0dbb8_Sentinel_DAT_00c0dbc4(void)
 
 {
   ZeroFive_DAT_00c0dbb8_Sentinel_DAT_00c0dbc4();

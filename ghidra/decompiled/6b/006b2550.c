@@ -10,7 +10,7 @@ void __fastcall ZeroThreeThenDrainSixAndPushCaffbc(undefined4 *param_1)
   param_1[2] = 0;
   if (param_1[6] != 0) {
     do {
-      RetOnly_373();
+      Return_394();
       uVar1 = uVar1 + 1;
     } while (uVar1 < (uint)param_1[6]);
   }

@@ -19,7 +19,7 @@ void __fastcall FFX_BoltQuadOnceUvNeg1_5(int param_1)
     _DAT_00ce89e0 = 0x3f000000;
     _DAT_00ce89e4 = 0xbfc00000;
     _DAT_00ce89e8 = 0x3f000000;
-    Crt_AtexitMapOnexitResult(RetOnly_397);
+    Crt_AtexitMapOnexitResult(Return_418);
   }
   FFX_PushOrthoFromFieldC10();
   CGxDevice_BuildQuadPosAndUv(*(int *)(param_1 + 4) + 4,&DAT_00ce8ab8,&DAT_00ce8a98,*(undefined1 *)(param_1 + 0x2c)

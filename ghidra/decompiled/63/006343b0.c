@@ -46,7 +46,7 @@ void __thiscall Movement_C_SweepTransportPassenger(int param_1,float param_2,flo
     puVar4 = puVar4 + 1;
     puVar7 = puVar7 + 1;
   }
-  RetOnly_304();
+  Return_323();
   uVar6 = 0x111;
   cVar3 = Unit_C_AllowsWidePitch();
   if (cVar3 == '\0') {

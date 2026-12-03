@@ -32,7 +32,7 @@ void __fastcall DBCache_ItemText_SaveWdb(int param_1)
   SStr_PrintfVaStack(local_150,0x104,s__s__s_00855b30,&PTR_DAT_00855b38,*(undefined4 *)(param_1 + 0x2c));
   local_40 = OsFile_CreateFileWUtf8Path(1,2,0x80,0x3f3f3f3f);
   if (local_40 == -1) {
-    RetOnly_37(s_OsCreateFile_failed_for_cache_fi_00855b08,local_150);
+    Return_41(s_OsCreateFile_failed_for_cache_fi_00855b08,local_150);
     return;
   }
   local_38 = 0;
@@ -88,7 +88,7 @@ void __fastcall DBCache_ItemText_SaveWdb(int param_1)
         CDataStore_AppendU32(*(undefined4 *)(uVar2 + 0x1f58));
         iVar1 = local_c;
         CDataStore_AppendU32(0);
-        Store_AppendCStringOrInvalidParam(uVar2 + 0x18);
+        Store_Store_AppendBytesOrInvalidParam(uVar2 + 0x18);
         CDataStore_PutU32At_Wdb(iVar1,local_c + -8);
         local_8 = 0;
         CDataStore_ReadSpan(local_24,local_c);

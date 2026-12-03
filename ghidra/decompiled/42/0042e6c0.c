@@ -11,9 +11,9 @@ void __thiscall OsGuiMenu_InsertHotkeyGap(int param_1,int param_2)
   if (*(uint *)(param_1 + 0x28) < uVar4) {
     iVar2 = *(int *)(param_1 + 0x34);
     if (iVar2 == 0) {
-      iVar2 = Code_558bec8b(uVar4);
+      iVar2 = NoCallee_8(uVar4);
     }
-    uVar3 = Code_558bec8b_2(uVar4,iVar2);
+    uVar3 = NoCallee_9(uVar4,iVar2);
     OsGuiMenuHotkey_SetCapacity(uVar3);
   }
   *(int *)(param_1 + 0x2c) = *(int *)(param_1 + 0x2c) + 1;

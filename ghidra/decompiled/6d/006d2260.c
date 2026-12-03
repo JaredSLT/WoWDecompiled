@@ -137,8 +137,8 @@ void Light_BuildColourTable(void)
         uVar3 = Return_DAT_00ce9d7c_Via_Plus0x1c();
         Fill_Record_From_ce9da4_And_ce9d90(uVar3);
         LerpRecord_BlendRgb_Fields_ByParam3(DAT_00ce9bcc);
-        ArrayRelease_CallFnN(local_114,4,5,RetOnly_418);
-        ArrayRelease_CallFnN(local_12c,4,6,RetOnly_418);
+        ArrayRelease_CallFnN(local_114,4,5,Return_439);
+        ArrayRelease_CallFnN(local_12c,4,6,Return_439);
       }
       Light_BlendRecordsByCameraDistance();
       iVar8 = iVar7;
@@ -205,8 +205,8 @@ void Light_BuildColourTable(void)
         DAT_00ce9bb8 = 0x3f800000;
       }
     }
-    ArrayRelease_CallFnN(local_84,4,5,RetOnly_418);
-    ArrayRelease_CallFnN(local_9c,4,6,RetOnly_418);
+    ArrayRelease_CallFnN(local_84,4,5,Return_439);
+    ArrayRelease_CallFnN(local_9c,4,6,Return_439);
     fVar1 = local_8;
   }
   else if (uVar6 == 2) {

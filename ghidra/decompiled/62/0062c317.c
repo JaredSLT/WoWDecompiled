@@ -113,7 +113,7 @@ void __fastcall UnitCombatLog_Step_4(int *param_1,int param_2,undefined1 *param_
               uVar12 = UnitCombatLog_C_HarmfulSpellChannel(&DAT_0082e280,puVar11);
             }
             UnitCombatLog_C_PostUnlessType5e(uVar12,puVar10,puVar11);
-            RetOnly_310();
+            Return_329();
             return;
           }
           UnitCombatLog_C_WarnStringfileMiss();

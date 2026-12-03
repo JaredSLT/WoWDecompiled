@@ -43,7 +43,7 @@ void __fastcall Sand_TickGrainPackets(int param_1)
       fVar7 = (float10)Weather_ScaleBitsToFloat((double)*(float *)(uVar6 + 0x30018));
       fVar7 = (float10)Weather_ScaleBitsToFloat((double)fVar7);
       fVar7 = (float10)Weather_ScaleBitsToFloat((double)fVar7);
-      RetOnly_37(s_Sand_packet_lifetime_was_too_lon_00868508,(double)fVar7);
+      Return_41(s_Sand_packet_lifetime_was_too_lon_00868508,(double)fVar7);
       *(int *)(param_1 + 0x7c) = *(int *)(param_1 + 0x7c) + -1;
       *(int *)(param_1 + 0x80) = *(int *)(param_1 + 0x80) + 1;
       SandGrain_UnlinkThenInsertBefore();

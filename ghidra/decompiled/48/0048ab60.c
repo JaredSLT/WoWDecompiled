@@ -2,7 +2,7 @@
 undefined4 Set_DAT_00882738_Return0(void)
 
 {
-  StoreShutdownErrorIndex_MarkSlot();
+  Store_thunk_EvtContext_ArmField2c();
   return 0;
 }
 

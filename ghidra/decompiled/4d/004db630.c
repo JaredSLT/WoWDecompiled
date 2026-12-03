@@ -19,7 +19,7 @@ void TaxiMap_FreeTaxiLineAndRoutes(void)
     uVar2 = 0;
     if (*puVar1 != 0) {
       do {
-        RetOnly_92();
+        Return_101();
         uVar2 = uVar2 + 1;
       } while (uVar2 < *puVar1);
     }

@@ -133,7 +133,7 @@ LAB_00684df0:
       CGxuLight_ApplyPackedToDevice(&DAT_00c7cf20,1);
       Collide_StoreCe269c_Call62e0(piVar8[0x1f],piVar8[0x25]);
       thunk_thunk_GxMatrixRecord_PopIndex();
-      RetOnly_353();
+      Return_374();
       piVar2 = local_48;
     }
   }

@@ -1,5 +1,5 @@
 
-void StaticInit_SoundFileObject_ListHead19c(void)
+void StaticInit_SoundFileObject_InitListHead19c(void)
 
 {
   SoundFileObject_InitListHead19c();

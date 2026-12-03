@@ -1,5 +1,5 @@
 
-int * __thiscall Store_AppendWordsOrInvalidParam(int *param_1,undefined4 *param_2,int param_3)
+int * __thiscall Store_SErr_SetCachedError_2(int *param_1,undefined4 *param_2,int param_3)
 
 {
   uint uVar1;

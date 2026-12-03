@@ -12,12 +12,12 @@ undefined4 Expat_ResetParserIfNoParent(int param_1,undefined4 param_2)
   while (puVar2 != (undefined4 *)0x0) {
     puVar1 = (undefined4 *)*puVar2;
     *puVar2 = *(undefined4 *)(param_1 + 0x224);
-    Code_558bec8b_20(param_1,puVar2[0xb]);
+    NoCallee_134(param_1,puVar2[0xb]);
     puVar2[0xb] = 0;
     *(undefined4 **)(param_1 + 0x224) = puVar2;
     puVar2 = puVar1;
   }
-  Code_558bec8b_20(param_1,*(undefined4 *)(param_1 + 0x228));
+  NoCallee_134(param_1,*(undefined4 *)(param_1 + 0x228));
   if (*(int *)(param_1 + 0xf0) != 0) {
     (**(code **)(param_1 + 0x14))(*(int *)(param_1 + 0xf0));
   }

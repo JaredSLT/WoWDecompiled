@@ -5,7 +5,7 @@ void __thiscall Grunt_OnServerConnected(int param_1)
   undefined4 uVar1;
   int in_stack_00000010;
   
-  RetOnly_428(0x10000,10,s_Connected_to_Grunt_server_0085e890);
+  Return_449(0x10000,10,s_Connected_to_Grunt_server_0085e890);
   Import_EnterCriticalSection();
   *(undefined4 *)(param_1 + 0x90) = 2;
   uVar1 = Grunt_OnServerConnected_StorePortReturnAddr();

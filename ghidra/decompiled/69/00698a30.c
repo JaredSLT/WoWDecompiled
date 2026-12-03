@@ -30,7 +30,7 @@ void __fastcall CMapObj_FillSphereThenSlot140(int param_1,int param_2)
   if ((*(uint *)(param_1 + 0x140) < uVar3) && (*(uint *)(param_1 + 0x13c) < uVar3)) {
     iVar1 = *(int *)(param_1 + 0x148);
     if (iVar1 == 0) {
-      iVar1 = Code_558bec8b_16(uVar3);
+      iVar1 = NoCallee_76(uVar3);
     }
     uVar2 = AlignUpModulo_AfterPow2_40(uVar3,iVar1);
     CMapLight_PtrRealloc(uVar2);

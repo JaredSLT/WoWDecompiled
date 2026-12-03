@@ -23,7 +23,7 @@ undefined4 __fastcall GuildSetMOTD(undefined4 param_1)
     pcVar2 = (char *)lua_tostring_Index2adr();
     if (*pcVar2 != '\0') {
       uVar3 = lua_tostring_Index2adr();
-      Store_AppendCStringOrInvalidParam(uVar3);
+      Store_Store_AppendBytesOrInvalidParam(uVar3);
     }
     local_10[2] = 0;
     TheSendFanIn();

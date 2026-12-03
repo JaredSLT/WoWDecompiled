@@ -31,12 +31,12 @@ void __fastcall Grunt_ConnectNextAddress(int param_1)
         sVar4 = 0x1e61;
       }
       uVar3 = OsNet_FillThenFormatSockAddr(local_44,0x40);
-      RetOnly_428(0x10000,10,s_Establishing_connection_to_Grunt_0085e8f0,uVar3);
+      Return_449(0x10000,10,s_Establishing_connection_to_Grunt_0085e8f0,uVar3);
       WowConnection_Connect(*(undefined4 *)(iVar1 + 8),sVar4,5000);
       *(int *)(param_1 + 0x10c) = *(int *)(param_1 + 0x10c) + 1;
       return;
     }
-    RetOnly_428(0x10000,10,s_Unable_to_locate_a_Grunt_server__0085e8cc);
+    Return_449(0x10000,10,s_Unable_to_locate_a_Grunt_server__0085e8cc);
     *(int *)(param_1 + 0x10c) = *(int *)(param_1 + 0x10c) + 1;
   }
   return;

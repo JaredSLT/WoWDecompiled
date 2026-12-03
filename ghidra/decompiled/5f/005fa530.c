@@ -2,7 +2,7 @@
 void RegisterAtexit_AfterZero_c4d890(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_296);
+  Crt_AtexitMapOnexitResult(Return_313);
   return;
 }
 

@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void StorePresets_ce8828_PackColors_CopySix(void)
+void Store_ColorTable_PackFourBytes(void)
 
 {
   undefined4 local_8;

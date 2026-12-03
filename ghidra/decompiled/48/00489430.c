@@ -1,8 +1,8 @@
 
-undefined4 Code_e88b99fb(void)
+undefined4 Return_52_Ret0(void)
 
 {
-  RetOnly_47();
+  Return_52();
   return 0;
 }
 

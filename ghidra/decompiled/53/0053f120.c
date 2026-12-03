@@ -8,7 +8,7 @@ void WorldSafeLocs_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d57c) {
       do {
-        RetOnly_219();
+        Return_232();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d57c);
     }

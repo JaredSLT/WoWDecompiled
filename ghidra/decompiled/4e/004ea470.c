@@ -8,9 +8,9 @@ void POIINFO_ReleaseRowArrays(void)
   iVar2 = 0x200;
   puVar1 = &DAT_00bdcbd8;
   do {
-    ArrayRelease_CallFnN(puVar1 + -0x84,8,4,RetOnly_107);
-    ArrayRelease_CallFnN(puVar1 + -0xa4,8,4,RetOnly_107);
-    ArrayRelease_CallFnN(puVar1 + -0xd4,0xc,4,RetOnly_58);
+    ArrayRelease_CallFnN(puVar1 + -0x84,8,4,Return_118);
+    ArrayRelease_CallFnN(puVar1 + -0xa4,8,4,Return_118);
+    ArrayRelease_CallFnN(puVar1 + -0xd4,0xc,4,Return_66);
     iVar2 = iVar2 + -1;
     puVar1 = puVar1 + -0xa4;
   } while (iVar2 != 0);

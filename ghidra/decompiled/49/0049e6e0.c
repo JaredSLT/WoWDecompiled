@@ -38,7 +38,7 @@ undefined4 Chat_LoadSpamFilterRegex(void)
         uVar5 = uVar5 + 1;
       }
       else {
-        RetOnly_37(s_Warning__invalid_chat_spam_filte_00844980,local_208,iVar6);
+        Return_41(s_Warning__invalid_chat_spam_filte_00844980,local_208,iVar6);
       }
       iVar6 = iVar6 + 1;
     } while (iVar6 < (int)local_8);

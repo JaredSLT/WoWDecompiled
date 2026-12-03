@@ -52,7 +52,7 @@ void GameUI_CloseInteractFrames(void)
       StableInfo_EndNpcInteract();
     }
     else if ((DAT_00b71b48 == iVar2) && (DAT_00b71b4c == iVar1)) {
-      RetOnly_83();
+      Return_92();
     }
     iVar2 = TheTypedLookup(iVar2,iVar1,0x1929);
     if (iVar2 != 0) {

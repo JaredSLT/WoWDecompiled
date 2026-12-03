@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Code_a1c4dac0(void)
+void MailTemplate_dbc_Destruct_SMem3_FreeLockedAlways1_SMem3_FreeLockedAlways1(void)
 
 {
   int iVar1;

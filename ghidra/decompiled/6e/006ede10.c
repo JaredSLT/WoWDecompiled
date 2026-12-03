@@ -30,7 +30,7 @@ undefined4 __fastcall FrameXML_LoadDocument(char *param_1,undefined4 param_2,int
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8682e82;
+  pcStack_c = crt_inconsistency_2_2_3;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   local_2c = param_2;

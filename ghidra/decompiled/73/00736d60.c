@@ -66,8 +66,8 @@ undefined4 __thiscall BZ2_bz__AssertH__fail(int param_1,int param_2,undefined4 p
       *(undefined4 *)(unaff_retaddr + 0xc) = 0;
       *(undefined4 *)(unaff_retaddr + 0x18) = 0;
       *(undefined4 *)(unaff_retaddr + 0x1c) = 0;
-      Code_c7413400();
-      Code_8bd133c0();
+      NoCallee_89();
+      NoCallee_88();
       return 0;
     }
     if (iVar2 != 0) {

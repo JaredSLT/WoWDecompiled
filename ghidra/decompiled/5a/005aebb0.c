@@ -266,8 +266,8 @@ LAB_005af015:
   CDataStore_AppendU32(0x62);
   CDataStore_AppendU32(local_54);
   CDataStore_AppendU32(local_40[4]);
-  Store_AppendCStringOrInvalidParam(local_ac);
-  Store_AppendCStringOrInvalidParam(local_18c);
+  Store_Store_AppendBytesOrInvalidParam(local_ac);
+  Store_Store_AppendBytesOrInvalidParam(local_18c);
   CDataStore_AppendU32(local_40[5]);
   CDataStore_AppendU32(local_24);
   uVar11 = local_20;
@@ -284,7 +284,7 @@ LAB_005af015:
   if (0 < (int)uVar11) {
     pcVar5 = local_38c;
     do {
-      Store_AppendCStringOrInvalidParam(pcVar5);
+      Store_Store_AppendBytesOrInvalidParam(pcVar5);
       pcVar5 = pcVar5 + 0x80;
       uVar11 = uVar11 - 1;
     } while (uVar11 != 0);

@@ -11,7 +11,7 @@ void __fastcall CDataStore_WriteMixedU32CStrRawPos(undefined4 *param_1)
   puVar2 = param_1 + 2;
   iStack00000004 = 4;
   do {
-    Store_AppendCStringOrInvalidParam(*puVar2);
+    Store_Store_AppendBytesOrInvalidParam(*puVar2);
     puVar2 = puVar2 + 1;
     iStack00000004 = iStack00000004 + -1;
   } while (iStack00000004 != 0);
@@ -79,7 +79,7 @@ void __fastcall CDataStore_WriteMixedU32CStrRawPos(undefined4 *param_1)
   if (puVar1 == (undefined1 *)0x0) {
     puVar1 = &DAT_00882748;
   }
-  Store_AppendCStringOrInvalidParam(puVar1);
+  Store_Store_AppendBytesOrInvalidParam(puVar1);
   CDataStore_AppendU32(param_1[0x67]);
   CDataStore_AppendU32(param_1[0x68]);
   CDataStore_AppendU32(param_1[0x69]);

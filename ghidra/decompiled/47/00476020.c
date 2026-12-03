@@ -36,7 +36,7 @@ undefined4 CharacterComponent_Init(void)
     *(undefined1 *)(puVar3 + 1) = 0;
     DAT_00b42720 = puVar3;
   }
-  RetOnly_68();
+  Return_76();
   uVar7 = 0xffffffff;
   pcVar13 = &DAT_00b42510;
   do {

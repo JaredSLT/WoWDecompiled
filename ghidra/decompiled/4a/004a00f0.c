@@ -25,7 +25,7 @@ void __fastcall ChannelCmd_SendOneArg(undefined4 param_1,undefined4 param_2,unde
     local_10[2] = 0xffffffff;
     local_1c = &PTR_FUN_007ff9e4;
     CDataStore_AppendU32(param_2);
-    Store_AppendCStringOrInvalidParam(iVar1);
+    Store_Store_AppendBytesOrInvalidParam(iVar1);
     local_10[2] = 0;
     TheSendFanIn();
     local_1c = &PTR_FUN_007ff9e4;

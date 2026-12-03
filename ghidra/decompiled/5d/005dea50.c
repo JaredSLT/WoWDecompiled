@@ -67,7 +67,7 @@ LAB_005deaf7:
       Teardown();
     }
     else {
-      StoreDwordPlus2cIfFlagSet();
+      Store_ReturnDwordAtPlus2c();
     }
   }
   else {

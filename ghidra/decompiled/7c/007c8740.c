@@ -11,11 +11,11 @@ void __fastcall CDataStore_WriteTwoU32FourCStr24U32(undefined4 *param_1)
   puVar1 = param_1 + 2;
   iStack00000004 = 4;
   do {
-    Store_AppendCStringOrInvalidParam(*puVar1);
+    Store_Store_AppendBytesOrInvalidParam(*puVar1);
     puVar1 = puVar1 + 1;
     iStack00000004 = iStack00000004 + -1;
   } while (iStack00000004 != 0);
-  Store_AppendCStringOrInvalidParam(param_1[6]);
+  Store_Store_AppendBytesOrInvalidParam(param_1[6]);
   param_1 = param_1 + 7;
   iVar2 = 0x18;
   do {

@@ -52,7 +52,7 @@ void GxPass_Cb1c_De40Mode0(void)
           _DAT_00c7d2f4 = 0;
           _DAT_00c7d2f8 = 0;
           _DAT_00c7d2fc = 0x3f800000;
-          Crt_AtexitMapOnexitResult(RetOnly_351);
+          Crt_AtexitMapOnexitResult(Return_372);
         }
         if ((DAT_00c7cf70 & 2) == 0) {
           DAT_00c7cf70 = DAT_00c7cf70 | 2;
@@ -72,7 +72,7 @@ void GxPass_Cb1c_De40Mode0(void)
           _DAT_00c7b654 = 0x3f000000;
           _DAT_00c7b658 = 0;
           _DAT_00c7b65c = 0x3f800000;
-          Crt_AtexitMapOnexitResult(RetOnly_350);
+          Crt_AtexitMapOnexitResult(Return_371);
         }
         TheProduct(&DAT_00c7b620);
         thunk_GxMatrixRecord_PushThenCopy16();

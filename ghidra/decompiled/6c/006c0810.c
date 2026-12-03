@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Sentinel_ce81d8_Head_ce81d4(void)
+void InitThenAtexit_InitSentinel_ce81d8_Head_ce81d4(void)
 
 {
   InitSentinel_ce81d8_Head_ce81d4();

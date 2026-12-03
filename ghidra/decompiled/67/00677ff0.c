@@ -59,7 +59,7 @@ void __fastcall MapWeather_TickSnowFlakes(int param_1)
     local_38 = *(float *)((int)fVar6 + 0x3001c) - *pfVar3;
     local_34 = *(float *)((int)fVar6 + 0x30020) - pfVar3[1];
     local_30 = *(float *)((int)fVar6 + 0x30024) - pfVar3[2];
-    fVar7 = (float10)Code_d94108d9();
+    fVar7 = (float10)Return_62();
     if ((float10)_DAT_00810008 < SQRT(fVar7)) {
       *(int *)(param_1 + 0x7c) = *(int *)(param_1 + 0x7c) + -1;
       *(int *)(param_1 + 0x80) = *(int *)(param_1 + 0x80) + 1;
@@ -71,7 +71,7 @@ void __fastcall MapWeather_TickSnowFlakes(int param_1)
       fVar7 = (float10)Weather_ScaleBitsToFloat((double)*(float *)((int)fVar6 + 0x30018));
       fVar7 = (float10)Weather_ScaleBitsToFloat((double)fVar7);
       fVar7 = (float10)Weather_ScaleBitsToFloat((double)fVar7);
-      RetOnly_37(s_Snow_packet_lifetime_was_too_lon_00868410,(double)fVar7);
+      Return_41(s_Snow_packet_lifetime_was_too_lon_00868410,(double)fVar7);
       *(int *)(param_1 + 0x7c) = *(int *)(param_1 + 0x7c) + -1;
       *(int *)(param_1 + 0x80) = *(int *)(param_1 + 0x80) + 1;
       SnowFlake_UnlinkThenInsertBefore();
@@ -114,7 +114,7 @@ void __fastcall MapWeather_TickSnowFlakes(int param_1)
         local_1c = 0.0;
         local_18 = 0.0;
         SnowFlake_DispatchClampedT();
-        fVar7 = (float10)Code_d94108d9();
+        fVar7 = (float10)Return_62();
         if (ABS(SQRT(fVar7)) < (float10)_DAT_008029d4) {
           fVar7 = (float10)local_18;
         }

@@ -2,7 +2,7 @@
 void Atexit_Empty_cf0b78(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_575);
+  Crt_AtexitMapOnexitResult(Return_610);
   return;
 }
 

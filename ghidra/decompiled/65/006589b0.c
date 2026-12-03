@@ -12,7 +12,7 @@ void SSync_DecIncSpinUntilExchange(void)
   iVar2 = DAT_00866888;
   if (iVar1 == 0) {
     while (iVar1 = SSync_LockedExchange(), iVar1 == 0) {
-      dwMilliseconds = Code_90909090();
+      dwMilliseconds = Return_350();
       iVar2 = iVar2 + -1;
       if (iVar2 == 0) {
         Sleep(dwMilliseconds);

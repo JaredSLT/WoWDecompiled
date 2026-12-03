@@ -10,7 +10,7 @@ void CMap_InitTerrainChunks(void)
   int iVar4;
   undefined4 *puVar5;
   
-  RetOnly_387();
+  Return_408();
   Map_InitChunkVertState();
   CChunkLiquid_ResetGlobals();
   Map_LoadMapObjPixelShaders();

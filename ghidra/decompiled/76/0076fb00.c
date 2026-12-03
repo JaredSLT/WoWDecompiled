@@ -34,7 +34,7 @@ void __fastcall CSimpleRenderBatch_FlushStride1c(int param_1)
         CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,&DAT_00cf4cf4,0,*(undefined4 *)(iVar4 + 0x10),*(undefined4 *)(iVar4 + 0x14)
                      ,0,0,*(undefined4 *)(iVar4 + 8),8,0,0);
         CGxDevice_ResizeAndFillCchIfEd2c(&DAT_00878cdc);
-        RetOnly_226();
+        Return_239();
         iVar5 = iVar5 + 0x1c;
         iVar2 = iVar2 + -1;
       } while (iVar2 != 0);

@@ -31,7 +31,7 @@ void __fastcall SheatheSound_PlayIfMasterOn(byte *param_1,int param_2)
       puVar3 = puVar4 + 9;
     }
     if ((uint)param_1[2] < puVar3[1]) {
-      Code_558bec8b_30(0xffffffff,0x3f800000);
+      SoundDef_Open1000IfInRadius_2_2(0xffffffff,0x3f800000);
     }
   }
   return;

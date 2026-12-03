@@ -36,7 +36,7 @@ char Survey_dll(void)
        && (local_1c != 0)))) && (OsFile_WriteFile(local_14,&local_20), local_20 == local_14)) {
     Import_CloseHandle();
     local_c = -1;
-    RetOnly_66();
+    Return_74();
     local_18 = Import_LoadLibraryA();
     if (((local_18 != 0) && (pcVar2 = (code *)CallBound_kernel32_GetProcAddress(), pcVar2 != (code *)0x0)) &&
        (puVar3 = (undefined4 *)

@@ -144,7 +144,7 @@ void __fastcall M2SceneNode_UpdateEmittersAndChildren(int param_1)
           PackFourTruncatedBytes_At300(*(undefined4 *)(uVar8 + 0xc),*(undefined4 *)(uVar8 + 0x10),
                        *(undefined4 *)(uVar8 + 0x14));
         }
-        StoreTruncatedByte_At12f(*(float *)(uVar8 + 0x3c) * *(float *)(param_1 + 0x19c));
+        Store_TheTruncateItCalls(*(float *)(uVar8 + 0x3c) * *(float *)(param_1 + 0x19c));
         if (*(uint *)(param_1 + 0x8c) < *(uint *)(iVar6 + 0x68)) {
           SetDword_15c(*(undefined4 *)(uVar8 + 0x5c));
         }

@@ -17,7 +17,7 @@ undefined4 __thiscall EventReg_InvokeVfunc10AnyHit(int param_1,int param_2)
   EventReg_AssignAndAddRef(0);
   local_c = 0xffffffff;
   if (local_18 != 0) {
-    Code_568b3185_2();
+    NoCallee_6();
   }
   local_18 = *(int *)(param_1 + 0x2c);
   local_14 = *(undefined4 *)(local_18 + 4);

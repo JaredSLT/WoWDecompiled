@@ -109,17 +109,17 @@ undefined4 Player_C_TrainerList(uint param_1)
     ClassTrainer_SetInteractGuid();
     ClassTrainerFrame_BuildServices(local_24,&local_74,local_5c,local_3c,local_4c,local_2c,&local_80,local_34,local_280
                 );
-    RetOnly_276();
-    RetOnly_276();
-    RetOnly_278();
-    RetOnly_278();
-    RetOnly_278();
-    RetOnly_277();
-    RetOnly_276();
-    RetOnly_276();
-    RetOnly_278();
-    RetOnly_277();
-    RetOnly_276();
+    Return_293();
+    Return_293();
+    Return_295();
+    Return_295();
+    Return_295();
+    Return_294();
+    Return_293();
+    Return_293();
+    Return_295();
+    Return_294();
+    Return_293();
   }
   return 1;
 }

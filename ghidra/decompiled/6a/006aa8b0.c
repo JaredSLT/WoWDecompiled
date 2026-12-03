@@ -26,7 +26,7 @@ ClearFacetCountThenQueryCellGrid(undefined4 param_1,int param_2,undefined4 param
   if (*(int *)(param_2 + 4) != 0) {
     uVar5 = 0;
     do {
-      RetOnly_338();
+      Return_358();
       uVar5 = uVar5 + 1;
     } while (uVar5 < *(uint *)(param_2 + 4));
   }

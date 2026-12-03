@@ -58,7 +58,7 @@ void SOUNDDEFINITION_BuildFromEntries(void)
       *(int *)(iVar2 + 0x8c) = piVar6[0x1c];
       TripleString_find_or_insert(local_44,piVar6);
       if (*(int *)(iVar2 + 0x94) == 0) {
-        thunk_Code_c7819400();
+        StoreZero_At94();
         Freelist_PushNodeDecLive(iVar2,0,0);
       }
       else {

@@ -8,7 +8,7 @@ void EnvironmentalDamage_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0dd88) {
       do {
-        RetOnly_156();
+        Return_169();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0dd88);
     }

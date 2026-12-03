@@ -1,7 +1,7 @@
 
 /* WARNING: Unable to track spacebase fully for stack */
 
-undefined4 __fastcall Code_90675846(char param_1,int param_2)
+undefined4 __fastcall segment_CONCAT22(char param_1,int param_2)
 
 {
   char *pcVar1;

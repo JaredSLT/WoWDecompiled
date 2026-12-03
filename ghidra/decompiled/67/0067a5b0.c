@@ -69,7 +69,7 @@ Mists_Construct(undefined4 *param_1,int param_2,undefined4 *param_3,undefined4 p
   else if (param_9 < (uint)param_1[0x12]) {
     param_3 = (undefined4 *)param_9;
     do {
-      RetOnly_344();
+      Return_364();
       param_3 = (undefined4 *)((int)param_3 + 1);
     } while (param_3 < (uint)param_1[0x12]);
   }

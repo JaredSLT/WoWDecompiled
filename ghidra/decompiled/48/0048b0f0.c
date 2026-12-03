@@ -20,7 +20,7 @@ undefined4 __fastcall GuildDemoteByName(undefined4 param_1)
     local_10[2] = 0xffffffff;
     CDataStore_AppendU32(0x8c);
     uVar2 = lua_tostring_Index2adr();
-    Store_AppendCStringOrInvalidParam(uVar2);
+    Store_Store_AppendBytesOrInvalidParam(uVar2);
     local_10[2] = 0;
     TheSendFanIn();
     if (local_10[0] != -1) {

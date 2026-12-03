@@ -7,7 +7,7 @@ void UnitBlood_dbc_Unload(void)
   char in_OF;
   
   while (in_OF != in_SF) {
-    RetOnly_211();
+    Return_224();
     unaff_EDI = unaff_EDI + 1;
     in_SF = unaff_EDI - DAT_00c0d61c < 0;
     in_OF = SBORROW4(unaff_EDI,DAT_00c0d61c);

@@ -1,6 +1,6 @@
 
 undefined4 __fastcall
-Code_00000102(undefined4 param_1,int *param_2,int param_3,byte *param_4,byte *param_5,
+CONCAT31_XML_unicode_byte_type_XML_little2_scanXNameOrCharRef_CONCAT31_CONCAT44(undefined4 param_1,int *param_2,int param_3,byte *param_4,byte *param_5,
             undefined4 *param_6)
 
 {

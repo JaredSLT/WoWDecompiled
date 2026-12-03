@@ -2,7 +2,7 @@
 void RegisterAtexit_CRndSeed_EmptyTeardown(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_598);
+  Crt_AtexitMapOnexitResult(Return_636);
   return;
 }
 

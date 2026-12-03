@@ -19,7 +19,7 @@ void __thiscall NetClient_SendCharCreate(int param_1,int param_2)
   local_10[2] = 0xffffffff;
   local_1c = &PTR_FUN_007ff9e4;
   CDataStore_AppendU32(0x36);
-  Store_AppendCStringOrInvalidParam(param_2);
+  Store_Store_AppendBytesOrInvalidParam(param_2);
   CDataStore_AppendU8(*(undefined1 *)(param_2 + 0x30));
   CDataStore_AppendU8(*(undefined1 *)(param_2 + 0x31));
   CDataStore_AppendU8(*(undefined1 *)(param_2 + 0x32));

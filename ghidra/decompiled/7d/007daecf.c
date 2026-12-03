@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void __fastcall Code_9053ae7d(undefined4 param_1,undefined2 param_2)
+void __fastcall in_halt_baddata(undefined4 param_1,undefined2 param_2)
 
 {
   in(param_2);

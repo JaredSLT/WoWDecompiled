@@ -31,7 +31,7 @@ void __fastcall Decode4x4Blocks_565Word_C0fb80_Cf7898(uint *param_1,int param_2,
     local_10 = param_2;
     if ((DAT_00cf7890 & 1) == 0) {
       DAT_00cf7890 = DAT_00cf7890 | 1;
-      Crt_AtexitMapOnexitResult(RetOnly_245);
+      Crt_AtexitMapOnexitResult(Return_261);
     }
     local_14 = 0;
     local_20 = param_4;
@@ -61,7 +61,7 @@ void __fastcall Decode4x4Blocks_565Word_C0fb80_Cf7898(uint *param_1,int param_2,
             if ((DAT_00cf7891 & 1) == 0) {
               DAT_00cf7891 = DAT_00cf7891 | 1;
               CharacterComponent_CallFnN(&DAT_00cf7898,2,4,ReturnEcx_2);
-              Crt_AtexitMapOnexitResult(RetOnly_251);
+              Crt_AtexitMapOnexitResult(Return_267);
             }
             InterpBiased565_C0fb80_Fe_ZeroWord3();
             uVar7 = 0;
@@ -98,7 +98,7 @@ void __fastcall Decode4x4Blocks_565Word_C0fb80_Cf7898(uint *param_1,int param_2,
     local_8 = param_2;
     if ((DAT_00cf78a0 & 1) == 0) {
       DAT_00cf78a0 = DAT_00cf78a0 | 1;
-      Crt_AtexitMapOnexitResult(RetOnly_244);
+      Crt_AtexitMapOnexitResult(Return_260);
     }
     param_4 = 0;
     if (0 < (int)param_1[1]) {

@@ -24,7 +24,7 @@ void __fastcall WorldLight_RefreshFogAndAmbient(int param_1,undefined4 *param_2)
     else {
       RetPop8_25(local_8,0xff202020);
     }
-    Store_DAT_00ce9b90_Atan_ThenKeyframeY();
+    Store_Store_DAT_00ce9bcc_OneOrProduct_DAT_00ce9ba0();
   }
   else {
     if (param_2 != (undefined4 *)0x0) {

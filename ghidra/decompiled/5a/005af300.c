@@ -31,7 +31,7 @@ void __thiscall IgnoreList_SendAddIgnoreIfAbsent(int param_1,undefined4 param_2)
       local_2c[1] = 0;
       local_2c[2] = 0xffffffff;
       CDataStore_AppendU32(0x6c);
-      Store_AppendCStringOrInvalidParam(param_2);
+      Store_Store_AppendBytesOrInvalidParam(param_2);
       local_2c[2] = 0;
       TheSendFanIn();
       if (local_2c[0] != -1) {

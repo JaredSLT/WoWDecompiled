@@ -24,7 +24,7 @@ int __fastcall Raster_SweepBandThenOpposite(int param_1)
       *(undefined4 *)(param_1 + 0xa8) = 0x7daf00;
       *(code **)(param_1 + 0xac) = OrBitmapBit_Row1d;
       *(code **)(param_1 + 0xb0) = OrBitmapBit_Mode2e_Row1d;
-      *(code **)(param_1 + 0xb4) = RetOnly_623;
+      *(code **)(param_1 + 0xb4) = Return_664;
       *(undefined4 *)(param_1 + 0x304) = 0;
       *(undefined2 *)(param_1 + 0x2c4) = 0;
       iVar1 = Raster_SweepOrSplitContourBand();

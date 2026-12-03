@@ -112,22 +112,22 @@ undefined4 __fastcall DispatchEsi2feThrough303ThenFd9e0(undefined4 param_1,int *
                                      )));
   switch(unaff_ESI) {
   case 0x2fe:
-    Code_558bec8b_32(unaff_EBP);
+    MoveBasis_Copy10OrientByFlags_6_2(unaff_EBP);
     break;
   case 0x2ff:
-    Code_558bec8b_33(unaff_EBP);
+    MoveBasis_Copy10OrientByFlags_7_2(unaff_EBP);
     break;
   case 0x300:
-    Code_558bec8b_35(unaff_EBP);
+    MoveBasis_Copy10OrientByFlags_9_2(unaff_EBP);
     break;
   case 0x301:
-    Code_558bec8b_34(unaff_EBP);
+    MoveBasis_Copy10OrientByFlags_8_2(unaff_EBP);
     break;
   case 0x302:
-    Code_558bec8b_36(unaff_EBP);
+    MoveBasis_Copy10OrientByFlags_10_2(unaff_EBP);
     break;
   case 0x303:
-    Code_558bec8b_37(unaff_EBP);
+    MoveBasis_Copy10OrientByFlags_5_2(unaff_EBP);
     break;
   default:
     return 0;

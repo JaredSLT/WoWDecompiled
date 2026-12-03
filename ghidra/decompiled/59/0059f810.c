@@ -24,11 +24,11 @@ void __thiscall CGxDeviceOpenGl_TexDestroyDeleteFbo(int param_1,int param_2)
                              *(int *)(*(int *)(param_1 + 0x3aa8) +
                                      (*(uint *)(param_1 + 0x3ab0) & uVar2) * 0xc) + 4);
         }
-        RetOnly_232(s_TexDestroy__deleting_FBO__w____d_0085c560,*(undefined4 *)(param_2 + 0x24),
+        Return_245(s_TexDestroy__deleting_FBO__w____d_0085c560,*(undefined4 *)(param_2 + 0x24),
                      *(undefined4 *)(param_2 + 0x28));
         (*DAT_00c0f308)(1,puVar5 + 6);
         if (puVar5[7] != 0) {
-          RetOnly_232(s_Destroying_depth_buffer_0085c544);
+          Return_245(s_Destroying_depth_buffer_0085c544);
           (*DAT_00c0f318)(1,puVar5 + 7);
         }
         if (puVar5[2] != 0) {

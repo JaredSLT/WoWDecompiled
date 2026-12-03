@@ -49,7 +49,7 @@ void __thiscall CGxDeviceOpenGl_BindRenderTargetFbo(int *param_1,int param_2,int
       }
     }
     CGxDeviceOpenGl_BindGlTextureCache3a88(iVar2,0xffffffff);
-    RetOnly_232(s_DeviceSetRenderTarget__Creating_F_0085ac10,*(undefined4 *)(iVar2 + 0x24),
+    Return_245(s_DeviceSetRenderTarget__Creating_F_0085ac10,*(undefined4 *)(iVar2 + 0x24),
                  *(undefined4 *)(iVar2 + 0x28));
     (*DAT_00c0f304)(1,&param_3);
     (*DAT_00c0f30c)(0x8d40,param_3);
@@ -57,11 +57,11 @@ void __thiscall CGxDeviceOpenGl_BindRenderTargetFbo(int *param_1,int param_2,int
                     *(undefined4 *)(iVar2 + 0x48),0);
     iVar3 = (*DAT_00c0f300)(0x8d40);
     if (iVar3 != 0x8cd5) {
-      RetOnly_232(s_glCheckFramebufferStatusEXT_______0085abec,iVar3);
+      Return_245(s_glCheckFramebufferStatusEXT_______0085abec,iVar3);
     }
     param_4 = 0;
     if ((*(uint *)(iVar2 + 0x3c) & 0x100) != 0) {
-      RetOnly_232(s_Creating_depth_buffer_0085abd4);
+      Return_245(s_Creating_depth_buffer_0085abd4);
       (*DAT_00c0f314)(1,&param_4);
       (*DAT_00c0f31c)(0x8d41,param_4);
       (*DAT_00c0f310)(0x8d41,0x81a6,*(undefined4 *)(iVar2 + 0x24),*(undefined4 *)(iVar2 + 0x28));
@@ -69,7 +69,7 @@ void __thiscall CGxDeviceOpenGl_BindRenderTargetFbo(int *param_1,int param_2,int
     }
     iVar3 = (*DAT_00c0f300)(0x8d40);
     if (iVar3 != 0x8cd5) {
-      RetOnly_232(s_glCheckFramebufferStatusEXT_______0085abec,iVar3);
+      Return_245(s_glCheckFramebufferStatusEXT_______0085abec,iVar3);
     }
     uVar1 = *(uint *)(iVar2 + 0x48);
     if (param_1[0xeac] != 0xffffffff) {

@@ -8,7 +8,7 @@ void PaperDollItemFrame_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0da04) {
       do {
-        RetOnly_169();
+        Return_182();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0da04);
     }

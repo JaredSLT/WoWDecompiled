@@ -9,7 +9,7 @@ GxTex_BlpAsyncCallback_Field120(int param_1,int param_2,undefined4 param_3,undef
   
   if (param_1 == 0) {
     if (*(int *)(param_6 + 0x120) == 0) {
-      RetOnly_37(s_UpdateBlpTextureAsync____GxTex_L_0083556c,param_6 + 0xc);
+      Return_41(s_UpdateBlpTextureAsync____GxTex_L_0083556c,param_6 + 0xc);
       *(undefined4 *)(param_6 + 0x120) = DAT_00b05d14;
       iVar1 = Blp2_OpenHalveDecodeMips((undefined4 *)(param_6 + 0x120),0,0,0,0,0,0);
       if (iVar1 == 0) {

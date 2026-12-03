@@ -1,5 +1,5 @@
 
-void StaticInit_SoundFileDataCacheBlock_ListHead20(void)
+void StaticInit_SoundFileDataCacheBlock_InitListHead20(void)
 
 {
   SoundFileDataCacheBlock_InitListHead20();

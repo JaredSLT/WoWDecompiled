@@ -15,7 +15,7 @@ void StartupTail_movieCvar(void)
   thunk_FootstepTerrainLookup_BindWaterSprays();
   CharacterComponent_Init();
   TheFactory();
-  RetOnly_305();
+  Return_324();
   NetClient_RegisterHandlerZero14();
   thunk_WdbCache_ConstructThirteen();
   WaterPoop02_blp();

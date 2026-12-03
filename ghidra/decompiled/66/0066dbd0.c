@@ -32,7 +32,7 @@ undefined4 __thiscall IOAlignUnit_GetSlotBufOrFill(int param_1,int param_2,int p
 LAB_0066dc3c:
   Slot16Array_RotateIndexToFront(uVar5);
   *(byte *)(*(int *)(param_1 + 0x30) + 8) = *(byte *)(*(int *)(param_1 + 0x30) + 8) | param_4;
-  RetOnly_336();
+  Return_356();
   return *(undefined4 *)(*(int *)(param_1 + 0x30) + 0xc);
 }
 

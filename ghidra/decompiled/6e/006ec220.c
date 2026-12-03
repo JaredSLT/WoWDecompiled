@@ -31,11 +31,11 @@ void __fastcall Spell_C_PlaySpellCastVisual(int param_1,int param_2,int param_3)
           (*(int *)(local_8 + 0x18) != 0 || *(int *)(local_8 + 0x1c) != 0)))) {
         Unit_C_BeginInteraction(local_8 + 0x18,0);
       }
-      RetOnly_197();
+      Return_210();
       return;
     }
     HText_FormatOrError57(1,2,s_SPELLVISUALIDNOTFOUND__d_008642c4);
-    RetOnly_197();
+    Return_210();
     return;
   }
   HText_FormatOrError57(1,2,s_NOSPELLIDFOUND__d_0085fa24,param_1);

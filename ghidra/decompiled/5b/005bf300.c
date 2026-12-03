@@ -16,7 +16,7 @@ void CGxuLight_FreeGlobalLists(void)
   while (((uVar2 = DAT_00c2a664, (DAT_00c2a664 & 1) == 0 && (DAT_00c2a664 != 0)) &&
          (DAT_00c2a664 != 0))) {
     CLightList_DrainAndUnlink();
-    RetOnly_257();
+    Return_274();
     CGxuLight_UnlinkListNode();
     CGxuLight_UnlinkListNode();
     SMem3_FreeLockedAlways1(uVar2,s___AUCGxuLight___0085f478,0xfffffffe,0);

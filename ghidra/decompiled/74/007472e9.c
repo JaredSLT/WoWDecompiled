@@ -14,7 +14,7 @@ void crt_DestructExceptionObject(int param_1)
   if ((param_1 != 0) && (iVar1 = *(int *)(*(int *)(param_1 + 0x1c) + 4), iVar1 != 0)) {
     local_8 = 0;
     ExceptionList = &local_14;
-    Code_58598704(*(undefined4 *)(param_1 + 0x18),iVar1);
+    LOCK_UNLOCK_UNRECOVERED_JUMPTABLE(*(undefined4 *)(param_1 + 0x18),iVar1);
   }
   ExceptionList = local_14;
   return;

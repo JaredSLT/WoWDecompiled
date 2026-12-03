@@ -1,5 +1,5 @@
 
-void Store_ffff8400_ThenAtexit(void)
+void Store_Store_ffff8400_into_DAT_00c4d8cc(void)
 
 {
   Store_ffff8400_into_DAT_00c4d8cc();

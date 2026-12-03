@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Clear_bdcdc4_PetitionSigner(void)
+void InitThenAtexit_ExitReg_PetitionSignerInfo_AtexitFree(void)
 
 {
   Clear_DAT_00bdcdc4_DAT_00bdcdc8_DAT_00bdcdcc_DAT_00bdcdd0();

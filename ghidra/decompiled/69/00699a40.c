@@ -34,7 +34,7 @@ void CGxVertexPT0T1_AtexitRelease(void)
     if (puVar5[-0x11] != 0) {
       iVar4 = 0;
       do {
-        ArrayRelease_CallFnN(iVar4 + 0xc + puVar5[-0x10],8,2,RetOnly_107);
+        ArrayRelease_CallFnN(iVar4 + 0xc + puVar5[-0x10],8,2,Return_118);
         uVar7 = uVar7 + 1;
         iVar4 = iVar4 + 0x1c;
       } while (uVar7 < puVar5[-0x11]);

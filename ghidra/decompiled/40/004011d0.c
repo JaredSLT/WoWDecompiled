@@ -2,7 +2,7 @@
 void Atexit_EmptyAfterCRndSeed(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly);
+  Crt_AtexitMapOnexitResult(Return);
   return;
 }
 

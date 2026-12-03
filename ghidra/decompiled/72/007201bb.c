@@ -2,7 +2,7 @@
 /* WARNING: Instruction at (ram,0x007201e3) overlaps instruction at (ram,0x007201e2)
     */
 
-undefined4 __fastcall Code_906f0072(undefined4 param_1,uint *param_2)
+undefined4 __fastcall out_POPCOUNT(undefined4 param_1,uint *param_2)
 
 {
   undefined1 *in_EAX;

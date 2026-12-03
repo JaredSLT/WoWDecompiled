@@ -24,7 +24,7 @@ void ConsoleQuad_SubmitStreamC4eaf8(void)
   EGxRenderState_RecordDwordSlot8OrErr57();
   CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,0,0,&DAT_00c4eaf8,0,0,0,0,0,0,0);
   CGxDevice_ResizeAndFillCchIfEd2c(&local_c);
-  RetOnly_226();
+  Return_239();
   thunk_CGxDevice_PopStateIdStack18();
   return;
 }

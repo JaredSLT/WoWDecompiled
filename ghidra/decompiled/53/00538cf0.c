@@ -8,7 +8,7 @@ void AttackAnimTypes_dbc_destroy(void)
     iVar1 = 0;
     if (0 < DAT_00c0e008) {
       do {
-        RetOnly_139();
+        Return_152();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0e008);
     }

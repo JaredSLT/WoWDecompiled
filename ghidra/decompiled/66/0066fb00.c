@@ -11,7 +11,7 @@ void ClientShutdown_FreeSWModelFadeout(void)
     SWModelFadeout_UnlinkNode();
     SMem3_FreeLockedAlways1(uVar2,s___AUSWModelFadeout___00867a8c,0xfffffffe,0);
   }
-  RetOnly_354();
+  Return_375();
   CMap_Shutdown();
   CWFrustum_FreeAll();
   if (DAT_00c6319c != 0) {

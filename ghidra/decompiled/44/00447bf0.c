@@ -1,5 +1,5 @@
 
-void Store90582c_FF00FF00_AndAtexit(void)
+void Store_AtexitReg_AfterStore90582c(void)
 
 {
   Store_90582c_FF00FF00();

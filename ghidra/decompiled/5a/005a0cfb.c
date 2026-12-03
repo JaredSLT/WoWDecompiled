@@ -26,7 +26,7 @@ void Gx_MipLock_AccessViolationHandler(void)
   *(char **)(puVar11 + -8) = s_E__build_buildWoW_ENGINE_Source__0085c718;
   *(char **)(puVar11 + -0xc) = s_Access_violation_in_Gx_silently_h_0085c6e0;
   *(undefined4 *)(puVar11 + -0x10) = 0x5a0d12;
-  RetOnly_37();
+  Return_41();
   *(undefined4 *)(unaff_EBP + -4) = 0xffffffff;
   iVar2 = *(int *)(unaff_EBP + 8);
   iVar14 = *(int *)(unaff_EBP + -0x34);
@@ -119,7 +119,7 @@ void Gx_MipLock_AccessViolationHandler(void)
     if (iVar4 < 0) {
       *(char **)(puVar11 + -4) = s_Gx___ERROR___Texture_lock_failur_0085c75c;
       *(undefined4 *)(puVar11 + -8) = 0x5a0c5c;
-      RetOnly_232();
+      Return_245();
       iVar14 = **(int **)(unaff_EBP + -0x44);
       *(int **)(puVar11 + -4) = *(int **)(unaff_EBP + -0x44);
       pcVar3 = *(code **)(iVar14 + 8);
@@ -166,12 +166,12 @@ LAB_005a0b53:
     *(undefined4 *)(puVar11 + -0x1c) = 0x5a0ce4;
     Blp_CallConvertSlot();
     *(undefined4 *)(puVar11 + -4) = 0x5a0cec;
-    RetOnly_237();
+    Return_253();
     *(undefined4 *)(unaff_EBP + -4) = 0xffffffff;
   }
   *(char **)(puVar13 + -4) = s_Gx___ERROR___Unable_to_get_mip_l_0085c780;
   *(undefined4 *)(puVar13 + -8) = 0x5a0b50;
-  RetOnly_232();
+  Return_245();
   goto LAB_005a0b53;
 }
 

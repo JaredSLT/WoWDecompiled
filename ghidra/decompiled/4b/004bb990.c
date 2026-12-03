@@ -47,7 +47,7 @@ undefined4 __fastcall SetRaidSubgroup(undefined4 param_1)
   aiStack_24[1] = 0;
   aiStack_24[2] = 0xffffffff;
   CDataStore_AppendU32(0x27e);
-  Store_AppendCStringOrInvalidParam(aiStack_24[4]);
+  Store_Store_AppendBytesOrInvalidParam(aiStack_24[4]);
   CDataStore_AppendU8(uVar4);
   aiStack_24[2] = 0;
   TheSendFanIn();

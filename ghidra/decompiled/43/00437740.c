@@ -37,7 +37,7 @@ void __fastcall calldump_log(char *param_1)
       if (((iVar1 == 0) || (DVar4 = GetCurrentThreadId(), *(DWORD *)(iVar1 + 8) == DVar4)) ||
          (DVar4 = SuspendThread(*(HANDLE *)(iVar1 + 0xc)), DVar4 != 0xffffffff)) {
         StormLog_PrintContextTurnsAndData();
-        RetOnly_33();
+        Return_37();
         if ((iVar1 != 0) && (DVar4 = GetCurrentThreadId(), *(DWORD *)(iVar1 + 8) != DVar4)) {
           ResumeThread(*(HANDLE *)(iVar1 + 0xc));
         }

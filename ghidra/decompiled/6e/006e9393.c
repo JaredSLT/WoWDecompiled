@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void Code_90ab(void)
+void halt_baddata_9(void)
 
 {
   undefined4 in_EAX;

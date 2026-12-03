@@ -1,5 +1,5 @@
 
-void __thiscall StoreField28_CursorInWindow_Field2c(int param_1,int param_2)
+void __thiscall Store_CursorInWindowRect_GetCursorPos_HwndPlus4(int param_1,int param_2)
 
 {
   undefined4 uVar1;

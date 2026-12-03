@@ -134,7 +134,7 @@ LAB_00483072:
       _DAT_00b4b334 = 0;
       _DAT_00b4b338 = 0;
       _DAT_00b4b33c = 0x3f800000;
-      Crt_AtexitMapOnexitResult(RetOnly_73);
+      Crt_AtexitMapOnexitResult(Return_81);
     }
     IDLE_MESSAGE_WriteCosZeroSin();
     (**(code **)(*piVar4 + 0x14))(local_2c);

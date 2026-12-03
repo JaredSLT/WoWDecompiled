@@ -1,5 +1,5 @@
 
-void InitThenAtexit_CSortableParticleRecord(void)
+void InitThenAtexit_CSortableParticleRecord_InitGlobal(void)
 
 {
   CSortableParticleRecord_InitGlobal();

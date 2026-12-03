@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Code_0f28c88b(void)
+void movmskps_movmskps(void)
 
 {
   undefined1 auVar1 [16];

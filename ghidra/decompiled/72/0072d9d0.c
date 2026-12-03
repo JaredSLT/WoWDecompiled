@@ -12,7 +12,7 @@ void __thiscall LCD_DropVirt70ThenBindIfMinus1(int *param_1,undefined4 param_2)
     if (iVar1 != 0) {
       param_1[0x1c] = 0;
       (**(code **)(*param_1 + 0x80))(0);
-      RetOnly_442();
+      Return_464();
     }
   }
   if (param_1[0x1f] == -1) {

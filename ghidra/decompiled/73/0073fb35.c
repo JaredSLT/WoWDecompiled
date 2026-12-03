@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Code_d9c0d9fc(void)
+void ROUND(void)
 
 {
   float10 in_ST0;

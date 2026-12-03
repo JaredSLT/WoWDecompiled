@@ -17,7 +17,7 @@ void init(void)
   undefined4 local_10;
   undefined4 local_c;
   
-  StoreDwordPlus2cIfFlagSet();
+  Store_ReturnDwordAtPlus2c();
   _DAT_00882894 = 0;
   _DAT_00882bd0 = 0;
   _DAT_00882df4 = 0;

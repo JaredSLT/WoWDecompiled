@@ -30,13 +30,13 @@ undefined1 GlueLoading_IdentityThenCopyStreams(void)
     _DAT_00882de4 = 0x3f800000;
     _DAT_00882de8 = 0x3f800000;
     _DAT_00882dec = 0;
-    Crt_AtexitMapOnexitResult(RetOnly_15);
+    Crt_AtexitMapOnexitResult(Return_15);
   }
   CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,0,0,0,0,0,0,&DAT_00882b8c,8,0,0);
   Texture_WaitField140OrError57(0);
   thunk_EGxRenderState_RecordPtrCallIfNeg();
   CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0082f010);
-  RetOnly_226();
+  Return_239();
   thunk_CGxFont_DrawQueuedBatches();
   return 1;
 }

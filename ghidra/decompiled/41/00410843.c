@@ -1,5 +1,5 @@
 
-undefined4 Code_6a0158c3_2(void)
+undefined4 Return_1_2(void)
 
 {
   return 1;

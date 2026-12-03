@@ -15,7 +15,7 @@ void __fastcall FillOrExportTable_cf4f98(int param_1,int param_2)
       *puVar1 = 0;
       puVar1 = puVar1 + 1;
     }
-    Crt_AtexitMapOnexitResult(RetOnly_590);
+    Crt_AtexitMapOnexitResult(Return_628);
   }
   if (param_1 == 0) {
     puVar1 = &DAT_00cf4f98;

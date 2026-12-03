@@ -3,7 +3,7 @@
     */
 
 undefined4 __fastcall
-Code_8bff7d08(byte param_1,undefined2 param_2,undefined4 param_3,undefined4 param_4,int param_5,
+CONCAT31_in(byte param_1,undefined2 param_2,undefined4 param_3,undefined4 param_4,int param_5,
             int param_6,int param_7,undefined4 *param_8)
 
 {

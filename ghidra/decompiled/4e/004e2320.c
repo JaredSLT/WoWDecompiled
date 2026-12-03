@@ -22,7 +22,7 @@ void __fastcall Gossip_SelectOptionOrEnterCode(uint param_1,int param_2)
     CDataStore_Append8_SendIgnoredGuid(DAT_00bc3f58,DAT_00bc3f5c);
     CDataStore_AppendU32((&DAT_00bbc690)[param_1 * 0x203]);
     if (((&DAT_00bbc694)[param_1 * 0x80c] & 1) != 0) {
-      Store_AppendCStringOrInvalidParam(local_14[3]);
+      Store_Store_AppendBytesOrInvalidParam(local_14[3]);
     }
     local_14[2] = 0;
     TheSendFanIn();

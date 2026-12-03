@@ -17,7 +17,7 @@ void CMap_Release4000SlotsAndSky(void)
       iVar1 = *(int *)((int)&DAT_00c92078 + uVar3);
       if (iVar1 != 0) {
         UnlinkRelativePair_IfFirstSet();
-        RetOnly_304();
+        Return_323();
         Freelist_PushNodeDecLive(iVar1,0,0);
       }
       *(undefined4 *)((int)&DAT_00c92078 + uVar3) = 0;
@@ -51,7 +51,7 @@ void CMap_Release4000SlotsAndSky(void)
   CChunkLiquid_FreeNodesReleaseBufsSetFlag();
   SetCa8084ToOne();
   CGxDevice_VtableBcDrainTwoCounts();
-  RetOnly_49();
+  Return_54();
   CGxTexCache_FreeBuckets();
   SkyM2_ReleaseListAndDevice();
   CMapLight_SweepFlags4And10ThenRelease();

@@ -1,5 +1,5 @@
 
-void Code_8bffcd8c(void)
+void swi_CharComponent_ApplyDisplayIdIfInTable(void)
 
 {
   code *pcVar1;

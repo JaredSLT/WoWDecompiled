@@ -14,7 +14,7 @@ void CGxFont_RefreshScaleIfScreenChanged(void)
     _DAT_00c2b830 = 0.0;
     _DAT_00c2b834 = 0.0;
     _DAT_00c2b838 = 0.0;
-    Crt_AtexitMapOnexitResult(RetOnly_262);
+    Crt_AtexitMapOnexitResult(Return_279);
   }
   local_c = 0.0;
   local_8 = 0.0;

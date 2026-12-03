@@ -108,7 +108,7 @@ undefined4 __fastcall ChatFrame_LeaveChannel(undefined4 param_1,char param_2,cha
       local_20[2] = 0xffffffff;
       local_2c = &PTR_FUN_007ff9e4;
       CDataStore_AppendU32(0x98);
-      Store_AppendCStringOrInvalidParam(local_130);
+      Store_Store_AppendBytesOrInvalidParam(local_130);
       local_20[2] = 0;
       TheSendFanIn();
       local_2c = &PTR_FUN_007ff9e4;

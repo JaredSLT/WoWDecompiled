@@ -44,7 +44,7 @@ float10 __fastcall SegPair_DistSqrt_AfterLines3dParams(float *param_1,float *par
   C3Vector_StoreXYZ(local_28 * fVar1,local_24 * fVar1,local_20 * fVar1);
   Vec3_StoreSum(local_4c);
   C3Vector_StoreXYZ(local_34 - local_40,local_30 - local_3c,local_2c - local_38);
-  fVar2 = (float10)Code_d94108d9();
+  fVar2 = (float10)Return_62();
   return SQRT(fVar2);
 }
 

@@ -21,7 +21,7 @@ void __fastcall CGxDevice_FormatLogAndAppend(undefined4 param_1,undefined4 param
       } while (cVar1 != '\0');
       DAT_00c0ef7c = DAT_00c0ef7c + (~uVar2 - 1);
     }
-    RetOnly_232(s_CGxDevice__Log_____s_0085af0c,local_804);
+    Return_245(s_CGxDevice__Log_____s_0085af0c,local_804);
   }
   return;
 }

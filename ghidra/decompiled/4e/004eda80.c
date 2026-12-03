@@ -27,7 +27,7 @@ void Minimap_FreePoiAndObjInfo(void)
   DAT_00bc8304 = 0;
   if (DAT_00bc817c != 0) {
     do {
-      RetOnly_108();
+      Return_119();
       uVar1 = uVar1 + 1;
     } while (uVar1 < DAT_00bc817c);
   }

@@ -12,7 +12,7 @@ Grunt_DispatchClientLink(int param_1,undefined4 param_2,undefined4 param_3,undef
   
   piVar1 = (int *)(param_1 + 0x17c);
   local_8 = param_1;
-  Store_AppendBytesOrInvalidParam(param_4,param_5);
+  Store_SErr_SetCachedError(param_4,param_5);
   (**(code **)(*piVar1 + 0x1c))();
   local_8 = 0;
   while( true ) {
@@ -30,7 +30,7 @@ Grunt_DispatchClientLink(int param_1,undefined4 param_2,undefined4 param_3,undef
 LAB_005bb144:
       uVar3 = (uint)param_5._3_1_;
 LAB_005bb17d:
-      RetOnly_428(0x10000,10,s_Bad_command_received___02X__0085e874,uVar3);
+      Return_449(0x10000,10,s_Bad_command_received___02X__0085e874,uVar3);
       uVar3 = *(int *)(param_1 + 0x18c) - *(int *)(param_1 + 400);
       if (0x7f < uVar3) {
         uVar3 = 0x80;

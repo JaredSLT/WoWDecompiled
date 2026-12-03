@@ -1,5 +1,5 @@
 
-void Code_0c1c0083(void)
+void NoCallee_23(void)
 
 {
   byte in_AL;

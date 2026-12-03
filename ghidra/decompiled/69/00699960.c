@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Code_33c0a3b0(void)
+void NoCallee_77(void)
 
 {
   _DAT_00ca05b0 = 0;

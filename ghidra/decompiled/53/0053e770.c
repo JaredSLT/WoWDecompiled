@@ -8,7 +8,7 @@ void TerrainType_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d680) {
       do {
-        RetOnly_206();
+        Return_219();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d680);
     }

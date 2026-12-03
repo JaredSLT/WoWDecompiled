@@ -106,7 +106,7 @@ switchD_0042f67f_caseD_137:
               uVar3 = NotifySlot24_InvokeOrKeep1();
               return uVar3;
             }
-            uVar3 = Code_b8010000();
+            uVar3 = Return_1_9();
             return uVar3;
           }
           if ((iVar1 != 0) && (pHVar5 = GetMenu(*(HWND *)(iVar1 + 4)), pHVar5 != (HMENU)0x0)) {

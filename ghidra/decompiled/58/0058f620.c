@@ -37,7 +37,7 @@ void __fastcall Gx_ProbeFramebufferStatusEXT(int param_1)
         iVar2 = (*DAT_00c0f300)(0x8d40);
         if (iVar2 != 0x8cd5) {
           local_5 = '\0';
-          RetOnly_37(s_glCheckFramebufferStatusEXT___0x_0085ac48,iVar2);
+          Return_41(s_glCheckFramebufferStatusEXT___0x_0085ac48,iVar2);
         }
         (*DAT_00c0f2f0)(0x8d40,0x8d00,0x8d41,0);
         (*DAT_00c0f31c)(0x8d41,0);
@@ -45,7 +45,7 @@ void __fastcall Gx_ProbeFramebufferStatusEXT(int param_1)
       }
       else {
         local_5 = '\0';
-        RetOnly_37(s_glCheckFramebufferStatusEXT___0x_0085ac48,iVar2);
+        Return_41(s_glCheckFramebufferStatusEXT___0x_0085ac48,iVar2);
       }
       (*DAT_00c0f30c)(0x8d40,0);
       (*DAT_00c0f308)(1,local_20 + 3);

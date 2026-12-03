@@ -12,7 +12,7 @@ void __fastcall TaxiRoute_DestroyLines(undefined4 *param_1)
   _DAT_00be0b14 = 0;
   if (DAT_00be0aa0 != 0) {
     do {
-      RetOnly_92();
+      Return_101();
       uVar1 = uVar1 + 1;
     } while (uVar1 < DAT_00be0aa0);
   }

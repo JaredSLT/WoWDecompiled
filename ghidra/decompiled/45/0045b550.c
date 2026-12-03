@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Zero_DAT_00b06214(void)
+void InitThenAtexit_ExitReg_Free_AUSOUNDDEFINITION_b0621c(void)
 
 {
   Zero_DAT_00b06214_through_DAT_00b06220();

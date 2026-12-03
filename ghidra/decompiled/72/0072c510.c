@@ -7,7 +7,7 @@ void __fastcall Dtor_PTR_FUN_008037f4_FlushStormLog(undefined4 *param_1)
   code *pcStack_c;
   undefined4 local_8;
   
-  pcStack_c = Code_b8483382;
+  pcStack_c = crt_inconsistency_2_2_33;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   *param_1 = &PTR_FUN_008037f4;

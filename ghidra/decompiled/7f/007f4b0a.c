@@ -1,5 +1,5 @@
 
-void Code_8bff9a4a(void)
+void swi_6(void)
 
 {
   code *pcVar1;

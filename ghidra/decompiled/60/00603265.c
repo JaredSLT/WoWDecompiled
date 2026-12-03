@@ -1,5 +1,5 @@
 
-undefined4 Code_b8180000(void)
+undefined4 Return_0x18(void)
 
 {
   return 0x18;

@@ -26,7 +26,7 @@ void TheBarQuadBuilder(void)
     _DAT_00882bd4 = 0;
     _DAT_00882bd8 = 0;
     _DAT_00882bdc = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_16);
+    Crt_AtexitMapOnexitResult(Return_16);
   }
   piVar4 = &DAT_00882da8;
   ppuVar3 = &TheDescriptorTable;
@@ -60,7 +60,7 @@ void TheBarQuadBuilder(void)
       Texture_WaitField140OrError57(0);
       thunk_EGxRenderState_RecordPtrCallIfNeg();
       CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0082f010);
-      RetOnly_226();
+      Return_239();
     }
     ppuVar3 = ppuVar3 + 6;
     piVar4 = piVar4 + 1;

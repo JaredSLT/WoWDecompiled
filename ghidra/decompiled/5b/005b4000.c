@@ -32,7 +32,7 @@ undefined4 __fastcall SMSG_AUTH_CHALLENGE(int param_1)
   CDataStore_AppendU32(0x1ed);
   CDataStore_AppendU32(0x16f3);
   CDataStore_AppendU32(*(undefined4 *)(param_1 + 0x44));
-  Store_AppendCStringOrInvalidParam(param_1 + 4);
+  Store_Store_AppendBytesOrInvalidParam(param_1 + 4);
   local_2c = CRandom__uint32();
   CDataStore_AppendU32(local_2c);
   local_34 = 0;

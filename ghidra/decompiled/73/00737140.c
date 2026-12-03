@@ -41,11 +41,11 @@ LAB_0073721d:
   bVar2 = BZ2_Step();
   bVar4 = bVar4 | bVar2;
   if ((piVar1[0x14] < piVar1[0x13]) ||
-     (((piVar1[1] == 4 && (piVar1[3] == 0)) && (cVar3 = Code_81793400(), cVar3 != '\0'))))
+     (((piVar1[1] == 4 && (piVar1[3] == 0)) && (cVar3 = NoCallee_90(), cVar3 != '\0'))))
   goto LAB_0073721d;
-  Code_8bd133c0();
+  NoCallee_88();
   piVar1[2] = 2;
-  if (((piVar1[1] == 3) && (piVar1[3] == 0)) && (cVar3 = Code_81793400(), cVar3 != '\0'))
+  if (((piVar1[1] == 3) && (piVar1[3] == 0)) && (cVar3 = NoCallee_90(), cVar3 != '\0'))
   goto LAB_0073721d;
   goto LAB_007371bd;
 }

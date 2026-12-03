@@ -7,7 +7,7 @@ void Grunt_BanAccount(undefined4 param_1,undefined4 param_2,uint param_3)
   undefined4 local_414;
   int local_410 [259];
   
-  RetOnly_428(0x10020,10,s_Grunt__Banning_account__d__expir_0085e98c,param_1,param_2,param_3 & 0xff
+  Return_449(0x10020,10,s_Grunt__Banning_account__d__expir_0085e98c,param_1,param_2,param_3 & 0xff
               );
   local_418 = 0;
   local_414 = 0;

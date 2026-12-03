@@ -39,7 +39,7 @@ void __thiscall CGxVertexPT0T1_Reserve(uint *param_1,undefined4 *param_2,int par
       param_2 = puVar1 + local_8 * 7 + 3;
       uVar6 = local_8;
       do {
-        ArrayRelease_CallFnN(param_2,8,2,RetOnly_107);
+        ArrayRelease_CallFnN(param_2,8,2,Return_118);
         uVar6 = uVar6 + 1;
         param_2 = param_2 + 7;
       } while (uVar6 < param_1[1]);
@@ -67,7 +67,7 @@ void __thiscall CGxVertexPT0T1_Reserve(uint *param_1,undefined4 *param_2,int par
                 puVar7 = puVar7 + 1;
               }
             }
-            ArrayRelease_CallFnN(puVar4 + 3,8,2,RetOnly_107);
+            ArrayRelease_CallFnN(puVar4 + 3,8,2,Return_118);
             param_2 = (undefined4 *)((int)param_2 + 0x1c);
             puVar4 = puVar4 + 7;
             local_8 = local_8 - 1;

@@ -7,7 +7,7 @@ void LoadingOverlay_ClearFlagReleaseGlyphs(void)
   
   if (DAT_008838f4 != '\0') {
     DAT_008838f4 = 0;
-    RetOnly_50();
+    Return_56();
     if (DAT_008838fc != 0) {
       BATCHEDRENDERFONTDESC_ReleaseToFreeList();
       DAT_008838fc = 0;

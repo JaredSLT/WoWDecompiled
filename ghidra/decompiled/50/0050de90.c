@@ -252,15 +252,15 @@ undefined4 __thiscall CameraClip_TraceDistance(int *param_1,float *param_2,float
           *param_2 = 0.0;
         }
         CameraClip_UnlinkCollideNode();
-        ArrayRelease_CallFnN(&local_23c,0xc,8,RetOnly_58);
-        ArrayRelease_CallFnN(local_29c,0x10,6,RetOnly_113);
+        ArrayRelease_CallFnN(&local_23c,0xc,8,Return_66);
+        ArrayRelease_CallFnN(local_29c,0x10,6,Return_125);
         return 1;
       }
     }
   }
   CameraClip_UnlinkCollideNode();
-  ArrayRelease_CallFnN(&local_23c,0xc,8,RetOnly_58);
-  ArrayRelease_CallFnN(local_29c,0x10,6,RetOnly_113);
+  ArrayRelease_CallFnN(&local_23c,0xc,8,Return_66);
+  ArrayRelease_CallFnN(local_29c,0x10,6,Return_125);
   return 0;
 }
 

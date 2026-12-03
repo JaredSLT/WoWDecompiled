@@ -58,7 +58,7 @@ undefined4 __thiscall CMissile_StepBySpeedDt(int param_1,float param_2,undefined
       if (local_a8 != 0) {
         Unit_C_PlayAnimIdOrStorePending(iVar2);
       }
-      RetOnly_304();
+      Return_323();
     }
     pfVar6 = (float *)(param_1 + 0x20);
     param_2 = param_2 * *(float *)(param_1 + 0x1c);
@@ -74,7 +74,7 @@ undefined4 __thiscall CMissile_StepBySpeedDt(int param_1,float param_2,undefined
     local_24 = local_30;
     local_2c = local_38;
     local_28 = local_34;
-    fVar7 = (float10)Code_d94108d9();
+    fVar7 = (float10)Return_62();
     local_20 = (float)SQRT(fVar7);
     if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar7))) {
       CMissile_ScaleVec3ByGlobalOverT(local_20);
@@ -116,7 +116,7 @@ undefined4 __thiscall CMissile_StepBySpeedDt(int param_1,float param_2,undefined
       local_8 = 0.0;
     }
     else {
-      fVar7 = (float10)Code_d94108d9();
+      fVar7 = (float10)Return_62();
       if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar7))) {
         CMissile_ScaleVec3ByGlobalOverT((float)SQRT(fVar7));
       }

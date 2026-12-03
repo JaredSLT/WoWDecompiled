@@ -29,7 +29,7 @@ void __fastcall ValidateFormatMonitor(int param_1)
     _DAT_00c4ea6c = 600;
     _DAT_00c4ea70 = 0x280;
     _DAT_00c4ea74 = 0x1e0;
-    Crt_AtexitMapOnexitResult(RetOnly_317);
+    Crt_AtexitMapOnexitResult(Return_336);
   }
   uVar1 = *(uint *)(&DAT_0086462c + *(int *)(param_1 + 0x24) * 4);
   iVar6 = *(int *)(param_1 + 0x10);

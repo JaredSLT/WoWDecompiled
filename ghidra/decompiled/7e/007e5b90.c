@@ -138,7 +138,7 @@ void __fastcall WorldFrame_DrawDayNight_ClipThenStreams(float *param_1)
     thunk_thunk_GxMatrixRecord_PopIndex();
     CGxDevice_ForwardArgAt74();
     thunk_CGxDevice_PopStateIdStack18();
-    ArrayRelease_CallFnN(local_13c,0xc,6,RetOnly_58);
+    ArrayRelease_CallFnN(local_13c,0xc,6,Return_66);
   }
   return;
 }

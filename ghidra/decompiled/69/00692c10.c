@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void thunk_Code_33c057b9(void)
+void Zero_DAT_00c9e3a0_Range800(void)
 
 {
   int iVar1;

@@ -39,7 +39,7 @@ void __fastcall CMap_RefreshTilesDoodadsWmos(int param_1)
       uVar3 = TheTruncateItCalls(DAT_008102ac,0);
       CGxDevice_ExpandRectIfDevOrErr57(0,uVar3,uVar7,uVar8);
     }
-    RetOnly_359();
+    Return_380();
     if ((((uint)DAT_00c89d9c & 1) != 0) || (piVar1 = DAT_00c89d9c, DAT_00c89d9c == (int *)0x0)) {
       piVar1 = (int *)0x0;
     }

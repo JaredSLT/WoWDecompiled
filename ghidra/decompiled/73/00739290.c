@@ -22,7 +22,7 @@ void __fastcall Bz2_compressBlock(int param_1,char param_2)
   }
   *(int *)(param_1 + 0x2c) = *(int *)(param_1 + 0x14) + *(int *)(param_1 + 0x44);
   if (*(int *)(param_1 + 0x26c) == 1) {
-    Code_33c08981();
+    NoCallee_92();
     Bz2_BsPutUChar();
     Bz2_BsPutUChar();
     Bz2_BsPutUChar();

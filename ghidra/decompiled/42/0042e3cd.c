@@ -1,5 +1,5 @@
 
-undefined4 __fastcall Code_909090_2(LPMSG param_1)
+undefined4 __fastcall OsWindow_SelectHwnd_OsGuiPointer_Lookup_Flag40_TestMask_Import_GetParent_Transla(LPMSG param_1)
 
 {
   HACCEL hAccTable;

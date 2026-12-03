@@ -157,7 +157,7 @@ switchD_0048ff57_caseD_3:
       piVar7 = piVar7 + 1;
     } while (bVar8);
     if (!bVar8) {
-      StoreShutdownErrorIndex_MarkSlot();
+      Store_thunk_EvtContext_ArmField2c();
     }
     if (DAT_00cf0c10 == 0) {
       DAT_00ceef6c = DAT_00ceef6c + 1;
@@ -219,7 +219,7 @@ switchD_0048ff57_caseD_3:
   }
   CStatus_PrependEntry(&ppuStack_290,uVar11);
 switchD_0048ff57_default:
-  StoreShutdownErrorIndex_MarkSlot();
+  Store_thunk_EvtContext_ArmField2c();
   goto switchD_0048ff57_caseD_3;
 }
 

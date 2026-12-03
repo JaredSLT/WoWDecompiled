@@ -34,9 +34,9 @@ undefined4 __thiscall UISOUNDLOOKUP_RehashIfChainOver13(int param_1,int param_2)
         iVar2 = uVar4 * 2;
         *(undefined4 *)(param_1 + 0x10) = 0;
         InitNodeTagZeroSelfLinkLowBit();
-        Code_8d410489_2();
+        NoCallee_17();
         UISOUNDLOOKUP_UnlinkChainAt2();
-        Code_8d410489_2();
+        NoCallee_17();
         local_c = 0;
         if (uVar4 != 0) {
           param_2 = 0;
@@ -65,7 +65,7 @@ undefined4 __thiscall UISOUNDLOOKUP_RehashIfChainOver13(int param_1,int param_2)
             if (*(int *)(iVar1 + iVar5) != 4) {
               UISOUNDLOOKUP_UnlinkChainAt2();
               *(undefined4 *)(iVar1 + iVar5) = 4;
-              Code_8d410489_2();
+              NoCallee_17();
             }
             iVar5 = iVar5 + 0xc;
             param_2 = param_2 + -1;

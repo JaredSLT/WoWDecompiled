@@ -8,7 +8,7 @@ void CreatureSoundData_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00c0de50) {
       do {
-        RetOnly_146();
+        Return_159();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0de50);
     }

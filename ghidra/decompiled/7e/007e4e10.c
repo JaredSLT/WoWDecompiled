@@ -20,7 +20,7 @@ void __fastcall SpellTarget_WriteCastBlock(int param_1)
     CDataStore_AppendU32_SetRawPos(*(undefined4 *)(param_1 + 0x44));
   }
   if ((*(byte *)(param_1 + 0x15) & 0x20) != 0) {
-    Store_AppendBytesOrInvalidParam(param_1 + 0x70,0x80);
+    Store_SErr_SetCachedError(param_1 + 0x70,0x80);
   }
   return;
 }

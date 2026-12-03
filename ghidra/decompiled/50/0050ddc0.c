@@ -1,5 +1,5 @@
 
-undefined4 __fastcall StoredFlag_AtoiSignedOrToggle(undefined4 param_1,char *param_2)
+undefined4 __fastcall Store_SStr_AtoiSigned(undefined4 param_1,char *param_2)
 
 {
   if ((param_2 != (char *)0x0) && (*param_2 != '\0')) {

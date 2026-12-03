@@ -2,7 +2,7 @@
 void RegisterAtexit_AfterStoreFourFloats_ce9a24(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_399);
+  Crt_AtexitMapOnexitResult(Return_420);
   return;
 }
 

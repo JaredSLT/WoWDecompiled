@@ -1,5 +1,5 @@
 
-undefined8 __fastcall Code_8b511056(int param_1)
+undefined8 __fastcall CONCAT44_2(int param_1)
 
 {
   int iVar1;

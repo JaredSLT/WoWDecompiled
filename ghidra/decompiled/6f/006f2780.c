@@ -8,7 +8,7 @@ int __fastcall FrameXML_NewSimpleFontString(undefined4 param_1,undefined4 param_
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8c03182;
+  pcStack_c = crt_inconsistency_2_2_25;
   local_10 = ExceptionList;
   ExceptionList = &local_10;
   iVar1 = CDataAllocator_Alloc(0,s___AVCSimpleFontString___00846544,0xfffffffe);

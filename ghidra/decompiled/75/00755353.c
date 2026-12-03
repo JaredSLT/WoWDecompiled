@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-void Code_8bff_4(float *param_1,undefined8 *param_2,undefined8 *param_3,undefined8 *param_4)
+void rsqrtss_2(float *param_1,undefined8 *param_2,undefined8 *param_3,undefined8 *param_4)
 
 {
   float fVar1;

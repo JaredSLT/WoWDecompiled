@@ -16,7 +16,7 @@ void __fastcall Blp_DecodeDxt1Block_To565_cf78a8(ushort *param_1,int param_2,uin
   puVar4 = param_3;
   if ((DAT_00cf78a2 & 1) == 0) {
     DAT_00cf78a2 = DAT_00cf78a2 | 1;
-    Crt_AtexitMapOnexitResult(RetOnly_252);
+    Crt_AtexitMapOnexitResult(Return_268);
   }
   _DAT_00cf78a8 = *param_1;
   if (param_1[1] < _DAT_00cf78a8) {

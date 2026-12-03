@@ -1,7 +1,7 @@
 
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-unkbyte10 Code_ddd8(void)
+unkbyte10 NoCallee_99(void)
 
 {
   int unaff_EBP;

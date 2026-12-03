@@ -9,7 +9,7 @@ void Storm_ShutdownSubsystems(void)
   SFile_Shutdown();
   SFile2_StopReadThread();
   SComp_FreeSharedBuffer();
-  RetOnly_324();
+  Return_343();
   Crt_AtexitMapOnexitResult(Inc_c53bdc_First__exit_c53bd8);
   return;
 }

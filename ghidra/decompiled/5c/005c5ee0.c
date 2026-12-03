@@ -111,7 +111,7 @@ void __fastcall AdjustQuadUv_ViaViewportInverse(undefined4 param_1,float *param_
   local_18 = local_4c[1];
   do {
     pfVar7 = (float *)((int)local_c8 + iVar11 + 0x48);
-    StoreProjectedXY_ZOne_ByField4(pfVar7);
+    Store_Apply_008066d8_0073ff3f_Field4Clear(pfVar7);
     fStack_14 = *(float *)((int)local_c8 + iVar11 + 0x50) * _DAT_008029b0;
     local_10 = *pfVar7 * _DAT_008029b0 + local_10;
     local_c = *(float *)((int)local_c8 + iVar11 + 0x4c) * _DAT_008029b0 + local_c;

@@ -73,7 +73,7 @@ void __fastcall M2Cull_OffBc_Sentinel_c7cb48(int param_1,int param_2)
           C3Vector_StoreXYZ(*(float *)(iVar1 + 0x5c) - DAT_00c7cf20,
                        *(float *)(iVar1 + 0x60) - DAT_00c7cf24,
                        *(float *)(iVar1 + 100) - DAT_00c7cf28);
-          fVar6 = (float10)Code_d94108d9();
+          fVar6 = (float10)Return_62();
           M2Model_LinkOrUnlinkAt44(fVar6 < (float10)_DAT_00810178);
         }
       }

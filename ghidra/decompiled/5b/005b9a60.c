@@ -14,7 +14,7 @@ void __fastcall Grunt_PollHandshake(int param_1)
   else if (iVar2 == 2) {
     iVar2 = thunk_ServerLink_TruncTickOrTsc();
     if (14999 < iVar2 - *(int *)(param_1 + 0x50)) {
-      RetOnly_428(0x10000,10,s_Closing_connection___HANDSHAKE_t_0085e84c);
+      Return_449(0x10000,10,s_Closing_connection___HANDSHAKE_t_0085e84c);
       WowConn_WakeFieldD0IfSet();
       Import_LeaveCriticalSection_3();
       return;

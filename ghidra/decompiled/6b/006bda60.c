@@ -35,7 +35,7 @@ void CGxDevice_LookAt_ce67a8_Ortho86b7b4(void)
     _DAT_00ce67dc = 0;
     _DAT_00ce67e0 = 0;
     _DAT_00ce67e4 = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_383);
+    Crt_AtexitMapOnexitResult(Return_404);
   }
   local_24 = 0x3f800000;
   local_20 = 0;

@@ -12,7 +12,7 @@ void Listener_c2a3b4_StopNetworkThreads(void)
     return;
   }
   *(undefined1 *)(DAT_00c2a3b4 + 8) = 1;
-  RetOnly_254();
+  Return_271();
   TheOneByteWake();
   iVar2 = SSync_WaitOne(10000);
   if (iVar2 != 0) {

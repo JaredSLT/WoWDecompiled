@@ -1,5 +1,5 @@
 
-void RetOnly_301(void)
+void Return_320(void)
 
 {
   return;

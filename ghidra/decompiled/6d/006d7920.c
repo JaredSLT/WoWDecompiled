@@ -131,7 +131,7 @@ void Draw_PaddedCameraClip_M2_White_2f0122(void)
     local_78 = local_100;
     local_74 = local_fc;
     local_70 = local_f8;
-    fVar7 = (float10)Code_d94108d9();
+    fVar7 = (float10)Return_62();
     local_54 = (float)SQRT(fVar7);
     fVar1 = _DAT_00811698 * local_54;
     local_8 = fVar1;
@@ -248,7 +248,7 @@ void Draw_PaddedCameraClip_M2_White_2f0122(void)
     thunk_CGxDevice_PopStateIdStack18();
     return;
   }
-  RetOnly_304();
+  Return_323();
   return;
 }
 

@@ -30,9 +30,9 @@ void __fastcall ChannelCmd_SendTwoArgs(undefined4 param_1,undefined4 param_2,und
   local_10[2] = 0xffffffff;
   local_1c = &PTR_FUN_007ff9e4;
   CDataStore_AppendU32(local_20);
-  Store_AppendCStringOrInvalidParam(iVar1);
+  Store_Store_AppendBytesOrInvalidParam(iVar1);
   uVar2 = lua_tostring_Index2adr();
-  Store_AppendCStringOrInvalidParam(uVar2);
+  Store_Store_AppendBytesOrInvalidParam(uVar2);
   local_10[2] = 0;
   TheSendFanIn();
   local_1c = &PTR_FUN_007ff9e4;

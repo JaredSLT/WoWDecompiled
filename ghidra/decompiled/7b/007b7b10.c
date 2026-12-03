@@ -1,5 +1,5 @@
 
-void __fastcall StoreTruncatedByte_At12f(int param_1)
+void __fastcall Store_TheTruncateItCalls(int param_1)
 
 {
   undefined1 uVar1;

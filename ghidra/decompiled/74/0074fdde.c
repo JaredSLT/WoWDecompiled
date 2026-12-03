@@ -1,5 +1,5 @@
 
-undefined4 Code_33c0408b_2(void)
+undefined4 _Ret1_2(void)
 
 {
   int unaff_EBP;

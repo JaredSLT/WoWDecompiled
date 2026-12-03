@@ -8,7 +8,7 @@ void WorldMapOverlay_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d590) {
       do {
-        RetOnly_218();
+        Return_231();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d590);
     }

@@ -15,7 +15,7 @@ ushort __thiscall AaBsp_BuildNode(int param_1,int param_2,uint param_3)
   
   if ((*(uint *)(param_1 + 0x40) < 9) && (0x20 < param_3)) {
     Score3Axes_StoreBestAxisAndPlane(&local_c,&local_8,param_2,param_3);
-    uVar1 = Code_8b512866();
+    uVar1 = NoCallee_73();
     puVar6 = (undefined2 *)((uint)uVar1 * 0x10 + *(int *)(param_1 + 4));
     *puVar6 = (undefined2)local_c;
     *(undefined4 *)(puVar6 + 6) = local_8;
@@ -46,12 +46,12 @@ ushort __thiscall AaBsp_BuildNode(int param_1,int param_2,uint param_3)
     AaBsp_RewindU16Count(param_3);
     return uVar1;
   }
-  uVar1 = Code_8b512866();
+  uVar1 = NoCallee_73();
   puVar6 = (undefined2 *)((uint)uVar1 * 0x10 + *(int *)(param_1 + 4));
   *puVar6 = 4;
   puVar6[2] = 0xffff;
   puVar6[1] = 0xffff;
-  uVar3 = Code_558bec8b_15(param_3);
+  uVar3 = NoCallee_74(param_3);
   *(undefined4 *)(puVar6 + 4) = uVar3;
   uVar5 = 0;
   puVar6[3] = (short)param_3;

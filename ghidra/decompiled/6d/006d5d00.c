@@ -8,7 +8,7 @@ void LightIntBand_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00ce9da0) {
       do {
-        RetOnly_224();
+        Return_237();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00ce9da0);
     }

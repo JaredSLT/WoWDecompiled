@@ -15,7 +15,7 @@ void __fastcall GuardFillOrExpose_c2b860_64(int param_1,int param_2)
       *puVar2 = 0;
       puVar2 = puVar2 + 1;
     }
-    Crt_AtexitMapOnexitResult(RetOnly_263);
+    Crt_AtexitMapOnexitResult(Return_280);
   }
   if (param_1 == 0) {
     puVar2 = &DAT_00c2b860;

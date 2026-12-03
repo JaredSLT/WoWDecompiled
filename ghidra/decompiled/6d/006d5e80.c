@@ -8,7 +8,7 @@ void LightParams_FreeTable(void)
     iVar1 = 0;
     if (0 < DAT_00ce9d78) {
       do {
-        RetOnly_225();
+        Return_238();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00ce9d78);
     }

@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Clear200_ead10(void)
+void InitThenAtexit_Clear200Records_Via_ead10(void)
 
 {
   Clear200Records_Via_ead10();

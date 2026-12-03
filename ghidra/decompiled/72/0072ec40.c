@@ -18,7 +18,7 @@ void __thiscall LCDStreamingText_LinkFontChild(int *param_1,undefined4 param_2)
   undefined4 local_8;
   
   local_8 = 0xffffffff;
-  pcStack_c = Code_b8403582;
+  pcStack_c = crt_inconsistency_2_2_45;
   local_10 = ExceptionList;
   piVar8 = (int *)0x0;
   ExceptionList = &local_10;

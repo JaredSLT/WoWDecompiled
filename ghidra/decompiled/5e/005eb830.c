@@ -38,7 +38,7 @@ void CLEARED_AFK(int param_1)
     CDataStore_AppendU32(0x95);
     CDataStore_AppendU32(0x14);
     CDataStore_AppendU32_SendChat(0);
-    Store_AppendCStringOrInvalidParam(&DAT_00882748);
+    Store_Store_AppendBytesOrInvalidParam(&DAT_00882748);
     local_10[2] = 0;
     TheSendFanIn();
     if (local_10[0] != -1) {

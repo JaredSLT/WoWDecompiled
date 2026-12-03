@@ -55,7 +55,7 @@ void __thiscall CMapObjDef_ResizeHashToCount(int param_1,uint param_2)
       iVar7 = param_2 - uVar2;
       do {
         if (*(int *)(param_1 + 0x1c) + iVar5 != 0) {
-          Code_8bc18d50_7();
+          NoCallee_75();
         }
         iVar5 = iVar5 + 0xc;
         iVar7 = iVar7 + -1;

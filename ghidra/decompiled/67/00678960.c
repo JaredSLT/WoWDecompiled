@@ -133,7 +133,7 @@ void __fastcall Ribbon_EmitCZfadeVerts(int param_1)
               DAT_00c7b4d4 = 1.5;
               DAT_00c7b4d8 = 1.5;
               DAT_00c7b4dc = 1.5;
-              Crt_AtexitMapOnexitResult(RetOnly_339);
+              Crt_AtexitMapOnexitResult(Return_359);
             }
             local_28 = pfVar7[9];
             local_24 = pfVar7[10];

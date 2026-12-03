@@ -8,7 +8,7 @@ void TerrainTypeSounds_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d66c) {
       do {
-        RetOnly_207();
+        Return_220();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d66c);
     }

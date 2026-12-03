@@ -11,7 +11,7 @@ void AsyncFileReadWaitAll_ProgressDrain(void)
   int local_c;
   float local_8;
   
-  RetOnly_37(s_AsyncFileReadWaitAll___Enter_008350b0);
+  Return_41(s_AsyncFileReadWaitAll___Enter_008350b0);
   iVar4 = 0;
   uVar3 = 0;
   local_c = 0;
@@ -43,7 +43,7 @@ void AsyncFileReadWaitAll_ProgressDrain(void)
     cVar1 = WorkLists_Return1IfPending();
   }
   DAT_00885668 = (code *)0x0;
-  RetOnly_37(s_AsyncFileReadWaitAll___Leave_00835090);
+  Return_41(s_AsyncFileReadWaitAll___Leave_00835090);
   return;
 }
 

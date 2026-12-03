@@ -14,7 +14,7 @@ undefined * __fastcall Nameplate_LevelDiffColor(int param_1,int param_2)
     _DAT_00cf60f4 = 0xffffff00;
     _DAT_00cf60f8 = 0xff3fb23f;
     _DAT_00cf60fc = 0xff7f7f7f;
-    Crt_AtexitMapOnexitResult(RetOnly_620);
+    Crt_AtexitMapOnexitResult(Return_660);
   }
   param_2 = param_2 - param_1;
   if ((uint)(param_1 / 5) < 0x14) {

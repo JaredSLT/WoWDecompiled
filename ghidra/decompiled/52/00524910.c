@@ -1,5 +1,5 @@
 
-void InitThenAtexit_ITEMPORTRAIT_Hash_c0ce30(void)
+void InitThenAtexit_ITEMPORTRAIT_InitGlobalHash_c0ce30(void)
 
 {
   ITEMPORTRAIT_InitGlobalHash_c0ce30();

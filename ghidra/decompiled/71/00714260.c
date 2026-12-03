@@ -383,21 +383,21 @@ LAB_00714923:
                        local_74[6] * *(float *)(iVar21 + 100) +
                        local_74[2] * *(float *)(iVar21 + 0x60) + local_74[0xe];
             if (uVar17 == 2) {
-              fVar23 = (float10)Code_d94108d9();
+              fVar23 = (float10)Return_62();
               if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
                 fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
                 local_74[0] = (float)((float10)local_74[0] * fVar23);
                 local_74[1] = (float)((float10)local_74[1] * fVar23);
                 local_74[2] = (float)(fVar23 * (float10)local_74[2]);
               }
-              fVar23 = (float10)Code_d94108d9();
+              fVar23 = (float10)Return_62();
               if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
                 fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
                 local_74[4] = (float)((float10)local_74[4] * fVar23);
                 local_74[5] = (float)((float10)local_74[5] * fVar23);
                 local_74[6] = (float)((float10)local_74[6] * fVar23);
               }
-              fVar23 = (float10)Code_d94108d9();
+              fVar23 = (float10)Return_62();
               if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
                 fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
                 local_74[8] = (float)((float10)local_74[8] * fVar23);
@@ -667,7 +667,7 @@ LAB_00714923:
               *pfVar19 = local_e4;
               pfVar19[1] = local_e0;
               pfVar19[2] = local_ec;
-              fVar23 = (float10)Code_d94108d9();
+              fVar23 = (float10)Return_62();
               if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
                 fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
                 *pfVar19 = (float)(fVar23 * (float10)*pfVar19);
@@ -680,7 +680,7 @@ LAB_00714923:
               local_104 = -local_d8;
               pfVar19[5] = local_d0;
               pfVar19[6] = local_104;
-              fVar23 = (float10)Code_d94108d9();
+              fVar23 = (float10)Return_62();
               if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
                 fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
                 pfVar19[4] = (float)(fVar23 * (float10)pfVar19[4]);
@@ -693,7 +693,7 @@ LAB_00714923:
               local_11c = -local_c8;
               pfVar19[9] = local_c0;
               pfVar19[10] = local_11c;
-              fVar23 = (float10)Code_d94108d9();
+              fVar23 = (float10)Return_62();
               if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
                 fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
                 pfVar19[8] = (float)(fVar23 * (float10)pfVar19[8]);
@@ -703,7 +703,7 @@ LAB_00714923:
             }
             break;
           case 0x10:
-            fVar23 = (float10)Code_d94108d9();
+            fVar23 = (float10)Return_62();
             if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
               fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
               *pfVar19 = (float)(fVar23 * (float10)*pfVar19);
@@ -716,7 +716,7 @@ LAB_00714923:
             pfVar19[5] = local_114;
             local_110 = 0;
             pfVar19[6] = 0.0;
-            fVar23 = (float10)Code_d94108d9();
+            fVar23 = (float10)Return_62();
             if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
               fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
               pfVar19[4] = (float)(fVar23 * (float10)pfVar19[4]);
@@ -731,7 +731,7 @@ LAB_00714923:
             pfVar19[10] = local_140;
             break;
           case 0x20:
-            fVar23 = (float10)Code_d94108d9();
+            fVar23 = (float10)Return_62();
             if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
               fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
               pfVar19[4] = (float)(fVar23 * (float10)pfVar19[4]);
@@ -744,7 +744,7 @@ LAB_00714923:
             *pfVar19 = local_130;
             pfVar19[1] = local_12c;
             pfVar19[2] = 0.0;
-            fVar23 = (float10)Code_d94108d9();
+            fVar23 = (float10)Return_62();
             if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar23))) {
               fVar23 = (float10)_DAT_007ff9d8 / SQRT(fVar23);
               *pfVar19 = (float)(fVar23 * (float10)*pfVar19);
@@ -998,7 +998,7 @@ LAB_00714923:
           _DAT_00cf043c = 0.5;
           _DAT_00cf0440 = 0.5;
           _DAT_00cf0444 = 0.0;
-          Crt_AtexitMapOnexitResult(RetOnly_440);
+          Crt_AtexitMapOnexitResult(Return_462);
         }
         iVar12 = *(int *)(param_1 + 0xb0);
         param_3 = (float *)(*(int *)(local_18 + 0x78) + (int)param_2);

@@ -15,9 +15,9 @@ void __thiscall TreeView_AppendStride12_SetItemMask4(int param_1,undefined4 para
     if (*(uint *)(param_1 + 0x84) < uVar3) {
       iVar1 = *(int *)(param_1 + 0x90);
       if (iVar1 == 0) {
-        iVar1 = Code_558bec8b_4(uVar3);
+        iVar1 = NoCallee_11(uVar3);
       }
-      uVar2 = Code_558bec8b_5(uVar3,iVar1);
+      uVar2 = NoCallee_12(uVar3,iVar1);
       OsGuiTreeItemParams_SetCapacity(uVar2);
     }
     iVar1 = *(int *)(param_1 + 0x88);

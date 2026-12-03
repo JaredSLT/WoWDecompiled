@@ -7,7 +7,7 @@ bool __fastcall CGxFormat_ClearResize256_EnumWglOrD3d(int param_1,uint *param_2)
   if (param_2[1] != 0) {
     uVar1 = 0;
     do {
-      RetOnly_228();
+      Return_241();
       uVar1 = uVar1 + 1;
     } while (uVar1 < param_2[1]);
   }

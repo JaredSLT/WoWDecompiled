@@ -8,7 +8,7 @@ void SpellVisual_dbc_Unload(void)
     iVar1 = 0;
     if (0 < DAT_00c0d734) {
       do {
-        RetOnly_197();
+        Return_210();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d734);
     }

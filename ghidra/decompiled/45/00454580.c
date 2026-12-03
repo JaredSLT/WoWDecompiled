@@ -29,7 +29,7 @@ void __thiscall CMissile_FrameFromB05e10_OrB05dd8Dot(int param_1,float param_2,f
   pfVar2 = (float *)(iVar4 + iVar3 * 4);
   C3Vector_StoreXYZ(*pfVar2 - *pfVar1,pfVar2[1] - pfVar1[1],*(float *)(iVar4 + 8 + iVar3 * 4) - pfVar1[2]
               );
-  fVar7 = (float10)Code_d94108d9();
+  fVar7 = (float10)Return_62();
   param_2 = (float)SQRT(fVar7);
   if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar7))) {
     CMissile_ScaleVec3ByGlobalOverT(param_2);
@@ -44,7 +44,7 @@ void __thiscall CMissile_FrameFromB05e10_OrB05dd8Dot(int param_1,float param_2,f
     local_10 = 0.0;
     local_c = 0.0;
     HornerBlend4Vec3_EvalKeys_b05dd8(iVar5,local_8,&local_14);
-    fVar7 = (float10)Code_d94108d9();
+    fVar7 = (float10)Return_62();
     if ((float10)_DAT_008029d0 <= ABS(SQRT(fVar7))) {
       fVar7 = (float10)_DAT_007ff9d8 / SQRT(fVar7);
       local_14 = (float)((float10)local_14 * fVar7);

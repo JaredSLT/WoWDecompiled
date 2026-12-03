@@ -19,7 +19,7 @@ void __fastcall Blp_DecodeDxtBlock_AlphaCallback24_cf77e0(int param_1,int param_
     _DAT_00cf77e4 = 0;
     _DAT_00cf77e8 = 0;
     _DAT_00cf77ec = 0;
-    Crt_AtexitMapOnexitResult(RetOnly_249);
+    Crt_AtexitMapOnexitResult(Return_265);
   }
   _DAT_00cf77e0 =
        ((((byte)(*(ushort *)(param_1 + 8) >> 0xb) | 0xffffffe0) << 9 |

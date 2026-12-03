@@ -101,7 +101,7 @@ void __fastcall NdcCornerLerp_TwoVec3OrError57(float *param_1,undefined4 *param_
     *param_2 = *puVar1;
     param_2[1] = puVar1[1];
     param_2[2] = puVar1[2];
-    ArrayRelease_CallFnN(&local_a4,0xc,8,RetOnly_58);
+    ArrayRelease_CallFnN(&local_a4,0xc,8,Return_66);
     return;
   }
   SErr_SetCachedError(0x57);

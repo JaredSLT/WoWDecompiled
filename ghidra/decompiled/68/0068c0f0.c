@@ -2,7 +2,7 @@
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
 void __thiscall
-StoreRot2AndTruncExtents_OnOut(float *param_1,float *param_2,float *param_3,undefined4 param_4,float param_5)
+Store_Crt_Step_2(float *param_1,float *param_2,float *param_3,undefined4 param_4,float param_5)
 
 {
   float fVar1;

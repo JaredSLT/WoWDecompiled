@@ -34,22 +34,22 @@ undefined4 __fastcall SZip_IndexCentralFile(uint param_1)
   if (iVar1 != 1) {
     return 0;
   }
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_0fb65101();
-  Code_0fb65101();
-  Code_0fb65101();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_0fb65101();
-  Code_0fb65101();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_48();
+  NoCallee_48();
+  NoCallee_48();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_48();
+  NoCallee_48();
   if (local_58[0] != DAT_0080fd64) {
     return 0;
   }
@@ -90,16 +90,16 @@ undefined4 __fastcall SZip_IndexCentralFile(uint param_1)
   if (iVar1 != 1) {
     return 0;
   }
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_33c08a61();
-  Code_0fb65101();
-  Code_0fb65101();
-  Code_0fb65101();
-  Code_33c08a61();
-  Code_33c08a61();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_47();
+  NoCallee_48();
+  NoCallee_48();
+  NoCallee_48();
+  NoCallee_47();
+  NoCallee_47();
   if (local_28 == DAT_0080fd68) {
     iVar1 = Crt_fread(local_26c,local_e,1,*(undefined4 *)(param_1 + 8));
     if (iVar1 != 1) {
@@ -115,9 +115,9 @@ undefined4 __fastcall SZip_IndexCentralFile(uint param_1)
         if (iVar1 != 1) {
           return 0;
         }
-        Code_0fb65101();
-        Code_0fb65101();
-        Code_0fb65101();
+        NoCallee_48();
+        NoCallee_48();
+        NoCallee_48();
         local_1a = local_64;
         local_16 = local_60;
         local_12 = local_5c;

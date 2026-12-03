@@ -1,5 +1,5 @@
 
-void __fastcall Code_90ce0e7f(char *param_1,undefined2 param_2)
+void __fastcall swi_CONCAT22_out(char *param_1,undefined2 param_2)
 
 {
   byte *pbVar1;

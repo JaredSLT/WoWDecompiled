@@ -3,7 +3,7 @@
     */
 /* WARNING: Globals starting with '_' overlap smaller symbols at the same address */
 
-uint * __fastcall Code_8bffe3e0(int param_1,int param_2)
+uint * __fastcall CONCAT31_CARRY1(int param_1,int param_2)
 
 {
   int iVar1;

@@ -14,7 +14,7 @@ undefined4 CGxDeviceD3d_IBufLockBadPointer(void)
   iVar1 = *(int *)(unaff_EBP + -0x18);
   *(char **)(iVar1 + -4) = s_IBufLock____Lock_succeeded_but_p_0085b2e8;
   *(undefined4 *)(iVar1 + -8) = 0x59a609;
-  RetOnly_232();
+  Return_245();
   *(undefined4 *)(unaff_EBP + -4) = 0xffffffff;
   iVar2 = *(int *)(unaff_EBP + 8);
   *(int *)(iVar1 + -4) = iVar2;

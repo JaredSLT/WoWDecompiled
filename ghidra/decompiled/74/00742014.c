@@ -17,7 +17,7 @@ void __cdecl _longjmp(int *_Buf,int _Value)
     __global_unwind2(pvVar1);
   }
   if (pvVar1 != (void *)0x0) {
-    iVar2 = Code_558bec6a(_Buf + 8);
+    iVar2 = Return_476(_Buf + 8);
     if ((iVar2 == 0) || (_Buf[8] != 0x56433230)) {
       __local_unwind2(pvVar1,_Buf[7]);
     }

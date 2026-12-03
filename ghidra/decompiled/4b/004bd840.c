@@ -38,7 +38,7 @@ void __fastcall PetInfo_SendRename(char *param_1)
       local_1c = &PTR_FUN_007ff9e4;
       CDataStore_AppendU32(0x177);
       CDataStore_Append8_SendIgnoredGuid(DAT_00b714a0,DAT_00b714a4);
-      Store_AppendCStringOrInvalidParam(local_6c);
+      Store_Store_AppendBytesOrInvalidParam(local_6c);
       local_10[2] = 0;
       TheSendFanIn();
       local_1c = &PTR_FUN_007ff9e4;

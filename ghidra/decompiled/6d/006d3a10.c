@@ -20,7 +20,7 @@ void __fastcall Light_StoreKeyframeSinCos_ce9cc8(undefined4 param_1)
     _DAT_00ce8dc8 = 0x3f400000;
     _DAT_00ce8dc4 = _DAT_00ce8db4;
     _DAT_00ce8dcc = _DAT_00ce8dbc;
-    Crt_AtexitMapOnexitResult(RetOnly_409,param_1);
+    Crt_AtexitMapOnexitResult(Return_430,param_1);
   }
   if ((DAT_00ce8dd0 & 2) == 0) {
     _DAT_00ce8d94 = _DAT_00811508 * _DAT_0080c5d0;
@@ -32,7 +32,7 @@ void __fastcall Light_StoreKeyframeSinCos_ce9cc8(undefined4 param_1)
     _DAT_00ce8d9c = _DAT_00ce8d94;
     _DAT_00ce8da4 = _DAT_00ce8d94;
     _DAT_00ce8dac = _DAT_00ce8d94;
-    Crt_AtexitMapOnexitResult(RetOnly_408,param_1);
+    Crt_AtexitMapOnexitResult(Return_429,param_1);
   }
   uVar1 = DAT_00ce9b64;
   fVar2 = (float10)LerpSortedKeyframeYOrPrev(DAT_00ce9b64);

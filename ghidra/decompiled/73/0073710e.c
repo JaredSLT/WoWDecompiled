@@ -4,7 +4,7 @@
 /* WARNING: Control flow encountered bad instruction data */
 
 undefined4 __fastcall
-Code_8bffd170(char *param_1,char param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
+SCARRY1_halt_baddata_CARRY1_BZ2_Step_Code_81793400_Code_8bd133c0_Code_81793400_E(char *param_1,char param_2,undefined4 param_3,undefined4 param_4,undefined4 param_5)
 
 {
   char *pcVar1;
@@ -43,10 +43,10 @@ code_r0x0073715a:
   bVar2 = BZ2_Step();
   param_5._3_1_ = param_5._3_1_ | bVar2;
   if ((unaff_ESI[0x13] <= unaff_ESI[0x14]) &&
-     (((unaff_ESI[1] != 4 || (unaff_ESI[3] != 0)) || (cVar3 = Code_81793400(), cVar3 == '\0')))) {
-    Code_8bd133c0();
+     (((unaff_ESI[1] != 4 || (unaff_ESI[3] != 0)) || (cVar3 = NoCallee_90(), cVar3 == '\0')))) {
+    NoCallee_88();
     unaff_ESI[2] = unaff_EDI;
-    if (((unaff_ESI[1] != 3) || (unaff_ESI[3] != 0)) || (cVar3 = Code_81793400(), cVar3 == '\0')) {
+    if (((unaff_ESI[1] != 3) || (unaff_ESI[3] != 0)) || (cVar3 = NoCallee_90(), cVar3 == '\0')) {
       do {
         bVar4 = EmitRunOrLiteral_DAT_008750e8_Mode2();
         bVar4 = (byte)unaff_EBX | bVar4;

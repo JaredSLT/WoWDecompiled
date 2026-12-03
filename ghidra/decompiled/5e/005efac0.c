@@ -21,7 +21,7 @@ void Send_UpdateGMTicket_Opcode207(undefined4 param_1,undefined4 param_2)
   local_1c = &PTR_FUN_007ff9e4;
   CDataStore_AppendU32(0x207);
   CDataStore_AppendU8(param_1);
-  Store_AppendCStringOrInvalidParam(local_7ec);
+  Store_Store_AppendBytesOrInvalidParam(local_7ec);
   local_10[2] = 0;
   TheSendFanIn();
   local_1c = &PTR_FUN_007ff9e4;

@@ -39,7 +39,7 @@ void __thiscall NTempest_CFacet_GrowArray(uint *param_1,undefined4 *param_2,int 
       param_2 = puVar1 + local_8 * 0xd + 4;
       uVar6 = local_8;
       do {
-        ArrayRelease_CallFnN(param_2,0xc,3,RetOnly_58);
+        ArrayRelease_CallFnN(param_2,0xc,3,Return_66);
         uVar6 = uVar6 + 1;
         param_2 = param_2 + 0xd;
       } while (uVar6 < param_1[1]);
@@ -67,7 +67,7 @@ void __thiscall NTempest_CFacet_GrowArray(uint *param_1,undefined4 *param_2,int 
                 puVar7 = puVar7 + 1;
               }
             }
-            ArrayRelease_CallFnN(puVar4 + 4,0xc,3,RetOnly_58);
+            ArrayRelease_CallFnN(puVar4 + 4,0xc,3,Return_66);
             param_2 = (undefined4 *)((int)param_2 + 0x34);
             puVar4 = puVar4 + 0xd;
             local_8 = local_8 - 1;

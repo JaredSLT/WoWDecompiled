@@ -1,7 +1,7 @@
 
 /* WARNING: Stack frame is not setup normally: Input value of stackpointer is not used */
 
-void __fastcall Code_8b65e8e9(undefined4 param_1)
+void __fastcall Crt_GetOrAllocPerThreadData_Crt_GetOrAllocPerThreadData_crt_abort(undefined4 param_1)
 
 {
   int iVar1;

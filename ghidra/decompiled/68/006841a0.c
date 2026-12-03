@@ -143,7 +143,7 @@ void CamPersp_Walk8c0_CallBd780(void)
     uVar2 = *(uint *)(DAT_00c7cacc + 4 + uVar5);
     piVar1 = (int *)(uVar5 + 0x8c0);
     if (*(int *)(uVar5 + 0x8c0) != 0) {
-      piVar4 = (int *)Code_558bec8b_13(0xffffffff);
+      piVar4 = (int *)NoCallee_61(0xffffffff);
       *piVar4 = *piVar1;
       *(undefined4 *)(*piVar1 + 4) = *(undefined4 *)(uVar5 + 0x8c4);
       *piVar1 = 0;

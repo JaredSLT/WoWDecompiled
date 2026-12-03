@@ -16,7 +16,7 @@ void CGDynamicObject_C_HandleAnimEvent(int param_1,int param_2,undefined4 param_
     puVar2 = *(undefined4 **)(DAT_00c0d814 + param_2 * 4);
   }
   if (param_1 == 0x444e5324) {
-    Code_558bec8b_30(0xffffffff,0x3f800000);
+    SoundDef_Open1000IfInRadius_2_2(0xffffffff,0x3f800000);
   }
   else {
     if (param_1 != 0x4b485324) {

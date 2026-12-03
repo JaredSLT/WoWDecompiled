@@ -92,7 +92,7 @@ void __fastcall WorldFrame_Draw_ViewportFogPresent(int param_1)
     }
     WorldFrame_PassCameraPlus8();
     ParticleTick_GateBit2000000();
-    RetOnly_307();
+    Return_326();
     CharComponent_Drain_b422e8_LoadGridsIfUnder256();
     If_DAT_00ce9cf8_ScaleSlot_AndBillboard_Twice();
     PlayerName_ZeroQuadIfField1cDiff();

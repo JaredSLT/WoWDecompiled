@@ -1,5 +1,5 @@
 
-undefined1 Code_909090_7(undefined4 param_1,undefined4 param_2)
+undefined1 AdtCell_InterpHeightNormalFlag_2(undefined4 param_1,undefined4 param_2)
 
 {
   undefined1 uVar1;

@@ -1,5 +1,5 @@
 
-void Code_bafa6387(undefined4 param_1,undefined4 param_2)
+void __fload___trandisp1_crt_ctrandisp_RaiseFpuExcept(undefined4 param_1,undefined4 param_2)
 
 {
   __fload(param_1,param_2);

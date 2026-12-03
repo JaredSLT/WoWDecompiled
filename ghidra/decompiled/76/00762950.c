@@ -1,5 +1,5 @@
 
-void InitThenAtexit_Store_DAT_00cf09f0_Float_3e2aaaab(void)
+void InitThenAtexit_RegisterAtexit_Empty_AfterStore_DAT_00cf09f0_Float_3e2aaaab(void)
 
 {
   Store_DAT_00cf09f0_Float_3e2aaaab();

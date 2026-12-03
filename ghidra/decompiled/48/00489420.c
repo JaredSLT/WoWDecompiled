@@ -2,7 +2,7 @@
 undefined4 ReturnZero_IgnoringSize1Callee(void)
 
 {
-  RetOnly_46();
+  Return_51();
   return 0;
 }
 

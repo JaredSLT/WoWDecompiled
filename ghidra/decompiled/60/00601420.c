@@ -38,7 +38,7 @@ undefined4 Unit_C_DispatchMoveMode(undefined4 param_1)
   case 0x30e:
     uVar1 = 0;
 LAB_006014e1:
-    Code_558bec8b_31(uVar1);
+    MoveBasis_Copy10OrientByFlags_11_2(uVar1);
     break;
   default:
     return 0;

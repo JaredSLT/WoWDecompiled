@@ -1,7 +1,7 @@
 
 /* WARNING: Control flow encountered bad instruction data */
 
-void __fastcall Code_90955943(undefined4 param_1,char param_2)
+void __fastcall halt_baddata_3(undefined4 param_1,char param_2)
 
 {
   char *pcVar1;

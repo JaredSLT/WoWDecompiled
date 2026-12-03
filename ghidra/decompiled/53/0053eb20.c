@@ -10,7 +10,7 @@ void Free_DAT_00c0d618_If_DAT_00c0d628(void)
     iVar1 = 0;
     if (0 < DAT_00c0d61c) {
       do {
-        RetOnly_211();
+        Return_224();
         iVar1 = iVar1 + 1;
       } while (iVar1 < DAT_00c0d61c);
     }

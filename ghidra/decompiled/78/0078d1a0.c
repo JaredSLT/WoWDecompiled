@@ -39,7 +39,7 @@ void __fastcall MovieFrame_OrthoDrawTableQuads(int param_1)
     _DAT_00cf50d4 = 0;
     _DAT_00cf50d8 = 0;
     _DAT_00cf50dc = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_592);
+    Crt_AtexitMapOnexitResult(Return_630);
   }
   if ((DAT_00cf5118 & 2) == 0) {
     DAT_00cf5118 = DAT_00cf5118 | 2;
@@ -51,7 +51,7 @@ void __fastcall MovieFrame_OrthoDrawTableQuads(int param_1)
     _DAT_00cf5108 = 0x3f800000;
     _DAT_00cf510c = 0x3f800000;
     _DAT_00cf5110 = 0x3f800000;
-    Crt_AtexitMapOnexitResult(RetOnly_591);
+    Crt_AtexitMapOnexitResult(Return_629);
   }
   thunk_DwordStack18_PushStored8();
   EGxRenderState_RecordDwordSlot8OrErr57();
@@ -84,7 +84,7 @@ void __fastcall MovieFrame_OrthoDrawTableQuads(int param_1)
       CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,&DAT_00cf50d4,0,0,0,0,0,&DAT_00cf50f4,8,0,0);
       thunk_EGxRenderState_RecordPtrCallIfNeg();
       CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0081d408);
-      RetOnly_226();
+      Return_239();
       iVar1 = *(int *)(param_1 + 0x34c);
       uVar4 = uVar4 + 1;
     } while (uVar4 < *(uint *)(&DAT_0081d1a4 + iVar1 * 4));

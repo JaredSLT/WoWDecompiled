@@ -46,7 +46,7 @@ void MinimapFrame_DrawTrackingQuad(float param_1,undefined4 param_2,undefined4 p
   }
   CGxDevice_StoreEd2cThenCopyFiveStreams(0xc,0,0,param_3,0,0,0,0,0,0,0);
   CGxDevice_ResizeAndFillCchIfEd2c(&DAT_0084c52c);
-  RetOnly_226();
+  Return_239();
   CGxDevice_ForwardArgAt70();
   thunk_thunk_GxMatrixRecord_PopIndex();
   thunk_thunk_GxMatrixRecord_PopIndex();

@@ -46,7 +46,7 @@ undefined4 __fastcall GuildControlSaveRank(undefined4 param_1)
         CDataStore_AppendU32(0x231);
         CDataStore_AppendU32_SendChat(local_8);
         CDataStore_AppendU32_SendChat(uVar3);
-        Store_AppendCStringOrInvalidParam(local_c);
+        Store_Store_AppendBytesOrInvalidParam(local_c);
         local_18[2] = 0;
         TheSendFanIn();
         if (local_18[0] != -1) {

@@ -7,7 +7,7 @@ void __fastcall NetThreads_StopAndJoin(int param_1)
   int iVar3;
   
   *(undefined1 *)(param_1 + 8) = 1;
-  RetOnly_254();
+  Return_271();
   TheOneByteWake();
   iVar1 = SSync_WaitOne(10000);
   if (iVar1 != 0) {

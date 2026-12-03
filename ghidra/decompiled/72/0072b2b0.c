@@ -49,7 +49,7 @@ void __fastcall Chat_FormatMinutesSecondsAbbr(undefined4 param_1,undefined4 para
             }
             SStr_PrintfVaStack(local_c4,0x80,puVar7[0x15],&DAT_00cf05d8,local_44);
             CEzLcd_UpdateNodeTextOrCopyBuf(puVar7[7],local_c4);
-            Code_558bec8b_38(0xff);
+            NoCallee_83_2(0xff);
             CEzLcd_SyncButtonsAndTickIfIdle();
           }
         }

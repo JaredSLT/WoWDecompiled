@@ -37,7 +37,7 @@ void __thiscall Collide_XformClip_StoreScreenAabb(int param_1,ushort *param_2,by
       puVar5 = puVar5 + 4;
       iVar8 = iVar8 + -1;
     } while (iVar8 != 0);
-    Crt_AtexitMapOnexitResult(RetOnly_377);
+    Crt_AtexitMapOnexitResult(Return_398);
   }
   pbVar3[0] = 0;
   pbVar3[1] = 0;

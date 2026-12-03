@@ -58,7 +58,7 @@ void __fastcall CMissile_ComputeImpact(int param_1)
         Object_ScaleVec3By84(&local_1c);
         if (*(float *)(param_1 + 0x1c) * *(float *)(param_1 + 0x1c) <
             local_1c * local_1c + local_18 * local_18 + local_14 * local_14) {
-          fVar10 = (float10)Code_d94108d9();
+          fVar10 = (float10)Return_62();
           local_c = (float)SQRT(fVar10);
           if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar10))) {
             CMissile_ScaleVec3ByGlobalOverT(local_c);
@@ -111,7 +111,7 @@ void __fastcall CMissile_ComputeImpact(int param_1)
     local_28 = local_34;
     local_24 = local_30;
     local_20 = local_2c;
-    fVar10 = (float10)Code_d94108d9();
+    fVar10 = (float10)Return_62();
     local_c = (float)SQRT(fVar10);
     if ((float10)_DAT_008029d4 <= ABS(SQRT(fVar10))) {
       fVar9 = _DAT_007ff9d8 / local_c;

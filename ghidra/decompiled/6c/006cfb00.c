@@ -65,7 +65,7 @@ void __fastcall LayeredSkyDome_ShadeGrid(int param_1)
   local_3c = 0.0;
   local_24 = 0.0;
   local_20 = 0.0;
-  StoreOrderedFltRoots_ThenOffsetVec_ce9b78(&local_50,&local_14,&local_44);
+  Store_StoreOrderedFltRoots_80306c(&local_50,&local_14,&local_44);
   CRT_acos_WriteScaledOffset2(&local_44,&local_24);
   fVar10 = local_20;
   fVar9 = local_24;

@@ -1,7 +1,7 @@
 
 /* WARNING (jumptable): Unable to track spacebase fully for stack */
 
-undefined4 __fastcall Code_8bffd2eb(byte param_1)
+undefined4 __fastcall CONCAT31_XmlClassifyXmlDeclTarget_XmlClassifyXmlDeclTarget(byte param_1)
 
 {
   undefined4 uVar1;

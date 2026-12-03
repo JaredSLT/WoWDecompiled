@@ -2,7 +2,7 @@
 void RegisterAtexit_AfterSoftF32_FromSint_Alt9(void)
 
 {
-  Crt_AtexitMapOnexitResult(RetOnly_556);
+  Crt_AtexitMapOnexitResult(Return_591);
   return;
 }
 

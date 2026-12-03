@@ -20,27 +20,27 @@ undefined4 __thiscall Player_C_RelationColor(int param_1,undefined4 *param_2)
     ColorTable_PackFourBytes(0xff,0,0xff,0);
     ColorTable_PackFourBytes(0xff,0,0xff,0);
     ColorTable_PackFourBytes(0xff,0,0xff,0);
-    Crt_AtexitMapOnexitResult(RetOnly_301);
+    Crt_AtexitMapOnexitResult(Return_320);
   }
   if ((DAT_00c4d9b8 & 2) == 0) {
     DAT_00c4d9b8 = DAT_00c4d9b8 | 2;
     ColorTable_PackFourBytes(0xff,0xff,0xaa,0xaa);
-    Crt_AtexitMapOnexitResult(RetOnly_300);
+    Crt_AtexitMapOnexitResult(Return_319);
   }
   if ((DAT_00c4d9b8 & 4) == 0) {
     DAT_00c4d9b8 = DAT_00c4d9b8 | 4;
     ColorTable_PackFourBytes(0xff,0x60,0x60,0xff);
-    Crt_AtexitMapOnexitResult(RetOnly_299);
+    Crt_AtexitMapOnexitResult(Return_318);
   }
   if ((DAT_00c4d9b8 & 8) == 0) {
     DAT_00c4d9b8 = DAT_00c4d9b8 | 8;
     ColorTable_PackFourBytes(0xff,0xaa,0xaa,0xff);
-    Crt_AtexitMapOnexitResult(RetOnly_298);
+    Crt_AtexitMapOnexitResult(Return_317);
   }
   if ((DAT_00c4d9b8 & 0x10) == 0) {
     DAT_00c4d9b8 = DAT_00c4d9b8 | 0x10;
     ColorTable_PackFourBytes(0xff,0xaa,0xff,0xaa);
-    Crt_AtexitMapOnexitResult(RetOnly_297);
+    Crt_AtexitMapOnexitResult(Return_316);
   }
   uVar5 = 0x90;
   uVar4 = TheActivePlayerGetter(0x90);

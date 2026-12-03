@@ -34,7 +34,7 @@ uint FmodSound_InsertNode_Head_DAT_00cf5590(void)
   *(int *)((int)DAT_00cf5590 + 4) = in_stack_00000010;
   DAT_00cf5590 = piVar2;
   Import_LeaveCriticalSection_3();
-  uVar3 = RetOnly_594();
+  uVar3 = Return_632();
   return uVar3 & 0xffffff00;
 }
 

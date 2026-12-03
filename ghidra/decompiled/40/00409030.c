@@ -1,5 +1,5 @@
 
-void RetOnly_18(void)
+void Return_18(void)
 
 {
   return;
